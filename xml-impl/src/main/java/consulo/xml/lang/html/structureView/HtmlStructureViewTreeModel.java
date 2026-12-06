@@ -18,7 +18,7 @@ package consulo.xml.lang.html.structureView;
 import consulo.codeEditor.Editor;
 import consulo.fileEditor.structureView.StructureViewTreeElement;
 import consulo.fileEditor.structureView.tree.*;
-import consulo.ide.impl.idea.ide.util.treeView.smartTree.TreeStructureUtil;
+import consulo.project.ui.view.tree.smartTree.TreeStructureUtil;
 import consulo.ide.localize.IdeLocalize;
 import consulo.localize.LocalizeValue;
 import consulo.platform.base.icon.PlatformIconGroup;

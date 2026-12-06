@@ -18,7 +18,7 @@ package consulo.xml.lang.html.structureView;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.application.ApplicationPropertiesComponent;
 import consulo.fileEditor.structureView.StructureViewTreeElement;
-import consulo.ide.impl.idea.ide.util.treeView.smartTree.TreeStructureUtil;
+import consulo.project.ui.view.tree.smartTree.TreeStructureUtil;
 import consulo.language.editor.structureView.PsiTreeElementBase;
 import consulo.language.editor.structureView.StructureViewFactoryEx;
 import consulo.language.psi.resolve.FilterElementProcessor;
