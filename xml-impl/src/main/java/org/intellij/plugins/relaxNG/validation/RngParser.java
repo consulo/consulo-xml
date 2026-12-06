@@ -37,7 +37,7 @@ import consulo.component.ProcessCanceledException;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.resolve.PsiElementProcessor;
 import consulo.logging.Logger;
-import consulo.util.collection.ContainerUtil;
+import consulo.util.collection.Maps;
 import consulo.util.dataholder.Key;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.virtualFileSystem.util.VirtualFileUtil;
@@ -97,7 +97,7 @@ public class RngParser {
         }
     };
 
-    private static final ConcurrentMap<String, DPattern> ourCache = ContainerUtil.createConcurrentSoftMap();
+    private static final ConcurrentMap<String, DPattern> ourCache = Maps.newConcurrentSoftHashMap();
 
     private static DatatypeLibraryFactory createXsdDatatypeFactory() {
         try {
