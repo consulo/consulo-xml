@@ -45,11 +45,19 @@ public class XmlElementSignatureProvider extends AbstractElementSignatureProvide
             sb.append(name.length() == 0 ? "<unnamed>" : name);
 
             sb.append(ELEMENT_TOKENS_SEPARATOR);
-            sb.append(getChildIndex(tag, parent, name, XmlTag.class));
+            int childIndex = getChildIndex(tag, parent, name, XmlTag.class);
+            if (childIndex < 0) {
+                return null;
+            }
+            sb.append(childIndex);
 
             if (parent instanceof XmlTag) {
+                String parentSignature = getSignature(parent);
+                if (parentSignature == null) {
+                    return null;
+                }
                 sb.append(";");
-                sb.append(getSignature(parent));
+                sb.append(parentSignature);
             }
 
             return sb.toString();
