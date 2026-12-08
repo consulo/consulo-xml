@@ -81,11 +81,11 @@ public class AnyXmlElementDescriptor implements XmlElementDescriptor {
         return new AnyXmlElementDescriptor(this, myXmlNSDescriptor);
     }
 
-    public XmlAttributeDescriptor[] getAttributesDescriptors(final XmlTag context) {
+    public XmlAttributeDescriptor[] getAttributesDescriptors(XmlTag context) {
         return new XmlAttributeDescriptor[0];
     }
 
-    public XmlAttributeDescriptor getAttributeDescriptor(final String attributeName, final XmlTag context) {
+    public XmlAttributeDescriptor getAttributeDescriptor(String attributeName, XmlTag context) {
         return new AnyXmlAttributeDescriptor(attributeName);
     }
 

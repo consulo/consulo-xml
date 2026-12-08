@@ -44,10 +44,10 @@ public abstract class DomHighlightingHelper {
    * @param holder Holder instance.
    * @return Collected problem descriptors. 
    */
-  public List<DomElementProblemDescriptor> checkCustomAnnotations(final DomElement element, final DomElementAnnotationHolder holder) {
+  public List<DomElementProblemDescriptor> checkCustomAnnotations(DomElement element, DomElementAnnotationHolder holder) {
     List<DomElementProblemDescriptor> result = null;
-    for (final DomCustomAnnotationChecker<?> checker : DomCustomAnnotationChecker.EP_NAME.getExtensionList()) {
-      final List<DomElementProblemDescriptor> list = checkAnno(element, checker, holder);
+    for (DomCustomAnnotationChecker<?> checker : DomCustomAnnotationChecker.EP_NAME.getExtensionList()) {
+      List<DomElementProblemDescriptor> list = checkAnno(element, checker, holder);
       if (!list.isEmpty()) {
         if (result == null) result = new SmartList<>();
         result.addAll(list);
@@ -56,8 +56,8 @@ public abstract class DomHighlightingHelper {
     return result == null ? Collections.<DomElementProblemDescriptor>emptyList() : result;
   }
 
-  private <T extends Annotation> List<DomElementProblemDescriptor> checkAnno(final DomElement element, final DomCustomAnnotationChecker<T> checker, DomElementAnnotationHolder holder) {
-    final T annotation = element.getAnnotation(checker.getAnnotationClass());
+  private <T extends Annotation> List<DomElementProblemDescriptor> checkAnno(DomElement element, DomCustomAnnotationChecker<T> checker, DomElementAnnotationHolder holder) {
+    T annotation = element.getAnnotation(checker.getAnnotationClass());
     return annotation != null ? checker.checkForProblems(annotation, element, holder, this) : Collections.<DomElementProblemDescriptor>emptyList();
   }
 }

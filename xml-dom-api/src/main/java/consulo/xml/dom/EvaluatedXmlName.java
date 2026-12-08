@@ -28,7 +28,7 @@ public interface EvaluatedXmlName {
 
   EvaluatedXmlName evaluateChildName(XmlName name);
 
-  boolean isNamespaceAllowed(String namespace, final XmlFile file, boolean qualified);
+  boolean isNamespaceAllowed(String namespace, XmlFile file, boolean qualified);
 
-  String getNamespace(XmlElement parentElement, final XmlFile file);
+  String getNamespace(XmlElement parentElement, XmlFile file);
 }

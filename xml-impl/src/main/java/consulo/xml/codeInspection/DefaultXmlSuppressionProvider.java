@@ -54,29 +54,29 @@ public class DefaultXmlSuppressionProvider extends XmlSuppressionProvider {
 
   @Override
   public boolean isSuppressedFor(PsiElement element, String inspectionId) {
-    final XmlTag tag = element instanceof XmlFile ? ((XmlFile) element).getRootTag() : PsiTreeUtil.getContextOfType(element, XmlTag.class, false);
+    XmlTag tag = element instanceof XmlFile ? ((XmlFile) element).getRootTag() : PsiTreeUtil.getContextOfType(element, XmlTag.class, false);
     return tag != null && findSuppression(tag, inspectionId, element) != null;
   }
 
   @Override
   public void suppressForFile(PsiElement element, String inspectionId) {
-    final PsiFile file = element.getContainingFile();
-    final XmlDocument document = ((XmlFile) file).getDocument();
-    final PsiElement anchor = document != null ? document.getRootTag() : file.findElementAt(0);
+    PsiFile file = element.getContainingFile();
+    XmlDocument document = ((XmlFile) file).getDocument();
+    PsiElement anchor = document != null ? document.getRootTag() : file.findElementAt(0);
     assert anchor != null;
     suppress(file, findFileSuppression(anchor, null, element), inspectionId, anchor.getTextRange().getStartOffset());
   }
 
   @Override
   public void suppressForTag(PsiElement element, String inspectionId) {
-    final XmlTag tag = PsiTreeUtil.getParentOfType(element, XmlTag.class);
+    XmlTag tag = PsiTreeUtil.getParentOfType(element, XmlTag.class);
     assert tag != null;
     suppress(element.getContainingFile(), findSuppressionLeaf(tag, null, 0), inspectionId, tag.getTextRange().getStartOffset());
   }
 
   @Nullable
-  protected PsiElement findSuppression(final PsiElement anchor, final String id, PsiElement originalElement) {
-    final PsiElement element = findSuppressionLeaf(anchor, id, 0);
+  protected PsiElement findSuppression(PsiElement anchor, String id, PsiElement originalElement) {
+    PsiElement element = findSuppressionLeaf(anchor, id, 0);
     if (element != null) return element;
 
     return findFileSuppression(anchor, id, originalElement);
@@ -84,10 +84,10 @@ public class DefaultXmlSuppressionProvider extends XmlSuppressionProvider {
 
   @Nullable
   protected PsiElement findFileSuppression(PsiElement anchor, String id, PsiElement originalElement) {
-    final PsiFile file = anchor.getContainingFile();
+    PsiFile file = anchor.getContainingFile();
     if (file instanceof XmlFile) {
-      final XmlDocument document = ((XmlFile) file).getDocument();
-      final XmlTag rootTag = document != null ? document.getRootTag() : null;
+      XmlDocument document = ((XmlFile) file).getDocument();
+      XmlTag rootTag = document != null ? document.getRootTag() : null;
       PsiElement leaf = rootTag != null ? rootTag.getPrevSibling() : file.findElementAt(0);
       return findSuppressionLeaf(leaf, id, 0);
     }
@@ -95,7 +95,7 @@ public class DefaultXmlSuppressionProvider extends XmlSuppressionProvider {
   }
 
   @Nullable
-  protected PsiElement findSuppressionLeaf(PsiElement leaf, @Nullable final String id, int offset) {
+  protected PsiElement findSuppressionLeaf(PsiElement leaf, @Nullable String id, int offset) {
     while (leaf != null && leaf.getTextOffset() >= offset) {
       if (leaf instanceof PsiComment || leaf instanceof XmlProlog || leaf instanceof XmlText) {
         String text = leaf.getText();
@@ -109,32 +109,32 @@ public class DefaultXmlSuppressionProvider extends XmlSuppressionProvider {
     return null;
   }
 
-  private boolean isSuppressedFor(final String text, @Nullable final String id) {
+  private boolean isSuppressedFor(String text, @Nullable String id) {
     if (!text.contains(getPrefix())) {
       return false;
     }
     if (id == null) {
       return true;
     }
-    final String[] parts = text.split("[ ,]");
+    String[] parts = text.split("[ ,]");
     return ArrayUtil.find(parts, id) != -1 || ArrayUtil.find(parts, XmlSuppressableInspectionTool.ALL) != -1;
   }
 
-  protected void suppress(PsiFile file, final PsiElement suppressionElement, String inspectionId, final int offset) {
-    final Project project = file.getProject();
+  protected void suppress(PsiFile file, PsiElement suppressionElement, String inspectionId, int offset) {
+    Project project = file.getProject();
     if (!CommonRefactoringUtil.checkReadOnlyStatus(file)) {
       return;
     }
-    final Document doc = PsiDocumentManager.getInstance(project).getDocument(file);
+    Document doc = PsiDocumentManager.getInstance(project).getDocument(file);
     assert doc != null;
 
     if (suppressionElement != null) {
-      final TextRange textRange = suppressionElement.getTextRange();
+      TextRange textRange = suppressionElement.getTextRange();
       String text = suppressionElement.getText();
-      final String suppressionText = getSuppressionText(inspectionId, text);
+      String suppressionText = getSuppressionText(inspectionId, text);
       doc.replaceString(textRange.getStartOffset(), textRange.getEndOffset(), suppressionText);
     } else {
-      final String suppressionText = getSuppressionText(inspectionId, null);
+      String suppressionText = getSuppressionText(inspectionId, null);
       doc.insertString(offset, suppressionText);
       CodeStyleManager.getInstance(project).adjustLineIndent(doc, offset + suppressionText.length());
       LanguageUndoUtil.markPsiFileForUndo(file);
@@ -145,7 +145,7 @@ public class DefaultXmlSuppressionProvider extends XmlSuppressionProvider {
     if (originalText == null) {
       return getPrefix() + inspectionId + getSuffix();
     } else if (inspectionId.equals(XmlSuppressableInspectionTool.ALL)) {
-      final int pos = originalText.indexOf(getPrefix());
+      int pos = originalText.indexOf(getPrefix());
       return originalText.substring(0, pos) + getPrefix() + inspectionId + getSuffix();
     }
     return originalText.replace(getSuffix(), ", " + inspectionId + getSuffix());

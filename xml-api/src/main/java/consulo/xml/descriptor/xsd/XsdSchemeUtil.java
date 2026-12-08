@@ -29,17 +29,17 @@ public class XsdSchemeUtil {
         XmlElementDescriptor descriptor = tag.getDescriptor();
 
         if (descriptor instanceof XsdXmlElementDescriptor xsdXmlElementDescriptor) {
-            final TypeDescriptor type = xsdXmlElementDescriptor.getType(tag);
+            TypeDescriptor type = xsdXmlElementDescriptor.getType(tag);
 
             if (type instanceof ComplexTypeDescriptor typeDescriptor) {
                 final XmlTag[] simpleContent = new XmlTag[1];
 
                 XmlPsiUtil.processXmlElements(typeDescriptor.getDeclaration(), new PsiElementProcessor() {
                     @Override
-                    public boolean execute(final PsiElement element) {
+                    public boolean execute(PsiElement element) {
                         if (element instanceof XmlTag) {
-                            final XmlTag tag = (XmlTag) element;
-                            final String s = ((XmlTag) element).getLocalName();
+                            XmlTag tag = (XmlTag) element;
+                            String s = ((XmlTag) element).getLocalName();
 
                             if ((s.equals(XSD_SIMPLE_CONTENT_TAG) || s.equals("restriction")
                                 && "string".equals(XmlSharedUtil.findLocalNameByQualifiedName(tag.getAttributeValue("base"))))
@@ -59,7 +59,7 @@ public class XsdSchemeUtil {
         return null;
     }
 
-    public static boolean collectEnumerationValues(final XmlTag element, final HashSet<String> variants) {
+    public static boolean collectEnumerationValues(XmlTag element, HashSet<String> variants) {
         return processEnumerationValues(
             element,
             xmlTag -> {
@@ -72,14 +72,14 @@ public class XsdSchemeUtil {
     /**
      * @return true if enumeration is exhaustive
      */
-    public static boolean processEnumerationValues(final XmlTag element, final Predicate<XmlTag> tagProcessor) {
+    public static boolean processEnumerationValues(XmlTag element, Predicate<XmlTag> tagProcessor) {
         boolean exhaustiveEnum = true;
 
-        for (final XmlTag tag : element.getSubTags()) {
-            final String localName = tag.getLocalName();
+        for (XmlTag tag : element.getSubTags()) {
+            String localName = tag.getLocalName();
 
             if (localName.equals(ENUMERATION_TAG_NAME)) {
-                final String attributeValue = tag.getAttributeValue(VALUE_ATTR_NAME);
+                String attributeValue = tag.getAttributeValue(VALUE_ATTR_NAME);
                 if (attributeValue != null && !tagProcessor.test(tag)) {
                     return exhaustiveEnum;
                 }

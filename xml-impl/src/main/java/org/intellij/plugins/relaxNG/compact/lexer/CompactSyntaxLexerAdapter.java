@@ -103,7 +103,7 @@ public class CompactSyntaxLexerAdapter extends LexerBase {
             return myTokenQueue.removeFirst();
         }
 
-        final Token t = myLexer.getNextToken();
+        Token t = myLexer.getNextToken();
         if (t.specialToken != null) {
             myTokenQueue.addFirst(t);
             for (Token s = t.specialToken; s != null; s = s.specialToken) {
@@ -161,7 +161,7 @@ public class CompactSyntaxLexerAdapter extends LexerBase {
     public void start(char[] buffer, int startOffset, int endOffset, int initialState) {
         myBuffer = new CharArrayCharSequence(buffer, startOffset, endOffset);
 
-        final CharArrayReader reader = new CharArrayReader(buffer, startOffset, endOffset - startOffset);
+        CharArrayReader reader = new CharArrayReader(buffer, startOffset, endOffset - startOffset);
         init(startOffset, endOffset, reader, initialState);
     }
 
@@ -170,7 +170,7 @@ public class CompactSyntaxLexerAdapter extends LexerBase {
     public void start(CharSequence buffer, int startOffset, int endOffset, int initialState) {
         myBuffer = buffer;
 
-        final Reader reader = new CharSequenceReader(buffer, startOffset, endOffset);
+        Reader reader = new CharSequenceReader(buffer, startOffset, endOffset);
         init(startOffset, endOffset, reader, initialState);
     }
 
@@ -198,7 +198,7 @@ public class CompactSyntaxLexerAdapter extends LexerBase {
         private final int myEndOffset;
         private int myCurPos;
 
-        public CharSequenceReader(final CharSequence text, int startOffset, int endOffset) {
+        public CharSequenceReader(CharSequence text, int startOffset, int endOffset) {
             myText = text;
             myEndOffset = endOffset;
             myCurPos = startOffset;
@@ -218,7 +218,7 @@ public class CompactSyntaxLexerAdapter extends LexerBase {
             }
 
             if (myText instanceof CharArrayCharSequence) { // Optimization
-                final int readChars = ((CharArrayCharSequence) myText).readCharsTo(myCurPos, cbuf, off, len);
+                int readChars = ((CharArrayCharSequence) myText).readCharsTo(myCurPos, cbuf, off, len);
                 if (readChars < 0) {
                     return -1;
                 }

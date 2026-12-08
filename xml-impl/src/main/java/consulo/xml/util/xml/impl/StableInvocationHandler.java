@@ -40,13 +40,13 @@ class StableInvocationHandler<T> implements InvocationHandler, StableElement {
   private final Supplier<T> myProvider;
   private final Condition<T> myValidator;
 
-  public StableInvocationHandler(final T initial, final Supplier<T> provider, Condition<T> validator) {
+  public StableInvocationHandler(T initial, Supplier<T> provider, Condition<T> validator) {
     myProvider = provider;
     myCachedValue = initial;
     myOldValue = initial;
     myValidator = validator;
-    final Class superClass = initial.getClass().getSuperclass();
-    final Set<Class> classes = new HashSet<Class>();
+    Class superClass = initial.getClass().getSuperclass();
+    Set<Class> classes = new HashSet<Class>();
     ContainerUtil.addAll(classes, initial.getClass().getInterfaces());
     ContainerUtil.addIfNotNull(classes, superClass);
     classes.remove(MergedObject.class);
@@ -54,7 +54,7 @@ class StableInvocationHandler<T> implements InvocationHandler, StableElement {
   }
 
 
-  public final Object invoke(Object proxy, final Method method, final Object[] args) throws Throwable {
+  public final Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
     if (StableElement.class.equals(method.getDeclaringClass())) {
       try {
         return method.invoke(this, args);
@@ -76,10 +76,10 @@ class StableInvocationHandler<T> implements InvocationHandler, StableElement {
       if (isNotValid(myCachedValue)) {
         if (ObjectMethods.EQUALS_METHOD.equals(method)) {
 
-          final Object arg = args[0];
+          Object arg = args[0];
           if (!(arg instanceof StableElement)) return false;
 
-          final StableInvocationHandler handler = DomManagerImpl.getStableInvocationHandler(arg);
+          StableInvocationHandler handler = DomManagerImpl.getStableInvocationHandler(arg);
           if (handler.getWrappedElement() != null) return false;
 
           return Comparing.equal(myOldValue, handler.myOldValue);
@@ -97,7 +97,7 @@ class StableInvocationHandler<T> implements InvocationHandler, StableElement {
     }
 
     if (ObjectMethods.EQUALS_METHOD.equals(method)) {
-      final Object arg = args[0];
+      Object arg = args[0];
       if (arg instanceof StableElement) {
         return myCachedValue.equals(((StableElement)arg).getWrappedElement());
       }
@@ -117,7 +117,7 @@ class StableInvocationHandler<T> implements InvocationHandler, StableElement {
   }
 
   public final void revalidate() {
-    final T t = myProvider.get();
+    T t = myProvider.get();
     if (!isNotValid(t) && !t.equals(myCachedValue)) {
       myCachedValue = t;
     }
@@ -140,9 +140,9 @@ class StableInvocationHandler<T> implements InvocationHandler, StableElement {
     return myOldValue;
   }
 
-  private boolean isNotValid(final T t) {
+  private boolean isNotValid(T t) {
     if (t == null || !myValidator.value(t)) return true;
-    for (final Class aClass : myClasses) {
+    for (Class aClass : myClasses) {
       if (!aClass.isInstance(t)) return true;
     }
     return false;

@@ -29,12 +29,12 @@ public class DependentNSReference extends BasicAttributeValueReference
 	private final URLReference myReference;
 	private final boolean myForceFetchResultValid;
 
-	public DependentNSReference(final PsiElement element, TextRange range, URLReference ref)
+	public DependentNSReference(PsiElement element, TextRange range, URLReference ref)
 	{
 		this(element, range, ref, false);
 	}
 
-	public DependentNSReference(final PsiElement element, TextRange range, URLReference ref, boolean valid)
+	public DependentNSReference(PsiElement element, TextRange range, URLReference ref, boolean valid)
 	{
 		super(element, range);
 		myReference = ref;
@@ -45,8 +45,8 @@ public class DependentNSReference extends BasicAttributeValueReference
 	@Nullable
 	public PsiElement resolve()
 	{
-		final String canonicalText = getCanonicalText();
-		final PsiFile file = ExternalResourceManager.getInstance().getResourceLocation(canonicalText, myElement.getContainingFile(), null);
+		String canonicalText = getCanonicalText();
+		PsiFile file = ExternalResourceManager.getInstance().getResourceLocation(canonicalText, myElement.getContainingFile(), null);
 		if(file != null)
 		{
 			return file;

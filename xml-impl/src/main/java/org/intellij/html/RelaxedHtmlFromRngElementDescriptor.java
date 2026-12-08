@@ -67,7 +67,7 @@ public class RelaxedHtmlFromRngElementDescriptor implements XmlElementDescriptor
   }
 
   @Override
-  public XmlElementDescriptor[] getElementsDescriptors(final XmlTag context) {
+  public XmlElementDescriptor[] getElementsDescriptors(XmlTag context) {
     return ArrayUtil.mergeArrays(
       myDelegate.getElementsDescriptors(context),
       HtmlUtil.getCustomTagDescriptors(context)
@@ -75,7 +75,7 @@ public class RelaxedHtmlFromRngElementDescriptor implements XmlElementDescriptor
   }
 
   @Override
-  public XmlAttributeDescriptor[] getAttributesDescriptors(final XmlTag context) {
+  public XmlAttributeDescriptor[] getAttributesDescriptors(XmlTag context) {
     return RelaxedHtmlFromSchemaElementDescriptor.addAttrDescriptorsForFacelets(context, myDelegate.getAttributesDescriptors(context));
   }
 
@@ -108,8 +108,8 @@ public class RelaxedHtmlFromRngElementDescriptor implements XmlElementDescriptor
   }
 
   @Override
-  public XmlAttributeDescriptor getAttributeDescriptor(String attributeName, final XmlTag context) {
-    final XmlAttributeDescriptor descriptor = myDelegate.getAttributeDescriptor(attributeName.toLowerCase(), context);
+  public XmlAttributeDescriptor getAttributeDescriptor(String attributeName, XmlTag context) {
+    XmlAttributeDescriptor descriptor = myDelegate.getAttributeDescriptor(attributeName.toLowerCase(), context);
     if (descriptor != null) return descriptor;
 
     return RelaxedHtmlFromSchemaElementDescriptor.getAttributeDescriptorFromFacelets(attributeName, context);
@@ -160,7 +160,7 @@ public class RelaxedHtmlFromRngElementDescriptor implements XmlElementDescriptor
   @Override
   public int compareTo(Object o) {
     if (!(o instanceof RelaxedHtmlFromRngElementDescriptor)) return 1;
-    final RelaxedHtmlFromRngElementDescriptor other = (RelaxedHtmlFromRngElementDescriptor)o;
+    RelaxedHtmlFromRngElementDescriptor other = (RelaxedHtmlFromRngElementDescriptor)o;
     if (other.isHtml && !isHtml) return -1;
     if (!other.isHtml && isHtml) return 1;
     return 0;

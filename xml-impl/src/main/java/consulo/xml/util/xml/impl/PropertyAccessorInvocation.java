@@ -29,17 +29,17 @@ class PropertyAccessorInvocation implements Invocation {
   final int myLastElement;
   private final JavaMethod[] myMethods;
 
-  public PropertyAccessorInvocation(final JavaMethod[] methods) {
+  public PropertyAccessorInvocation(JavaMethod[] methods) {
     myMethods = methods;
     myLastElement = myMethods.length - 1;
   }
 
-  public final Object invoke(final DomInvocationHandler<?, ?> handler, final Object[] args) throws Throwable {
+  public final Object invoke(DomInvocationHandler<?, ?> handler, Object[] args) throws Throwable {
     return invoke(0, handler.getProxy());
   }
 
-  private Object invoke(final int i, final Object object) throws IllegalAccessException, InvocationTargetException {
-    final Object o = myMethods[i].invoke(object, ArrayUtil.EMPTY_OBJECT_ARRAY);
+  private Object invoke(int i, Object object) throws IllegalAccessException, InvocationTargetException {
+    Object o = myMethods[i].invoke(object, ArrayUtil.EMPTY_OBJECT_ARRAY);
     if (i == myLastElement) return o;
 
     if (o instanceof List) {

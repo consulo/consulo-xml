@@ -56,7 +56,7 @@ public class DefinitionResolver extends CommonElement.Visitor implements CachedV
   public void visitInclude(Include include) {
     include.acceptChildren(this);
 
-    final PsiFile value = include.getInclude();
+    PsiFile value = include.getInclude();
     if (myVisitedFiles.get() == null) {
       myVisitedFiles.set(ContainerUtil.<PsiFile>newIdentityTroveSet());
     }
@@ -67,13 +67,13 @@ public class DefinitionResolver extends CommonElement.Visitor implements CachedV
 
   private static void doVisitRncOrRngFile(PsiFile file, CommonElement.Visitor visitor) {
     if (file instanceof RncFile) {
-      final Grammar grammar = ((RncFile)file).getGrammar();
+      Grammar grammar = ((RncFile)file).getGrammar();
       if (grammar != null) {
         grammar.acceptChildren(visitor);
       }
     } else if (file instanceof XmlFile) {
-      final DomManager mgr = DomManager.getDomManager(file.getProject());
-      final DomFileElement<RngGrammar> element = mgr.getFileElement((XmlFile)file, RngGrammar.class);
+      DomManager mgr = DomManager.getDomManager(file.getProject());
+      DomFileElement<RngGrammar> element = mgr.getFileElement((XmlFile)file, RngGrammar.class);
       if (element != null) {
         element.getRootElement().acceptChildren(visitor);
       }
@@ -112,12 +112,12 @@ public class DefinitionResolver extends CommonElement.Visitor implements CachedV
     try {
       myScope.acceptChildren(this);
 
-      final PsiElement psiElement = myScope.getPsiElement();
+      PsiElement psiElement = myScope.getPsiElement();
       if (psiElement == null || !psiElement.isValid()) {
         return Result.create(null, ModificationTracker.EVER_CHANGED);
       }
 
-      final PsiFile file = psiElement.getContainingFile();
+      PsiFile file = psiElement.getContainingFile();
       if (myVisitedFiles.get() != null) {
         myVisitedFiles.get().add(file);
         return Result.create(myDefines.get(), myVisitedFiles.get().toArray());
@@ -131,21 +131,21 @@ public class DefinitionResolver extends CommonElement.Visitor implements CachedV
   }
 
   @Nullable
-  public static Set<Define> resolve(Grammar scope, final String value) {
-    final Map<String, Set<Define>> map = getAllVariants(scope);
+  public static Set<Define> resolve(Grammar scope, String value) {
+    Map<String, Set<Define>> map = getAllVariants(scope);
     if (map == null) {
       return null;
     }
 
-    final Set<Define> set = map.get(value);
+    Set<Define> set = map.get(value);
 
     // actually we should always do this, but I'm a bit afraid of the performance impact
     if (set == null || set.size() == 0) {
-      final PsiElement element = scope.getPsiElement();
+      PsiElement element = scope.getPsiElement();
       if (element != null) {
-        final PsiFile file = element.getContainingFile();
+        PsiFile file = element.getContainingFile();
         if (file instanceof XmlFile) {
-          final BackwardDefinitionResolver resolver = new BackwardDefinitionResolver(value);
+          BackwardDefinitionResolver resolver = new BackwardDefinitionResolver(value);
           RelaxIncludeIndex.processBackwardDependencies((XmlFile)file, resolver);
           return resolver.getResult();
         }
@@ -157,13 +157,13 @@ public class DefinitionResolver extends CommonElement.Visitor implements CachedV
 
   @Nullable
   public static Map<String, Set<Define>> getAllVariants(Grammar scope) {
-    final PsiElement psiElement = scope.getPsiElement();
+    PsiElement psiElement = scope.getPsiElement();
     if (psiElement == null || !psiElement.isValid()) return null;
 
-    final CachedValuesManager manager = CachedValuesManager.getManager(psiElement.getProject());
+    CachedValuesManager manager = CachedValuesManager.getManager(psiElement.getProject());
     CachedValue<Map<String, Set<Define>>> data = psiElement.getUserData(KEY);
     if (data == null || !((DefinitionResolver)data.getValueProvider()).isValid()) {
-      final DefinitionResolver resolver = new DefinitionResolver(scope);
+      DefinitionResolver resolver = new DefinitionResolver(scope);
       data = manager.createCachedValue(resolver, false);
       psiElement.putUserData(KEY, data);
     }
@@ -171,7 +171,7 @@ public class DefinitionResolver extends CommonElement.Visitor implements CachedV
   }
 
   private boolean isValid() {
-    final PsiElement element = myScope.getPsiElement();
+    PsiElement element = myScope.getPsiElement();
     return element != null && element.isValid();
   }
 
@@ -186,7 +186,7 @@ public class DefinitionResolver extends CommonElement.Visitor implements CachedV
 
     @Override
     public boolean execute(XmlFile element) {
-      final Grammar g = GrammarFactory.getGrammar(element);
+      Grammar g = GrammarFactory.getGrammar(element);
       if (g != null) {
         g.acceptChildren(new CommonElement.Visitor() {
           @Override
@@ -205,7 +205,7 @@ public class DefinitionResolver extends CommonElement.Visitor implements CachedV
 
           @Override
           public void visitInclude(Include include) {
-            final PsiFile file = include.getInclude();
+            PsiFile file = include.getInclude();
             if (file != null && myVisitedPsiFiles.add(file)) {
               doVisitRncOrRngFile(file, this);
             }

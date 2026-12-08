@@ -50,7 +50,7 @@ class ResolvingVisitor extends XmlElementVisitor implements PsiElementProcessor 
   @Override
   public void visitXmlDocument(@Nullable XmlDocument document) {
     if (document != null) {
-      final XmlTag rootTag = document.getRootTag();
+      XmlTag rootTag = document.getRootTag();
       if (rootTag != null) {
         visitXmlTag(rootTag);
       }
@@ -64,10 +64,10 @@ class ResolvingVisitor extends XmlElementVisitor implements PsiElementProcessor 
   @Override
   public void visitXmlAttribute(XmlAttribute attribute) {
     if (myIncludePattern != null && myIncludePattern.accepts(attribute, myProcessingContext)) {
-      final String value = attribute.getValue();
+      String value = attribute.getValue();
       if (value == null) return;
 
-      final XmlFile xmlFile = XmlUtil.findXmlFile(attribute.getContainingFile(), value);
+      XmlFile xmlFile = XmlUtil.findXmlFile(attribute.getContainingFile(), value);
       if (xmlFile != null) {
         processInclude(xmlFile, attribute);
       }
@@ -87,14 +87,14 @@ class ResolvingVisitor extends XmlElementVisitor implements PsiElementProcessor 
   }
 
   protected void visitAttributes(XmlTag tag) {
-    final XmlAttribute[] xmlAttributes = tag.getAttributes();
+    XmlAttribute[] xmlAttributes = tag.getAttributes();
     for (XmlAttribute attribute : xmlAttributes) {
       attribute.accept(this);
     }
   }
 
   protected void visitSubTags(XmlTag tag) {
-    final XmlTag[] tags = tag.getSubTags();
+    XmlTag[] tags = tag.getSubTags();
     for (XmlTag subTag : tags) {
       if (shouldContinue()) {
         subTag.accept(this);
@@ -103,15 +103,15 @@ class ResolvingVisitor extends XmlElementVisitor implements PsiElementProcessor 
   }
 
   private void processInclude(XmlFile xmlFile, XmlAttribute attribute) {
-    final Set<XmlFile> set = myProcessingContext.get(VISITED_KEY);
+    Set<XmlFile> set = myProcessingContext.get(VISITED_KEY);
     if (set.contains(xmlFile)) {
       return;
     }
     set.add(xmlFile);
 
-    final XmlDocument document = xmlFile.getDocument();
+    XmlDocument document = xmlFile.getDocument();
     if (document == null) return;
-    final XmlTag rootTag = document.getRootTag();
+    XmlTag rootTag = document.getRootTag();
     if (rootTag == null) return;
 
     rootTag.processElements(this, attribute);

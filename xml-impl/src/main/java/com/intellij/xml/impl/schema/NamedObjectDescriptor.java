@@ -36,9 +36,9 @@ public class NamedObjectDescriptor implements PsiWritableMetaData, PsiMetaData {
         setName(myDcl, name);
     }
 
-    static void setName(final XmlTag dcl, final String name) throws IncorrectOperationException {
+    static void setName(XmlTag dcl, String name) throws IncorrectOperationException {
         if (dcl.isWritable()) {
-            final VirtualFile virtualFile = dcl.getContainingFile().getVirtualFile();
+            VirtualFile virtualFile = dcl.getContainingFile().getVirtualFile();
 
             if (virtualFile != null &&
                 ProjectRootManager.getInstance(dcl.getProject()).getFileIndex().getModuleForFile(virtualFile) != null

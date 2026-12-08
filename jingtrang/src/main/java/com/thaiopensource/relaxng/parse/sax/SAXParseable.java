@@ -64,7 +64,7 @@ public class SAXParseable<P, NC, L, EA, CL extends CommentList<L>, A extends Ann
   }
 
   public String getUri() {
-    final String uri = source.getInputSource().getSystemId();
+    String uri = source.getInputSource().getSystemId();
     if (uri == null)
       return null;
     return Uri.escapeDisallowedChars(uri);

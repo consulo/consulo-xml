@@ -74,7 +74,7 @@ class ImplementationClassCache<T extends ImplementationProvider>
 
 	private T calcImplementationClass(Class concreteInterface)
 	{
-		final TreeSet<T> set = new TreeSet<>(CLASS_COMPARATOR);
+		TreeSet<T> set = new TreeSet<>(CLASS_COMPARATOR);
 		findImplementationClassDFS(concreteInterface, set);
 		if(!set.isEmpty())
 		{
@@ -83,9 +83,9 @@ class ImplementationClassCache<T extends ImplementationProvider>
 		return null;
 	}
 
-	private void findImplementationClassDFS(final Class concreteInterface, SortedSet<T> results)
+	private void findImplementationClassDFS(Class concreteInterface, SortedSet<T> results)
 	{
-		final Collection<T> values = getMap().get(concreteInterface);
+		Collection<T> values = getMap().get(concreteInterface);
 		for(T value : values)
 		{
 			if(value.getInterfaceClass() == concreteInterface)
@@ -94,7 +94,7 @@ class ImplementationClassCache<T extends ImplementationProvider>
 				return;
 			}
 		}
-		for(final Class aClass1 : concreteInterface.getInterfaces())
+		for(Class aClass1 : concreteInterface.getInterfaces())
 		{
 			findImplementationClassDFS(aClass1, results);
 		}

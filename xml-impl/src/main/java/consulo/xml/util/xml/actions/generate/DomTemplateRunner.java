@@ -34,7 +34,7 @@ public abstract class DomTemplateRunner {
     return project.getInstance(DomTemplateRunner.class);
   }
   
-  public abstract <T extends DomElement> void  runTemplate(final T t, final String mappingId, final Editor editor);
+  public abstract <T extends DomElement> void  runTemplate(T t, String mappingId, Editor editor);
 
-  public abstract <T extends DomElement> void  runTemplate(final T t, final String mappingId, final Editor editor,Map<String, String> predefinedVars);
+  public abstract <T extends DomElement> void  runTemplate(T t, String mappingId, Editor editor, Map<String, String> predefinedVars);
 }

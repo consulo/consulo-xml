@@ -73,10 +73,10 @@ class ISOSchemaReaderImpl extends AbstractSchemaReader {
           throws TransformerConfigurationException, IncorrectSchemaException {
     this.transformerFactoryClass = transformerFactory.getClass();
     this.transformerFactoryInitializer = transformerFactoryInitializer;
-    final boolean isXsltc = isXsltc(transformerFactoryClass);
-    final String stylesheet = isXsltc ? SCHEMATRON_XSLTC_STYLESHEET : SCHEMATRON_STYLESHEET;
-    final String resourceName = fullResourceName(stylesheet);
-    final StreamSource source = new StreamSource(getResourceAsStream(resourceName));
+    boolean isXsltc = isXsltc(transformerFactoryClass);
+    String stylesheet = isXsltc ? SCHEMATRON_XSLTC_STYLESHEET : SCHEMATRON_STYLESHEET;
+    String resourceName = fullResourceName(stylesheet);
+    StreamSource source = new StreamSource(getResourceAsStream(resourceName));
     initTransformerFactory(transformerFactory);
     schematron = transformerFactory.newTemplates(source);
     InputSource schemaSource = new InputSource(getResourceAsStream(fullResourceName(SCHEMATRON_SCHEMA)));

@@ -20,11 +20,11 @@ import java.util.*;
 public class HtmlLineMarkerProvider implements LineMarkerProvider {
     @RequiredReadAction
     @Override
-    public LineMarkerInfo<?> getLineMarkerInfo(final PsiElement element) {
+    public LineMarkerInfo<?> getLineMarkerInfo(PsiElement element) {
         if (element instanceof PsiWhiteSpace) {
             return null;
         }
-        final Language language = element.getLanguage();
+        Language language = element.getLanguage();
 
         if (!(language instanceof XMLLanguage)) {
             List<LineMarkerProvider> markerProviders = LineMarkerProvider.forLanguage(language);
@@ -43,14 +43,14 @@ public class HtmlLineMarkerProvider implements LineMarkerProvider {
 
     @RequiredReadAction
     @Override
-    public void collectSlowLineMarkers(final List<PsiElement> elements, final Collection<LineMarkerInfo> result) {
+    public void collectSlowLineMarkers(List<PsiElement> elements, Collection<LineMarkerInfo> result) {
         Map<LineMarkerProvider, List<PsiElement>> embeddedLineMarkersWorkItems = null;
 
         for (PsiElement element : elements) {
             if (element instanceof PsiWhiteSpace) {
                 continue;
             }
-            final Language language = element.getLanguage();
+            Language language = element.getLanguage();
 
             if (!(language instanceof XMLLanguage)) {
                 List<LineMarkerProvider> lineMarkerProviders = LineMarkerProvider.forLanguage(language);

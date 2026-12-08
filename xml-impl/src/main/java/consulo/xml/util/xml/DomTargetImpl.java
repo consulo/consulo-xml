@@ -40,7 +40,7 @@ public class DomTargetImpl extends DelegatePsiTarget implements DomTarget {
   private final TextRange myRange;
   private GenericDomValue myNameDomElement;
 
-  private DomTargetImpl(DomElement domElement, PsiElement navigationElement, TextRange range, final GenericDomValue nameElement) {
+  private DomTargetImpl(DomElement domElement, PsiElement navigationElement, TextRange range, GenericDomValue nameElement) {
     super(navigationElement);
     myDomElement = domElement;
     myRange = range;
@@ -49,7 +49,7 @@ public class DomTargetImpl extends DelegatePsiTarget implements DomTarget {
 
   @Nullable
   public static DomTargetImpl getTarget(DomElement element) {
-    final GenericDomValue nameElement = element.getGenericInfo().getNameDomElement(element);
+    GenericDomValue nameElement = element.getGenericInfo().getNameDomElement(element);
     if (nameElement == null) {
       return null;
     }
@@ -60,19 +60,19 @@ public class DomTargetImpl extends DelegatePsiTarget implements DomTarget {
   @Nullable
   public static DomTargetImpl getTarget(DomElement element, GenericDomValue nameElement) {
     if (nameElement instanceof GenericAttributeValue) {
-      final GenericAttributeValue genericAttributeValue = (GenericAttributeValue)nameElement;
-      final XmlAttributeValue attributeValue = genericAttributeValue.getXmlAttributeValue();
+      GenericAttributeValue genericAttributeValue = (GenericAttributeValue)nameElement;
+      XmlAttributeValue attributeValue = genericAttributeValue.getXmlAttributeValue();
       if (attributeValue == null) {
         return null;
       }
 
-      final int length = attributeValue.getTextLength();
+      int length = attributeValue.getTextLength();
       if (length >= 2) {
         return new DomTargetImpl(element, attributeValue, new TextRange(1, length - 1), nameElement);
       }
     }
 
-    final XmlTag tag = nameElement.getXmlTag();
+    XmlTag tag = nameElement.getXmlTag();
     if (tag == null) {
       return null;
     }

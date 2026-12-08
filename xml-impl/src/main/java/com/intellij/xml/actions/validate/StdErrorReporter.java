@@ -64,7 +64,7 @@ public class StdErrorReporter extends ErrorReporter {
 
     @Override
     public void startProcessing() {
-        final MyProcessController processController = new MyProcessController();
+        MyProcessController processController = new MyProcessController();
         myErrorsView.setProcessController(processController);
         openMessageView();
         processController.setFuture(ApplicationManager.getApplication().executeOnPooledThread(
@@ -80,7 +80,7 @@ public class StdErrorReporter extends ErrorReporter {
             myProject,
             () -> {
                 MessageView messageView = MessageView.SERVICE.getInstance(myProject);
-                final Content content =
+                Content content =
                     ContentFactory.SERVICE.getInstance().createContent(myErrorsView.getComponent(), myContentName, true);
                 content.putUserData(KEY, myErrorsView);
                 messageView.getContentManager().addContent(content);
@@ -95,7 +95,7 @@ public class StdErrorReporter extends ErrorReporter {
     }
 
     @Override
-    public void processError(final SAXParseException ex, final ValidateXmlActionHandler.ProblemType problemType) {
+    public void processError(SAXParseException ex, ValidateXmlActionHandler.ProblemType problemType) {
         if (LOG.isDebugEnabled()) {
             String error = myHandler.buildMessageString(ex);
             LOG.debug("enter: processError(error='" + error + "')");
@@ -105,7 +105,7 @@ public class StdErrorReporter extends ErrorReporter {
             return;
         }
         ApplicationManager.getApplication().invokeLater(() -> {
-            final VirtualFile file = myHandler.getProblemFile(ex);
+            VirtualFile file = myHandler.getProblemFile(ex);
             myErrorsView.addMessage(
                 problemType == ValidateXmlActionHandler.ProblemType.WARNING ? MessageCategory.WARNING : MessageCategory.ERROR,
                 new String[]{ex.getLocalizedMessage()},
@@ -121,14 +121,14 @@ public class StdErrorReporter extends ErrorReporter {
         private final Content myContent;
         private final MessageView myMessageView;
 
-        MyContentDisposer(final Content content, final MessageView messageView) {
+        MyContentDisposer(Content content, MessageView messageView) {
             myContent = content;
             myMessageView = messageView;
         }
 
         @Override
         public void contentRemoved(ContentManagerEvent event) {
-            final Content eventContent = event.getContent();
+            Content eventContent = event.getContent();
             if (!eventContent.equals(myContent)) {
                 return;
             }

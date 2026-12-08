@@ -39,10 +39,10 @@ public abstract class DomElementAnnotationsManager {
 
   public abstract DomElementsProblemsHolder getCachedProblemHolder(DomElement element);
 
-  public abstract List<ProblemDescriptor> createProblemDescriptors(final InspectionManager manager,
+  public abstract List<ProblemDescriptor> createProblemDescriptors(InspectionManager manager,
                                                                    DomElementProblemDescriptor problemDescriptor);
 
-  public abstract boolean isHighlightingFinished(final DomElement[] domElements);
+  public abstract boolean isHighlightingFinished(DomElement[] domElements);
 
   public abstract void addHighlightingListener(DomHighlightingListener listener, Disposable parentDisposable);
 

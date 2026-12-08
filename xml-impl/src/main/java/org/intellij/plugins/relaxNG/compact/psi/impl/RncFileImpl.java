@@ -56,7 +56,7 @@ public class RncFileImpl extends PsiFileBase implements RncFile, XmlFile {
   @Override
   public XmlDocument getDocument() {
     // this needs to be a seperate child element because of com.intellij.util.xml.impl.ExternalChangeProcessor.visitDocumentChanged()
-    final XmlDocument document = findChildByClass(XmlDocument.class);
+    XmlDocument document = findChildByClass(XmlDocument.class);
     assert document != null;
     return document;
   }
@@ -70,16 +70,16 @@ public class RncFileImpl extends PsiFileBase implements RncFile, XmlFile {
   public boolean processDeclarations(PsiScopeProcessor processor, ResolveState substitutor, PsiElement lastParent, PsiElement place) {
     //processor.handleEvent(JavaScopeProcessorEvent.SET_CURRENT_FILE_CONTEXT, this);
     try {
-      final ASTNode docNode = getDocument().getNode();
+      ASTNode docNode = getDocument().getNode();
       assert docNode != null;
-      final ASTNode[] nodes = docNode.getChildren(DECLS);
+      ASTNode[] nodes = docNode.getChildren(DECLS);
       for (ASTNode node : nodes) {
         if (!processor.execute(node.getPsi(), substitutor)) {
           return false;
         }
       }
 
-      final RncGrammar grammar = getGrammar();
+      RncGrammar grammar = getGrammar();
       if (grammar != null) {
         return grammar.processDeclarations(processor, substitutor, lastParent, place);
       } else {
@@ -132,7 +132,7 @@ public class RncFileImpl extends PsiFileBase implements RncFile, XmlFile {
 
   @Override
   public RncGrammar getGrammar() {
-    final XmlDocument document = getDocument();
+    XmlDocument document = getDocument();
     return ((RncDocument)document).getGrammar();
   }
 }

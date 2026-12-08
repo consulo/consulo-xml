@@ -34,7 +34,7 @@ public final class JavaMethod implements AnnotatedElement {
   private final Method myMethod;
   private volatile SmartFMap<Class, Object> myAnnotationsMap = SmartFMap.emptyMap();
 
-  private JavaMethod(final Class declaringClass, final JavaMethodSignature signature) {
+  private JavaMethod(Class declaringClass, JavaMethodSignature signature) {
     mySignature = signature;
     myMethod = signature.findMethod(declaringClass);
     assert myMethod != null : "No method " + signature + " in class " + declaringClass;
@@ -69,15 +69,15 @@ public final class JavaMethod implements AnnotatedElement {
     return myMethod.getGenericReturnType();
   }
 
-  public static JavaMethod getMethod(final Class declaringClass, final JavaMethodSignature signature) {
+  public static JavaMethod getMethod(Class declaringClass, JavaMethodSignature signature) {
     return new JavaMethod(declaringClass, signature);
   }
 
-  public static JavaMethod getMethod(final Class declaringClass, final Method method) {
+  public static JavaMethod getMethod(Class declaringClass, Method method) {
     return getMethod(declaringClass, new JavaMethodSignature(method));
   }
 
-  public final Object invoke(final Object o, final Object... args) {
+  public final Object invoke(Object o, Object... args) {
     return DomReflectionUtil.invokeMethod(myMethod, o, args);
   }
 
@@ -100,7 +100,7 @@ public final class JavaMethod implements AnnotatedElement {
 
   private Object findAnnotation(Class<? extends Annotation> annotationClass) {
     for (Method method : mySignature.getAllMethods(myDeclaringClass)) {
-      final Annotation annotation = method.getAnnotation(annotationClass);
+      Annotation annotation = method.getAnnotation(annotationClass);
       if (annotation != null) {
         return annotation;
       }
@@ -109,11 +109,11 @@ public final class JavaMethod implements AnnotatedElement {
   }
 
   @Override
-  public boolean equals(final Object o) {
+  public boolean equals(Object o) {
     if (this == o) return true;
     if (!(o instanceof JavaMethod)) return false;
 
-    final JavaMethod that = (JavaMethod)o;
+    JavaMethod that = (JavaMethod)o;
 
     if (!myDeclaringClass.equals(that.myDeclaringClass)) return false;
     if (!mySignature.equals(that.mySignature)) return false;

@@ -50,10 +50,10 @@ public interface XmlElementDescriptor extends PsiMetaData {
     @Nullable
     XmlElementDescriptor getElementDescriptor(XmlTag childTag, XmlTag contextTag);
 
-    XmlAttributeDescriptor[] getAttributesDescriptors(final @Nullable XmlTag context);
+    XmlAttributeDescriptor[] getAttributesDescriptors(@Nullable XmlTag context);
 
     @Nullable
-    XmlAttributeDescriptor getAttributeDescriptor(String attributeName, final @Nullable XmlTag context);
+    XmlAttributeDescriptor getAttributeDescriptor(String attributeName, @Nullable XmlTag context);
 
     @Nullable
     XmlAttributeDescriptor getAttributeDescriptor(XmlAttribute attribute);

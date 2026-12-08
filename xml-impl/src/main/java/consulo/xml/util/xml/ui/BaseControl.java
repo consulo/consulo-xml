@@ -47,7 +47,7 @@ public abstract class BaseControl<Bound extends JComponent, T> extends DomUICont
   private Color myDefaultForeground;
   private Color myDefaultBackground;
 
-  protected BaseControl(final DomWrapper<T> domWrapper) {
+  protected BaseControl(DomWrapper<T> domWrapper) {
     myDomWrapper = domWrapper;
   }
 
@@ -81,12 +81,12 @@ public abstract class BaseControl<Bound extends JComponent, T> extends DomUICont
     return ERROR_FOREGROUND;
   }
 
-  private void initialize(final Bound boundComponent) {
+  private void initialize(Bound boundComponent) {
     myBoundComponent = createMainComponent(boundComponent);
-    final JComponent highlightedComponent = getHighlightedComponent(myBoundComponent);
+    JComponent highlightedComponent = getHighlightedComponent(myBoundComponent);
     myDefaultForeground = highlightedComponent.getForeground();
     myDefaultBackground = highlightedComponent.getBackground();
-    final JComponent component = getComponentToListenFocusLost(myBoundComponent);
+    JComponent component = getComponentToListenFocusLost(myBoundComponent);
     if (component != null) {
       component.addFocusListener(new FocusListener() {
         public void focusGained(FocusEvent e) {
@@ -149,13 +149,13 @@ public abstract class BaseControl<Bound extends JComponent, T> extends DomUICont
     return myDomWrapper.isValid();
   }
 
-  private static boolean valuesAreEqual(final Object valueInXml, final Object valueInControl) {
+  private static boolean valuesAreEqual(Object valueInXml, Object valueInControl) {
     return "".equals(valueInControl) && null == valueInXml ||
            equalModuloTrim(valueInXml, valueInControl) ||
            Comparing.equal(valueInXml, valueInControl);
   }
 
-  private static boolean equalModuloTrim(final Object valueInXml, final Object valueInControl) {
+  private static boolean equalModuloTrim(Object valueInXml, Object valueInControl) {
     return valueInXml instanceof String && valueInControl instanceof String && ((String)valueInXml).trim().equals(((String)valueInControl).trim());
   }
 
@@ -191,7 +191,7 @@ public abstract class BaseControl<Bound extends JComponent, T> extends DomUICont
     if (myCommitting) return;
     myCommitting = true;
     try {
-      final CommitListener multicaster = myDispatcher.getMulticaster();
+      CommitListener multicaster = myDispatcher.getMulticaster();
       multicaster.beforeCommit(this);
       new WriteCommandAction(getProject(), getDomWrapper().getFile()) {
         protected void run(Result result) throws Throwable {
@@ -205,7 +205,7 @@ public abstract class BaseControl<Bound extends JComponent, T> extends DomUICont
     }
   }
 
-  protected void doCommit(final T value) throws IllegalAccessException, InvocationTargetException {
+  protected void doCommit(T value) throws IllegalAccessException, InvocationTargetException {
     myDomWrapper.setValue("".equals(value) ? null : value);
   }
 

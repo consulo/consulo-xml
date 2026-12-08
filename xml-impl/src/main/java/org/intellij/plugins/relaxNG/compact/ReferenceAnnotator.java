@@ -76,7 +76,7 @@ public class ReferenceAnnotator extends RncElementVisitor implements Annotator {
       if (!reference.isSoft()) {
         if (reference.resolve() == null) {
           if (reference instanceof PsiPolyVariantReference) {
-            final PsiPolyVariantReference pvr = (PsiPolyVariantReference)reference;
+            PsiPolyVariantReference pvr = (PsiPolyVariantReference)reference;
             if (pvr.multiResolve(false).length == 0) {
               addError(reference);
             }
@@ -90,12 +90,12 @@ public class ReferenceAnnotator extends RncElementVisitor implements Annotator {
 
   @RequiredReadAction
   private void addError(PsiReference reference) {
-    final TextRange rangeInElement = reference.getRangeInElement();
-    final TextRange range = TextRange.from(reference.getElement().getTextRange().getStartOffset()
+    TextRange rangeInElement = reference.getRangeInElement();
+    TextRange range = TextRange.from(reference.getElement().getTextRange().getStartOffset()
             + rangeInElement.getStartOffset(), rangeInElement.getLength());
 
     LocalizeValue message = ProblemsHolder.unresolvedReferenceMessage(reference);
-    final Annotation annotation = myHolder.createErrorAnnotation(range, message.get());
+    Annotation annotation = myHolder.createErrorAnnotation(range, message.get());
 
     annotation.setHighlightType(ProblemHighlightType.LIKE_UNKNOWN_SYMBOL);
 

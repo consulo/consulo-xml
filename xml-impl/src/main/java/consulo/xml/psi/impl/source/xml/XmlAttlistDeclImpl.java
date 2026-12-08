@@ -58,7 +58,7 @@ public class XmlAttlistDeclImpl extends XmlElementImpl implements XmlAttlistDecl
   public XmlAttributeDecl[] getAttributeDecls() {
     final List<XmlAttributeDecl> result = new ArrayList<XmlAttributeDecl>();
     processElements(new FilterElementProcessor(new ClassFilter(XmlAttributeDecl.class), result) {
-      public boolean execute(final PsiElement element) {
+      public boolean execute(PsiElement element) {
         if (element instanceof XmlAttributeDecl) {
           if (element.getNextSibling() == null && element.getChildren().length == 1) {
             return true;

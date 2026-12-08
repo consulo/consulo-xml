@@ -57,7 +57,7 @@ public abstract class XmlCodeFoldingBuilder implements FoldingBuilder, DumbAware
   private static final String STYLE_ATTRIBUTE = "style";
 
   public FoldingDescriptor[] buildFoldRegions(ASTNode node, Document document) {
-    final PsiElement psiElement = node.getPsi();
+    PsiElement psiElement = node.getPsi();
     XmlDocument xmlDocument = null;
 
     if (psiElement instanceof XmlFile) {
@@ -88,8 +88,8 @@ public abstract class XmlCodeFoldingBuilder implements FoldingBuilder, DumbAware
     doAddForChildren(tag, foldings, document);
   }
 
-  protected void doAddForChildren(final XmlElement tag, final List<FoldingDescriptor> foldings, final Document document) {
-    final PsiElement[] children = tag.getChildren();
+  protected void doAddForChildren(XmlElement tag, List<FoldingDescriptor> foldings, Document document) {
+    PsiElement[] children = tag.getChildren();
 
     for (PsiElement child : children) {
       ProgressManager.checkCanceled();
@@ -101,7 +101,7 @@ public abstract class XmlCodeFoldingBuilder implements FoldingBuilder, DumbAware
         addToFold(foldings, child, document);
       }
       else if (child instanceof XmlText || child instanceof XmlProlog) {
-        final PsiElement[] grandChildren = child.getChildren();
+        PsiElement[] grandChildren = child.getChildren();
 
         for (PsiElement grandChild : grandChildren) {
           ProgressManager.checkCanceled();
@@ -115,12 +115,12 @@ public abstract class XmlCodeFoldingBuilder implements FoldingBuilder, DumbAware
         addToFold(foldings, child, document);
       }
       else {
-        final Language language = child.getLanguage();
+        Language language = child.getLanguage();
         if (!(language instanceof XMLLanguage) && language != Language.ANY) {
-          final FoldingBuilder foldingBuilder = FoldingBuilder.forLanguageComposite(language);
+          FoldingBuilder foldingBuilder = FoldingBuilder.forLanguageComposite(language);
 
           if (foldingBuilder != null) {
-            final FoldingDescriptor[] foldingDescriptors = foldingBuilder.buildFoldRegions(child.getNode(), document);
+            FoldingDescriptor[] foldingDescriptors = foldingBuilder.buildFoldRegions(child.getNode(), document);
 
             ContainerUtil.addAll(foldings, foldingDescriptors);
           }
@@ -132,7 +132,7 @@ public abstract class XmlCodeFoldingBuilder implements FoldingBuilder, DumbAware
   @Nullable
   public TextRange getRangeToFold(PsiElement element) {
     if (element instanceof XmlTag) {
-      final ASTNode tagNode = element.getNode();
+      ASTNode tagNode = element.getNode();
       XmlToken tagNameElement = XmlTagUtil.getStartTagNameElement((XmlTag)element);
       if (tagNameElement == null) return null;
 
@@ -160,8 +160,8 @@ public abstract class XmlCodeFoldingBuilder implements FoldingBuilder, DumbAware
 
       return new UnfairTextRange(nameEnd, end);
     } else if (element instanceof XmlComment) {
-      final XmlComment xmlComment = (XmlComment)element;
-      final TextRange textRange = element.getTextRange();
+      XmlComment xmlComment = (XmlComment)element;
+      TextRange textRange = element.getTextRange();
       int commentStartOffset = getCommentStartOffset(xmlComment);
       int commentEndOffset = getCommentStartEnd(xmlComment);
 
@@ -173,9 +173,9 @@ public abstract class XmlCodeFoldingBuilder implements FoldingBuilder, DumbAware
       }
     }
     else if (element instanceof XmlConditionalSection) {
-      final XmlConditionalSection conditionalSection = (XmlConditionalSection)element;
-      final TextRange textRange = element.getTextRange();
-      final PsiElement bodyStart = conditionalSection.getBodyStart();
+      XmlConditionalSection conditionalSection = (XmlConditionalSection)element;
+      TextRange textRange = element.getTextRange();
+      PsiElement bodyStart = conditionalSection.getBodyStart();
       int startOffset = bodyStart != null ? bodyStart.getStartOffsetInParent() : MIN_TEXT_RANGE_LENGTH;
       int endOffset = MIN_TEXT_RANGE_LENGTH;
 
@@ -187,7 +187,7 @@ public abstract class XmlCodeFoldingBuilder implements FoldingBuilder, DumbAware
       }
     }
     else if (element instanceof XmlAttribute) {
-      final XmlAttributeValue valueElement = ((XmlAttribute)element).getValueElement();
+      XmlAttributeValue valueElement = ((XmlAttribute)element).getValueElement();
       return valueElement != null ? valueElement.getValueTextRange() : null;
     }
     else {
@@ -195,11 +195,11 @@ public abstract class XmlCodeFoldingBuilder implements FoldingBuilder, DumbAware
     }
   }
 
-  protected int getCommentStartOffset(final XmlComment element) {
+  protected int getCommentStartOffset(XmlComment element) {
     return 4;
   }
 
-  protected int getCommentStartEnd(final XmlComment element) {
+  protected int getCommentStartEnd(XmlComment element) {
     return MIN_TEXT_RANGE_LENGTH;
   }
 
@@ -227,7 +227,7 @@ public abstract class XmlCodeFoldingBuilder implements FoldingBuilder, DumbAware
   }
 
   public String getPlaceholderText(ASTNode node) {
-    final PsiElement psi = node.getPsi();
+    PsiElement psi = node.getPsi();
     if (psi instanceof XmlTag ||
         psi instanceof XmlComment ||
         psi instanceof XmlAttribute ||
@@ -237,8 +237,8 @@ public abstract class XmlCodeFoldingBuilder implements FoldingBuilder, DumbAware
   }
 
   public boolean isCollapsedByDefault(ASTNode node) {
-    final PsiElement psi = node.getPsi();
-    final XmlCodeFoldingSettings foldingSettings = getFoldingSettings();
+    PsiElement psi = node.getPsi();
+    XmlCodeFoldingSettings foldingSettings = getFoldingSettings();
     return (psi instanceof XmlTag && foldingSettings.isCollapseXmlTags())
            || (psi instanceof XmlAttribute && foldingSettings.isCollapseHtmlStyleAttribute());
   }

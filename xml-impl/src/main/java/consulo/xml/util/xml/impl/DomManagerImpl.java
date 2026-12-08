@@ -147,7 +147,7 @@ public final class DomManagerImpl extends DomManager {
             }
 
             @Override
-            public void beforeFileDeletion(final VirtualFileEvent event) {
+            public void beforeFileDeletion(VirtualFileEvent event) {
                 myDeletionEvents.addAll(calcDomChangeEvents(event.getFile()));
             }
 
@@ -161,7 +161,7 @@ public final class DomManagerImpl extends DomManager {
 
             @Override
             public void propertyChanged(VirtualFilePropertyEvent event) {
-                final VirtualFile file = event.getFile();
+                VirtualFile file = event.getFile();
                 if (!file.isDirectory() && VirtualFile.PROP_NAME.equals(event.getPropertyName())) {
                     fireEvents(calcDomChangeEvents(file));
                 }
@@ -181,7 +181,7 @@ public final class DomManagerImpl extends DomManager {
         return PsiManager.getInstance(myProject).findCachedFile(file);
     }
 
-    private List<DomEvent> calcDomChangeEvents(final VirtualFile file) {
+    private List<DomEvent> calcDomChangeEvents(VirtualFile file) {
         if (!(file instanceof VirtualFileWithId) || myProject.isDisposed()) {
             return Collections.emptyList();
         }
@@ -195,9 +195,9 @@ public final class DomManagerImpl extends DomManager {
                 }
 
                 if (!file.isDirectory() && XmlFileType.INSTANCE == file.getFileType()) {
-                    final PsiFile psiFile = getCachedPsiFile(file);
+                    PsiFile psiFile = getCachedPsiFile(file);
                     if (psiFile != null && XmlFileType.INSTANCE.equals(psiFile.getFileType()) && psiFile instanceof XmlFile) {
-                        final DomFileElementImpl domElement = getCachedFileElement((XmlFile) psiFile);
+                        DomFileElementImpl domElement = getCachedFileElement((XmlFile) psiFile);
                         if (domElement != null) {
                             events.add(new DomEvent(domElement, false));
                         }
@@ -250,7 +250,7 @@ public final class DomManagerImpl extends DomManager {
     }
 
     @Override
-    public final DomGenericInfo getGenericInfo(final Type type) {
+    public final DomGenericInfo getGenericInfo(Type type) {
         return myApplicationComponent.getStaticGenericInfo(type);
     }
 
@@ -262,10 +262,10 @@ public final class DomManagerImpl extends DomManager {
         if (proxy instanceof DomInvocationHandler) {
             return (DomInvocationHandler) proxy;
         }
-        final InvocationHandler handler = InvocationHandlerOwner.getHandler(proxy);
+        InvocationHandler handler = InvocationHandlerOwner.getHandler(proxy);
         if (handler instanceof StableInvocationHandler) {
             //noinspection unchecked
-            final DomElement element = ((StableInvocationHandler<DomElement>) handler).getWrappedElement();
+            DomElement element = ((StableInvocationHandler<DomElement>) handler).getWrappedElement();
             return element == null ? null : getDomInvocationHandler(element);
         }
         if (handler instanceof DomInvocationHandler) {
@@ -296,20 +296,20 @@ public final class DomManagerImpl extends DomManager {
     }
 
     @Override
-    public final <T extends DomElement> DomFileElementImpl<T> getFileElement(final XmlFile file, final Class<T> aClass, String rootTagName) {
+    public final <T extends DomElement> DomFileElementImpl<T> getFileElement(XmlFile file, Class<T> aClass, String rootTagName) {
         //noinspection unchecked
         if (file.getUserData(MOCK_DESCRIPTION) == null) {
             file.putUserData(MOCK_DESCRIPTION, new MockDomFileDescription<>(aClass, rootTagName, file));
             mySemService.clearCache();
         }
-        final DomFileElementImpl<T> fileElement = getFileElement(file);
+        DomFileElementImpl<T> fileElement = getFileElement(file);
         assert fileElement != null;
         return fileElement;
     }
 
 
     @SuppressWarnings({"unchecked"})
-    final <T extends DomElement> FileDescriptionCachedValueProvider<T> getOrCreateCachedValueProvider(final XmlFile xmlFile) {
+    final <T extends DomElement> FileDescriptionCachedValueProvider<T> getOrCreateCachedValueProvider(XmlFile xmlFile) {
         //noinspection ConstantConditions
         return mySemService.getSemElement(FILE_DESCRIPTION_KEY, xmlFile);
     }
@@ -323,7 +323,7 @@ public final class DomManagerImpl extends DomManager {
     }
 
     final void runChange(Runnable change) {
-        final boolean b = setChanging(true);
+        boolean b = setChanging(true);
         try {
             change.run();
         }
@@ -332,7 +332,7 @@ public final class DomManagerImpl extends DomManager {
         }
     }
 
-    final boolean setChanging(final boolean changing) {
+    final boolean setChanging(boolean changing) {
         boolean oldChanging = myChanging;
         if (changing) {
             assert !oldChanging;
@@ -350,7 +350,7 @@ public final class DomManagerImpl extends DomManager {
         if (!DomSupportProviders.isSupported(file.getApplication(), file.getFileType())) {
             return null;
         }
-        final VirtualFile virtualFile = file.getVirtualFile();
+        VirtualFile virtualFile = file.getVirtualFile();
         if (virtualFile != null && virtualFile.isDirectory()) {
             return null;
         }
@@ -366,7 +366,7 @@ public final class DomManagerImpl extends DomManager {
     @Override
     @Nullable
     public final <T extends DomElement> DomFileElementImpl<T> getFileElement(XmlFile file, Class<T> domClass) {
-        final DomFileDescription description = getDomFileDescription(file);
+        DomFileDescription description = getDomFileDescription(file);
         if (description != null && myApplicationComponent.assignabilityCache.isAssignable(domClass, description.getRootElementClass())) {
             return getFileElement(file);
         }
@@ -375,28 +375,28 @@ public final class DomManagerImpl extends DomManager {
 
     @Override
     @Nullable
-    public final DomElement getDomElement(final XmlTag element) {
+    public final DomElement getDomElement(XmlTag element) {
         if (myChanging) {
             return null;
         }
 
-        final DomInvocationHandler handler = getDomHandler(element);
+        DomInvocationHandler handler = getDomHandler(element);
         return handler != null ? handler.getProxy() : null;
     }
 
     @Override
     @Nullable
-    public GenericAttributeValue getDomElement(final XmlAttribute attribute) {
+    public GenericAttributeValue getDomElement(XmlAttribute attribute) {
         if (myChanging) {
             return null;
         }
 
-        final AttributeChildInvocationHandler handler = mySemService.getSemElement(DOM_ATTRIBUTE_HANDLER_KEY, attribute);
+        AttributeChildInvocationHandler handler = mySemService.getSemElement(DOM_ATTRIBUTE_HANDLER_KEY, attribute);
         return handler == null ? null : (GenericAttributeValue) handler.getProxy();
     }
 
     @Nullable
-    public DomInvocationHandler getDomHandler(final XmlElement tag) {
+    public DomInvocationHandler getDomHandler(XmlElement tag) {
         if (tag == null) {
             return null;
         }
@@ -412,12 +412,12 @@ public final class DomManagerImpl extends DomManager {
 
     @Override
     @Nullable
-    public AbstractDomChildrenDescription findChildrenDescription(final XmlTag tag, final DomElement parent) {
+    public AbstractDomChildrenDescription findChildrenDescription(XmlTag tag, DomElement parent) {
         return findChildrenDescription(tag, getDomInvocationHandler(parent));
     }
 
-    static AbstractDomChildrenDescription findChildrenDescription(final XmlTag tag, final DomInvocationHandler parent) {
-        final DomGenericInfoEx info = parent.getGenericInfo();
+    static AbstractDomChildrenDescription findChildrenDescription(XmlTag tag, DomInvocationHandler parent) {
+        DomGenericInfoEx info = parent.getGenericInfo();
         return info.findChildrenDescription(parent, tag.getLocalName(), tag.getNamespace(), false, tag.getName());
     }
 
@@ -428,7 +428,7 @@ public final class DomManagerImpl extends DomManager {
     @Nullable
     public final DomFileDescription<?> getDomFileDescription(PsiElement element) {
         if (element instanceof XmlElement) {
-            final PsiFile psiFile = element.getContainingFile();
+            PsiFile psiFile = element.getContainingFile();
             if (psiFile instanceof XmlFile) {
                 return getDomFileDescription((XmlFile) psiFile);
             }
@@ -437,8 +437,8 @@ public final class DomManagerImpl extends DomManager {
     }
 
     @Override
-    public final <T extends DomElement> T createMockElement(final Class<T> aClass, final Module module, final boolean physical) {
-        final XmlFile file = (XmlFile) PsiFileFactory.getInstance(myProject).createFileFromText("a.xml", XmlFileType.INSTANCE, "", (long) 0, physical);
+    public final <T extends DomElement> T createMockElement(Class<T> aClass, Module module, boolean physical) {
+        XmlFile file = (XmlFile) PsiFileFactory.getInstance(myProject).createFileFromText("a.xml", XmlFileType.INSTANCE, "", (long) 0, physical);
         file.putUserData(MOCK_ELEMENT_MODULE, module);
         file.putUserData(MOCK, new Object());
         return getFileElement(file, aClass, "I_sincerely_hope_that_nobody_will_have_such_a_root_tag_name").getRootElement();
@@ -450,17 +450,17 @@ public final class DomManagerImpl extends DomManager {
     }
 
     @Override
-    public final <T extends DomElement> T createStableValue(final Supplier<T> provider) {
+    public final <T extends DomElement> T createStableValue(Supplier<T> provider) {
         return createStableValue(provider, t -> t.isValid());
     }
 
     @Override
-    public final <T> T createStableValue(final Supplier<T> provider, final Condition<T> validator) {
-        final T initial = provider.get();
+    public final <T> T createStableValue(Supplier<T> provider, Condition<T> validator) {
+        T initial = provider.get();
         assert initial != null;
-        final StableInvocationHandler handler = new StableInvocationHandler<>(initial, provider, validator);
+        StableInvocationHandler handler = new StableInvocationHandler<>(initial, provider, validator);
 
-        final Set<Class> intf = new HashSet<>();
+        Set<Class> intf = new HashSet<>();
         ContainerUtil.addAll(intf, initial.getClass().getInterfaces());
         intf.add(StableElement.class);
         intf.add(InvocationHandlerOwner.class);
@@ -480,7 +480,7 @@ public final class DomManagerImpl extends DomManager {
         });
     }
 
-    public final void registerFileDescription(final DomFileDescription description) {
+    public final void registerFileDescription(DomFileDescription description) {
         mySemService.clearCache();
 
         myApplicationComponent.registerFileDescription(description);
@@ -488,14 +488,14 @@ public final class DomManagerImpl extends DomManager {
 
     @Override
     public final DomElement getResolvingScope(GenericDomValue element) {
-        final DomFileDescription<?> description = DomUtil.getFileElement(element).getFileDescription();
+        DomFileDescription<?> description = DomUtil.getFileElement(element).getFileDescription();
         return description.getResolveScope(element);
     }
 
     @Override
     @Nullable
     public final DomElement getIdentityScope(DomElement element) {
-        final DomFileDescription description = DomUtil.getFileElement(element).getFileDescription();
+        DomFileDescription description = DomUtil.getFileElement(element).getFileDescription();
         return description.getIdentityScope(element);
     }
 

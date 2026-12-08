@@ -51,15 +51,15 @@ public abstract class CachedMultipleDomModelFactory<Scope extends UserDataHolder
       super(aClass,modelMerger);
 
       myCombinedModelCache = new DomModelCache<M, Scope>(project, name + " combined model") {
-        protected CachedValueProvider.Result<M> computeValue(final Scope scope) {
-          final M combinedModel = computeCombinedModel(scope);
+        protected CachedValueProvider.Result<M> computeValue(Scope scope) {
+          M combinedModel = computeCombinedModel(scope);
           return new CachedValueProvider.Result<M>(combinedModel, computeDependencies(combinedModel, scope));
         }
       };
 
       myAllModelsCache = new DomModelCache<List<M>, Scope>(project, name + " models list") {
-        protected CachedValueProvider.Result<List<M>> computeValue(final Scope scope) {
-          final List<M> models = computeAllModels(scope);
+        protected CachedValueProvider.Result<List<M>> computeValue(Scope scope) {
+          List<M> models = computeAllModels(scope);
           return new CachedValueProvider.Result<List<M>>(models, computeDependencies(null, scope));
         }
       };
@@ -70,7 +70,7 @@ public abstract class CachedMultipleDomModelFactory<Scope extends UserDataHolder
 
     public List<M> getAllModels(Scope scope) {
 
-      final List<M> models = myAllModelsCache.getCachedValue(scope);
+      List<M> models = myAllModelsCache.getCachedValue(scope);
       if (models == null) {
         return Collections.emptyList();
       }
@@ -92,24 +92,24 @@ public abstract class CachedMultipleDomModelFactory<Scope extends UserDataHolder
 
     @Nullable
     protected M computeCombinedModel(Scope scope) {
-      final List<M> models = getAllModels(scope);
+      List<M> models = getAllModels(scope);
       switch (models.size()) {
         case 0:
           return null;
         case 1:
           return models.get(0);
       }
-      final Set<XmlFile> configFiles = new LinkedHashSet<XmlFile>();
-      final LinkedHashSet<DomFileElement<T>> list = new LinkedHashSet<DomFileElement<T>>(models.size());
+      Set<XmlFile> configFiles = new LinkedHashSet<XmlFile>();
+      LinkedHashSet<DomFileElement<T>> list = new LinkedHashSet<DomFileElement<T>>(models.size());
       for (M model: models) {
-        final Set<XmlFile> files = model.getConfigFiles();
+        Set<XmlFile> files = model.getConfigFiles();
         for (XmlFile file: files) {
           ContainerUtil.addIfNotNull(list, getDomRoot(file));
         }
         configFiles.addAll(files);
       }
-      final DomFileElement<T> mergedModel = getModelMerger().mergeModels(DomFileElement.class, list);
-      final M firstModel = models.get(0);
+      DomFileElement<T> mergedModel = getModelMerger().mergeModels(DomFileElement.class, list);
+      M firstModel = models.get(0);
       return createCombinedModel(configFiles, mergedModel, firstModel, scope);
     }
 
@@ -123,13 +123,13 @@ public abstract class CachedMultipleDomModelFactory<Scope extends UserDataHolder
      * @param scope
      * @return combined model.
      */
-    protected abstract M createCombinedModel(Set<XmlFile> configFiles, DomFileElement<T> mergedModel, M firstModel, final Scope scope);
+    protected abstract M createCombinedModel(Set<XmlFile> configFiles, DomFileElement<T> mergedModel, M firstModel, Scope scope);
 
     public Set<XmlFile> getConfigFiles(@Nullable C context) {
       if (context == null) {
         return Collections.emptySet();
       }
-      final M model = getModel(context);
+      M model = getModel(context);
       if (model == null) {
         return Collections.emptySet();
       }
@@ -139,7 +139,7 @@ public abstract class CachedMultipleDomModelFactory<Scope extends UserDataHolder
     }
 
     public Set<XmlFile> getAllConfigFiles(Scope scope) {
-      final HashSet<XmlFile> xmlFiles = new HashSet<XmlFile>();
+      HashSet<XmlFile> xmlFiles = new HashSet<XmlFile>();
       for (M model: getAllModels(scope)) {
         xmlFiles.addAll(model.getConfigFiles());
       }
@@ -147,9 +147,9 @@ public abstract class CachedMultipleDomModelFactory<Scope extends UserDataHolder
     }
 
     public List<DomFileElement<T>> getFileElements(M model) {
-      final ArrayList<DomFileElement<T>> list = new ArrayList<DomFileElement<T>>(model.getConfigFiles().size());
+      ArrayList<DomFileElement<T>> list = new ArrayList<DomFileElement<T>>(model.getConfigFiles().size());
       for (XmlFile configFile: model.getConfigFiles()) {
-        final DomFileElement<T> element = DomManager.getDomManager(configFile.getProject()).getFileElement(configFile, myClass);
+        DomFileElement<T> element = DomManager.getDomManager(configFile.getProject()).getFileElement(configFile, myClass);
         if (element != null) {
           list.add(element);
         }

@@ -33,11 +33,11 @@ import java.util.Set;
 
 public abstract class DomModelFactory<T extends DomElement, M extends DomModel<T>, C extends PsiElement> extends BaseDomModelFactory<Module, T, M, C> {
 
-  protected DomModelFactory(Class<T> aClass, final Project project, String name) {
+  protected DomModelFactory(Class<T> aClass, Project project, String name) {
     super(aClass, project, name);
   }
 
-  protected Module getModelScope(final XmlFile file) {
+  protected Module getModelScope(XmlFile file) {
     return file.getModule();
   }
 
@@ -45,7 +45,7 @@ public abstract class DomModelFactory<T extends DomElement, M extends DomModel<T
     if (context == null) {
       return Collections.emptySet();
     }
-    final M model = getModel(context);
+    M model = getModel(context);
     if (model == null) {
       return Collections.emptySet();
     }
@@ -55,9 +55,9 @@ public abstract class DomModelFactory<T extends DomElement, M extends DomModel<T
   }
 
   public List<DomFileElement<T>> getFileElements(M model) {
-    final ArrayList<DomFileElement<T>> list = new ArrayList<DomFileElement<T>>(model.getConfigFiles().size());
+    ArrayList<DomFileElement<T>> list = new ArrayList<DomFileElement<T>>(model.getConfigFiles().size());
     for (XmlFile configFile : model.getConfigFiles()) {
-      final DomFileElement<T> element = DomManager.getDomManager(configFile.getProject()).getFileElement(configFile, myClass);
+      DomFileElement<T> element = DomManager.getDomManager(configFile.getProject()).getFileElement(configFile, myClass);
       if (element != null) {
         list.add(element);
       }

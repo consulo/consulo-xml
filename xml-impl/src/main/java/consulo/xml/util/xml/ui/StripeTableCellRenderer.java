@@ -26,7 +26,7 @@ public class StripeTableCellRenderer implements TableCellRenderer {
   private final TableCellRenderer myRenderer;
   private static final double FACTOR = 0.92;
 
-  public StripeTableCellRenderer(final TableCellRenderer renderer) {
+  public StripeTableCellRenderer(TableCellRenderer renderer) {
     myRenderer = renderer;
   }
 
@@ -42,7 +42,7 @@ public class StripeTableCellRenderer implements TableCellRenderer {
   }
 
   public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-    final JComponent component = (JComponent)getRenderer(row, column).getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+    JComponent component = (JComponent)getRenderer(row, column).getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
     if (row % 2 != 0 && !isSelected) {
       component.setBackground(darken(table.getBackground()));
     } else {

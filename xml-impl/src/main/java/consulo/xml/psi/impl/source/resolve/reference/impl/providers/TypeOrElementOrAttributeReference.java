@@ -84,13 +84,13 @@ public class TypeOrElementOrAttributeReference implements PsiReference {
 
   @Nullable
   private static ReferenceType determineReferenceType(PsiElement element) {
-    final XmlAttribute attribute = PsiTreeUtil.getParentOfType(element, XmlAttribute.class);
+    XmlAttribute attribute = PsiTreeUtil.getParentOfType(element, XmlAttribute.class);
     if (attribute == null) {
       return null;
     }
-    final XmlTag tag = attribute.getParent();
-    final String localName = tag.getLocalName();
-    final String attributeLocalName = attribute.getLocalName();
+    XmlTag tag = attribute.getParent();
+    String localName = tag.getLocalName();
+    String attributeLocalName = attribute.getLocalName();
 
     if (SchemaReferencesProvider.REF_ATTR_NAME.equals(attributeLocalName) || SchemaReferencesProvider.SUBSTITUTION_GROUP_ATTR_NAME.equals(
       attributeLocalName)) {
@@ -135,7 +135,7 @@ public class TypeOrElementOrAttributeReference implements PsiReference {
 
   @Nullable
   private PsiElement resolveInner() {
-    final XmlTag tag = PsiTreeUtil.getContextOfType(myElement, XmlTag.class, false);
+    XmlTag tag = PsiTreeUtil.getContextOfType(myElement, XmlTag.class, false);
     if (tag == null) {
       return null;
     }
@@ -159,7 +159,7 @@ public class TypeOrElementOrAttributeReference implements PsiReference {
         }
         case AttributeReference: {
           //final String prefixByQualifiedName = XmlUtil.findPrefixByQualifiedName(canonicalText);
-          final String localNameByQualifiedName = XmlUtil.findLocalNameByQualifiedName(canonicalText);
+          String localNameByQualifiedName = XmlUtil.findLocalNameByQualifiedName(canonicalText);
           XmlAttributeDescriptor descriptor = nsDescriptor.getAttribute(localNameByQualifiedName, getNamespace(tag, canonicalText), tag);
 
           if (descriptor != null) {
@@ -183,15 +183,15 @@ public class TypeOrElementOrAttributeReference implements PsiReference {
     return null;
   }
 
-  XmlNSDescriptorImpl getDescriptor(final XmlTag tag, String text) {
+  XmlNSDescriptorImpl getDescriptor(XmlTag tag, String text) {
     if (myType != ReferenceType.ElementReference && myType != ReferenceType.AttributeReference) {
-      final PsiElement parentElement = myElement.getContext();
-      final PsiElement grandParentElement = parentElement != null ? parentElement.getParent() : null;
+      PsiElement parentElement = myElement.getContext();
+      PsiElement grandParentElement = parentElement != null ? parentElement.getParent() : null;
       boolean doRedefineCheck = false;
 
       if (parentElement instanceof XmlAttribute && grandParentElement instanceof XmlTag) {
-        final String attrName = ((XmlAttribute)parentElement).getName();
-        final String tagLocalName = ((XmlTag)grandParentElement).getLocalName();
+        String attrName = ((XmlAttribute)parentElement).getName();
+        String tagLocalName = ((XmlTag)grandParentElement).getLocalName();
 
         doRedefineCheck =
           (SchemaReferencesProvider.REF_ATTR_NAME.equals(attrName) && (SchemaReferencesProvider.GROUP_TAG_NAME.equals(tagLocalName) || SchemaReferencesProvider
@@ -207,22 +207,22 @@ public class TypeOrElementOrAttributeReference implements PsiReference {
       }
     }
 
-    final String namespace = getNamespace(tag, text);
+    String namespace = getNamespace(tag, text);
     XmlNSDescriptor nsDescriptor = tag.getNSDescriptor(namespace, true);
 
-    final PsiFile file = tag.getContainingFile();
+    PsiFile file = tag.getContainingFile();
     if (!(file instanceof XmlFile)) {
       return null;
     }
 
-    final XmlDocument document = ((XmlFile)file).getDocument();
+    XmlDocument document = ((XmlFile)file).getDocument();
 
     if (nsDescriptor == null) { // import
       nsDescriptor = (XmlNSDescriptor)document.getMetaData();
     }
 
     if (nsDescriptor == null) {
-      final XmlNSDescriptor[] descrs = new XmlNSDescriptor[1];
+      XmlNSDescriptor[] descrs = new XmlNSDescriptor[1];
 
       URLReference.processWsdlSchemas(document.getRootTag(), xmlTag -> {
         if (namespace.equals(xmlTag.getAttributeValue(TARGET_NAMESPACE))) {
@@ -240,21 +240,21 @@ public class TypeOrElementOrAttributeReference implements PsiReference {
     return nsDescriptor instanceof XmlNSDescriptorImpl ? (XmlNSDescriptorImpl)nsDescriptor : null;
   }
 
-  private static String getNamespace(final XmlTag tag, final String text) {
-    final String namespacePrefix = XmlUtil.findPrefixByQualifiedName(text);
-    final String namespaceByPrefix = tag.getNamespaceByPrefix(namespacePrefix);
+  private static String getNamespace(XmlTag tag, String text) {
+    String namespacePrefix = XmlUtil.findPrefixByQualifiedName(text);
+    String namespaceByPrefix = tag.getNamespaceByPrefix(namespacePrefix);
     if (!namespaceByPrefix.isEmpty()) {
       return namespaceByPrefix;
     }
-    final XmlTag rootTag = ((XmlFile)tag.getContainingFile()).getRootTag();
+    XmlTag rootTag = ((XmlFile)tag.getContainingFile()).getRootTag();
 
     if (rootTag != null &&
       "schema".equals(rootTag.getLocalName()) &&
       XmlUtil.ourSchemaUrisList.indexOf(rootTag.getNamespace()) != -1) {
-      final String targetNS = rootTag.getAttributeValue(TARGET_NAMESPACE);
+      String targetNS = rootTag.getAttributeValue(TARGET_NAMESPACE);
 
       if (targetNS != null) {
-        final String targetNsPrefix = rootTag.getPrefixByNamespace(targetNS);
+        String targetNsPrefix = rootTag.getPrefixByNamespace(targetNS);
 
         if (namespacePrefix.equals(targetNsPrefix) || (namespaceByPrefix.isEmpty() && targetNsPrefix == null)) {
           return targetNS;
@@ -266,7 +266,7 @@ public class TypeOrElementOrAttributeReference implements PsiReference {
 
   @Override
   public String getCanonicalText() {
-    final String text = myElement.getText();
+    String text = myElement.getText();
     String name = myRange.getEndOffset() <= text.length() ? myRange.substring(text) : "";
     if (!name.isEmpty() && nsPrefix != null && !nsPrefix.isEmpty()) {
       name = nsPrefix + ":" + name;
@@ -276,9 +276,9 @@ public class TypeOrElementOrAttributeReference implements PsiReference {
 
   @Override
   public PsiElement handleElementRename(String newElementName) throws IncorrectOperationException {
-    final String canonicalText = getCanonicalText();
+    String canonicalText = getCanonicalText();
 
-    final PsiElement element =
+    PsiElement element =
       ElementManipulators.getManipulator(myElement).handleContentChange(myElement, getRangeInElement(), newElementName);
     myRange = new TextRange(myRange.getStartOffset(), myRange.getEndOffset() - (canonicalText.length() - newElementName.length()));
     return element;
@@ -296,7 +296,7 @@ public class TypeOrElementOrAttributeReference implements PsiReference {
 
   @Override
   public Object[] getVariants() {
-    final XmlTag tag = PsiTreeUtil.getContextOfType(myElement, XmlTag.class, true);
+    XmlTag tag = PsiTreeUtil.getContextOfType(myElement, XmlTag.class, true);
     if (tag == null || myType == null) {
       return ArrayUtil.EMPTY_OBJECT_ARRAY;
     }
@@ -328,11 +328,11 @@ public class TypeOrElementOrAttributeReference implements PsiReference {
         break;
     }
 
-    final XmlDocument document = ((XmlFile)tag.getContainingFile()).getDocument();
+    XmlDocument document = ((XmlFile)tag.getContainingFile()).getDocument();
     if (document == null) {
       return ArrayUtil.EMPTY_OBJECT_ARRAY;
     }
-    final XmlTag rootTag = document.getRootTag();
+    XmlTag rootTag = document.getRootTag();
     String ourNamespace = rootTag != null ? rootTag.getAttributeValue(TARGET_NAMESPACE) : "";
     if (ourNamespace == null) {
       ourNamespace = "";
@@ -343,7 +343,7 @@ public class TypeOrElementOrAttributeReference implements PsiReference {
       if (ourNamespace.equals(namespace)) {
         continue;
       }
-      final XmlNSDescriptor nsDescriptor = tag.getNSDescriptor(namespace, true);
+      XmlNSDescriptor nsDescriptor = tag.getNSDescriptor(namespace, true);
 
       if (nsDescriptor instanceof XmlNSDescriptorImpl) {
         processNamespace(namespace, processor, (XmlNSDescriptorImpl)nsDescriptor, tagNames);
@@ -358,10 +358,10 @@ public class TypeOrElementOrAttributeReference implements PsiReference {
     return ArrayUtil.toStringArray(processor.myElements);
   }
 
-  private static void processNamespace(final String namespace,
-                                       final CompletionProcessor processor,
-                                       final XmlNSDescriptorImpl nsDescriptor,
-                                       final String[] tagNames) {
+  private static void processNamespace(String namespace,
+                                       CompletionProcessor processor,
+                                       XmlNSDescriptorImpl nsDescriptor,
+                                       String[] tagNames) {
     processor.namespace = namespace;
 
     XmlNSDescriptorImpl.processTagsInNamespace(nsDescriptor.getTag(), tagNames, processor);
@@ -379,9 +379,9 @@ public class TypeOrElementOrAttributeReference implements PsiReference {
     }
 
     @Override
-    public boolean execute(final XmlTag element) {
+    public boolean execute(XmlTag element) {
       String name = element.getAttributeValue(SchemaReferencesProvider.NAME_ATTR_NAME);
-      final String prefixByNamespace = tag.getPrefixByNamespace(namespace);
+      String prefixByNamespace = tag.getPrefixByNamespace(namespace);
       if (prefixByNamespace != null && !prefixByNamespace.isEmpty() && prefix == null) {
         name = prefixByNamespace + ":" + name;
       }

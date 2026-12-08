@@ -25,14 +25,14 @@ public class MockDomFileDescription<T> extends DomFileDescription<T>
 {
 	private final XmlFile myFile;
 
-	public MockDomFileDescription(final Class<T> aClass, final String rootTagName, final XmlFile file)
+	public MockDomFileDescription(Class<T> aClass, String rootTagName, XmlFile file)
 	{
 		super(aClass, rootTagName);
 		myFile = file;
 	}
 
 	@Override
-	public boolean isMyFile(final XmlFile xmlFile)
+	public boolean isMyFile(XmlFile xmlFile)
 	{
 		return myFile == xmlFile;
 	}

@@ -58,7 +58,7 @@ public class CodeStyleXmlPanel extends CodeStyleAbstractPanel {
     }
 
     @Override
-    protected EditorHighlighter createHighlighter(final EditorColorsScheme scheme) {
+    protected EditorHighlighter createHighlighter(EditorColorsScheme scheme) {
         return XmlHighlighterFactory.createXMLHighlighter(scheme);
     }
 
@@ -93,7 +93,7 @@ public class CodeStyleXmlPanel extends CodeStyleAbstractPanel {
     }
 
     @Override
-    protected void resetImpl(final CodeStyleSettings settings) {
+    protected void resetImpl(CodeStyleSettings settings) {
         XmlCodeStyleSettings xmlSettings = settings.getCustomSettings(XmlCodeStyleSettings.class);
         myKeepBlankLines.setText(String.valueOf(xmlSettings.XML_KEEP_BLANK_LINES));
         myWrapAttributes.setSelectedIndex(getIndexForWrapping(xmlSettings.XML_ATTRIBUTE_WRAP));
@@ -127,7 +127,7 @@ public class CodeStyleXmlPanel extends CodeStyleAbstractPanel {
 
     }
 
-    private boolean wrapText(final CodeStyleSettings settings) {
+    private boolean wrapText(CodeStyleSettings settings) {
         XmlCodeStyleSettings xmlSettings = settings.getCustomSettings(XmlCodeStyleSettings.class);
         return xmlSettings.XML_TEXT_WRAP == CodeStyleSettings.WRAP_AS_NEEDED;
     }
@@ -148,7 +148,7 @@ public class CodeStyleXmlPanel extends CodeStyleAbstractPanel {
     }
 
     @Override
-    protected void prepareForReformat(final PsiFile psiFile) {
+    protected void prepareForReformat(PsiFile psiFile) {
         //psiFile.putUserData(PsiUtil.FILE_LANGUAGE_LEVEL_KEY, LanguageLevel.HIGHEST);
     }
 

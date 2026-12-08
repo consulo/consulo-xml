@@ -21,5 +21,5 @@ import consulo.language.ast.IElementType;
  * @author Maxim.Mossienko
  */
 public interface EmbedmentLexer {
-  int getEmbeddedInitialState(final IElementType tokenType);
+  int getEmbeddedInitialState(IElementType tokenType);
 }

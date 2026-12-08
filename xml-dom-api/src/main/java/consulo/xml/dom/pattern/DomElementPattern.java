@@ -32,11 +32,11 @@ import java.util.List;
  * @author peter
  */
 public class DomElementPattern<T extends DomElement,Self extends DomElementPattern<T,Self>> extends TreeElementPattern<DomElement,T,Self> {
-  protected DomElementPattern(final Class<T> aClass) {
+  protected DomElementPattern(Class<T> aClass) {
     super(aClass);
   }
 
-  protected DomElementPattern(final InitialPatternCondition<T> condition) {
+  protected DomElementPattern(InitialPatternCondition<T> condition) {
     super(condition);
   }
 
@@ -44,10 +44,10 @@ public class DomElementPattern<T extends DomElement,Self extends DomElementPatte
     return t.getParent();
   }
 
-  protected DomElement[] getChildren(final DomElement domElement) {
+  protected DomElement[] getChildren(DomElement domElement) {
     final List<DomElement> children = new ArrayList<DomElement>();
     domElement.acceptChildren(new DomElementVisitor() {
-      public void visitDomElement(final DomElement element) {
+      public void visitDomElement(DomElement element) {
         children.add(element);
       }
     });
@@ -55,7 +55,7 @@ public class DomElementPattern<T extends DomElement,Self extends DomElementPatte
   }
 
   public static class Capture<T extends DomElement> extends DomElementPattern<T, Capture<T>> {
-    protected Capture(final Class<T> aClass) {
+    protected Capture(Class<T> aClass) {
       super(aClass);
     }
 
@@ -63,10 +63,10 @@ public class DomElementPattern<T extends DomElement,Self extends DomElementPatte
 
   public Self withChild(final String localName, final ElementPattern pattern) {
     return with(new PatternCondition<T>("withChild") {
-      public boolean accepts(final T t, final ProcessingContext context) {
-        for (final AbstractDomChildrenDescription description : t.getGenericInfo().getChildrenDescriptions()) {
+      public boolean accepts(T t, ProcessingContext context) {
+        for (AbstractDomChildrenDescription description : t.getGenericInfo().getChildrenDescriptions()) {
           if (!(description instanceof DomChildrenDescription) || localName.equals(((DomChildrenDescription)description).getXmlElementName())) {
-            for (final DomElement element : description.getValues(t)) {
+            for (DomElement element : description.getValues(t)) {
               if (localName.equals(element.getXmlElementName()) && pattern.getCondition().accepts(element, context)) {
                 return true;
               }

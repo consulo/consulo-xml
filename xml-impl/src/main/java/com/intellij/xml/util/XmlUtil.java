@@ -159,13 +159,13 @@ public class XmlUtil {
     }
 
     static {
-        final URL xhtml4SchemaLocationUrl =
+        URL xhtml4SchemaLocationUrl =
             XmlUtil.class.getResource(ExternalResourceManagerEx.STANDARD_SCHEMAS + "xhtml1-transitional.xsd");
         XHTML4_SCHEMA_LOCATION =
             VirtualFileUtil.urlToPath(VirtualFileUtil.toIdeaUrl(FileUtil.unquote(xhtml4SchemaLocationUrl.toExternalForm()), false));
     }
 
-    public static String getSchemaLocation(XmlTag tag, final String namespace) {
+    public static String getSchemaLocation(XmlTag tag, String namespace) {
         while (tag != null) {
             String schemaLocation = tag.getAttributeValue(SCHEMA_LOCATION_ATT, XML_SCHEMA_INSTANCE_URI);
             if (schemaLocation != null) {
@@ -186,7 +186,7 @@ public class XmlUtil {
 
     @Nullable
     public static String findNamespacePrefixByURI(XmlFile file, String uri) {
-        final XmlTag tag = file.getRootTag();
+        XmlTag tag = file.getRootTag();
         if (tag == null) {
             return null;
         }
@@ -207,11 +207,11 @@ public class XmlUtil {
         if (file == null) {
             return ArrayUtil.EMPTY_STRING_ARRAY;
         }
-        final XmlDocument document = file.getDocument();
+        XmlDocument document = file.getDocument();
         if (document == null) {
             return ArrayUtil.EMPTY_STRING_ARRAY;
         }
-        final XmlTag tag = document.getRootTag();
+        XmlTag tag = document.getRootTag();
         if (tag == null) {
             return ArrayUtil.EMPTY_STRING_ARRAY;
         }
@@ -239,25 +239,25 @@ public class XmlUtil {
 
     @Nullable
     public static XmlFile findNamespace(PsiFile base, String nsLocation) {
-        final String location = ExternalResourceManager.getInstance().getResourceLocation(nsLocation, base.getProject());
+        String location = ExternalResourceManager.getInstance().getResourceLocation(nsLocation, base.getProject());
         if (!location.equals(nsLocation)) { // is mapped
             return findXmlFile(base, location);
         }
-        final XmlFile xmlFile = XmlSchemaProvider.findSchema(location, base);
+        XmlFile xmlFile = XmlSchemaProvider.findSchema(location, base);
         return xmlFile == null ? findXmlFile(base, location) : xmlFile;
     }
 
     @Nullable
     public static XmlFile findNamespaceByLocation(PsiFile base, String nsLocation) {
-        final String location = ExternalResourceManager.getInstance().getResourceLocation(nsLocation, base.getProject());
+        String location = ExternalResourceManager.getInstance().getResourceLocation(nsLocation, base.getProject());
         return findXmlFile(base, location);
     }
 
     @RequiredReadAction
-    public static Collection<XmlFile> findNSFilesByURI(String namespace, final Project project, Module module) {
-        final List<IndexedRelevantResource<String, XsdNamespaceBuilder>> resources =
+    public static Collection<XmlFile> findNSFilesByURI(String namespace, Project project, Module module) {
+        List<IndexedRelevantResource<String, XsdNamespaceBuilder>> resources =
             XmlNamespaceIndex.getResourcesByNamespace(namespace, project, module);
-        final PsiManager psiManager = PsiManager.getInstance(project);
+        PsiManager psiManager = PsiManager.getInstance(project);
         return ContainerUtil.mapNotNull(
             resources,
             resource -> {
@@ -312,36 +312,36 @@ public class XmlUtil {
     }
 
     public static boolean processXmlElements(
-        final XmlElement element,
-        final PsiElementProcessor processor,
-        final boolean deepFlag,
-        final boolean wideFlag,
-        final PsiFile baseFile
+        XmlElement element,
+        PsiElementProcessor processor,
+        boolean deepFlag,
+        boolean wideFlag,
+        PsiFile baseFile
     ) {
         return XmlPsiUtil.processXmlElements(element, processor, deepFlag, wideFlag, baseFile);
     }
 
     public static boolean processXmlElements(
-        final XmlElement element,
-        final PsiElementProcessor processor,
-        final boolean deepFlag,
-        final boolean wideFlag,
-        final PsiFile baseFile,
+        XmlElement element,
+        PsiElementProcessor processor,
+        boolean deepFlag,
+        boolean wideFlag,
+        PsiFile baseFile,
         boolean processIncludes
     ) {
         return XmlPsiUtil.processXmlElements(element, processor, deepFlag, wideFlag, baseFile, processIncludes);
     }
 
-    public static boolean processXmlElementChildren(final XmlElement element, final PsiElementProcessor processor, final boolean deepFlag) {
+    public static boolean processXmlElementChildren(XmlElement element, PsiElementProcessor processor, boolean deepFlag) {
         return XmlPsiUtil.processXmlElementChildren(element, processor, deepFlag);
     }
 
-    public static boolean tagFromTemplateFramework(final XmlTag tag) {
-        final String ns = tag.getNamespace();
+    public static boolean tagFromTemplateFramework(XmlTag tag) {
+        String ns = tag.getNamespace();
         return nsFromTemplateFramework(ns);
     }
 
-    public static boolean nsFromTemplateFramework(final String ns) {
+    public static boolean nsFromTemplateFramework(String ns) {
         return XSLT_URI.equals(ns) || XINCLUDE_URI.equals(ns);
     }
 
@@ -349,12 +349,12 @@ public class XmlUtil {
         return XmlSharedUtil.getCharFromEntityRef(text);
     }
 
-    public static boolean attributeFromTemplateFramework(final String name, final XmlTag tag) {
+    public static boolean attributeFromTemplateFramework(String name, XmlTag tag) {
         return "jsfc".equals(name) && isJsfHtmlScheme(tag);
     }
 
     @Nullable
-    public static String getTargetSchemaNsFromTag(@Nullable final XmlTag xmlTag) {
+    public static String getTargetSchemaNsFromTag(@Nullable XmlTag xmlTag) {
         if (xmlTag == null) {
             return null;
         }
@@ -374,22 +374,22 @@ public class XmlUtil {
     }
 
     public static <T extends PsiElement> void doDuplicationCheckForElements(
-        final T[] elements,
-        final Map<String, T> presentNames,
+        T[] elements,
+        Map<String, T> presentNames,
         DuplicationInfoProvider<T> provider,
-        final Validator.ValidationHost host
+        Validator.ValidationHost host
     ) {
         for (T t : elements) {
-            final String name = provider.getName(t);
+            String name = provider.getName(t);
             if (name == null) {
                 continue;
             }
 
-            final String nameKey = provider.getNameKey(t, name);
+            String nameKey = provider.getNameKey(t, name);
 
             if (presentNames.containsKey(nameKey)) {
-                final T psiElement = presentNames.get(nameKey);
-                final LocalizeValue message = XmlErrorLocalize.duplicateDeclaration(nameKey);
+                T psiElement = presentNames.get(nameKey);
+                LocalizeValue message = XmlErrorLocalize.duplicateDeclaration(nameKey);
 
                 if (psiElement != null) {
                     presentNames.put(nameKey, null);
@@ -405,12 +405,12 @@ public class XmlUtil {
         }
     }
 
-    public static String getEntityValue(final XmlEntityRef entityRef) {
-        final XmlEntityDecl decl = entityRef.resolve(entityRef.getContainingFile());
+    public static String getEntityValue(XmlEntityRef entityRef) {
+        XmlEntityDecl decl = entityRef.resolve(entityRef.getContainingFile());
         if (decl != null) {
-            final XmlAttributeValue valueElement = decl.getValueElement();
+            XmlAttributeValue valueElement = decl.getValueElement();
             if (valueElement != null) {
-                final String value = valueElement.getValue();
+                String value = valueElement.getValue();
                 if (value != null) {
                     return value;
                 }
@@ -419,12 +419,12 @@ public class XmlUtil {
         return entityRef.getText();
     }
 
-    public static boolean isAntFile(final PsiFile file) {
+    public static boolean isAntFile(PsiFile file) {
         if (file instanceof XmlFile) {
-            final XmlFile xmlFile = (XmlFile) file;
-            final XmlDocument document = xmlFile.getDocument();
+            XmlFile xmlFile = (XmlFile) file;
+            XmlDocument document = xmlFile.getDocument();
             if (document != null) {
-                final XmlTag tag = document.getRootTag();
+                XmlTag tag = document.getRootTag();
                 if (tag != null && "project".equals(tag.getName()) && tag.getContext() instanceof XmlDocument) {
                     if (tag.getAttributeValue("default") != null) {
                         return true;
@@ -468,7 +468,7 @@ public class XmlUtil {
 
     @Nullable
     public static String getCommentText(XmlComment comment) {
-        final PsiElement firstChild = comment.getFirstChild();
+        PsiElement firstChild = comment.getFirstChild();
         return firstChild != null && firstChild.getNextSibling() instanceof XmlToken token
             && token.getTokenType() == XmlTokenType.XML_COMMENT_CHARACTERS
             ? token.getText()
@@ -478,7 +478,7 @@ public class XmlUtil {
     @Nullable
     public static PsiElement findNamespaceDeclaration(XmlElement xmlElement, String nsName) {
         while (!(xmlElement instanceof XmlTag) && xmlElement != null) {
-            final PsiElement parent = xmlElement.getParent();
+            PsiElement parent = xmlElement.getParent();
             if (!(parent instanceof XmlElement)) {
                 return null;
             }
@@ -513,7 +513,7 @@ public class XmlUtil {
     public static XmlElementDescriptor getDescriptorFromContext(XmlTag tag) {
         PsiElement parent = tag.getParent();
         if (parent instanceof XmlTag parentTag) {
-            final XmlElementDescriptor parentDescriptor = parentTag.getDescriptor();
+            XmlElementDescriptor parentDescriptor = parentTag.getDescriptor();
 
             if (parentDescriptor != null) {
                 return XmlExtension.getExtension(tag.getContainingFile()).getElementDescriptor(tag, parentTag, parentDescriptor);
@@ -532,7 +532,7 @@ public class XmlUtil {
         }
         CompositeElement compositeElement = (CompositeElement) node;
 
-        final LeafElement emptyTagEnd = (LeafElement) XmlChildRole.EMPTY_TAG_END_FINDER.findChild(compositeElement);
+        LeafElement emptyTagEnd = (LeafElement) XmlChildRole.EMPTY_TAG_END_FINDER.findChild(compositeElement);
         if (emptyTagEnd == null) {
             return;
         }
@@ -544,11 +544,11 @@ public class XmlUtil {
     }
 
     public static String getDefaultXhtmlNamespace(Project project) {
-        final String doctype = ExternalResourceManagerEx.getInstanceEx().getDefaultHtmlDoctype(project);
+        String doctype = ExternalResourceManagerEx.getInstanceEx().getDefaultHtmlDoctype(project);
         return Html5SchemaProvider.getHtml5SchemaLocation().equals(doctype) ? Html5SchemaProvider.getXhtml5SchemaLocation() : doctype;
     }
 
-    public static CharSequence getLocalName(final CharSequence tagName) {
+    public static CharSequence getLocalName(CharSequence tagName) {
         return XmlSharedUtil.getLocalName(tagName);
     }
 
@@ -569,22 +569,22 @@ public class XmlUtil {
 
         // bug in PSI: cannot add child to <tag/>
         if (parent.getSubTags().length == 0 && parent.getText().endsWith("/>")) {
-            final XmlElementFactory factory = XmlElementFactory.getInstance(parent.getProject());
-            final String name = parent.getName();
-            final String text = parent.getText();
-            final XmlTag tag = factory.createTagFromText(text.substring(0, text.length() - 2) + "></" + name + ">");
+            XmlElementFactory factory = XmlElementFactory.getInstance(parent.getProject());
+            String name = parent.getName();
+            String text = parent.getText();
+            XmlTag tag = factory.createTagFromText(text.substring(0, text.length() - 2) + "></" + name + ">");
             parent = (XmlTag) parent.replace(tag);
         }
 
-        final XmlElementDescriptor parentDescriptor = parent.getDescriptor();
-        final XmlTag[] subTags = parent.getSubTags();
+        XmlElementDescriptor parentDescriptor = parent.getDescriptor();
+        XmlTag[] subTags = parent.getSubTags();
         if (parentDescriptor == null || subTags.length == 0) {
             return (XmlTag) parent.add(child);
         }
         int subTagNum = -1;
 
         for (XmlElementDescriptor childElementDescriptor : parentDescriptor.getElementsDescriptors(parent)) {
-            final String childElementName = childElementDescriptor.getName();
+            String childElementName = childElementDescriptor.getName();
             int prevSubTagNum = subTagNum;
             while (subTagNum < subTags.length - 1 && subTags[subTagNum + 1].getName().equals(childElementName)) {
                 subTagNum++;
@@ -616,10 +616,10 @@ public class XmlUtil {
     // Read the function name and parameter names to find out what this function does... :-)
     @Nullable
     public static XmlTag find(String subTag, String withValue, String forTag, XmlTag insideRoot) {
-        final XmlTag[] forTags = insideRoot.findSubTags(forTag);
+        XmlTag[] forTags = insideRoot.findSubTags(forTag);
 
         for (XmlTag tag : forTags) {
-            final XmlTag[] allTags = tag.findSubTags(subTag);
+            XmlTag[] allTags = tag.findSubTags(subTag);
 
             for (XmlTag curTag : allTags) {
                 if (curTag.getName().equals(subTag) && curTag.getValue().getTrimmedText().equalsIgnoreCase(withValue)) {
@@ -632,10 +632,10 @@ public class XmlUtil {
     }
 
     @Nullable
-    public static String[][] getDefaultNamespaces(final XmlDocument document) {
-        final XmlFile file = getContainingFile(document);
+    public static String[][] getDefaultNamespaces(XmlDocument document) {
+        XmlFile file = getContainingFile(document);
 
-        final XmlTag tag = document.getRootTag();
+        XmlTag tag = document.getRootTag();
         if (tag == null) {
             return null;
         }
@@ -643,10 +643,10 @@ public class XmlUtil {
         if (file != null) {
             NextProvider:
             for (XmlFileNSInfoProvider nsProvider : XmlFileNSInfoProvider.EP_NAME.getExtensionList()) {
-                final String[][] pairs = nsProvider.getDefaultNamespaces(file);
+                String[][] pairs = nsProvider.getDefaultNamespaces(file);
                 if (pairs != null && pairs.length > 0) {
 
-                    for (final String[] nsMapping : pairs) {
+                    for (String[] nsMapping : pairs) {
                         if (nsMapping == null || nsMapping.length != 2 || nsMapping[0] == null || nsMapping[1] == null) {
                             LOG.debug("NSInfoProvider " + nsProvider + " gave wrong info about " + file.getVirtualFile());
                             continue NextProvider;
@@ -690,7 +690,7 @@ public class XmlUtil {
 
         if (file != null) {
 
-            final Language language = file.getLanguage();
+            Language language = file.getLanguage();
             if (language.isKindOf(HTMLLanguage.INSTANCE) || language == XHTMLLanguage.INSTANCE) {
                 return new String[][]{
                     new String[]{"", XHTML_URI}
@@ -715,7 +715,7 @@ public class XmlUtil {
         if (doctype != null) {
             String docType = doctype.getDtdUri();
             if (docType == null) {
-                final String publicId = doctype.getPublicId();
+                String publicId = doctype.getPublicId();
                 if (PsiTreeUtil.getParentOfType(doctype, XmlDocument.class) instanceof HtmlDocumentImpl
                     && publicId != null && publicId.contains("-//W3C//DTD ")) {
                     return guessDtdByPublicId(publicId);
@@ -772,26 +772,26 @@ public class XmlUtil {
         if (tag == null) {
             return;
         }
-        final String tagName = tag.getName();
+        String tagName = tag.getName();
 
         List<MyAttributeInfo> list = attributesMap.get(tagName);
         if (list == null) {
             list = new ArrayList<>();
-            final XmlAttribute[] attributes = tag.getAttributes();
-            for (final XmlAttribute attribute : attributes) {
+            XmlAttribute[] attributes = tag.getAttributes();
+            for (XmlAttribute attribute : attributes) {
                 list.add(new MyAttributeInfo(attribute.getName()));
             }
         }
         else {
-            final XmlAttribute[] attributes = tag.getAttributes();
+            XmlAttribute[] attributes = tag.getAttributes();
             ContainerUtil.sort(list);
             Arrays.sort(attributes, Comparator.comparing(XmlAttribute::getName));
 
-            final Iterator<MyAttributeInfo> iter = list.iterator();
+            Iterator<MyAttributeInfo> iter = list.iterator();
             list = new ArrayList<>();
             int index = 0;
             while (iter.hasNext()) {
-                final MyAttributeInfo info = iter.next();
+                MyAttributeInfo info = iter.next();
                 boolean requiredFlag = false;
                 while (attributes.length > index) {
                     if (info.compareTo(attributes[index]) != 0) {
@@ -854,12 +854,12 @@ public class XmlUtil {
     }
 
     @Nullable
-    public static XmlElementDescriptor findXmlDescriptorByType(final XmlTag xmlTag) {
+    public static XmlElementDescriptor findXmlDescriptorByType(XmlTag xmlTag) {
         return findXmlDescriptorByType(xmlTag, null);
     }
 
     @Nullable
-    public static XmlElementDescriptor findXmlDescriptorByType(final XmlTag xmlTag, @Nullable XmlTag context) {
+    public static XmlElementDescriptor findXmlDescriptorByType(XmlTag xmlTag, @Nullable XmlTag context) {
         String type = xmlTag.getAttributeValue("type", XML_SCHEMA_INSTANCE_URI);
 
         if (type == null) {
@@ -871,7 +871,7 @@ public class XmlUtil {
 
         XmlElementDescriptor elementDescriptor = null;
         if (type != null) {
-            final String namespaceByPrefix = findNamespaceByPrefix(findPrefixByQualifiedName(type), xmlTag);
+            String namespaceByPrefix = findNamespaceByPrefix(findPrefixByQualifiedName(type), xmlTag);
             XmlNSDescriptor typeDecr = xmlTag.getNSDescriptor(namespaceByPrefix, true);
 
             if (typeDecr == null && namespaceByPrefix.isEmpty()) {
@@ -880,9 +880,9 @@ public class XmlUtil {
                 }
 
                 if (typeDecr == null) {
-                    final PsiFile containingFile = xmlTag.getContainingFile();
+                    PsiFile containingFile = xmlTag.getContainingFile();
                     if (containingFile instanceof XmlFile containingXmlFile) {
-                        final XmlDocument document = containingXmlFile.getDocument();
+                        XmlDocument document = containingXmlFile.getDocument();
                         if (document != null) {
                             typeDecr = (XmlNSDescriptor) document.getMetaData();
                         }
@@ -891,7 +891,7 @@ public class XmlUtil {
             }
 
             if (typeDecr instanceof XmlNSDescriptorImpl) {
-                final XmlNSDescriptorImpl schemaDescriptor = (XmlNSDescriptorImpl) typeDecr;
+                XmlNSDescriptorImpl schemaDescriptor = (XmlNSDescriptorImpl) typeDecr;
                 elementDescriptor = schemaDescriptor.getDescriptorByType(type, xmlTag);
             }
         }
@@ -899,7 +899,7 @@ public class XmlUtil {
         return elementDescriptor;
     }
 
-    public static boolean collectEnumerationValues(final XmlTag element, final HashSet<String> variants) {
+    public static boolean collectEnumerationValues(XmlTag element, HashSet<String> variants) {
         return XsdSchemeUtil.collectEnumerationValues(element, variants);
     }
 
@@ -907,7 +907,7 @@ public class XmlUtil {
      * @return true if enumeration is exhaustive
      */
     @Deprecated
-    public static boolean processEnumerationValues(final XmlTag element, final Predicate<XmlTag> tagProcessor) {
+    public static boolean processEnumerationValues(XmlTag element, Predicate<XmlTag> tagProcessor) {
         return XsdSchemeUtil.processEnumerationValues(element, tagProcessor);
     }
 
@@ -920,7 +920,7 @@ public class XmlUtil {
      * @return
      */
     public static XmlTag createChildTag(
-        final XmlTag xmlTag,
+        XmlTag xmlTag,
         String localName,
         String namespace,
         @Nullable String bodyText,
@@ -954,7 +954,7 @@ public class XmlUtil {
                     retTag.acceptChildren(new XmlRecursiveElementVisitor() {
                         @Override
                         public void visitXmlTag(XmlTag tag) {
-                            final String namespacePrefix = tag.getNamespacePrefix();
+                            String namespacePrefix = tag.getNamespacePrefix();
                             if (namespacePrefix.isEmpty()) {
                                 String qname;
                                 if (prefix != null && !prefix.isEmpty()) {
@@ -987,7 +987,7 @@ public class XmlUtil {
     }
 
     @Nullable
-    public static Pair<XmlTagChild, XmlTagChild> findTagChildrenInRange(final PsiFile file, int startOffset, int endOffset) {
+    public static Pair<XmlTagChild, XmlTagChild> findTagChildrenInRange(PsiFile file, int startOffset, int endOffset) {
         PsiElement elementAtStart = file.findElementAt(startOffset);
         PsiElement elementAtEnd = file.findElementAt(endOffset - 1);
         if (elementAtStart instanceof PsiWhiteSpace) {
@@ -1034,11 +1034,11 @@ public class XmlUtil {
         return Pair.create(first, last);
     }
 
-    public static boolean isSimpleValue(final String unquotedValue, final PsiElement context) {
+    public static boolean isSimpleValue(String unquotedValue, PsiElement context) {
         for (int i = 0; i < unquotedValue.length(); ++i) {
-            final char ch = unquotedValue.charAt(i);
+            char ch = unquotedValue.charAt(i);
             if (!Character.isJavaIdentifierPart(ch) && ch != ':' && ch != '-') {
-                final XmlFile file = PsiTreeUtil.getParentOfType(context, XmlFile.class);
+                XmlFile file = PsiTreeUtil.getParentOfType(context, XmlFile.class);
                 if (file != null) {
                     XmlTag tag = file.getRootTag();
                     return tag != null && !tagFromTemplateFramework(tag);
@@ -1062,9 +1062,9 @@ public class XmlUtil {
     }
 
     @Nullable
-    public static PsiNamedElement findRealNamedElement(final PsiNamedElement _element) {
+    public static PsiNamedElement findRealNamedElement(PsiNamedElement _element) {
         PsiElement currentElement = _element;
-        final XmlEntityRef lastEntityRef = PsiTreeUtil.getParentOfType(currentElement, XmlEntityRef.class);
+        XmlEntityRef lastEntityRef = PsiTreeUtil.getParentOfType(currentElement, XmlEntityRef.class);
 
         while (!(currentElement instanceof XmlFile)) {
             PsiElement dependingElement = currentElement.getUserData(XmlElement.DEPENDING_ELEMENT);
@@ -1078,21 +1078,21 @@ public class XmlUtil {
         }
 
         if (currentElement != null) {
-            final String name = _element.getName();
+            String name = _element.getName();
             if (_element instanceof XmlEntityDecl) {
-                final XmlEntityDecl cachedEntity = XmlEntityCache.getCachedEntity((PsiFile) currentElement, name);
+                XmlEntityDecl cachedEntity = XmlEntityCache.getCachedEntity((PsiFile) currentElement, name);
                 if (cachedEntity != null) {
                     return cachedEntity;
                 }
             }
 
-            final PsiNamedElement[] result = new PsiNamedElement[1];
+            PsiNamedElement[] result = new PsiNamedElement[1];
 
             processXmlElements(
                 (XmlFile) currentElement,
                 element -> {
                     if (element instanceof PsiNamedElement namedElement) {
-                        final String elementName = namedElement.getName();
+                        String elementName = namedElement.getName();
 
                         if (elementName.equals(name) && _element.getClass().isInstance(element)
                             || lastEntityRef != null && element instanceof XmlEntityDecl
@@ -1113,7 +1113,7 @@ public class XmlUtil {
         return null;
     }
 
-    public static int getPrefixLength(final String s) {
+    public static int getPrefixLength(String s) {
         if (s.startsWith(TAG_DIR_NS_PREFIX)) {
             return TAG_DIR_NS_PREFIX.length();
         }
@@ -1126,8 +1126,8 @@ public class XmlUtil {
         return 0;
     }
 
-    public static boolean isUrlText(final String s, Project project) {
-        final boolean surelyUrl = HtmlUtil.hasHtmlPrefix(s) || s.startsWith(URN);
+    public static boolean isUrlText(String s, Project project) {
+        boolean surelyUrl = HtmlUtil.hasHtmlPrefix(s) || s.startsWith(URN);
         if (surelyUrl) {
             return surelyUrl;
         }
@@ -1139,12 +1139,12 @@ public class XmlUtil {
     }
 
     public static String generateDocumentDTD(XmlDocument doc, boolean full) {
-        final Map<String, List<String>> tags = new LinkedHashMap<>();
-        final Map<String, List<MyAttributeInfo>> attributes = new LinkedHashMap<>();
+        Map<String, List<String>> tags = new LinkedHashMap<>();
+        Map<String, List<MyAttributeInfo>> attributes = new LinkedHashMap<>();
 
         try {
             XmlEntityRefImpl.setNoEntityExpandOutOfDocument(doc, true);
-            final XmlTag rootTag = doc.getRootTag();
+            XmlTag rootTag = doc.getRootTag();
             computeTag(rootTag, tags, attributes, full);
 
             // For supporting not well-formed XML
@@ -1159,8 +1159,8 @@ public class XmlUtil {
             XmlEntityRefImpl.setNoEntityExpandOutOfDocument(doc, false);
         }
 
-        final StringBuilder buffer = new StringBuilder();
-        for (final String tagName : tags.keySet()) {
+        StringBuilder buffer = new StringBuilder();
+        for (String tagName : tags.keySet()) {
             buffer.append(generateElementDTD(tagName, tags.get(tagName), attributes.get(tagName)));
         }
         return buffer.toString();
@@ -1174,16 +1174,16 @@ public class XmlUtil {
             return "";
         }
 
-        final StringBuilder buffer = new StringBuilder();
+        StringBuilder buffer = new StringBuilder();
         buffer.append("<!ELEMENT ").append(name).append(" ");
         if (tags.isEmpty()) {
             buffer.append("(#PCDATA)>\n");
         }
         else {
             buffer.append("(");
-            final Iterator<String> iter = tags.iterator();
+            Iterator<String> iter = tags.iterator();
             while (iter.hasNext()) {
-                final String tagName = iter.next();
+                String tagName = iter.next();
                 buffer.append(tagName);
                 if (iter.hasNext()) {
                     buffer.append("|");
@@ -1196,7 +1196,7 @@ public class XmlUtil {
         }
         if (!attributes.isEmpty()) {
             buffer.append("<!ATTLIST ").append(name);
-            for (final MyAttributeInfo info : attributes) {
+            for (MyAttributeInfo info : attributes) {
                 buffer.append("\n    ").append(generateAttributeDTD(info));
             }
             buffer.append(">\n");
@@ -1216,12 +1216,12 @@ public class XmlUtil {
         return tagValue == null ? null : tagValue.replaceAll("\n\\s*", "\n");
     }
 
-    public static String findNamespaceByPrefix(final String prefix, XmlTag contextTag) {
+    public static String findNamespaceByPrefix(String prefix, XmlTag contextTag) {
         return contextTag.getNamespaceByPrefix(prefix);
     }
 
     public static String findPrefixByQualifiedName(String name) {
-        final int prefixEnd = name.indexOf(':');
+        int prefixEnd = name.indexOf(':');
         if (prefixEnd > 0) {
             return name.substring(0, prefixEnd);
         }
@@ -1236,11 +1236,11 @@ public class XmlUtil {
 
     public static XmlFile getContainingFile(PsiElement element) {
         while (!(element instanceof XmlFile) && element != null) {
-            final PsiElement context = element.getContext();
+            PsiElement context = element.getContext();
             if (context == null) {
                 // todo Dmitry Avdeev: either XmlExtension should work on any PsiFile (not just XmlFile),
                 // or you need to handle elements from JspJavaFile in some other way
-                final XmlExtension extension = XmlExtension.getExtensionByElement(element);
+                XmlExtension extension = XmlExtension.getExtensionByElement(element);
                 if (extension != null) {
                     element = extension.getContainingFile(element);
                 }
@@ -1257,8 +1257,8 @@ public class XmlUtil {
     }
 
     @Nullable
-    public static String getSubTagValue(XmlTag tag, final String subTagName) {
-        final XmlTag subTag = tag.findFirstSubTag(subTagName);
+    public static String getSubTagValue(XmlTag tag, String subTagName) {
+        XmlTag subTag = tag.findFirstSubTag(subTagName);
         return subTag != null ? subTag.getValue().getTrimmedText() : null;
     }
 
@@ -1266,7 +1266,7 @@ public class XmlUtil {
         int off = 0;
         while (true) {
             off += xmlTag.getStartOffsetInParent();
-            final PsiElement parent = xmlTag.getParent();
+            PsiElement parent = xmlTag.getParent();
             if (!(parent instanceof XmlTag)) {
                 break;
             }
@@ -1395,7 +1395,7 @@ public class XmlUtil {
             return;
         }
 
-        final StringPattern namePattern = caseSensitive
+        StringPattern namePattern = caseSensitive
             ? StandardPatterns.string().oneOf(attributeNames)
             : StandardPatterns.string().oneOfIgnoreCase(attributeNames);
         registrar.registerReferenceProvider(XmlPatterns.xmlAttributeValue()
@@ -1420,7 +1420,7 @@ public class XmlUtil {
         }
 
 
-        final StringPattern namePattern = caseSensitive
+        StringPattern namePattern = caseSensitive
             ? StandardPatterns.string().oneOf(names)
             : StandardPatterns.string().oneOfIgnoreCase(names);
         registrar.registerReferenceProvider(
@@ -1431,8 +1431,8 @@ public class XmlUtil {
     }
 
     public static XmlFile findDescriptorFile(XmlTag tag, XmlFile containingFile) {
-        final XmlElementDescriptor descriptor = tag.getDescriptor();
-        final XmlNSDescriptor nsDescriptor = descriptor != null ? descriptor.getNSDescriptor() : null;
+        XmlElementDescriptor descriptor = tag.getDescriptor();
+        XmlNSDescriptor nsDescriptor = descriptor != null ? descriptor.getNSDescriptor() : null;
         XmlFile descriptorFile = nsDescriptor != null
             ? nsDescriptor.getDescriptorFile()
             : containingFile.getDocument().getProlog().getDoctype() != null

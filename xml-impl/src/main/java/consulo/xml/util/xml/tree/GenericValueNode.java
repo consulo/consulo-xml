@@ -26,7 +26,7 @@ public class GenericValueNode extends AbstractDomElementNode {
   protected GenericDomValue myModelElement;
   protected String myTagName;
 
-  public GenericValueNode(final GenericDomValue modelElement, SimpleNode parent) {
+  public GenericValueNode(GenericDomValue modelElement, SimpleNode parent) {
     super(modelElement, parent);
 
     myModelElement = modelElement;
@@ -48,8 +48,8 @@ public class GenericValueNode extends AbstractDomElementNode {
   protected void doUpdate() {
     setIcon(getNodeIcon());
     clearColoredText();
-    final String stringValue = myModelElement.getStringValue();
-    final Object value = myModelElement.getValue();
+    String stringValue = myModelElement.getStringValue();
+    Object value = myModelElement.getValue();
     if (value instanceof Boolean) {
       addColoredFragment(getNodeName(), SimpleTextAttributes.REGULAR_ATTRIBUTES);
       addColoredFragment("=", SimpleTextAttributes.REGULAR_ATTRIBUTES);

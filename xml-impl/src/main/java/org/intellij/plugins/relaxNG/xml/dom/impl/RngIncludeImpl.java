@@ -40,7 +40,7 @@ public abstract class RngIncludeImpl extends RngDomElementBase implements RngInc
   @Override
   public RngDefine[] getOverrides() {
     // TODO: include stuff inside DIVs - fix when this is actually used
-    final List<RngDefine> defines = DomUtil.getChildrenOfType(this, RngDefine.class);
+    List<RngDefine> defines = DomUtil.getChildrenOfType(this, RngDefine.class);
     return defines.toArray(new RngDefine[defines.size()]);
   }
 }

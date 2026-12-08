@@ -45,7 +45,7 @@ public class DomElementsNavigationManagerImpl extends DomElementsNavigationManag
   private final DomElementNavigationProvider myTextEditorProvider = new MyDomElementNavigateProvider();
 
   @Inject
-  public DomElementsNavigationManagerImpl(final Project project) {
+  public DomElementsNavigationManagerImpl(Project project) {
     myProject = project;
     myProviders.put(myTextEditorProvider.getProviderName(), myTextEditorProvider);
   }
@@ -80,7 +80,7 @@ public class DomElementsNavigationManagerImpl extends DomElementsNavigationManag
         return;
       }
 
-      final DomFileElement<DomElement> fileElement = DomUtil.getFileElement(domElement);
+      DomFileElement<DomElement> fileElement = DomUtil.getFileElement(domElement);
       if (fileElement == null) {
         return;
       }
@@ -94,7 +94,7 @@ public class DomElementsNavigationManagerImpl extends DomElementsNavigationManag
       if (xmlElement instanceof XmlAttribute) {
         xmlElement = ((XmlAttribute) xmlElement).getValueElement();
       }
-      final OpenFileDescriptor fileDescriptor = xmlElement != null ?
+      OpenFileDescriptor fileDescriptor = xmlElement != null ?
           OpenFileDescriptorFactory.getInstance(myProject).builder(file).offset(xmlElement.getTextOffset()).build() :
           OpenFileDescriptorFactory.getInstance(myProject).builder(file).build();
 

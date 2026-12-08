@@ -25,7 +25,7 @@ import java.awt.event.ActionListener;
 public class BooleanControl extends BaseModifiableControl<JCheckBox, Boolean> {
   private boolean myUndefined;
 
-  public BooleanControl(final DomWrapper<Boolean> domWrapper) {
+  public BooleanControl(DomWrapper<Boolean> domWrapper) {
     super(domWrapper);
   }
 
@@ -47,7 +47,7 @@ public class BooleanControl extends BaseModifiableControl<JCheckBox, Boolean> {
     return myUndefined ? null : getComponent().isSelected();
   }
 
-  public void setValue(final Boolean value) {
+  public void setValue(Boolean value) {
     myUndefined = value == null;
     getComponent().setSelected(value != null && value);
   }

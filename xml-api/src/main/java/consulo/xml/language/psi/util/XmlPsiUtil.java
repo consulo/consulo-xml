@@ -46,30 +46,30 @@ public class XmlPsiUtil {
     }
 
     public static boolean processXmlElements(
-        final XmlElement element,
-        final PsiElementProcessor processor,
-        final boolean deepFlag,
-        final boolean wideFlag,
-        final PsiFile baseFile
+        XmlElement element,
+        PsiElementProcessor processor,
+        boolean deepFlag,
+        boolean wideFlag,
+        PsiFile baseFile
     ) {
         return processXmlElements(element, processor, deepFlag, wideFlag, baseFile, true);
     }
 
     public static boolean processXmlElements(
-        final XmlElement element,
-        final PsiElementProcessor processor,
-        final boolean deepFlag,
-        final boolean wideFlag,
-        final PsiFile baseFile,
+        XmlElement element,
+        PsiElementProcessor processor,
+        boolean deepFlag,
+        boolean wideFlag,
+        PsiFile baseFile,
         boolean processIncludes
     ) {
         return new XmlElementProcessor(processor, baseFile).processXmlElements(element, deepFlag, wideFlag, processIncludes);
     }
 
-    public static boolean processXmlElementChildren(final XmlElement element, final PsiElementProcessor processor, final boolean deepFlag) {
-        final XmlPsiUtil.XmlElementProcessor p = new XmlPsiUtil.XmlElementProcessor(processor, element.getContainingFile());
+    public static boolean processXmlElementChildren(XmlElement element, PsiElementProcessor processor, boolean deepFlag) {
+        XmlPsiUtil.XmlElementProcessor p = new XmlPsiUtil.XmlElementProcessor(processor, element.getContainingFile());
 
-        final boolean wideFlag = false;
+        boolean wideFlag = false;
         for (PsiElement child = element.getFirstChild(); child != null; child = child.getNextSibling()) {
             if (!p.processElement(child, deepFlag, wideFlag, true) && !wideFlag) {
                 return false;
@@ -175,7 +175,7 @@ public class XmlPsiUtil {
         XmlEntityDecl.EntityContextType type = getContextType(ref);
 
         {
-            final XmlEntityDecl entityDecl = ref.resolve(targetFile);
+            XmlEntityDecl entityDecl = ref.resolve(targetFile);
             if (entityDecl != null) {
                 return parseEntityDecl(entityDecl, targetFile, type, ref);
             }
@@ -185,9 +185,9 @@ public class XmlPsiUtil {
         while (e != null) {
             if (e.getUserData(XmlElement.INCLUDING_ELEMENT) != null) {
                 e = e.getUserData(XmlElement.INCLUDING_ELEMENT);
-                final PsiFile f = e.getContainingFile();
+                PsiFile f = e.getContainingFile();
                 if (f != null) {
-                    final XmlEntityDecl entityDecl = ref.resolve(targetFile);
+                    XmlEntityDecl entityDecl = ref.resolve(targetFile);
                     if (entityDecl != null) {
                         return parseEntityDecl(entityDecl, targetFile, type, ref);
                     }
@@ -196,7 +196,7 @@ public class XmlPsiUtil {
                 continue;
             }
             if (e instanceof PsiFile refFile) {
-                final XmlEntityDecl entityDecl = ref.resolve(refFile);
+                XmlEntityDecl entityDecl = ref.resolve(refFile);
                 if (entityDecl != null) {
                     return parseEntityDecl(entityDecl, targetFile, type, ref);
                 }
@@ -206,9 +206,9 @@ public class XmlPsiUtil {
             e = e.getParent();
         }
 
-        final PsiElement element = ref.getUserData(XmlElement.DEPENDING_ELEMENT);
+        PsiElement element = ref.getUserData(XmlElement.DEPENDING_ELEMENT);
         if (element instanceof XmlFile xmlFile) {
-            final XmlEntityDecl entityDecl = ref.resolve(xmlFile);
+            XmlEntityDecl entityDecl = ref.resolve(xmlFile);
             if (entityDecl != null) {
                 return parseEntityDecl(entityDecl, targetFile, type, ref);
             }
@@ -249,17 +249,17 @@ public class XmlPsiUtil {
     }
 
     private static PsiElement parseEntityDecl(
-        final XmlEntityDecl entityDecl,
-        final PsiFile targetFile,
-        final XmlEntityDecl.EntityContextType type,
-        final XmlEntityRef entityRef
+        XmlEntityDecl entityDecl,
+        PsiFile targetFile,
+        XmlEntityDecl.EntityContextType type,
+        XmlEntityRef entityRef
     ) {
         CachedValue<PsiElement> value = entityRef.getUserData(PARSED_DECL_KEY);
 
         if (value == null) {
             value = CachedValuesManager.getManager(entityDecl.getProject()).createCachedValue(
                 () -> {
-                    final PsiElement res = entityDecl.parse(targetFile, type, entityRef);
+                    PsiElement res = entityDecl.parse(targetFile, type, entityRef);
                     if (res == null) {
                         return new CachedValueProvider.Result<>(res, targetFile);
                     }

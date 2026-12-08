@@ -53,7 +53,7 @@ public class RngDocumentationProvider implements LanguageDocumentationProvider
 	@Nullable
 	public String generateDoc(PsiElement element, @Nullable PsiElement originalElement)
 	{
-		final XmlElement c = PsiTreeUtil.getParentOfType(originalElement, XmlTag.class, XmlAttribute.class);
+		XmlElement c = PsiTreeUtil.getParentOfType(originalElement, XmlTag.class, XmlAttribute.class);
 		if(c != null && c.getManager() == null)
 		{
 			LOG.warn("Invalid context element passed to generateDoc()", new Throwable("<stack trace>"));
@@ -61,17 +61,17 @@ public class RngDocumentationProvider implements LanguageDocumentationProvider
 		}
 		if(c instanceof XmlTag)
 		{
-			final XmlTag xmlElement = (XmlTag) c;
-			final XmlElementDescriptor descriptor = xmlElement.getDescriptor();
+			XmlTag xmlElement = (XmlTag) c;
+			XmlElementDescriptor descriptor = xmlElement.getDescriptor();
 			if(descriptor instanceof CompositeDescriptor)
 			{
-				final StringBuilder sb = new StringBuilder();
-				final CompositeDescriptor d = (CompositeDescriptor) descriptor;
-				final DElementPattern[] patterns = d.getElementPatterns();
-				final Set<PsiElement> elements = ContainerUtil.newIdentityTroveSet();
+				StringBuilder sb = new StringBuilder();
+				CompositeDescriptor d = (CompositeDescriptor) descriptor;
+				DElementPattern[] patterns = d.getElementPatterns();
+				Set<PsiElement> elements = ContainerUtil.newIdentityTroveSet();
 				for(DElementPattern pattern : patterns)
 				{
-					final PsiElement psiElement = d.getDeclaration(pattern.getLocation());
+					PsiElement psiElement = d.getDeclaration(pattern.getLocation());
 					if(psiElement instanceof XmlTag && elements.add(psiElement))
 					{
 						if(sb.length() > 0)
@@ -85,8 +85,8 @@ public class RngDocumentationProvider implements LanguageDocumentationProvider
 			}
 			else if(descriptor instanceof RngElementDescriptor)
 			{
-				final RngElementDescriptor d = (RngElementDescriptor) descriptor;
-				final PsiElement declaration = d.getDeclaration();
+				RngElementDescriptor d = (RngElementDescriptor) descriptor;
+				PsiElement declaration = d.getDeclaration();
 				if(declaration instanceof XmlTag)
 				{
 					return makeDocumentation(getDocumentationFromTag((XmlTag) declaration, xmlElement.getLocalName(), "Element"));
@@ -95,13 +95,13 @@ public class RngDocumentationProvider implements LanguageDocumentationProvider
 		}
 		else if(c instanceof XmlAttribute)
 		{
-			final XmlAttribute attribute = (XmlAttribute) c;
-			final XmlAttributeDescriptor descriptor = attribute.getDescriptor();
+			XmlAttribute attribute = (XmlAttribute) c;
+			XmlAttributeDescriptor descriptor = attribute.getDescriptor();
 			if(descriptor instanceof RngXmlAttributeDescriptor)
 			{
-				final RngXmlAttributeDescriptor d = (RngXmlAttributeDescriptor) descriptor;
-				final StringBuilder sb = new StringBuilder();
-				final Collection<PsiElement> declaration = ContainerUtil.newIdentityTroveSet(d.getDeclarations());
+				RngXmlAttributeDescriptor d = (RngXmlAttributeDescriptor) descriptor;
+				StringBuilder sb = new StringBuilder();
+				Collection<PsiElement> declaration = ContainerUtil.newIdentityTroveSet(d.getDeclarations());
 				for(PsiElement psiElement : declaration)
 				{
 					if(psiElement instanceof XmlTag)
@@ -140,15 +140,15 @@ public class RngDocumentationProvider implements LanguageDocumentationProvider
 	{
 		if(tag.getNamespace().equals(ApplicationLoader.RNG_NAMESPACE))
 		{
-			final StringBuilder sb = new StringBuilder();
+			StringBuilder sb = new StringBuilder();
 			sb.append(kind).append(": <b>").append(localName).append("</b><br>");
-			final XmlTag[] docTags = tag.findSubTags("documentation", COMPATIBILITY_ANNOTATIONS_1_0);
+			XmlTag[] docTags = tag.findSubTags("documentation", COMPATIBILITY_ANNOTATIONS_1_0);
 			for(XmlTag docTag : docTags)
 			{
 				sb.append(docTag.getValue().getTrimmedText());
 				sb.append("\n");
 			}
-			final XmlTag nextTag = PsiTreeUtil.getNextSiblingOfType(tag, XmlTag.class);
+			XmlTag nextTag = PsiTreeUtil.getNextSiblingOfType(tag, XmlTag.class);
 			if(nextTag != null)
 			{
 				if("documentation".equals(nextTag.getLocalName()) && COMPATIBILITY_ANNOTATIONS_1_0.equals(nextTag.getNamespace()))

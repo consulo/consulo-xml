@@ -30,7 +30,7 @@ public abstract class XmlBasedWordCompletionFilter implements WordCompletionElem
   private final static TokenSet ENABLED_TOKENS = TokenSet.create(XmlElementType.XML_CDATA,
                                                                  XmlTokenType.XML_ATTRIBUTE_VALUE_TOKEN,
                                                                  XmlTokenType.XML_DATA_CHARACTERS);
-  public boolean isWordCompletionEnabledIn(final IElementType element, LanguageVersion languageVersion) {
+  public boolean isWordCompletionEnabledIn(IElementType element, LanguageVersion languageVersion) {
     return WordCompletionElementFilter.super.isWordCompletionEnabledIn(element, languageVersion) || ENABLED_TOKENS.contains(element);
   }
 }

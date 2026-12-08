@@ -270,7 +270,7 @@ public class DtdReferencesProvider extends PsiReferenceProvider {
 
     @Override
     @RequiredReadAction
-    public PsiReference[] getReferencesByElement(final PsiElement element, ProcessingContext context) {
+    public PsiReference[] getReferencesByElement(PsiElement element, ProcessingContext context) {
         XmlElement nameElement = null;
 
         if (element instanceof XmlDoctype doctype) {

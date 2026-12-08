@@ -45,7 +45,7 @@ public class ConverterManagerImpl implements ConverterManager {
     mySimpleConverters.put(clazz, converter);
   }
 
-  public final Converter getConverterInstance(final Class<? extends Converter> converterClass) {
+  public final Converter getConverterInstance(Class<? extends Converter> converterClass) {
     Converter converter = getInstance(converterClass);
     assert converter != null : "Converter not found for " + converterClass;
     return converter;
@@ -56,8 +56,8 @@ public class ConverterManagerImpl implements ConverterManager {
   }
 
   @Nullable
-  public final Converter getConverterByClass(final Class<?> convertingClass) {
-    final Converter converter = mySimpleConverters.get(convertingClass);
+  public final Converter getConverterByClass(Class<?> convertingClass) {
+    Converter converter = mySimpleConverters.get(convertingClass);
     if (converter != null) {
       return converter;
     }

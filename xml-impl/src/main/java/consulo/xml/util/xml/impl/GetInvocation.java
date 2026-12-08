@@ -23,14 +23,14 @@ public class GetInvocation implements Invocation
 	private static final Key<CachedValue<List<Pair<Converter, Object>>>> DOM_VALUE_KEY = Key.create("Dom element value key");
 	private final Converter myConverter;
 
-	protected GetInvocation(final Converter converter)
+	protected GetInvocation(Converter converter)
 	{
 		assert converter != null;
 		myConverter = converter;
 	}
 
 	@Override
-	public Object invoke(final DomInvocationHandler<?, ?> handler, final Object[] args) throws Throwable
+	public Object invoke(DomInvocationHandler<?, ?> handler, Object[] args) throws Throwable
 	{
 		if(myConverter == Converter.EMPTY_CONVERTER)
 		{
@@ -42,7 +42,7 @@ public class GetInvocation implements Invocation
 		{
 			final DomManagerImpl domManager = handler.getManager();
 			final Project project = domManager.getProject();
-			final CachedValuesManager cachedValuesManager = CachedValuesManager.getManager(project);
+			CachedValuesManager cachedValuesManager = CachedValuesManager.getManager(project);
 			handler.putUserData(DOM_VALUE_KEY, value = cachedValuesManager.createCachedValue(new CachedValueProvider<List<Pair<Converter, Object>>>()
 			{
 				@Override
@@ -59,7 +59,7 @@ public class GetInvocation implements Invocation
 	}
 
 	@Nullable
-	private Object getOrCalcValue(final DomInvocationHandler<?, ?> handler, final List<Pair<Converter, Object>> list)
+	private Object getOrCalcValue(DomInvocationHandler<?, ?> handler, List<Pair<Converter, Object>> list)
 	{
 		if(!list.isEmpty())
 		{
@@ -73,7 +73,7 @@ public class GetInvocation implements Invocation
 				}
 			}
 		}
-		final Object returnValue = getValueInner(handler, myConverter);
+		Object returnValue = getValueInner(handler, myConverter);
 		list.add(Pair.create(myConverter, returnValue));
 		return returnValue;
 	}
@@ -81,10 +81,10 @@ public class GetInvocation implements Invocation
 	@Nullable
 	private static Object getValueInner(DomInvocationHandler<?, ?> handler, Converter converter)
 	{
-		final SubTag annotation = handler.getAnnotation(SubTag.class);
+		SubTag annotation = handler.getAnnotation(SubTag.class);
 		if(annotation != null && annotation.indicator())
 		{
-			final boolean tagNotNull = handler.getXmlTag() != null;
+			boolean tagNotNull = handler.getXmlTag() != null;
 			if(converter == Converter.EMPTY_CONVERTER)
 			{
 				return tagNotNull ? "" : null;

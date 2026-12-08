@@ -35,33 +35,33 @@ import java.util.List;
 public class XmlTagBlock extends AbstractXmlBlock{
   private final Indent myIndent;
 
-  public XmlTagBlock(final ASTNode node,
-                       final Wrap wrap,
-                       final Alignment alignment,
-                       final XmlFormattingPolicy policy,
-                       final Indent indent) {
+  public XmlTagBlock(ASTNode node,
+                     Wrap wrap,
+                     Alignment alignment,
+                     XmlFormattingPolicy policy,
+                     Indent indent) {
       super(node, wrap, alignment, policy, false);
       myIndent = indent;
   }
 
-  public XmlTagBlock(final ASTNode node,
-                     final Wrap wrap,
-                     final Alignment alignment,
-                     final XmlFormattingPolicy policy,
-                     final Indent indent,
-                     final boolean preserveSpace) {
+  public XmlTagBlock(ASTNode node,
+                     Wrap wrap,
+                     Alignment alignment,
+                     XmlFormattingPolicy policy,
+                     Indent indent,
+                     boolean preserveSpace) {
     super(node, wrap, alignment, policy, preserveSpace);
     myIndent = indent;
   }
 
   protected List<Block> buildChildren() {
     ASTNode child = myNode.getFirstChildNode();
-    final Wrap attrWrap = Wrap.createWrap(getWrapType(myXmlFormattingPolicy.getAttributesWrap()), false);
-    final Wrap textWrap = Wrap.createWrap(getWrapType(myXmlFormattingPolicy.getTextWrap(getTag())), true);
-    final Wrap tagBeginWrap = createTagBeginWrapping(getTag());
-    final Alignment attrAlignment = Alignment.createAlignment();
-    final Alignment textAlignment = Alignment.createAlignment();
-    final ArrayList<Block> result = new ArrayList<Block>(3);
+    Wrap attrWrap = Wrap.createWrap(getWrapType(myXmlFormattingPolicy.getAttributesWrap()), false);
+    Wrap textWrap = Wrap.createWrap(getWrapType(myXmlFormattingPolicy.getTextWrap(getTag())), true);
+    Wrap tagBeginWrap = createTagBeginWrapping(getTag());
+    Alignment attrAlignment = Alignment.createAlignment();
+    Alignment textAlignment = Alignment.createAlignment();
+    ArrayList<Block> result = new ArrayList<Block>(3);
     ArrayList<Block> localResult = new ArrayList<Block>(1);
 
     boolean insideTag = true;
@@ -107,7 +107,7 @@ public class XmlTagBlock extends AbstractXmlBlock{
         }
         */
         else {
-          final Indent indent;
+          Indent indent;
 
           if (isJspResult(localResult)) {
             //indent = FormatterEx.getInstance().getNoneIndent();
@@ -135,16 +135,16 @@ public class XmlTagBlock extends AbstractXmlBlock{
 
   }
 
-  protected boolean isJspResult(final ArrayList<Block> localResult) {
+  protected boolean isJspResult(ArrayList<Block> localResult) {
     return false;
   }
 
   protected
   @Nullable
-  ASTNode processChild(List<Block> result, final ASTNode child, final Wrap wrap, final Alignment alignment, final Indent indent) {
+  ASTNode processChild(List<Block> result, ASTNode child, Wrap wrap, Alignment alignment, Indent indent) {
     IElementType type = child.getElementType();
     if (type == XmlElementType.XML_TEXT) {
-      final PsiElement parent = child.getPsi().getParent();
+      PsiElement parent = child.getPsi().getParent();
 
       if (parent instanceof XmlTag && ((XmlTag)parent).getSubTags().length == 0) {
         if (buildInjectedPsiBlocks(result, child, wrap, alignment, indent)) return child;
@@ -169,18 +169,18 @@ public class XmlTagBlock extends AbstractXmlBlock{
     return myIndent;
   }
 
-  private ASTNode createXmlTextBlocks(final List<Block> list, final ASTNode textNode, final Wrap wrap, final Alignment alignment) {
+  private ASTNode createXmlTextBlocks(List<Block> list, ASTNode textNode, Wrap wrap, Alignment alignment) {
     ASTNode child = textNode.getFirstChildNode();
     return createXmlTextBlocks(list, textNode, child, wrap, alignment);
   }
 
-  private ASTNode createXmlTextBlocks(final List<Block> list, final ASTNode textNode, ASTNode child,
-                                      final Wrap wrap,
-                                      final Alignment alignment
+  private ASTNode createXmlTextBlocks(List<Block> list, ASTNode textNode, ASTNode child,
+                                      Wrap wrap,
+                                      Alignment alignment
   ) {
     while (child != null) {
       if (!XmlBlock.containsWhiteSpacesOnly(child) && child.getTextLength() > 0){
-        final Indent indent = getChildrenIndent();
+        Indent indent = getChildrenIndent();
         child = processChild(list,child,  wrap, alignment, indent);
         if (child == null) return child;
         if (child.getTreeParent() != textNode) {
@@ -196,15 +196,15 @@ public class XmlTagBlock extends AbstractXmlBlock{
     return textNode;
   }
 
-  private Block createTagContentNode(final ArrayList<Block> localResult) {
+  private Block createTagContentNode(ArrayList<Block> localResult) {
     return createSyntheticBlock(localResult, getChildrenIndent());
   }
 
-  protected Block createSyntheticBlock(final ArrayList<Block> localResult, final Indent childrenIndent) {
+  protected Block createSyntheticBlock(ArrayList<Block> localResult, Indent childrenIndent) {
     return new SyntheticBlock(localResult, this, Indent.getNoneIndent(), myXmlFormattingPolicy, childrenIndent);
   }
 
-  private Block createTagDescriptionNode(final ArrayList<Block> localResult) {
+  private Block createTagDescriptionNode(ArrayList<Block> localResult) {
     return createSyntheticBlock(localResult, null);
   }
 
@@ -216,7 +216,7 @@ public class XmlTagBlock extends AbstractXmlBlock{
     return null;
   }
 
-  protected Spacing getSpacing(final AbstractSyntheticBlock syntheticBlock1, final AbstractSyntheticBlock syntheticBlock2) {
+  protected Spacing getSpacing(AbstractSyntheticBlock syntheticBlock1, AbstractSyntheticBlock syntheticBlock2) {
     if (syntheticBlock2.startsWithCDATA() || syntheticBlock1.endsWithCDATA()) {
       return Spacing.getReadOnlySpacing();
     }
@@ -254,7 +254,7 @@ public class XmlTagBlock extends AbstractXmlBlock{
     }
 
     if (syntheticBlock2.startsWithTag() ) {
-      final XmlTag startTag = syntheticBlock2.getStartTag();
+      XmlTag startTag = syntheticBlock2.getStartTag();
       if (myXmlFormattingPolicy.keepWhiteSpacesInsideTag(startTag) && startTag.textContains('\n')) {
         return getChildrenIndent() != Indent.getNoneIndent() ? Spacing.getReadOnlySpacing(): Spacing.createSpacing(0,0,0,true,myXmlFormattingPolicy.getKeepBlankLines());
       }
@@ -309,7 +309,7 @@ public class XmlTagBlock extends AbstractXmlBlock{
   }
 
   @Override
-  public ChildAttributes getChildAttributes(final int newChildIndex) {
+  public ChildAttributes getChildAttributes(int newChildIndex) {
     if (isAfterAttribute(newChildIndex)) {
       List<Block> subBlocks = getSubBlocks();
       Block subBlock = subBlocks.get(newChildIndex - 1);
@@ -325,7 +325,7 @@ public class XmlTagBlock extends AbstractXmlBlock{
     }
   }
 
-  private boolean isAfterAttribute(final int newChildIndex) {
+  private boolean isAfterAttribute(int newChildIndex) {
     List<Block> subBlocks = getSubBlocks();
     int index = newChildIndex - 1;
     Block prevBlock = index < subBlocks.size() ? subBlocks.get(index):null;

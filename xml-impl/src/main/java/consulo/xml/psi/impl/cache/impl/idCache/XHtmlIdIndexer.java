@@ -26,7 +26,7 @@ import consulo.xml.lexer.XHtmlHighlightingLexer;
 
 @ExtensionImpl
 public class XHtmlIdIndexer extends LexerBasedIdIndexer {
-  public Lexer createLexer(final OccurrenceConsumer consumer) {
+  public Lexer createLexer(OccurrenceConsumer consumer) {
     return createIndexingLexer(consumer);
   }
 

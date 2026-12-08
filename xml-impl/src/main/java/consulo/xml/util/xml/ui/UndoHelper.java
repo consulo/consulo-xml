@@ -43,7 +43,7 @@ public class UndoHelper {
     }
   };
 
-  public UndoHelper(final Project project, final Committable committable) {
+  public UndoHelper(Project project, final Committable committable) {
     myProject = project;
     final PsiDocumentManager psiDocumentManager = PsiDocumentManager.getInstance(project);
     CommandProcessor.getInstance().addCommandListener(new CommandAdapter() {
@@ -69,18 +69,18 @@ public class UndoHelper {
   }
 
   public final void startListeningDocuments() {
-    for (final Document document : myCurrentDocuments) {
+    for (Document document : myCurrentDocuments) {
       document.addDocumentListener(myDocumentAdapter);
     }
   }
 
   public final void stopListeningDocuments() {
-    for (final Document document : myCurrentDocuments) {
+    for (Document document : myCurrentDocuments) {
       document.removeDocumentListener(myDocumentAdapter);
     }
   }
 
-  public final void setShowing(final boolean showing) {
+  public final void setShowing(boolean showing) {
     commitAllDocuments();
     myShowing = showing;
   }
@@ -90,8 +90,8 @@ public class UndoHelper {
   }
 
   public final void commitAllDocuments() {
-    final PsiDocumentManager manager = getDocumentManager();
-    for (final Document document : myCurrentDocuments) {
+    PsiDocumentManager manager = getDocumentManager();
+    for (Document document : myCurrentDocuments) {
       manager.commitDocument(document);
     }
   }
@@ -100,13 +100,13 @@ public class UndoHelper {
     return PsiDocumentManager.getInstance(myProject);
   }
 
-  public final void addWatchedDocument(final Document document) {
+  public final void addWatchedDocument(Document document) {
     stopListeningDocuments();
     myCurrentDocuments.add(document);
     startListeningDocuments();
   }
 
-  public final void removeWatchedDocument(final Document document) {
+  public final void removeWatchedDocument(Document document) {
     stopListeningDocuments();
     myCurrentDocuments.remove(document);
     startListeningDocuments();

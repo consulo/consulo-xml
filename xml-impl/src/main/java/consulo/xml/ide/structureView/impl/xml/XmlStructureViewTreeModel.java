@@ -56,7 +56,7 @@ public class XmlStructureViewTreeModel extends TextEditorBasedStructureViewModel
 	}
 
 	@Override
-	public boolean shouldEnterElement(final Object element)
+	public boolean shouldEnterElement(Object element)
 	{
 		return element instanceof XmlTag && ((XmlTag) element).getSubTags().length > 0;
 	}
@@ -76,12 +76,12 @@ public class XmlStructureViewTreeModel extends TextEditorBasedStructureViewModel
 	@Override
 	public Object getCurrentEditorElement()
 	{
-		final Object editorElement = super.getCurrentEditorElement();
+		Object editorElement = super.getCurrentEditorElement();
 		if(editorElement instanceof XmlTag)
 		{
 			for(StructureViewExtension extension : StructureViewFactoryEx.getInstanceEx(getPsiFile().getProject()).getAllExtensions(XmlTag.class))
 			{
-				final Object element = extension.getCurrentEditorElement(getEditor(), (PsiElement) editorElement);
+				Object element = extension.getCurrentEditorElement(getEditor(), (PsiElement) editorElement);
 				if(element != null)
 				{
 					return element;

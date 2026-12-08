@@ -70,18 +70,18 @@ public final class ModelAnnotator implements Annotator, DomElementsAnnotator {
         }
 
         @Override
-        public void visitDefine(final Define define) {
-            final PsiElement element = define.getPsiElement();
+        public void visitDefine(Define define) {
+            PsiElement element = define.getPsiElement();
             if (element != null) {
-                final XmlFile xmlFile = (XmlFile)element.getContainingFile();
+                XmlFile xmlFile = (XmlFile)element.getContainingFile();
 
                 final List<Define> result = new SmartList<>();
                 final OverriddenDefineSearcher searcher = new OverriddenDefineSearcher(define, xmlFile, result);
 
-                final PsiElementProcessor.FindElement<XmlFile> processor = new PsiElementProcessor.FindElement<XmlFile>() {
+                PsiElementProcessor.FindElement<XmlFile> processor = new PsiElementProcessor.FindElement<XmlFile>() {
                     @Override
                     public boolean execute(XmlFile file) {
-                        final Grammar grammar = GrammarFactory.getGrammar(file);
+                        Grammar grammar = GrammarFactory.getGrammar(file);
                         if (grammar == null) return true;
 
                         grammar.acceptChildren(searcher);
@@ -100,24 +100,24 @@ public final class ModelAnnotator implements Annotator, DomElementsAnnotator {
 
         @SuppressWarnings({"unchecked"})
         private void createGutterAnnotation(CommonElement t, GutterIconRenderer renderer) {
-            final Annotation a = myHolder.createAnnotation((T) t, HighlightSeverity.INFORMATION, LocalizeValue.empty());
+            Annotation a = myHolder.createAnnotation((T) t, HighlightSeverity.INFORMATION, LocalizeValue.empty());
             a.setGutterIconRenderer(renderer);
         }
 
         @Override
         public void visitInclude(Include inc) {
-            final Define[] overrides = inc.getOverrides();
+            Define[] overrides = inc.getOverrides();
             for (Define define : overrides) {
-                final PsiFile file = inc.getInclude();
+                PsiFile file = inc.getInclude();
                 if (!(file instanceof XmlFile)) continue; //
 
-                final Grammar grammar = GrammarFactory.getGrammar((XmlFile)file);
+                Grammar grammar = GrammarFactory.getGrammar((XmlFile)file);
                 if (grammar == null) continue;
 
-                final Map<String, Set<Define>> map = DefinitionResolver.getAllVariants(grammar);
+                Map<String, Set<Define>> map = DefinitionResolver.getAllVariants(grammar);
                 if (map == null) continue;
 
-                final Set<Define> set = map.get(define.getName());
+                Set<Define> set = map.get(define.getName());
                 if (set == null || set.size() == 0) {
                     //noinspection unchecked
                     myHolder.createAnnotation((T)define, HighlightSeverity.ERROR, LocalizeValue.localizeTODO(
@@ -125,7 +125,7 @@ public final class ModelAnnotator implements Annotator, DomElementsAnnotator {
                     continue;
                 }
 
-                final String message = "Overrides '" + define.getName() + "' in " + file.getName();
+                String message = "Overrides '" + define.getName() + "' in " + file.getName();
                 createGutterAnnotation(define, new OverridingDefineRenderer(message, set));
             }
         }

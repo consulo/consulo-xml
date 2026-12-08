@@ -43,7 +43,7 @@ public class XmlVcsSelectionProvider implements VcsSelectionProvider
 {
   @RequiredUIAccess
   public VcsSelection getSelection(VcsContext context) {
-    final Editor editor = context.getEditor();
+    Editor editor = context.getEditor();
     if (editor == null) {
       return null;
     }
@@ -52,7 +52,7 @@ public class XmlVcsSelectionProvider implements VcsSelectionProvider
       return null;
     }
 
-    final LocalizeValue actionName;
+    LocalizeValue actionName;
 
     if (psiElement instanceof XmlTag) {
       actionName = VcsLocalize.actionNameShowHistoryForTag();

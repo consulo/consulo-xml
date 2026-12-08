@@ -26,7 +26,7 @@ import org.intellij.plugins.relaxNG.compact.RncTokenTypes;
 public class EscapeUtil {
   @SuppressWarnings({ "SSBasedInspection" })
   public static String unescapeText(PsiElement element) {
-    final ASTNode node = element.getNode();
+    ASTNode node = element.getNode();
     if (node != null) {
       return unescapeText(node);
     } else {
@@ -36,7 +36,7 @@ public class EscapeUtil {
 
   @SuppressWarnings({ "SSBasedInspection" })
   public static String unescapeText(ASTNode node) {
-    final String text = node.getText();
+    String text = node.getText();
 
     // TODO: unescape \x{xx} sequences
 

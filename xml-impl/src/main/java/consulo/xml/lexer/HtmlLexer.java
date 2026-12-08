@@ -97,11 +97,11 @@ public class HtmlLexer extends BaseHtmlLexer {
     return myTokenType = tokenType;
   }
 
-  private static boolean isStartOfEmbeddmentAttributeValue(final IElementType tokenType) {
+  private static boolean isStartOfEmbeddmentAttributeValue(IElementType tokenType) {
     return tokenType == XmlTokenType.XML_ATTRIBUTE_VALUE_TOKEN;
   }
 
-  private static boolean isStartOfEmbeddmentTagContent(final IElementType tokenType) {
+  private static boolean isStartOfEmbeddmentTagContent(IElementType tokenType) {
     return (tokenType == XmlTokenType.XML_DATA_CHARACTERS || tokenType == XmlTokenType.XML_CDATA_START || tokenType == XmlTokenType.XML_COMMENT_START || tokenType == XmlTokenType
         .XML_REAL_WHITE_SPACE || tokenType == TokenType.WHITE_SPACE);
   }

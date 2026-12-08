@@ -134,7 +134,7 @@ public class Xsd2InstanceUtils {
     }
 
     public static XmlElementDescriptor getDescriptor(XmlTag tag, String elementName) {
-        final PsiMetaData metaData = tag.getMetaData();
+        PsiMetaData metaData = tag.getMetaData();
 
         if (metaData instanceof XmlNSDescriptorImpl nsDescriptor) {
             return nsDescriptor.getElementDescriptor(elementName, nsDescriptor.getDefaultNamespace());
@@ -163,7 +163,7 @@ public class Xsd2InstanceUtils {
         final Map<String, String> scannedToFileName,
         final SchemaReferenceProcessor schemaReferenceProcessor
     ) {
-        final String fileName = file.getName();
+        String fileName = file.getName();
 
         String previous = scannedToFileName.get(fileName);
 
@@ -178,7 +178,7 @@ public class Xsd2InstanceUtils {
             public void visitElement(PsiElement psiElement) {
                 super.visitElement(psiElement);
                 if (psiElement instanceof LeafPsiElement) {
-                    final String text = psiElement.getText();
+                    String text = psiElement.getText();
                     result.append(text);
                 }
             }
@@ -189,11 +189,11 @@ public class Xsd2InstanceUtils {
 
                 if (xmlAttribute.isNamespaceDeclaration()) {
                     replaced = true;
-                    final String value = xmlAttribute.getValue();
+                    String value = xmlAttribute.getValue();
                     result.append(xmlAttribute.getText()).append(" ");
 
                     if (!scannedToFileName.containsKey(value)) {
-                        final XmlNSDescriptor nsDescriptor = xmlAttribute.getParent().getNSDescriptor(value, true);
+                        XmlNSDescriptor nsDescriptor = xmlAttribute.getParent().getNSDescriptor(value, true);
 
                         if (nsDescriptor != null) {
                             processAndSaveAllSchemas(nsDescriptor.getDescriptorFile(), scannedToFileName, schemaReferenceProcessor);
@@ -201,13 +201,13 @@ public class Xsd2InstanceUtils {
                     }
                 }
                 else if ("schemaLocation".equals(xmlAttribute.getName())) {
-                    final PsiReference[] references = xmlAttribute.getValueElement().getReferences();
+                    PsiReference[] references = xmlAttribute.getValueElement().getReferences();
 
                     if (references.length > 0) {
                         PsiElement psiElement = references[0].resolve();
 
                         if (psiElement instanceof XmlFile xmlFile) {
-                            final String s = processAndSaveAllSchemas(xmlFile, scannedToFileName, schemaReferenceProcessor);
+                            String s = processAndSaveAllSchemas(xmlFile, scannedToFileName, schemaReferenceProcessor);
                             if (s != null) {
                                 result.append(xmlAttribute.getName()).append("='").append(s).append('\'');
                                 replaced = true;
@@ -219,8 +219,8 @@ public class Xsd2InstanceUtils {
             }
         });
 
-        final VirtualFile virtualFile = file.getVirtualFile();
-        final String content = result.toString();
+        VirtualFile virtualFile = file.getVirtualFile();
+        String content = result.toString();
 
         byte[] bytes;
         if (virtualFile != null) {
@@ -228,7 +228,7 @@ public class Xsd2InstanceUtils {
         }
         else {
             try {
-                final String charsetName = XmlUtil.extractXmlEncodingFromProlog(content.getBytes());
+                String charsetName = XmlUtil.extractXmlEncodingFromProlog(content.getBytes());
                 bytes = charsetName != null ? content.getBytes(charsetName) : content.getBytes();
             }
             catch (UnsupportedEncodingException e) {

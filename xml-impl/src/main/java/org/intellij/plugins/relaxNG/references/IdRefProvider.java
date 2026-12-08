@@ -45,7 +45,7 @@ public class IdRefProvider extends PsiReferenceProvider {
 
   @Override
   public PsiReference[] getReferencesByElement(PsiElement element, ProcessingContext context) {
-    final XmlAttributeValue value = (XmlAttributeValue)element;
+    XmlAttributeValue value = (XmlAttributeValue)element;
 
     if (hasIdRefType(value)) {
       return new PsiReference[]{
@@ -75,7 +75,7 @@ public class IdRefProvider extends PsiReferenceProvider {
     @Override
     public PsiElement resolve() {
       final ProcessingContext context = new ProcessingContext();
-      final ResolvingVisitor visitor = new ResolvingVisitor(PATTERN.with(myCondition).save(TARGET), context) {
+      ResolvingVisitor visitor = new ResolvingVisitor(PATTERN.with(myCondition).save(TARGET), context) {
         @Override
         public void visitXmlTag(XmlTag tag) {
           super.visitXmlTag(tag);
@@ -95,7 +95,7 @@ public class IdRefProvider extends PsiReferenceProvider {
     }
 
     private void process(ResolvingVisitor visitor) {
-      final XmlDocument document = PsiTreeUtil.getParentOfType(getElement(), XmlDocument.class);
+      XmlDocument document = PsiTreeUtil.getParentOfType(getElement(), XmlDocument.class);
       if (document != null) {
         visitor.execute(document);
       }
@@ -106,7 +106,7 @@ public class IdRefProvider extends PsiReferenceProvider {
       final ProcessingContext context = new ProcessingContext();
       context.put(VARIANTS, new HashSet<>());
 
-      final ResolvingVisitor visitor = new ResolvingVisitor(PATTERN.with(AddValueCondition.create(VARIANTS)), context) {
+      ResolvingVisitor visitor = new ResolvingVisitor(PATTERN.with(AddValueCondition.create(VARIANTS)), context) {
         @Override
         public void visitXmlTag(XmlTag tag) {
           super.visitXmlTag(tag);
@@ -121,12 +121,12 @@ public class IdRefProvider extends PsiReferenceProvider {
   }
 
   private static boolean hasIdType(XmlAttributeValue xmlAttributeValue) {
-    final XmlAttributeDescriptor descriptor = ((XmlAttribute)xmlAttributeValue.getParent()).getDescriptor();
+    XmlAttributeDescriptor descriptor = ((XmlAttribute)xmlAttributeValue.getParent()).getDescriptor();
     return descriptor != null && descriptor.hasIdType();
   }
 
   private static boolean hasIdRefType(XmlAttributeValue xmlAttributeValue) {
-    final XmlAttributeDescriptor descriptor = ((XmlAttribute)xmlAttributeValue.getParent()).getDescriptor();
+    XmlAttributeDescriptor descriptor = ((XmlAttribute)xmlAttributeValue.getParent()).getDescriptor();
     return descriptor != null && descriptor.hasIdRefType();
   }
 

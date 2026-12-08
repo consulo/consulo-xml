@@ -54,7 +54,7 @@ public abstract class AbstractParsing {
   }
 
   protected final PsiBuilder.Marker begin() {
-    final PsiBuilder.Marker marker = myBuilder.mark();
+    PsiBuilder.Marker marker = myBuilder.mark();
     advance();
     return marker;
   }
@@ -98,9 +98,9 @@ public abstract class AbstractParsing {
   }
 
   protected final IElementType currentToken() {
-    final IElementType token = myBuilder.getTokenType();
+    IElementType token = myBuilder.getTokenType();
     if (isName(token)) {
-      final PsiBuilder.Marker marker = myBuilder.mark();
+      PsiBuilder.Marker marker = myBuilder.mark();
       makeName();
       if (myBuilder.getTokenType() == LBRACKET) {
         skipAnnotation(marker, RncElementTypes.ANNOTATION_ELEMENT);
@@ -109,11 +109,11 @@ public abstract class AbstractParsing {
         marker.rollbackTo();
       }
     } else if (token == LBRACKET) {
-      final PsiBuilder.Marker marker = myBuilder.mark();
+      PsiBuilder.Marker marker = myBuilder.mark();
       skipAnnotation(marker, RncElementTypes.ANNOTATION);
       return currentToken();
     } else if (token == GTGT) {
-      final PsiBuilder.Marker marker = myBuilder.mark();
+      PsiBuilder.Marker marker = myBuilder.mark();
       advance();
       if (isName(myBuilder.getTokenType())) {
         makeName();
@@ -133,7 +133,7 @@ public abstract class AbstractParsing {
   }
 
   private void skipAnnotation(PsiBuilder.Marker marker, IElementType annotationType) {
-    final boolean b = myBuilder.getTokenType() == LBRACKET;
+    boolean b = myBuilder.getTokenType() == LBRACKET;
     advance();
     assert b;
 
@@ -147,7 +147,7 @@ public abstract class AbstractParsing {
   }
 
   protected final void makeName() {
-    final PsiBuilder.Marker name = myBuilder.mark();
+    PsiBuilder.Marker name = myBuilder.mark();
     advance();
     name.done(RncElementTypes.NAME);
   }

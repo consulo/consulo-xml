@@ -38,16 +38,16 @@ import java.util.function.Function;
 public class IndexedRelevantResource<K, V extends Comparable> implements Comparable<IndexedRelevantResource<K, V>> {
     public static <K, V extends Comparable> List<IndexedRelevantResource<K, V>> getResources(
         ID<K, V> indexId,
-        final K key,
+        K key,
         consulo.module.@Nullable Module module,
         Project project,
-        @Nullable final GlobalSearchScope additionalScope
+        @Nullable GlobalSearchScope additionalScope
     ) {
         if (project.isDefault()) {
             return Collections.emptyList();
         }
-        final ArrayList<IndexedRelevantResource<K, V>> resources = new ArrayList<>();
-        final ProjectFileIndex fileIndex = ProjectRootManager.getInstance(project).getFileIndex();
+        ArrayList<IndexedRelevantResource<K, V>> resources = new ArrayList<>();
+        ProjectFileIndex fileIndex = ProjectRootManager.getInstance(project).getFileIndex();
         FileBasedIndex.getInstance().processValues(
             indexId,
             key,
@@ -66,7 +66,7 @@ public class IndexedRelevantResource<K, V extends Comparable> implements Compara
 
     public static <K, V extends Comparable> List<IndexedRelevantResource<K, V>> getAllResources(
         ID<K, V> indexId,
-        @Nullable final Module module,
+        @Nullable Module module,
         Project project,
         @Nullable Function<List<IndexedRelevantResource<K, V>>, IndexedRelevantResource<K, V>> chooser
     ) {

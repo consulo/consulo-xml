@@ -64,11 +64,11 @@ public abstract class AbstractTableView<T> extends JPanel implements UiDataProvi
     private final EventDispatcher<ChangeListener> myDispatcher = EventDispatcher.create(ChangeListener.class);
     private final MyListTableModel myTableModel = new MyListTableModel();
 
-    public AbstractTableView(final Project project) {
+    public AbstractTableView(Project project) {
         this(project, null, null);
     }
 
-    public AbstractTableView(final Project project, final String emptyPaneText, final String helpID) {
+    public AbstractTableView(Project project, String emptyPaneText, String helpID) {
         super(new BorderLayout());
         myProject = project;
         myTableModel.setSortable(false);
@@ -78,7 +78,7 @@ public abstract class AbstractTableView<T> extends JPanel implements UiDataProvi
 
         //ToolTipHandlerProvider.getToolTipHandlerProvider().install(myTable);
 
-        final JTableHeader header = myTable.getTableHeader();
+        JTableHeader header = myTable.getTableHeader();
         header.addMouseMotionListener(new MouseMotionAdapter() {
             public void mouseMoved(MouseEvent e) {
                 updateTooltip(e);
@@ -100,7 +100,7 @@ public abstract class AbstractTableView<T> extends JPanel implements UiDataProvi
         if (getEmptyPaneText() != null) {
             //noinspection HardCodedStringLiteral
             myEmptyPane = new EmptyPane(XmlStringUtil.wrapInHtml(getEmptyPaneText()));
-            final JComponent emptyPanel = myEmptyPane.getComponent();
+            JComponent emptyPanel = myEmptyPane.getComponent();
             myInnerPanel.add(emptyPanel, EMPTY_PANE);
         }
 
@@ -109,17 +109,17 @@ public abstract class AbstractTableView<T> extends JPanel implements UiDataProvi
         ToolTipManager.sharedInstance().registerComponent(myTable);
     }
 
-    protected TableCellRenderer getTableCellRenderer(final int row, final int column, final TableCellRenderer superRenderer, final Object value) {
+    protected TableCellRenderer getTableCellRenderer(int row, int column, TableCellRenderer superRenderer, Object value) {
         return getTableModel().getColumnInfos()[column].getCustomizedRenderer(value, new StripeTableCellRenderer(superRenderer));
     }
 
-    protected final void installPopup(final String place, final DefaultActionGroup group) {
+    protected final void installPopup(String place, DefaultActionGroup group) {
         PopupHandler.installPopupHandler(myTable, group, place, ActionManager.getInstance());
     }
 
-    public final void setToolbarActions(final AnAction... actions) {
-        final DefaultActionGroup actionGroup = new DefaultActionGroup();
-        for (final AnAction action : actions) {
+    public final void setToolbarActions(AnAction... actions) {
+        DefaultActionGroup actionGroup = new DefaultActionGroup();
+        for (AnAction action : actions) {
             actionGroup.add(action);
         }
         if (getHelpId() != null) {
@@ -127,12 +127,12 @@ public abstract class AbstractTableView<T> extends JPanel implements UiDataProvi
             actionGroup.add(new ContextHelpAction(getHelpId()));
         }
 
-        final ActionManager actionManager = ActionManager.getInstance();
-        final ToolbarPosition position = getToolbarPosition();
+        ActionManager actionManager = ActionManager.getInstance();
+        ToolbarPosition position = getToolbarPosition();
         final ActionToolbar myActionToolbar = actionManager.createActionToolbar(ActionPlaces.PROJECT_VIEW_TOOLBAR, actionGroup, position == ToolbarPosition.TOP || position == ToolbarPosition.BOTTOM);
         myActionToolbar.setTargetComponent(myInnerPanel);
-        final JComponent toolbarComponent = myActionToolbar.getComponent();
-        final MatteBorder matteBorder = BorderFactory.createMatteBorder(0, 0, position == ToolbarPosition.TOP ? 1 : 0, 0, JBColor.DARK_GRAY);
+        JComponent toolbarComponent = myActionToolbar.getComponent();
+        MatteBorder matteBorder = BorderFactory.createMatteBorder(0, 0, position == ToolbarPosition.TOP ? 1 : 0, 0, JBColor.DARK_GRAY);
         toolbarComponent.setBorder(BorderFactory.createCompoundBorder(matteBorder, toolbarComponent.getBorder()));
 
         getTable().getSelectionModel().addListSelectionListener(new ListSelectionListener() {
@@ -145,14 +145,14 @@ public abstract class AbstractTableView<T> extends JPanel implements UiDataProvi
     }
 
     protected final void setErrorMessages(String[] messages) {
-        final boolean empty = messages.length == 0;
-        final String tooltipText = TooltipUtils.getTooltipText(messages);
+        boolean empty = messages.length == 0;
+        String tooltipText = TooltipUtils.getTooltipText(messages);
         if (myEmptyPane != null) {
             myEmptyPane.getComponent().setBackground(empty ? UIUtil.getTreeTextBackground() : BaseControl.ERROR_BACKGROUND);
             myEmptyPane.getComponent().setToolTipText(tooltipText);
         }
-        final JViewport viewport = (JViewport) myTable.getParent();
-        final Color tableBackground = empty ? UIUtil.getTableBackground() : BaseControl.ERROR_BACKGROUND;
+        JViewport viewport = (JViewport) myTable.getParent();
+        Color tableBackground = empty ? UIUtil.getTableBackground() : BaseControl.ERROR_BACKGROUND;
         viewport.setBackground(tableBackground);
         viewport.setToolTipText(tooltipText);
         myTable.setBackground(tableBackground);
@@ -176,22 +176,22 @@ public abstract class AbstractTableView<T> extends JPanel implements UiDataProvi
     }
 
     protected void adjustColumnWidths() {
-        final ColumnInfo[] columnInfos = myTableModel.getColumnInfos();
+        ColumnInfo[] columnInfos = myTableModel.getColumnInfos();
         for (int i = 0; i < columnInfos.length; i++) {
-            final int width = getColumnPreferredWidth(i);
+            int width = getColumnPreferredWidth(i);
             if (width > 0) {
                 myTable.getColumnModel().getColumn(i).setPreferredWidth(width);
             }
         }
     }
 
-    protected int getColumnPreferredWidth(final int i) {
-        final ColumnInfo columnInfo = myTableModel.getColumnInfos()[i];
-        final java.util.List items = myTableModel.getItems();
+    protected int getColumnPreferredWidth(int i) {
+        ColumnInfo columnInfo = myTableModel.getColumnInfos()[i];
+        java.util.List items = myTableModel.getItems();
         int width = -1;
         for (int j = 0; j < items.size(); j++) {
-            final TableCellRenderer renderer = myTable.getCellRenderer(j, i);
-            final Component component = renderer.getTableCellRendererComponent(myTable, columnInfo.valueOf(items.get(j)), false, false, j, i);
+            TableCellRenderer renderer = myTable.getCellRenderer(j, i);
+            Component component = renderer.getTableCellRendererComponent(myTable, columnInfo.valueOf(items.get(j)), false, false, j, i);
             width = Math.max(width, component.getPreferredSize().width);
         }
         return width;
@@ -201,8 +201,8 @@ public abstract class AbstractTableView<T> extends JPanel implements UiDataProvi
         return myEmptyPaneText;
     }
 
-    protected final void updateTooltip(final MouseEvent e) {
-        final int i = myTable.columnAtPoint(e.getPoint());
+    protected final void updateTooltip(MouseEvent e) {
+        int i = myTable.columnAtPoint(e.getPoint());
         if (i >= 0) {
             myTable.getTableHeader().setToolTipText(myTableModel.getColumnInfos()[i].getTooltipText());
         }
@@ -237,15 +237,15 @@ public abstract class AbstractTableView<T> extends JPanel implements UiDataProvi
     }
 
     public final void reset(ColumnInfo[] columnInfos, List<? extends T> data) {
-        final boolean columnsChanged = myTableModel.setColumnInfos(columnInfos);
-        final boolean dataChanged = !data.equals(myTableModel.getItems());
-        final int oldRowCount = myTableModel.getRowCount();
+        boolean columnsChanged = myTableModel.setColumnInfos(columnInfos);
+        boolean dataChanged = !data.equals(myTableModel.getItems());
+        int oldRowCount = myTableModel.getRowCount();
         if ((dataChanged || columnsChanged) && myTable.isEditing()) {
             myTable.getCellEditor().cancelCellEditing();
         }
 
         if (dataChanged) {
-            final int selectedRow = myTable.getSelectedRow();
+            int selectedRow = myTable.getSelectedRow();
             myTableModel.setItems(new ArrayList<T>(data));
             if (selectedRow >= 0 && selectedRow < myTableModel.getRowCount()) {
                 myTable.getSelectionModel().setSelectionInterval(selectedRow, selectedRow);
@@ -253,12 +253,12 @@ public abstract class AbstractTableView<T> extends JPanel implements UiDataProvi
         }
 
         myTableModel.cacheValues();
-        final int rowCount = myTableModel.getRowCount();
-        final int columnCount = myTableModel.getColumnCount();
+        int rowCount = myTableModel.getRowCount();
+        int columnCount = myTableModel.getColumnCount();
         myCachedRenderers = new TableCellRenderer[rowCount][columnCount];
         for (int row = 0; row < rowCount; row++) {
             for (int column = 0; column < columnCount; column++) {
-                final TableCellRenderer superRenderer = myTable.getSuperCellRenderer(row, column);
+                TableCellRenderer superRenderer = myTable.getSuperCellRenderer(row, column);
                 myCachedRenderers[row][column] = getTableCellRenderer(row, column, superRenderer, myTableModel.getItems().get(row));
             }
         }
@@ -296,14 +296,14 @@ public abstract class AbstractTableView<T> extends JPanel implements UiDataProvi
             setSortable(false);
         }
 
-        public Object getValueAt(final int rowIndex, final int columnIndex) {
+        public Object getValueAt(int rowIndex, int columnIndex) {
             return myTableData[rowIndex][columnIndex];
         }
 
         void cacheValues() {
-            final int rowCount = getRowCount();
-            final int columnCount = getColumnCount();
-            final Object[][] objects = new Object[rowCount][columnCount];
+            int rowCount = getRowCount();
+            int columnCount = getColumnCount();
+            Object[][] objects = new Object[rowCount][columnCount];
             for (int i = 0; i < rowCount; i++) {
                 for (int j = 0; j < columnCount; j++) {
                     objects[i][j] = super.getValueAt(i, j);
@@ -313,7 +313,7 @@ public abstract class AbstractTableView<T> extends JPanel implements UiDataProvi
         }
 
         public void setValueAt(final Object aValue, final int rowIndex, final int columnIndex) {
-            final Object oldValue = getValueAt(rowIndex, columnIndex);
+            Object oldValue = getValueAt(rowIndex, columnIndex);
             if (!Comparing.equal(oldValue, aValue)) {
                 wrapValueSetting(getItems().get(rowIndex), new Runnable() {
                     public void run() {
@@ -332,7 +332,7 @@ public abstract class AbstractTableView<T> extends JPanel implements UiDataProvi
 
         private final String myPosition;
 
-        private ToolbarPosition(final String position) {
+        private ToolbarPosition(String position) {
             myPosition = position;
         }
 

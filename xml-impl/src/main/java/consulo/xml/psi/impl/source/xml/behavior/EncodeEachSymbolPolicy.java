@@ -29,12 +29,12 @@ import consulo.xml.language.psi.XmlTokenType;
 public abstract class EncodeEachSymbolPolicy extends DefaultXmlPsiPolicy {
   public ASTNode encodeXmlTextContents(String displayText, PsiElement text) {
     if (!toCode(displayText)) return super.encodeXmlTextContents(displayText, text);
-    final FileElement dummyParent = DummyHolderFactory.createHolder(text.getManager(), null, SharedImplUtil.findCharTableByTree(text.getNode())).getTreeElement();
+    FileElement dummyParent = DummyHolderFactory.createHolder(text.getManager(), null, SharedImplUtil.findCharTableByTree(text.getNode())).getTreeElement();
     int sectionStartOffset = 0;
     int offset = 0;
     while (offset < displayText.length()) {
       if (toCode(displayText.charAt(offset))) {
-        final String plainSection = displayText.substring(sectionStartOffset, offset);
+        String plainSection = displayText.substring(sectionStartOffset, offset);
         if (plainSection.length() > 0) {
           dummyParent.rawAddChildren((TreeElement) super.encodeXmlTextContents(plainSection, text));
         }
@@ -43,7 +43,7 @@ public abstract class EncodeEachSymbolPolicy extends DefaultXmlPsiPolicy {
       }
       offset++;
     }
-    final String plainSection = displayText.substring(sectionStartOffset, offset);
+    String plainSection = displayText.substring(sectionStartOffset, offset);
     if (plainSection.length() > 0) {
       dummyParent.rawAddChildren((TreeElement) super.encodeXmlTextContents(plainSection, text));
     }
@@ -70,20 +70,20 @@ public abstract class EncodeEachSymbolPolicy extends DefaultXmlPsiPolicy {
         return ASTFactory.leaf(XmlTokenType.XML_CHAR_ENTITY_REF, "&nbsp;");
 
       default:
-        final String charEncoding = "&#" + (int) ch + ";";
+        String charEncoding = "&#" + (int) ch + ";";
         return ASTFactory.leaf(XmlTokenType.XML_CHAR_ENTITY_REF, charTable.intern(charEncoding));
     }
   }
 
   private static boolean toCode(String str) {
     for (int i = 0; i < str.length(); i++) {
-      final char ch = str.charAt(i);
+      char ch = str.charAt(i);
       if (toCode(ch)) return true;
     }
     return false;
   }
 
-  private static boolean toCode(final char ch) {
+  private static boolean toCode(char ch) {
     return "<&>\u00a0'\"".indexOf(ch) >= 0;
   }
 

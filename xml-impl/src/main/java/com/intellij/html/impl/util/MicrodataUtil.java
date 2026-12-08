@@ -56,7 +56,7 @@ public class MicrodataUtil {
             if (tag != context && tag.getAttribute(ITEM_SCOPE) != null) {
                 return tag;
             }
-            final String id = getStripedAttributeValue(tag, HtmlUtil.ID_ATTRIBUTE_NAME);
+            String id = getStripedAttributeValue(tag, HtmlUtil.ID_ATTRIBUTE_NAME);
             if (id != null && id2tag.containsKey(id)) {
                 return id2tag.get(id);
             }
@@ -76,7 +76,7 @@ public class MicrodataUtil {
                 final Map<String, XmlTag> result = new HashMap<>();
                 file.accept(new XmlRecursiveElementVisitor() {
                     @Override
-                    public void visitXmlTag(final XmlTag tag) {
+                    public void visitXmlTag(XmlTag tag) {
                         super.visitXmlTag(tag);
                         XmlAttribute refAttr = tag.getAttribute(ITEM_REF);
                         if (refAttr != null && tag.getAttribute(ITEM_SCOPE) != null) {
@@ -94,7 +94,7 @@ public class MicrodataUtil {
     }
 
     public static List<String> extractProperties(PsiFile file, String type) {
-        final VirtualFile virtualFile = file.getVirtualFile();
+        VirtualFile virtualFile = file.getVirtualFile();
         List<String> result = virtualFile != null ? virtualFile.getUserData(ITEM_PROP_KEYS) : null;
         if (virtualFile != null && result == null) {
             result = collectNames(file, type);
@@ -105,7 +105,7 @@ public class MicrodataUtil {
 
     private static List<String> collectNames(PsiFile file, String type) {
         if (file instanceof XmlFile) {
-            final CollectNamesVisitor collectNamesVisitor = getVisitorByType(type);
+            CollectNamesVisitor collectNamesVisitor = getVisitorByType(type);
             file.accept(collectNamesVisitor);
             return collectNamesVisitor.getValues();
         }
@@ -119,12 +119,12 @@ public class MicrodataUtil {
         return new CollectNamesByMicrodataVisitor(type);
     }
 
-    public static PsiReference[] getUrlReferencesForAttributeValue(final XmlAttributeValue element) {
+    public static PsiReference[] getUrlReferencesForAttributeValue(XmlAttributeValue element) {
         return getReferencesForAttributeValue(element, (token, offset) ->
         {
             if (HtmlUtil.hasHtmlPrefix(token)) {
-                final TextRange range = TextRange.from(offset, token.length());
-                final URLReference urlReference = new URLReference(element, range, true);
+                TextRange range = TextRange.from(offset, token.length());
+                URLReference urlReference = new URLReference(element, range, true);
                 return new DependentNSReference(element, range, urlReference, true);
             }
             return null;
@@ -178,7 +178,7 @@ public class MicrodataUtil {
         @Override
         public void visitXmlTag(XmlTag tag) {
             String value = getStripedAttributeValue(tag, ITEM_ID);
-            final boolean isTypeTag = myType.equalsIgnoreCase(value);
+            boolean isTypeTag = myType.equalsIgnoreCase(value);
             if (isTypeTag) {
                 myCollecting = true;
             }
@@ -200,7 +200,7 @@ public class MicrodataUtil {
         public void visitXmlTag(XmlTag tag) {
             super.visitXmlTag(tag);
             if ("prop-nam".equalsIgnoreCase(getStripedAttributeValue(tag, HtmlUtil.CLASS_ATTRIBUTE_NAME))) {
-                final String code = tag.getSubTagText("code");
+                String code = tag.getSubTagText("code");
                 if (code != null) {
                     myValues.add(StringUtil.stripHtml(code, false));
                 }

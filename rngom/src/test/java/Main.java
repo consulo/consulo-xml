@@ -36,7 +36,7 @@ public class Main {
         SchemaBuilder sb = new CheckingSchemaBuilder(new Dumper(),eh);
         try {
             // run the parser
-            final ParsedPattern parsedPattern = p.parse(sb);
+            ParsedPattern parsedPattern = p.parse(sb);
             System.out.println("parsedPattern = " + parsedPattern);
         } catch( BuildException e ) {
             // I found that Crimson doesn't show the proper stack trace

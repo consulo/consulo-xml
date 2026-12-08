@@ -34,7 +34,7 @@ import consulo.xml.util.xml.impl.VirtualDomParentStrategy;
 public class StubParentStrategy implements DomParentStrategy
 {
 
-	public static StubParentStrategy createAttributeStrategy(@Nullable AttributeStub stub, final DomStub parent)
+	public static StubParentStrategy createAttributeStrategy(@Nullable AttributeStub stub, DomStub parent)
 	{
 		if(stub == null)
 		{
@@ -124,7 +124,7 @@ public class StubParentStrategy implements DomParentStrategy
 	@Override
 	public DomParentStrategy clearXmlElement()
 	{
-		final DomInvocationHandler parent = getParentHandler();
+		DomInvocationHandler parent = getParentHandler();
 		assert parent != null : "write operations should be performed on the DOM having a parent, your DOM may be not very fresh";
 		return new VirtualDomParentStrategy(parent);
 	}

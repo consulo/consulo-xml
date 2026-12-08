@@ -35,17 +35,17 @@ import java.util.List;
 @ExtensionImpl(id = "dom")
 public class DomDocumentationProvider implements LanguageDocumentationProvider
 {
-	public String getQuickNavigateInfo(final PsiElement element, PsiElement originalElement)
+	public String getQuickNavigateInfo(PsiElement element, PsiElement originalElement)
 	{
 		return null;
 	}
 
-	public List<String> getUrlFor(final PsiElement element, final PsiElement originalElement)
+	public List<String> getUrlFor(PsiElement element, PsiElement originalElement)
 	{
 		return null;
 	}
 
-	public String generateDoc(PsiElement element, final PsiElement originalElement)
+	public String generateDoc(PsiElement element, PsiElement originalElement)
 	{
 		if(element instanceof PomTargetPsiElement)
 		{
@@ -55,7 +55,7 @@ public class DomDocumentationProvider implements LanguageDocumentationProvider
 				element = ((DelegatePsiTarget) target).getNavigationElement();
 			}
 		}
-		final DomElement domElement = DomUtil.getDomElement(element);
+		DomElement domElement = DomUtil.getDomElement(element);
 		if(domElement == null)
 		{
 			return null;

@@ -35,7 +35,7 @@ public class EditorContainerPanel extends JPanel {
   public EditorContainerPanel() {
     super(new BorderLayout());
     setFocusable(false);
-    final JTextField field = new JTextField();
+    JTextField field = new JTextField();
     field.setEnabled(false);
     add(field);
   }

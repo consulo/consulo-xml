@@ -31,7 +31,7 @@ public class XmlAttributeValueRenameValidator implements RenameInputValidator {
     return psiElement(XmlAttributeValue.class);
   }
 
-  public boolean isInputValid(final String newName, final PsiElement element, final ProcessingContext context) {
+  public boolean isInputValid(String newName, PsiElement element, ProcessingContext context) {
     return true;
   }
 }

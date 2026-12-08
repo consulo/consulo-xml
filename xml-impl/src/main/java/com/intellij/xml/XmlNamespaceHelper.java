@@ -55,7 +55,7 @@ public abstract class XmlNamespaceHelper {
 
     @Nullable
     public String getNamespacePrefix(PsiElement element) {
-        final PsiElement tag = element instanceof XmlTag ? element : element.getParent();
+        PsiElement tag = element instanceof XmlTag ? element : element.getParent();
         if (tag instanceof XmlTag) {
             return ((XmlTag)tag).getNamespacePrefix();
         }
@@ -65,20 +65,20 @@ public abstract class XmlNamespaceHelper {
     }
 
     public abstract void insertNamespaceDeclaration(
-        final XmlFile file,
-        @Nullable final Editor editor,
-        final Set<String> possibleNamespaces,
-        @Nullable final String nsPrefix,
+        XmlFile file,
+        @Nullable Editor editor,
+        Set<String> possibleNamespaces,
+        @Nullable String nsPrefix,
         @Nullable Runner<String, IncorrectOperationException> runAfter
     ) throws IncorrectOperationException;
 
-    public boolean qualifyWithPrefix(final String namespacePrefix, final PsiElement element, final Document document)
+    public boolean qualifyWithPrefix(String namespacePrefix, PsiElement element, Document document)
         throws IncorrectOperationException {
-        final PsiElement tag = element instanceof XmlTag ? element : element.getParent();
+        PsiElement tag = element instanceof XmlTag ? element : element.getParent();
         if (tag instanceof XmlTag xmlTag) {
-            final String prefix = xmlTag.getNamespacePrefix();
+            String prefix = xmlTag.getNamespacePrefix();
             if (!prefix.equals(namespacePrefix)) {
-                final String name = namespacePrefix + ":" + xmlTag.getLocalName();
+                String name = namespacePrefix + ":" + xmlTag.getLocalName();
                 xmlTag.setName(name);
             }
             return true;
@@ -86,11 +86,11 @@ public abstract class XmlNamespaceHelper {
         return false;
     }
 
-    public abstract Set<String> guessUnboundNamespaces(PsiElement element, final XmlFile file);
+    public abstract Set<String> guessUnboundNamespaces(PsiElement element, XmlFile file);
 
-    public abstract Set<String> getNamespacesByTagName(final String tagName, final XmlFile context);
+    public abstract Set<String> getNamespacesByTagName(String tagName, XmlFile context);
 
-    public String getNamespaceAlias(final XmlFile file) {
+    public String getNamespaceAlias(XmlFile file) {
         return XmlLocalize.namespaceAlias().get();
     }
 }

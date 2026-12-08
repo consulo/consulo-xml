@@ -78,13 +78,13 @@ public class PatternParsing extends DeclarationParsing {
   }
 
   private boolean parseQuantifiedPattern() {
-    final PsiBuilder.Marker marker = myBuilder.mark();
+    PsiBuilder.Marker marker = myBuilder.mark();
     if (!parseSinglePattern()) {
       marker.drop();
       return false;
     }
 
-    final IElementType t = currentToken();
+    IElementType t = currentToken();
     if (matches(QUANTIFIER_OPS)) {
       marker.done(TOKEN_MAP.get(t));
     } else {
@@ -94,7 +94,7 @@ public class PatternParsing extends DeclarationParsing {
   }
 
   private boolean parseSinglePattern() {
-    final PsiBuilder.Marker marker = myBuilder.mark();
+    PsiBuilder.Marker marker = myBuilder.mark();
     if (matches(ATTR_OR_ELEMENT)) {
       if (!myNameClassParsing.parseNameClass()) {
         error("Name class expected");
@@ -172,10 +172,10 @@ public class PatternParsing extends DeclarationParsing {
   }
 
   private void parseParams() {
-    final IElementType t = currentToken();
+    IElementType t = currentToken();
     if (t != RBRACE) {
       do {
-        final PsiBuilder.Marker marker = myBuilder.mark();
+        PsiBuilder.Marker marker = myBuilder.mark();
         match(IDENTIFIER_OR_KEYWORD, "Identifier expected");
         match(EQ, "'=' expected");
         match(LITERAL, "Literal expected");

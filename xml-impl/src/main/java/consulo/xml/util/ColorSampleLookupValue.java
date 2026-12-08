@@ -337,12 +337,12 @@ public class ColorSampleLookupValue implements LookupValueWithUIHint, DeferredUs
 		return true;
 	}
 
-	public static boolean isSystemColorName(final String s)
+	public static boolean isSystemColorName(String s)
 	{
 		return ourSystemColors.contains(s);
 	}
 
-	public static boolean isStandardColor(final String s)
+	public static boolean isStandardColor(String s)
 	{
 		return ourStandardColors.contains(s);
 	}
@@ -444,9 +444,9 @@ public class ColorSampleLookupValue implements LookupValueWithUIHint, DeferredUs
 		return ourHexCodeToColorNameMap.get(colorName);
 	}
 
-	private static String toHex(final Color color)
+	private static String toHex(Color color)
 	{
-		final StringBuilder sb = new StringBuilder();
+		StringBuilder sb = new StringBuilder();
 		for(int i = 0; i < 3; i++)
 		{
 			String s = Integer.toHexString(i == 0 ? color.getRed() : i == 1 ? color.getGreen() : color.getBlue());
@@ -461,14 +461,14 @@ public class ColorSampleLookupValue implements LookupValueWithUIHint, DeferredUs
 		return sb.toString();
 	}
 
-	public static void addColorPreviewAndCodeToLookup(final Color color, final StringBuilder buf)
+	public static void addColorPreviewAndCodeToLookup(Color color, StringBuilder buf)
 	{
 		if(color == null)
 		{
 			return;
 		}
-		final String code = '#' + toHex(color);
-		final String colorName = getColorNameForHexCode(code);
+		String code = '#' + toHex(color);
+		String colorName = getColorNameForHexCode(code);
 		if(colorName != null)
 		{
 			buf.append(LanguageLocalize.colorName(colorName)).append(BR);

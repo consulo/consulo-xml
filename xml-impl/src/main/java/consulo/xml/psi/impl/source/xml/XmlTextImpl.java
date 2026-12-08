@@ -96,15 +96,15 @@ public class XmlTextImpl extends XmlElementImpl implements XmlText, PsiLanguageI
 		}
 		StringBuilder buffer = new StringBuilder();
 		ASTNode child = getFirstChildNode();
-		final IntList gapsStarts = IntLists.newArrayList();
-		final IntList gapsShifts = IntLists.newArrayList();
+		IntList gapsStarts = IntLists.newArrayList();
+		IntList gapsShifts = IntLists.newArrayList();
 		while(child != null)
 		{
-			final int start = buffer.length();
+			int start = buffer.length();
 			IElementType elementType = child.getElementType();
 			if(elementType == XmlElementType.XML_CDATA)
 			{
-				final ASTNode cdata = child;
+				ASTNode cdata = child;
 				child = cdata.getFirstChildNode();
 			}
 			else if(elementType == XmlTokenType.XML_CHAR_ENTITY_REF)
@@ -129,7 +129,7 @@ public class XmlTextImpl extends XmlElementImpl implements XmlText, PsiLanguageI
 				gapsStarts.add(end);
 				gapsShifts.add(originalLength - (end - start));
 			}
-			final ASTNode next = child.getTreeNext();
+			ASTNode next = child.getTreeNext();
 			if(next == null && child.getTreeParent().getElementType() == XmlElementType.XML_CDATA)
 			{
 				child = child.getTreeParent().getTreeNext();
@@ -164,7 +164,7 @@ public class XmlTextImpl extends XmlElementImpl implements XmlText, PsiLanguageI
 			return physicalIndex;
 		}
 
-		final int bsResult = Arrays.binarySearch(myGapPhysicalStarts, physicalIndex);
+		int bsResult = Arrays.binarySearch(myGapPhysicalStarts, physicalIndex);
 
 		if(bsResult >= 0)
 		{
@@ -199,7 +199,7 @@ public class XmlTextImpl extends XmlElementImpl implements XmlText, PsiLanguageI
 			return displayIndex;
 		}
 
-		final int bsResult = Arrays.binarySearch(myGapDisplayStarts, displayIndex);
+		int bsResult = Arrays.binarySearch(myGapDisplayStarts, displayIndex);
 		if(bsResult >= 0)
 		{
 			return myGapPhysicalStarts[bsResult];
@@ -217,9 +217,9 @@ public class XmlTextImpl extends XmlElementImpl implements XmlText, PsiLanguageI
 		doSetValue(s, getPolicy());
 	}
 
-	public void doSetValue(final String s, final XmlPsiPolicy policy) throws IncorrectOperationException
+	public void doSetValue(String s, XmlPsiPolicy policy) throws IncorrectOperationException
 	{
-		final ASTNode firstEncodedElement = policy.encodeXmlTextContents(s, XmlTextImpl.this);
+		ASTNode firstEncodedElement = policy.encodeXmlTextContents(s, XmlTextImpl.this);
 		if(firstEncodedElement == null)
 		{
 			delete();
@@ -232,7 +232,7 @@ public class XmlTextImpl extends XmlElementImpl implements XmlText, PsiLanguageI
 	}
 
 	@Override
-	public XmlElement insertAtOffset(final XmlElement element, final int displayOffset) throws IncorrectOperationException
+	public XmlElement insertAtOffset(XmlElement element, int displayOffset) throws IncorrectOperationException
 	{
 		if(element instanceof XmlText)
 		{
@@ -240,10 +240,10 @@ public class XmlTextImpl extends XmlElementImpl implements XmlText, PsiLanguageI
 		}
 		else
 		{
-			final XmlTag tag = getParentTag();
+			XmlTag tag = getParentTag();
 			assert tag != null;
 
-			final XmlText rightPart = _splitText(displayOffset);
+			XmlText rightPart = _splitText(displayOffset);
 			PsiElement result;
 			if(rightPart != null)
 			{
@@ -271,24 +271,24 @@ public class XmlTextImpl extends XmlElementImpl implements XmlText, PsiLanguageI
 			return;
 		}
 
-		final int physicalOffset = displayToPhysical(displayOffset);
-		final PsiElement psiElement = findElementAt(physicalOffset);
+		int physicalOffset = displayToPhysical(displayOffset);
+		PsiElement psiElement = findElementAt(physicalOffset);
 		//if (!(psiElement instanceof XmlTokenImpl)) throw new IncorrectOperationException("Can't insert at offset: " + displayOffset);
-		final IElementType elementType = psiElement != null ? psiElement.getNode().getElementType() : null;
+		IElementType elementType = psiElement != null ? psiElement.getNode().getElementType() : null;
 
 		if(elementType == XmlTokenType.XML_DATA_CHARACTERS)
 		{
 			int insertOffset = physicalOffset - psiElement.getStartOffsetInParent();
 
-			final String oldElementText = psiElement.getText();
-			final String newElementText = oldElementText.substring(0, insertOffset) + text + oldElementText.substring(insertOffset);
+			String oldElementText = psiElement.getText();
+			String newElementText = oldElementText.substring(0, insertOffset) + text + oldElementText.substring(insertOffset);
 
-			final String oldText = getText();
+			String oldText = getText();
 
-			final ASTNode e = getPolicy().encodeXmlTextContents(newElementText, XmlTextImpl.this);
+			ASTNode e = getPolicy().encodeXmlTextContents(newElementText, XmlTextImpl.this);
 
-			final ASTNode node = psiElement.getNode();
-			final ASTNode treeNext = node.getTreeNext();
+			ASTNode node = psiElement.getNode();
+			ASTNode treeNext = node.getTreeNext();
 
 			addChildren(e, null, treeNext);
 
@@ -305,15 +305,15 @@ public class XmlTextImpl extends XmlElementImpl implements XmlText, PsiLanguageI
 	@Override
 	public void removeText(int displayStart, int displayEnd) throws IncorrectOperationException
 	{
-		final String value = getValue();
+		String value = getValue();
 
-		final int physicalStart = displayToPhysical(displayStart);
-		final PsiElement psiElement = findElementAt(physicalStart);
+		int physicalStart = displayToPhysical(displayStart);
+		PsiElement psiElement = findElementAt(physicalStart);
 		if(psiElement != null)
 		{
-			final IElementType elementType = psiElement.getNode().getElementType();
-			final int elementDisplayEnd = physicalToDisplay(psiElement.getStartOffsetInParent() + psiElement.getTextLength());
-			final int elementDisplayStart = physicalToDisplay(psiElement.getStartOffsetInParent());
+			IElementType elementType = psiElement.getNode().getElementType();
+			int elementDisplayEnd = physicalToDisplay(psiElement.getStartOffsetInParent() + psiElement.getTextLength());
+			int elementDisplayStart = physicalToDisplay(psiElement.getStartOffsetInParent());
 			if(elementType == XmlTokenType.XML_DATA_CHARACTERS || elementType == TokenType.WHITE_SPACE)
 			{
 				if(elementDisplayEnd >= displayEnd && elementDisplayStart <= displayStart)
@@ -331,14 +331,14 @@ public class XmlTextImpl extends XmlElementImpl implements XmlText, PsiLanguageI
 					int removeStart = physicalStart - psiElement.getStartOffsetInParent();
 					int removeEnd = physicalEnd - psiElement.getStartOffsetInParent();
 
-					final String oldElementText = psiElement.getText();
-					final String newElementText = oldElementText.substring(0, removeStart) + oldElementText.substring(removeEnd);
+					String oldElementText = psiElement.getText();
+					String newElementText = oldElementText.substring(0, removeStart) + oldElementText.substring(removeEnd);
 
-					final String oldText = getText();
+					String oldText = getText();
 
 					if(!newElementText.isEmpty())
 					{
-						final ASTNode e = getPolicy().encodeXmlTextContents(newElementText, XmlTextImpl.this);
+						ASTNode e = getPolicy().encodeXmlTextContents(newElementText, XmlTextImpl.this);
 						replaceChild(psiElement.getNode(), e);
 					}
 					else
@@ -366,7 +366,7 @@ public class XmlTextImpl extends XmlElementImpl implements XmlText, PsiLanguageI
 	@Override
 	public XmlTag getParentTag()
 	{
-		final PsiElement parent = getParent();
+		PsiElement parent = getParent();
 		if(parent instanceof XmlTag)
 		{
 			return (XmlTag) parent;
@@ -460,7 +460,7 @@ public class XmlTextImpl extends XmlElementImpl implements XmlText, PsiLanguageI
 	}
 
 	@Override
-	public PsiLanguageInjectionHost updateText(final String text)
+	public PsiLanguageInjectionHost updateText(String text)
 	{
 		try
 		{
@@ -481,21 +481,21 @@ public class XmlTextImpl extends XmlElementImpl implements XmlText, PsiLanguageI
 	}
 
 	@Nullable
-	private XmlText _splitText(final int displayOffset) throws IncorrectOperationException
+	private XmlText _splitText(int displayOffset) throws IncorrectOperationException
 	{
-		final XmlTag xmlTag = (XmlTag) getParent();
+		XmlTag xmlTag = (XmlTag) getParent();
 		if(displayOffset == 0)
 		{
 			return this;
 		}
-		final int length = getValue().length();
+		int length = getValue().length();
 		if(displayOffset >= length)
 		{
 			return null;
 		}
 
-		final String oldText = getValue();
-		final int physicalOffset = displayToPhysical(displayOffset);
+		String oldText = getValue();
+		int physicalOffset = displayToPhysical(displayOffset);
 		PsiElement childElement = findElementAt(physicalOffset);
 
 		XmlTextImpl newElement = null;
@@ -537,16 +537,16 @@ public class XmlTextImpl extends XmlElementImpl implements XmlText, PsiLanguageI
 		}
 		else
 		{
-			final PsiFile containingFile = xmlTag.getContainingFile();
-			final FileElement holder = DummyHolderFactory.createHolder(containingFile.getManager(), null, ((PsiFileImpl) containingFile).getTreeElement().getCharTable()).getTreeElement();
-			final XmlTextImpl rightText = (XmlTextImpl) ASTFactory.composite(XmlElementType.XML_TEXT);
+			PsiFile containingFile = xmlTag.getContainingFile();
+			FileElement holder = DummyHolderFactory.createHolder(containingFile.getManager(), null, ((PsiFileImpl) containingFile).getTreeElement().getCharTable()).getTreeElement();
+			XmlTextImpl rightText = (XmlTextImpl) ASTFactory.composite(XmlElementType.XML_TEXT);
 			CodeEditUtil.setNodeGenerated(rightText, true);
 
 			holder.rawAddChildren(rightText);
 
 			((ASTNode) xmlTag).addChild(rightText, getTreeNext());
 
-			final String value = getValue();
+			String value = getValue();
 
 			setValue(value.substring(0, displayOffset));
 			rightText.setValue(value.substring(displayOffset));

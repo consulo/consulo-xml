@@ -63,7 +63,7 @@ class DomStubBuilderVisitor
 			String elementClass = null;
 			if(handler.getAnnotation(StubbedOccurrence.class) != null)
 			{
-				final Type type = description.getType();
+				Type type = description.getType();
 				elementClass = ((Class) type).getName();
 			}
 
@@ -74,7 +74,7 @@ class DomStubBuilderVisitor
 				visitXmlElement(attribute, stub, 0);
 			}
 			Map<String, Integer> indices = new HashMap<String, Integer>();
-			for(final XmlTag subTag : tag.getSubTags())
+			for(XmlTag subTag : tag.getSubTags())
 			{
 				String name = subTag.getName();
 				Integer i = indices.get(name);

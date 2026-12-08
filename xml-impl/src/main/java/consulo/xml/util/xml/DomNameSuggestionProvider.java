@@ -33,12 +33,12 @@ import java.util.Set;
  */
 @ExtensionImpl(id = "dom", order = "first, before java")
 public class DomNameSuggestionProvider implements NameSuggestionProvider {
-  public SuggestedNameInfo getSuggestedNames(final PsiElement element, final PsiElement nameSuggestionContext, final Set<String> result) {
+  public SuggestedNameInfo getSuggestedNames(PsiElement element, PsiElement nameSuggestionContext, Set<String> result) {
     if (element instanceof PsiMetaOwner) {
-      final PsiMetaData psiMetaData = ((PsiMetaOwner)element).getMetaData();
+      PsiMetaData psiMetaData = ((PsiMetaOwner)element).getMetaData();
       if (psiMetaData instanceof DomMetaData) {
-        final DomMetaData domMetaData = (DomMetaData)psiMetaData;
-        final GenericDomValue value = domMetaData.getNameElement(domMetaData.getElement());
+        DomMetaData domMetaData = (DomMetaData)psiMetaData;
+        GenericDomValue value = domMetaData.getNameElement(domMetaData.getElement());
         ContainerUtil.addIfNotNull(result, getNameFromNameValue(value, true));
       }
     }
@@ -46,14 +46,14 @@ public class DomNameSuggestionProvider implements NameSuggestionProvider {
   }
 
   @Nullable
-  private static String getNameFromNameValue(final Object o, final boolean local) {
+  private static String getNameFromNameValue(Object o, boolean local) {
     if (o == null || o instanceof String) {
       return (String)o;
     }
     else if (o instanceof GenericValue) {
-      final GenericValue value = (GenericValue)o;
+      GenericValue value = (GenericValue)o;
       if (!local) {
-        final Object name = value.getValue();
+        Object name = value.getValue();
         if (name != null) {
           return String.valueOf(name);
         }

@@ -51,7 +51,7 @@ public class XmlHighlightingLexer extends DelegateLexer {
     return tokenType;
   }
 
-  static IElementType fixWrongTokenTypes(IElementType tokenType, final int state) {
+  static IElementType fixWrongTokenTypes(IElementType tokenType, int state) {
     if (tokenType == XmlTokenType.XML_NAME) {
       if (state == __XmlLexer.TAG || state == __XmlLexer.END_TAG) {
         // translate XML names for tags into XmlTagName

@@ -238,14 +238,14 @@ public abstract class ExternalResourceManagerExImpl extends SimpleModificationTr
 
 	@Override
 	@Nullable
-	public PsiFile getResourceLocation(final String url, final PsiFile baseFile, final String version)
+	public PsiFile getResourceLocation(String url, PsiFile baseFile, String version)
 	{
-		final XmlFile schema = XmlSchemaProvider.findSchema(url, baseFile);
+		XmlFile schema = XmlSchemaProvider.findSchema(url, baseFile);
 		if(schema != null)
 		{
 			return schema;
 		}
-		final String location = getResourceLocation(url, version, baseFile.getProject());
+		String location = getResourceLocation(url, version, baseFile.getProject());
 		return XmlUtil.findXmlFile(baseFile, location);
 	}
 
@@ -594,7 +594,7 @@ public abstract class ExternalResourceManagerExImpl extends SimpleModificationTr
 	@Override
 	public String getDefaultHtmlDoctype(Project project)
 	{
-		final String doctype = getProjectResources(project).myDefaultHtmlDoctype;
+		String doctype = getProjectResources(project).myDefaultHtmlDoctype;
 		if(XmlUtil.XHTML_URI.equals(doctype))
 		{
 			return XmlUtil.XHTML4_SCHEMA_LOCATION;

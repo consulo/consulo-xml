@@ -53,30 +53,30 @@ public abstract class DomUIFactory {
     return createGenericValueControl(DomUtil.getGenericValueParameter(element.getDomElementType()), element, commitOnEveryChange);
   }
 
-  public static DomUIControl createSmallDescriptionControl(DomElement parent, final boolean commitOnEveryChange) {
+  public static DomUIControl createSmallDescriptionControl(DomElement parent, boolean commitOnEveryChange) {
     return createLargeDescriptionControl(parent, commitOnEveryChange);
   }
 
-  public static DomUIControl createLargeDescriptionControl(DomElement parent, final boolean commitOnEveryChange) {
+  public static DomUIControl createLargeDescriptionControl(DomElement parent, boolean commitOnEveryChange) {
     return getDomUIFactory().createTextControl(new DomCollectionWrapper<String>(parent, parent.getGenericInfo().getCollectionChildDescription("description")), commitOnEveryChange);
   }
 
-  private static BaseControl createGenericValueControl(final Type type, final GenericDomValue<?> element, boolean commitOnEveryChange) {
-    final DomStringWrapper stringWrapper = new DomStringWrapper(element);
-    final Class rawType = ReflectionUtil.getRawType(type);
+  private static BaseControl createGenericValueControl(Type type, GenericDomValue<?> element, boolean commitOnEveryChange) {
+    DomStringWrapper stringWrapper = new DomStringWrapper(element);
+    Class rawType = ReflectionUtil.getRawType(type);
     if (type instanceof Class && Enum.class.isAssignableFrom(rawType)) {
       return new ComboControl(stringWrapper, rawType);
     }
     if (DomElement.class.isAssignableFrom(rawType)) {
-      final ComboControl control = new ComboControl(element);
-      final Required annotation = element.getAnnotation(Required.class);
+      ComboControl control = new ComboControl(element);
+      Required annotation = element.getAnnotation(Required.class);
       if (annotation == null || !annotation.value() || !annotation.nonEmpty()) {
         control.setNullable(true);
       }
       return control;
     }
 
-    final DomFixedWrapper wrapper = new DomFixedWrapper(element);
+    DomFixedWrapper wrapper = new DomFixedWrapper(element);
     if (type.equals(boolean.class) || type.equals(Boolean.class)) {
       return new BooleanControl(wrapper);
     }
@@ -84,7 +84,7 @@ public abstract class DomUIFactory {
       return getDomUIFactory().createTextControl(wrapper, commitOnEveryChange);
     }
 
-    final BaseControl customControl = getDomUIFactory().createCustomControl(type, stringWrapper, commitOnEveryChange);
+    BaseControl customControl = getDomUIFactory().createCustomControl(type, stringWrapper, commitOnEveryChange);
     if (customControl != null) return customControl;
 
     return getDomUIFactory().createTextControl(stringWrapper, commitOnEveryChange);
@@ -110,16 +110,16 @@ public abstract class DomUIFactory {
 
   public abstract void setupErrorOutdatingUserActivityWatcher(CommittablePanel panel, DomElement... elements);
 
-  public abstract BaseControl createTextControl(DomWrapper<String> wrapper, final boolean commitOnEveryChange);
+  public abstract BaseControl createTextControl(DomWrapper<String> wrapper, boolean commitOnEveryChange);
 
   public abstract void registerCustomControl(Class aClass, Function<DomWrapper<String>, BaseControl> creator);
 
   public abstract void registerCustomCellEditor(Class aClass, Function<DomElement, TableCellEditor> creator);
 
   @Nullable
-  public abstract BaseControl createCustomControl(final Type type, DomWrapper<String> wrapper, final boolean commitOnEveryChange);
+  public abstract BaseControl createCustomControl(Type type, DomWrapper<String> wrapper, boolean commitOnEveryChange);
 
-  public static BaseControl createTextControl(GenericDomValue value, final boolean commitOnEveryChange) {
+  public static BaseControl createTextControl(GenericDomValue value, boolean commitOnEveryChange) {
     return getDomUIFactory().createTextControl(new DomStringWrapper(value), commitOnEveryChange);
   }
 
@@ -132,15 +132,15 @@ public abstract class DomUIFactory {
   }
 
   public DomUIControl createCollectionControl(DomElement element, DomCollectionChildDescription description) {
-    final ColumnInfo columnInfo = createColumnInfo(description, element);
-    final Class aClass = DomUtil.extractParameterClassFromGenericType(description.getType());
+    ColumnInfo columnInfo = createColumnInfo(description, element);
+    Class aClass = DomUtil.extractParameterClassFromGenericType(description.getType());
     return new DomCollectionControl<GenericDomValue<?>>(element, description, aClass == null, columnInfo);
   }
 
-  public ColumnInfo createColumnInfo(final DomCollectionChildDescription description,
-                                                       final DomElement element) {
-    final String presentableName = description.getCommonPresentableName(element);
-    final Class aClass = DomUtil.extractParameterClassFromGenericType(description.getType());
+  public ColumnInfo createColumnInfo(DomCollectionChildDescription description,
+                                     DomElement element) {
+    String presentableName = description.getCommonPresentableName(element);
+    Class aClass = DomUtil.extractParameterClassFromGenericType(description.getType());
     if (aClass != null) {
       if (Boolean.class.equals(aClass) || boolean.class.equals(aClass)) {
         return new BooleanColumnInfo(presentableName);

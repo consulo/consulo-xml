@@ -25,7 +25,7 @@ import java.lang.reflect.InvocationTargetException;
 public abstract class BaseModifiableControl<Bound extends JComponent, T> extends BaseControl<Bound,T> {
   private boolean myModified;
 
-  protected BaseModifiableControl(final DomWrapper<T> domWrapper) {
+  protected BaseModifiableControl(DomWrapper<T> domWrapper) {
     super(domWrapper);
   }
 
@@ -33,7 +33,7 @@ public abstract class BaseModifiableControl<Bound extends JComponent, T> extends
     myModified = true;
   }
 
-  protected void doCommit(final T value) throws IllegalAccessException, InvocationTargetException {
+  protected void doCommit(T value) throws IllegalAccessException, InvocationTargetException {
     super.doCommit(value);
     myModified = false;
   }

@@ -40,9 +40,9 @@ public abstract class GenerateDomElementProvider<T extends DomElement> {
   }
   
   @Nullable
-  public abstract T generate(final Project project, final Editor editor, final PsiFile file);
+  public abstract T generate(Project project, Editor editor, PsiFile file);
 
-  public void navigate(final DomElement element) {
+  public void navigate(DomElement element) {
     if (element != null && element.isValid()) {
       final DomElement copy = element.createStableCopy();
       final Project project = element.getManager().getProject();
@@ -60,7 +60,7 @@ public abstract class GenerateDomElementProvider<T extends DomElement> {
     }
   }
 
-  protected void doNavigate(final DomElementNavigationProvider navigateProvider, final DomElement copy) {
+  protected void doNavigate(DomElementNavigationProvider navigateProvider, DomElement copy) {
     navigateProvider.navigate(copy, true);
   }
 

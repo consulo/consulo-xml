@@ -39,12 +39,12 @@ public interface DomElementsProblemsHolder {
 
   @Deprecated
   List<DomElementProblemDescriptor> getProblems(DomElement domElement,
-                                                final boolean includeXmlProblems,
-                                                final boolean withChildren,
+                                                boolean includeXmlProblems,
+                                                boolean withChildren,
                                                 HighlightSeverity minSeverity);
 
   List<DomElementProblemDescriptor> getProblems(DomElement domElement,
-                                                final boolean withChildren,
+                                                boolean withChildren,
                                                 HighlightSeverity minSeverity);
 
   List<DomElementProblemDescriptor> getAllProblems();

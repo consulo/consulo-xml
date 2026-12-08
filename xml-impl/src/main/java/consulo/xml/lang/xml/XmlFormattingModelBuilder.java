@@ -38,8 +38,8 @@ public class XmlFormattingModelBuilder implements FormattingModelBuilder
 		PsiElement element = context.getPsiElement();
 		CodeStyleSettings settings = context.getCodeStyleSettings();
 
-		final ASTNode root = TreeUtil.getFileElement((TreeElement) element.getNode());
-		final FormattingDocumentModel documentModel = FormattingDocumentModel.create(element.getContainingFile());
+		ASTNode root = TreeUtil.getFileElement((TreeElement) element.getNode());
+		FormattingDocumentModel documentModel = FormattingDocumentModel.create(element.getContainingFile());
 		return new XmlFormattingModel(element.getContainingFile(), new XmlBlock(root, null, null, new XmlPolicy(settings, documentModel), null, null, false), documentModel);
 	}
 

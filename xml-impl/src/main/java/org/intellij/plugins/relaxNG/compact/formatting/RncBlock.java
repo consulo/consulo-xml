@@ -51,7 +51,7 @@ class RncBlock implements Block {
 
   @Override
   public List<Block> getSubBlocks() {
-    final List<Block> list = new ArrayList<>();
+    List<Block> list = new ArrayList<>();
     ASTNode node = myNode.getFirstChildNode();
     while (node != null) {
       if (!RncTokenTypes.WHITESPACE.contains(node.getElementType()) && node.getTextLength() > 0) {
@@ -83,7 +83,7 @@ class RncBlock implements Block {
   }
 
   private boolean isTopLevel() {
-    final PsiElement parent = myNode.getTreeParent().getPsi();
+    PsiElement parent = myNode.getTreeParent().getPsi();
     return parent instanceof RncDocument ||
             parent instanceof RncFile ||
             parent instanceof RncGrammar && parent.getParent() instanceof RncDocument;
@@ -102,9 +102,9 @@ class RncBlock implements Block {
     if (child1 == null) {
       return null;
     }
-    final ASTNode lnode = ((RncBlock)child1).myNode;
-    final PsiElement lpsi = lnode.getPsi();
-    final PsiElement rpsi = ((RncBlock)child2).myNode.getPsi();
+    ASTNode lnode = ((RncBlock)child1).myNode;
+    PsiElement lpsi = lnode.getPsi();
+    PsiElement rpsi = ((RncBlock)child2).myNode.getPsi();
 
     if (lpsi instanceof RncDecl && rpsi instanceof RncDecl) {
       return makeNewline();

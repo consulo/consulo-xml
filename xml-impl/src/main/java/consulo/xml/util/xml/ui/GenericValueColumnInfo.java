@@ -28,13 +28,13 @@ public class GenericValueColumnInfo<T> extends DomColumnInfo<GenericDomValue<T>,
   private final Class<T> myColumnClass;
   private final TableCellEditor myEditor;
 
-  public GenericValueColumnInfo(final String name, final Class<T> columnClass, final TableCellRenderer renderer, final TableCellEditor editor) {
+  public GenericValueColumnInfo(String name, Class<T> columnClass, TableCellRenderer renderer, TableCellEditor editor) {
     super(name, renderer);
     myColumnClass = columnClass;
     myEditor = editor;
   }
 
-  public GenericValueColumnInfo(final String name, final Class<T> columnClass, final TableCellEditor editor) {
+  public GenericValueColumnInfo(String name, Class<T> columnClass, TableCellEditor editor) {
     this(name, columnClass, new DefaultTableCellRenderer(), editor);
   }
 
@@ -46,7 +46,7 @@ public class GenericValueColumnInfo<T> extends DomColumnInfo<GenericDomValue<T>,
     return myColumnClass;
   }
 
-  public final void setValue(final GenericDomValue<T> o, final String aValue) {
+  public final void setValue(GenericDomValue<T> o, String aValue) {
     o.setStringValue(aValue);
   }
 

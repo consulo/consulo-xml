@@ -44,12 +44,12 @@ public class RelaxedHtmlFromSchemaNSDescriptor extends XmlNSDescriptorImpl imple
     }
 
     @Override
-    protected XmlElementDescriptor createElementDescriptor(final XmlTag tag) {
+    protected XmlElementDescriptor createElementDescriptor(XmlTag tag) {
         return new RelaxedHtmlFromSchemaElementDescriptor(tag);
     }
 
     @Override
-    public XmlElementDescriptor[] getRootElementsDescriptors(@Nullable final XmlDocument doc) {
+    public XmlElementDescriptor[] getRootElementsDescriptors(@Nullable XmlDocument doc) {
         return ArrayUtil.mergeArrays(super.getRootElementsDescriptors(doc), HtmlUtil.getCustomTagDescriptors(doc));
     }
 }

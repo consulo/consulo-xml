@@ -104,7 +104,7 @@ public class XmlEntityDeclImpl extends XmlElementImpl implements XmlEntityDecl, 
 	@Override
 	public PsiElement setName(String name) throws IncorrectOperationException
 	{
-		final PsiElement nameElement = getNameElement();
+		PsiElement nameElement = getNameElement();
 
 		if(nameElement != null)
 		{
@@ -114,7 +114,7 @@ public class XmlEntityDeclImpl extends XmlElementImpl implements XmlEntityDecl, 
 	}
 
 	@Override
-	public PsiElement parse(PsiFile baseFile, EntityContextType contextType, final XmlEntityRef originalElement)
+	public PsiElement parse(PsiFile baseFile, EntityContextType contextType, XmlEntityRef originalElement)
 	{
 		PsiElement dep = DEPENDING_ELEMENT.get(getParent());
 		PsiElement dependsOnElement = getValueElement(dep instanceof PsiFile ? (PsiFile) dep : baseFile);
@@ -170,7 +170,7 @@ public class XmlEntityDeclImpl extends XmlElementImpl implements XmlEntityDecl, 
 	@Nullable
 	private PsiElement getValueElement(PsiFile baseFile)
 	{
-		final XmlAttributeValue attributeValue = getValueElement();
+		XmlAttributeValue attributeValue = getValueElement();
 		if(isInternalReference())
 		{
 			return attributeValue;
@@ -178,7 +178,7 @@ public class XmlEntityDeclImpl extends XmlElementImpl implements XmlEntityDecl, 
 
 		if(attributeValue != null)
 		{
-			final String value = attributeValue.getValue();
+			String value = attributeValue.getValue();
 			if(value != null)
 			{
 				XmlFile xmlFile = XmlUtil.findNamespaceByLocation(baseFile, value);
@@ -187,7 +187,7 @@ public class XmlEntityDeclImpl extends XmlElementImpl implements XmlEntityDecl, 
 					return xmlFile;
 				}
 
-				final int i = XmlUtil.getPrefixLength(value);
+				int i = XmlUtil.getPrefixLength(value);
 				if(i > 0)
 				{
 					return XmlUtil.findNamespaceByLocation(baseFile, value.substring(i));
@@ -225,7 +225,7 @@ public class XmlEntityDeclImpl extends XmlElementImpl implements XmlEntityDecl, 
 	@Override
 	public int getTextOffset()
 	{
-		final PsiElement name = getNameElement();
+		PsiElement name = getNameElement();
 		return name != null ? name.getTextOffset() : super.getTextOffset();
 	}
 
@@ -236,12 +236,12 @@ public class XmlEntityDeclImpl extends XmlElementImpl implements XmlEntityDecl, 
 		{
 			return super.canNavigate();
 		}
-		final PsiNamedElement psiNamedElement = XmlUtil.findRealNamedElement(this);
+		PsiNamedElement psiNamedElement = XmlUtil.findRealNamedElement(this);
 		return psiNamedElement != null;
 	}
 
 	@Override
-	public void navigate(final boolean requestFocus)
+	public void navigate(boolean requestFocus)
 	{
 		if(!isPhysical())
 		{

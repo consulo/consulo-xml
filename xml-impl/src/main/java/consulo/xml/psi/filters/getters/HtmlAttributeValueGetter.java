@@ -36,9 +36,9 @@ public class HtmlAttributeValueGetter extends XmlAttributeValueGetter {
   }
 
   @Nullable
-  protected String[] addSpecificCompletions(final XmlAttribute attribute) {
+  protected String[] addSpecificCompletions(XmlAttribute attribute) {
     String name = attribute.getName();
-    final XmlTag tag = attribute.getParent();
+    XmlTag tag = attribute.getParent();
     if (tag == null) return null;
 
     String tagName = tag.getName();
@@ -47,7 +47,7 @@ public class HtmlAttributeValueGetter extends XmlAttributeValueGetter {
       tagName = tagName.toLowerCase();
     }
 
-    final String namespace = tag.getNamespace();
+    String namespace = tag.getNamespace();
     if (XmlUtil.XHTML_URI.equals(namespace) || XmlUtil.HTML_URI.equals(namespace)) {
 
       if ("target".equals(name)) {

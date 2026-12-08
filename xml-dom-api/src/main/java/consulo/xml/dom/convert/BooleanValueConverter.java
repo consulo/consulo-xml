@@ -33,7 +33,7 @@ public class BooleanValueConverter extends ResolvingConverter<String> {
 
   private final boolean myAllowEmpty;
 
-  public static BooleanValueConverter getInstance(final boolean allowEmpty) {
+  public static BooleanValueConverter getInstance(boolean allowEmpty) {
      return new BooleanValueConverter(allowEmpty);
   }
 
@@ -41,12 +41,12 @@ public class BooleanValueConverter extends ResolvingConverter<String> {
     this(false);
   }
 
-  public BooleanValueConverter(final boolean allowEmpty) {
+  public BooleanValueConverter(boolean allowEmpty) {
     myAllowEmpty = allowEmpty;
   }
 
   public String[] getAllValues() {
-    final String[] strings = ArrayUtil.mergeArrays(getTrueValues(), getFalseValues());
+    String[] strings = ArrayUtil.mergeArrays(getTrueValues(), getFalseValues());
 
     Arrays.sort(strings);
 
@@ -65,22 +65,22 @@ public class BooleanValueConverter extends ResolvingConverter<String> {
     return Arrays.binarySearch(getTrueValues(), s) >= 0;
   }
 
-  public String fromString(@Nullable final String stringValue, final ConvertContext context) {
+  public String fromString(@Nullable String stringValue, ConvertContext context) {
     if (stringValue != null && ((myAllowEmpty && stringValue.trim().length() == 0) || Arrays.binarySearch(getAllValues(), stringValue) >= 0)) {
       return stringValue;
     }
     return null;
   }
 
-  public String toString(@Nullable final String s, final ConvertContext context) {
+  public String toString(@Nullable String s, ConvertContext context) {
     return s;
   }
 
-  public Collection<? extends String> getVariants(final ConvertContext context) {
+  public Collection<? extends String> getVariants(ConvertContext context) {
     return Arrays.asList(VARIANTS);
   }
 
-  public LocalizeValue buildUnresolvedMessage(@Nullable final String s, final ConvertContext context) {
+  public LocalizeValue buildUnresolvedMessage(@Nullable String s, ConvertContext context) {
     return DomLocalize.valueConverterFormatException(s, BOOLEAN);
   }
 }

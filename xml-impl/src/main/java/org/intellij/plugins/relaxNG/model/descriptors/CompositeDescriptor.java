@@ -39,7 +39,7 @@ public class CompositeDescriptor extends RngElementDescriptor {
 
   @Override
   protected XmlElementDescriptor findElementDescriptor(XmlTag childTag) {
-    final List<DElementPattern> patterns = new ArrayList<>();
+    List<DElementPattern> patterns = new ArrayList<>();
     for (DElementPattern pattern : myPatterns) {
       patterns.addAll(ChildElementFinder.find(2, pattern));
     }
@@ -51,7 +51,7 @@ public class CompositeDescriptor extends RngElementDescriptor {
       this does not, because <choice> inside <choice> is unambiguous:
       <element><choice><data type="string" /><choice><caret>
      */
-    final XmlElementDescriptor d = myNsDescriptor.findDescriptor(childTag, patterns);
+    XmlElementDescriptor d = myNsDescriptor.findDescriptor(childTag, patterns);
     if (d != null) {
       return d;
     }
@@ -60,9 +60,9 @@ public class CompositeDescriptor extends RngElementDescriptor {
 
   @Override
   public XmlElementDescriptor[] getElementsDescriptors(XmlTag context) {
-    final List<XmlElementDescriptor> descriptors = new ArrayList<>(Arrays.asList(super.getElementsDescriptors(context)));
+    List<XmlElementDescriptor> descriptors = new ArrayList<>(Arrays.asList(super.getElementsDescriptors(context)));
     for (DElementPattern pattern : myPatterns) {
-      final List<DElementPattern> list = ChildElementFinder.find(2, pattern);
+      List<DElementPattern> list = ChildElementFinder.find(2, pattern);
       descriptors.addAll(Arrays.asList(myNsDescriptor.convertElementDescriptors(list)));
     }
     return descriptors.toArray(new XmlElementDescriptor[descriptors.size()]);
@@ -70,19 +70,19 @@ public class CompositeDescriptor extends RngElementDescriptor {
 
   @Override
   protected XmlAttributeDescriptor getAttributeDescriptor(String namespace, String localName) {
-    final QName qname = new QName(namespace, localName);
+    QName qname = new QName(namespace, localName);
 
     return computeAttributeDescriptor(AttributeFinder.find(qname, myPatterns));
   }
 
   @Override
   protected XmlAttributeDescriptor[] collectAttributeDescriptors(@Nullable XmlTag context) {
-    final QName qName = null;
-    final DPattern[] patterns;
+    QName qName = null;
+    DPattern[] patterns;
     if (qName == null) {
       patterns = myPatterns;
     } else {
-      final List<DElementPattern> p = ContainerUtil.findAll(myPatterns, pattern -> pattern.getName().contains(qName));
+      List<DElementPattern> p = ContainerUtil.findAll(myPatterns, pattern -> pattern.getName().contains(qName));
       patterns = p.toArray(new DPattern[p.size()]);
     }
 
@@ -94,7 +94,7 @@ public class CompositeDescriptor extends RngElementDescriptor {
     if (o == null || getClass() != o.getClass()) return false;
     if (!super.equals(o)) return false;
 
-    final CompositeDescriptor that = (CompositeDescriptor)o;
+    CompositeDescriptor that = (CompositeDescriptor)o;
 
     if (!Arrays.equals(myPatterns, that.myPatterns)) return false;
 

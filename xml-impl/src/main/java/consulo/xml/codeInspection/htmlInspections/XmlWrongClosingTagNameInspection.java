@@ -95,10 +95,10 @@ public class XmlWrongClosingTagNameInspection implements Annotator {
 
   @RequiredReadAction
   private static void registerProblemStart(
-    final AnnotationHolder holder,
-    final XmlTag tag,
-    final XmlToken start,
-    final XmlToken end
+    AnnotationHolder holder,
+    XmlTag tag,
+    XmlToken start,
+    XmlToken end
   ) {
     PsiElement context = tag.getContainingFile().getContext();
     if (context != null) {
@@ -155,17 +155,17 @@ public class XmlWrongClosingTagNameInspection implements Annotator {
   }
 
   @Nullable
-  static XmlToken findEndTagName(@Nullable final PsiErrorElement element) {
+  static XmlToken findEndTagName(@Nullable PsiErrorElement element) {
     if (element == null) return null;
 
-    final ASTNode astNode = element.getNode();
+    ASTNode astNode = element.getNode();
     if (astNode == null) return null;
 
     ASTNode current = astNode.getLastChildNode();
     ASTNode prev = current;
 
     while (current != null) {
-      final IElementType elementType = prev.getElementType();
+      IElementType elementType = prev.getElementType();
 
       if ((elementType == XmlElementType.XML_NAME || elementType == XmlElementType.XML_TAG_NAME) &&
           current.getElementType() == XmlElementType.XML_END_TAG_START) {

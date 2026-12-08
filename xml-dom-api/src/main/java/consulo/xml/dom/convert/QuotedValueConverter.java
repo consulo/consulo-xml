@@ -45,60 +45,60 @@ public abstract class QuotedValueConverter<T> extends ResolvingConverter<T> impl
     return QUOTE_SIGNS;
   }
 
-  protected char getQuoteSign(final T t, final ConvertContext context) {
+  protected char getQuoteSign(T t, ConvertContext context) {
     return 0;
   }
 
   @Nullable
-  protected abstract T convertString(final @Nullable String string, final ConvertContext context);
+  protected abstract T convertString(@Nullable String string, ConvertContext context);
 
   @Nullable
-  protected abstract String convertValue(@Nullable final T t, final ConvertContext context);
+  protected abstract String convertValue(@Nullable T t, ConvertContext context);
 
-  protected abstract Object[] getReferenceVariants(final ConvertContext context, GenericDomValue<T> genericDomValue,
-                                                   final TextRange rangeInElement);
+  protected abstract Object[] getReferenceVariants(ConvertContext context, GenericDomValue<T> genericDomValue,
+                                                   TextRange rangeInElement);
 
-  protected abstract ResolveResult[] multiResolveReference(@Nullable final T t, final ConvertContext context);
+  protected abstract ResolveResult[] multiResolveReference(@Nullable T t, ConvertContext context);
 
   protected abstract LocalizeValue buildUnresolvedMessageInner(String value);
 
-  public Collection<? extends T> getVariants(final ConvertContext context) {
+  public Collection<? extends T> getVariants(ConvertContext context) {
     return Collections.emptyList();
   }
 
-  public T fromString(final String str, final ConvertContext context) {
+  public T fromString(String str, ConvertContext context) {
     return convertString(unquote(str, getQuoteSigns()), context);
   }
 
-  public String toString(final T ts, final ConvertContext context) {
-    final char delimiter = getQuoteSign(ts, context);
-    final String s = convertValue(ts, context);
+  public String toString(T ts, ConvertContext context) {
+    char delimiter = getQuoteSign(ts, context);
+    String s = convertValue(ts, context);
     return delimiter > 0? delimiter + s+ delimiter : s;
   }
 
-  public PsiReference[] createReferences(final GenericDomValue<T> genericDomValue,
-                                                              final PsiElement element,
-                                                              final ConvertContext context) {
-    final String originalValue = genericDomValue.getStringValue();
+  public PsiReference[] createReferences(GenericDomValue<T> genericDomValue,
+                                         PsiElement element,
+                                         ConvertContext context) {
+    String originalValue = genericDomValue.getStringValue();
     if (originalValue == null) return PsiReference.EMPTY_ARRAY;
-    final String unquotedValue = unquote(originalValue, getQuoteSigns());
+    String unquotedValue = unquote(originalValue, getQuoteSigns());
     int startOffset = originalValue == unquotedValue? 0 : XmlTagUtil.escapeString(originalValue.substring(0, 1), false).length();
     int endOffset = originalValue == unquotedValue || quotationIsNotClosed(originalValue)? 0 : startOffset;
-    final ElementManipulator<PsiElement> manipulator = ElementManipulators.getManipulator(element);
+    ElementManipulator<PsiElement> manipulator = ElementManipulators.getManipulator(element);
     assert manipulator != null : "manipulator not found";
-    final TextRange range = manipulator.getRangeInElement(element);
+    TextRange range = manipulator.getRangeInElement(element);
     return new PsiReference[]{createPsiReference(element, range.getStartOffset()+startOffset, range.getEndOffset() - endOffset, true, context, genericDomValue, startOffset != endOffset)};
   }
 
   @Nullable
-  public static String unquote(final String str) {
+  public static String unquote(String str) {
     return unquote(str, QUOTE_SIGNS);
   }
 
   @Nullable
-  public static String unquote(final String str, final char[] quoteSigns) {
+  public static String unquote(String str, char[] quoteSigns) {
     if (str != null && str.length() > 2) {
-      final char c = str.charAt(0);
+      char c = str.charAt(0);
       for (char quote : quoteSigns) {
         if (quote == c) {
           return str.substring(1, c == str.charAt(str.length() - 1)? str.length() - 1 : str.length());
@@ -108,16 +108,16 @@ public abstract class QuotedValueConverter<T> extends ResolvingConverter<T> impl
     return str;
   }
 
-  public static boolean quotationIsNotClosed(final String str) {
+  public static boolean quotationIsNotClosed(String str) {
     return StringUtil.isNotEmpty(str) && str.charAt(0) != str.charAt(str.length()-1);
   }
 
-  protected PsiReference createPsiReference(final PsiElement element,
-                                                                 int start, int end,
-                                                                 final boolean isSoft,
-                                                                 final ConvertContext context,
-                                                                 final GenericDomValue<T> genericDomValue,
-                                                                 final boolean badQuotation) {
+  protected PsiReference createPsiReference(PsiElement element,
+                                            int start, int end,
+                                            boolean isSoft,
+                                            ConvertContext context,
+                                            GenericDomValue<T> genericDomValue,
+                                            boolean badQuotation) {
 
     return new MyPsiReference(element, new TextRange(start, end), isSoft, context, genericDomValue, badQuotation);
   }
@@ -127,17 +127,17 @@ public abstract class QuotedValueConverter<T> extends ResolvingConverter<T> impl
     protected final GenericDomValue<T> myGenericDomValue;
     private final boolean myBadQuotation;
 
-    public MyPsiReference(final PsiElement element, final TextRange range, final boolean isSoft, final ConvertContext context, final GenericDomValue<T> genericDomValue,
-                          final boolean badQuotation) {
+    public MyPsiReference(PsiElement element, TextRange range, boolean isSoft, ConvertContext context, GenericDomValue<T> genericDomValue,
+                          boolean badQuotation) {
       super(element, range, isSoft);
       myContext = context;
       myGenericDomValue = genericDomValue;
       myBadQuotation = badQuotation;
     }
 
-    public ResolveResult[] multiResolve(final boolean incompleteCode) {
+    public ResolveResult[] multiResolve(boolean incompleteCode) {
       if (myBadQuotation) return ResolveResult.EMPTY_ARRAY;
-      final String value = getValue();
+      String value = getValue();
       return multiResolveReference(convertString(value, myContext), myContext);
     }
 

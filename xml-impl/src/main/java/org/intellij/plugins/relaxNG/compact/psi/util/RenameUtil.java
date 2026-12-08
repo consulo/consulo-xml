@@ -54,10 +54,10 @@ public class RenameUtil {
       throw new IncorrectOperationException("Illegal identifier: " + name);
     }
 
-    final PsiFileFactory f = PsiFileFactory.getInstance(manager.getProject());
-    final RncFile file = (RncFile)f.createFileFromText("dummy.rnc", RncFileType.getInstance(), name + " = bar");
-    final ASTNode astNode = findFirstGrammarNode(file);
-    final ASTNode newNode = astNode.findChildByType(RncTokenTypes.IDENTIFIERS);
+    PsiFileFactory f = PsiFileFactory.getInstance(manager.getProject());
+    RncFile file = (RncFile)f.createFileFromText("dummy.rnc", RncFileType.getInstance(), name + " = bar");
+    ASTNode astNode = findFirstGrammarNode(file);
+    ASTNode newNode = astNode.findChildByType(RncTokenTypes.IDENTIFIERS);
     assert newNode != null;
     return newNode;
   }
@@ -88,34 +88,34 @@ public class RenameUtil {
   }*/
 
   public static ASTNode createPrefixedNode(PsiManager manager, String prefix, String localPart) {
-    final PsiFileFactory f = PsiFileFactory.getInstance(manager.getProject());
-    final RncFile file = (RncFile)f.createFileFromText("dummy.rnc", RncFileType.getInstance(), "element " + prefix + ":" + localPart + " { text }");
+    PsiFileFactory f = PsiFileFactory.getInstance(manager.getProject());
+    RncFile file = (RncFile)f.createFileFromText("dummy.rnc", RncFileType.getInstance(), "element " + prefix + ":" + localPart + " { text }");
 
-    final ASTNode node = findFirstGrammarNode(file);
-    final ASTNode nameClassNode = node.findChildByType(RncElementTypes.NAME_CLASS);
+    ASTNode node = findFirstGrammarNode(file);
+    ASTNode nameClassNode = node.findChildByType(RncElementTypes.NAME_CLASS);
     assert nameClassNode != null;
 
-    final ASTNode astNode = nameClassNode.findChildByType(RncElementTypes.NAME);
+    ASTNode astNode = nameClassNode.findChildByType(RncElementTypes.NAME);
     assert astNode != null;
     return astNode;
   }
 
   private static ASTNode findFirstGrammarNode(RncFile file) {
-    final RncGrammar grammar = file.getGrammar();
+    RncGrammar grammar = file.getGrammar();
     assert grammar != null;
-    final ASTNode grammarNode = grammar.getNode();
+    ASTNode grammarNode = grammar.getNode();
     assert grammarNode != null;
-    final ASTNode astNode = grammarNode.getFirstChildNode();
+    ASTNode astNode = grammarNode.getFirstChildNode();
     assert astNode != null;
     return astNode;
   }
 
   public static ASTNode createLiteralNode(PsiManager manager, String content) {
-    final PsiFileFactory f = PsiFileFactory.getInstance(manager.getProject());
-    final RncFile file = (RncFile)f.createFileFromText("dummy.rnc", RncFileType.getInstance(), "include \"" + content + "\"");
+    PsiFileFactory f = PsiFileFactory.getInstance(manager.getProject());
+    RncFile file = (RncFile)f.createFileFromText("dummy.rnc", RncFileType.getInstance(), "include \"" + content + "\"");
 
-    final ASTNode include = findFirstGrammarNode(file);
-    final ASTNode literal = include.findChildByType(RncTokenTypes.LITERAL);
+    ASTNode include = findFirstGrammarNode(file);
+    ASTNode literal = include.findChildByType(RncTokenTypes.LITERAL);
     assert literal != null;
     return literal;
   }

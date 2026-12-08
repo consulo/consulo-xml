@@ -33,17 +33,17 @@ public class DomCollectionWrapper<T> extends DomWrapper<T>{
   private final Method mySetter;
   private final Method myGetter;
 
-  public DomCollectionWrapper(final DomElement domElement,
-                              final DomCollectionChildDescription childDescription) {
+  public DomCollectionWrapper(DomElement domElement,
+                              DomCollectionChildDescription childDescription) {
     this(domElement, childDescription, 
          DomUIFactory.findMethod(ReflectionUtil.getRawType(childDescription.getType()), "setValue"),
          DomUIFactory.findMethod(ReflectionUtil.getRawType(childDescription.getType()), "getValue"));
   }
 
-  public DomCollectionWrapper(final DomElement domElement,
-                              final DomCollectionChildDescription childDescription,
-                              final Method setter,
-                              final Method getter) {
+  public DomCollectionWrapper(DomElement domElement,
+                              DomCollectionChildDescription childDescription,
+                              Method setter,
+                              Method getter) {
     myDomElement = domElement;
     myChildDescription = childDescription;
     mySetter = setter;
@@ -55,13 +55,13 @@ public class DomCollectionWrapper<T> extends DomWrapper<T>{
   }
 
   public DomElement getWrappedElement() {
-    final List<? extends DomElement> list = myChildDescription.getValues(myDomElement);
+    List<? extends DomElement> list = myChildDescription.getValues(myDomElement);
     return list.isEmpty() ? null : list.get(0);
   }
 
-  public void setValue(final T value) throws IllegalAccessException, InvocationTargetException {
-    final List<? extends DomElement> list = myChildDescription.getValues(myDomElement);
-    final DomElement domElement;
+  public void setValue(T value) throws IllegalAccessException, InvocationTargetException {
+    List<? extends DomElement> list = myChildDescription.getValues(myDomElement);
+    DomElement domElement;
     if (list.isEmpty()) {
       domElement = myChildDescription.addValue(myDomElement);
     } else {
@@ -72,7 +72,7 @@ public class DomCollectionWrapper<T> extends DomWrapper<T>{
 
   public T getValue() throws IllegalAccessException, InvocationTargetException {
     if (!myDomElement.isValid()) return null;
-    final List<? extends DomElement> list = myChildDescription.getValues(myDomElement);
+    List<? extends DomElement> list = myChildDescription.getValues(myDomElement);
     return list.isEmpty() ? null : (T)myGetter.invoke(list.get(0));
   }
 

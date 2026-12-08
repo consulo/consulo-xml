@@ -31,7 +31,7 @@ public class XmlPatterns extends PlatformPatterns {
     }
 
     public static <T extends XmlAttribute> XmlAttributeValuePattern xmlAttributeValue(ElementPattern<T> attributePattern) {
-        for (final PatternCondition<? super T> condition : attributePattern.getCondition().getConditions()) {
+        for (PatternCondition<? super T> condition : attributePattern.getCondition().getConditions()) {
             if (condition instanceof PsiNamePatternCondition && "withLocalName".equals(condition.getDebugMethodName())) {
                 return xmlAttributeValue().withLocalName(((PsiNamePatternCondition<?>) condition).getNamePattern()).withParent(attributePattern);
             }

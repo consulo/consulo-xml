@@ -68,7 +68,7 @@ public class XmlResourceResolver implements XMLEntityResolver {
     public static final String HONOUR_ALL_SCHEMA_LOCATIONS_PROPERTY_KEY = "idea.xml.honour.all.schema.locations";
     private final ErrorReporter myErrorReporter;
 
-    public XmlResourceResolver(XmlFile _xmlFile, Project _project, final ErrorReporter errorReporter) {
+    public XmlResourceResolver(XmlFile _xmlFile, Project _project, ErrorReporter errorReporter) {
         myFile = _xmlFile;
         myProject = _project;
         myErrorReporter = errorReporter;
@@ -83,7 +83,7 @@ public class XmlResourceResolver implements XMLEntityResolver {
     }
 
     @Nullable
-    public PsiFile resolve(@Nullable final String baseSystemId, final String _systemId) {
+    public PsiFile resolve(@Nullable String baseSystemId, String _systemId) {
         if (LOG.isDebugEnabled()) {
             LOG.debug("enter: resolveEntity(baseSystemId='" + baseSystemId + "' systemId='" + _systemId + "," + toString() + "')");
         }
@@ -95,10 +95,10 @@ public class XmlResourceResolver implements XMLEntityResolver {
             throw new IgnoredResourceException();
         }
 
-        final int length = XmlUtil.getPrefixLength(_systemId);
-        final String systemId = _systemId.substring(length);
+        int length = XmlUtil.getPrefixLength(_systemId);
+        String systemId = _systemId.substring(length);
 
-        final Computable<PsiFile> action = () -> {
+        Computable<PsiFile> action = () -> {
             PsiFile baseFile = null;
             if (baseSystemId != null) {
                 baseFile = getBaseFile(baseSystemId);
@@ -177,7 +177,7 @@ public class XmlResourceResolver implements XMLEntityResolver {
                     if (LOG.isDebugEnabled()) {
                         LOG.debug("Finding " + relativePath + " relative to:" + file.getPath());
                     }
-                    final VirtualFile relativeFile = UriUtil.findRelativeFile(relativePath, file);
+                    VirtualFile relativeFile = UriUtil.findRelativeFile(relativePath, file);
                     if (LOG.isDebugEnabled()) {
                         LOG.debug("Found " + (relativeFile != null ? relativeFile.getPath() : "null"));
                     }
@@ -197,11 +197,11 @@ public class XmlResourceResolver implements XMLEntityResolver {
             return psiFile;
         };
 
-        final PsiFile psiFile = ApplicationManager.getApplication().runReadAction(action);
+        PsiFile psiFile = ApplicationManager.getApplication().runReadAction(action);
         if (psiFile != null) {
-            final VirtualFile file = psiFile.getVirtualFile();
+            VirtualFile file = psiFile.getVirtualFile();
             if (file != null) {
-                final String url = file.getUrl();
+                String url = file.getUrl();
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("Adding external resource ref:" + systemId + "," + url + "," + toString());
                 }
@@ -282,7 +282,7 @@ public class XmlResourceResolver implements XMLEntityResolver {
                 }
                 catch (SAXException ignore) {
                 }
-                final XMLInputSource source = new XMLInputSource(xmlResourceIdentifier);
+                XMLInputSource source = new XMLInputSource(xmlResourceIdentifier);
                 source.setPublicId(publicId);
                 source.setCharacterStream(new StringReader(""));
                 return source;
@@ -294,7 +294,7 @@ public class XmlResourceResolver implements XMLEntityResolver {
         if (xmlResourceIdentifier.getLiteralSystemId() == null) {
             VirtualFile virtualFile = psiFile.getVirtualFile();
             if (virtualFile != null) {
-                final String url = VirtualFileUtil.fixIDEAUrl(virtualFile.getUrl());
+                String url = VirtualFileUtil.fixIDEAUrl(virtualFile.getUrl());
                 source.setBaseSystemId(url);
                 source.setSystemId(url);
             }
@@ -327,7 +327,7 @@ public class XmlResourceResolver implements XMLEntityResolver {
         return null;
     }
 
-    public void setStopOnUnDeclaredResource(final boolean stopOnUnDeclaredResource) {
+    public void setStopOnUnDeclaredResource(boolean stopOnUnDeclaredResource) {
         myStopOnUnDeclaredResource = stopOnUnDeclaredResource;
     }
 

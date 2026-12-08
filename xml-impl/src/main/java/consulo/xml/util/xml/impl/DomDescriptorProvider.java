@@ -34,18 +34,18 @@ import org.jspecify.annotations.Nullable;
 public class DomDescriptorProvider implements XmlElementDescriptorProvider {
 
   @Nullable
-  public XmlElementDescriptor getDescriptor(final XmlTag tag) {
+  public XmlElementDescriptor getDescriptor(XmlTag tag) {
     Project project = tag.getProject();
     if (project.isDefault()) return null;
-    final DomElement domElement = DomManager.getDomManager(project).getDomElement(tag);
+    DomElement domElement = DomManager.getDomManager(project).getDomElement(tag);
     if (domElement != null) {
-      final DefinesXml definesXml = domElement.getAnnotation(DefinesXml.class);
+      DefinesXml definesXml = domElement.getAnnotation(DefinesXml.class);
       if (definesXml != null) {
         return new DomElementXmlDescriptor(domElement);
       }
-      final PsiElement parent = tag.getParent();
+      PsiElement parent = tag.getParent();
       if (parent instanceof XmlTag) {
-        final XmlElementDescriptor descriptor = ((XmlTag)parent).getDescriptor();
+        XmlElementDescriptor descriptor = ((XmlTag)parent).getDescriptor();
 
         if (descriptor instanceof DomElementXmlDescriptor) {
           return descriptor.getElementDescriptor(tag, (XmlTag)parent);

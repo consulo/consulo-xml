@@ -117,7 +117,7 @@ public abstract class XmlTagRuleProviderBase extends XmlTagRuleProvider {
             || getXmlElement(XmlChildRole.CLOSING_TAG_START_FINDER, tag) != null;
     }
 
-    public static Condition<XmlTag> ifAttrPresent(final String attrName) {
+    public static Condition<XmlTag> ifAttrPresent(String attrName) {
         return tag -> tag.getAttribute(attrName) != null;
     }
 

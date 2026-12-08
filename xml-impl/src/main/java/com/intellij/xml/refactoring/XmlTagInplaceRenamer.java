@@ -48,30 +48,30 @@ public class XmlTagInplaceRenamer {
     private final static Stack<XmlTagInplaceRenamer> ourRenamersStack = new Stack<XmlTagInplaceRenamer>();
     private ArrayList<RangeHighlighter> myHighlighters;
 
-    private XmlTagInplaceRenamer(final Editor editor) {
+    private XmlTagInplaceRenamer(Editor editor) {
         myEditor = editor;
     }
 
-    public static void rename(final Editor editor, final XmlTag tag) {
+    public static void rename(Editor editor, XmlTag tag) {
         if (!ourRenamersStack.isEmpty()) {
             ourRenamersStack.peek().finish();
         }
 
-        final XmlTagInplaceRenamer renamer = new XmlTagInplaceRenamer(editor);
+        XmlTagInplaceRenamer renamer = new XmlTagInplaceRenamer(editor);
         ourRenamersStack.push(renamer);
         renamer.rename(tag);
     }
 
-    private void rename(final XmlTag tag) {
-        final Pair<ASTNode, ASTNode> pair = getNamePair(tag);
+    private void rename(XmlTag tag) {
+        Pair<ASTNode, ASTNode> pair = getNamePair(tag);
         if (pair == null) {
             return;
         }
 
-        final Project project = myEditor.getProject();
+        Project project = myEditor.getProject();
         if (project != null) {
 
-            final List<TextRange> highlightRanges = new ArrayList<TextRange>();
+            List<TextRange> highlightRanges = new ArrayList<TextRange>();
             highlightRanges.add(pair.first.getTextRange());
             if (pair.second != null) {
                 highlightRanges.add(pair.second.getTextRange());
@@ -121,48 +121,48 @@ public class XmlTagInplaceRenamer {
         ourRenamersStack.pop();
 
         if (myHighlighters != null) {
-            final HighlightManager highlightManager = HighlightManager.getInstance(myEditor.getProject());
-            for (final RangeHighlighter highlighter : myHighlighters) {
+            HighlightManager highlightManager = HighlightManager.getInstance(myEditor.getProject());
+            for (RangeHighlighter highlighter : myHighlighters) {
                 highlightManager.removeSegmentHighlighter(myEditor, highlighter);
             }
         }
     }
 
-    private Pair<ASTNode, ASTNode> getNamePair(final XmlTag tag) {
-        final int offset = myEditor.getCaretModel().getOffset();
+    private Pair<ASTNode, ASTNode> getNamePair(XmlTag tag) {
+        int offset = myEditor.getCaretModel().getOffset();
 
-        final ASTNode node = tag.getNode();
+        ASTNode node = tag.getNode();
         assert node != null;
 
-        final ASTNode startTagName = XmlChildRole.START_TAG_NAME_FINDER.findChild(node);
+        ASTNode startTagName = XmlChildRole.START_TAG_NAME_FINDER.findChild(node);
         if (startTagName == null) {
             return null;
         }
 
-        final ASTNode endTagName = XmlChildRole.CLOSING_TAG_NAME_FINDER.findChild(node);
+        ASTNode endTagName = XmlChildRole.CLOSING_TAG_NAME_FINDER.findChild(node);
 
-        final ASTNode selected = (endTagName == null ||
+        ASTNode selected = (endTagName == null ||
             startTagName.getTextRange().contains(offset) ||
             startTagName.getTextRange().contains(offset - 1))
             ? startTagName
             : endTagName;
-        final ASTNode other = (selected == startTagName) ? endTagName : startTagName;
+        ASTNode other = (selected == startTagName) ? endTagName : startTagName;
 
         return new Pair<ASTNode, ASTNode>(selected, other);
     }
 
-    private static Template buildTemplate(final XmlTag tag, final Pair<ASTNode, ASTNode> pair) {
-        final TemplateBuilder builder = TemplateBuilderFactory.getInstance().createTemplateBuilder(tag);
+    private static Template buildTemplate(XmlTag tag, Pair<ASTNode, ASTNode> pair) {
+        TemplateBuilder builder = TemplateBuilderFactory.getInstance().createTemplateBuilder(tag);
 
         final ASTNode selected = pair.first;
-        final ASTNode other = pair.second;
+        ASTNode other = pair.second;
 
         builder.replaceElement(selected.getPsi(), PRIMARY_VARIABLE_NAME, new EmptyExpression() {
-            public Result calculateQuickResult(final ExpressionContext context) {
+            public Result calculateQuickResult(ExpressionContext context) {
                 return new TextResult(selected.getText());
             }
 
-            public Result calculateResult(final ExpressionContext context) {
+            public Result calculateResult(ExpressionContext context) {
                 return new TextResult(selected.getText());
             }
         }, true);
@@ -175,8 +175,8 @@ public class XmlTagInplaceRenamer {
     }
 
     private static void addHighlights(List<TextRange> ranges, Editor editor, ArrayList<RangeHighlighter> highlighters) {
-        final HighlightManager highlightManager = HighlightManager.getInstance(editor.getProject());
-        for (final TextRange range : ranges) {
+        HighlightManager highlightManager = HighlightManager.getInstance(editor.getProject());
+        for (TextRange range : ranges) {
             highlightManager.addOccurrenceHighlight(
                 editor,
                 range.getStartOffset(),

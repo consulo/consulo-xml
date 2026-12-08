@@ -84,7 +84,7 @@ class Psi2SaxAdapter extends XmlElementVisitor implements PsiElementProcessor<Ps
   public void visitXmlDocument(XmlDocument document) {
     try {
       myHandler.startDocument();
-      final XmlTag rootTag = document.getRootTag();
+      XmlTag rootTag = document.getRootTag();
       if (rootTag != null) {
         rootTag.accept(this);
       }
@@ -99,25 +99,25 @@ class Psi2SaxAdapter extends XmlElementVisitor implements PsiElementProcessor<Ps
     try {
       setLocation(tag);
 
-      final Map<String,String> map = tag.getLocalNamespaceDeclarations();
-      final String[] prefixes = map.keySet().toArray(new String[map.size()]);
+      Map<String,String> map = tag.getLocalNamespaceDeclarations();
+      String[] prefixes = map.keySet().toArray(new String[map.size()]);
       for (String prefix : prefixes) {
         myHandler.startPrefixMapping(prefix, map.get(prefix));
       }
 
-      final Attributes2Impl atts = new Attributes2Impl();
-      final XmlAttribute[] xmlAttributes = tag.getAttributes();
+      Attributes2Impl atts = new Attributes2Impl();
+      XmlAttribute[] xmlAttributes = tag.getAttributes();
       for (XmlAttribute attribute : xmlAttributes) {
-        final String s = attribute.getName();
+        String s = attribute.getName();
         if (!"xmlns".equals(s) && !s.startsWith("xmlns:")) {
-          final String uri = attribute.getNamespace();
+          String uri = attribute.getNamespace();
           atts.addAttribute(s.contains(":") ? uri : "", attribute.getLocalName(), s, "PCDATA", attribute.getValue());
         }
       }
 
-      final String namespace = tag.getNamespace();
-      final String localName = tag.getLocalName();
-      final String name = tag.getName();
+      String namespace = tag.getNamespace();
+      String localName = tag.getLocalName();
+      String name = tag.getName();
       myHandler.startElement(namespace, localName, name, atts);
 
       PsiElement child = tag.getFirstChild();
@@ -143,21 +143,21 @@ class Psi2SaxAdapter extends XmlElementVisitor implements PsiElementProcessor<Ps
   }
 
   private void setLocation(PsiElement text) {
-    final PsiFile psiFile = text.getContainingFile();
-    final Document document = PsiDocumentManager.getInstance(text.getProject()).getDocument(psiFile);
+    PsiFile psiFile = text.getContainingFile();
+    Document document = PsiDocumentManager.getInstance(text.getProject()).getDocument(psiFile);
     if (document == null) {
       return;
     }
-    final VirtualFile virtualFile = psiFile.getVirtualFile();
+    VirtualFile virtualFile = psiFile.getVirtualFile();
     if (virtualFile == null) {
       return;
     }
 
-    final Locator2Impl locator = new Locator2Impl();
+    Locator2Impl locator = new Locator2Impl();
     locator.setSystemId(VirtualFileUtil.fixIDEAUrl(virtualFile.getUrl()));
 
-    final int offset = text.getTextRange().getEndOffset();
-    final int lineNumber = document.getLineNumber(offset);
+    int offset = text.getTextRange().getEndOffset();
+    int lineNumber = document.getLineNumber(offset);
 
     locator.setLineNumber(lineNumber + 1);
     locator.setColumnNumber(1 + offset - document.getLineStartOffset(lineNumber));

@@ -24,7 +24,7 @@ import consulo.localize.LocalizeValue;
 import org.jspecify.annotations.Nullable;
 
 public interface XmlBuilder {
-  void doctype(@Nullable final CharSequence publicId, @Nullable final CharSequence systemId, final int startOffset, final int endOffset);
+  void doctype(@Nullable CharSequence publicId, @Nullable CharSequence systemId, int startOffset, int endOffset);
 
   enum ProcessingOrder {
     TAGS,
@@ -33,7 +33,7 @@ public interface XmlBuilder {
     TAGS_AND_ATTRIBUTES_AND_TEXTS
   }
 
-  ProcessingOrder startTag(CharSequence localName, String namespace, int startoffset, int endoffset, final int headerEndOffset);
+  ProcessingOrder startTag(CharSequence localName, String namespace, int startoffset, int endoffset, int headerEndOffset);
   void endTag(CharSequence localName, String namespace, int startoffset, int endoffset);
 
   void attribute(CharSequence name, CharSequence value, int startoffset, int endoffset);

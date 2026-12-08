@@ -66,7 +66,7 @@ public class RngElementDescriptor implements XmlElementDescriptor {
 
   @Override
   public String getQualifiedName() {
-    final QName qName = getQName();
+    QName qName = getQName();
     return qName != null ? format(qName, "") : "#unknown";
   }
 
@@ -83,35 +83,35 @@ public class RngElementDescriptor implements XmlElementDescriptor {
 
     // TODO: Not sure why this is needed. IDEA sometimes asks us for descriptors with a context that doesn't match our
     // element pattern. At least at namespace boundaries...
-    final DElementPattern pattern;
-    final XmlElementDescriptor descriptor = myNsDescriptor.getElementDescriptor(context);
+    DElementPattern pattern;
+    XmlElementDescriptor descriptor = myNsDescriptor.getElementDescriptor(context);
     if (descriptor instanceof RngElementDescriptor) {
-      final DElementPattern p = ((RngElementDescriptor)descriptor).myElementPattern;
+      DElementPattern p = ((RngElementDescriptor)descriptor).myElementPattern;
       pattern = p != null ? p : myElementPattern;
     } else {
       pattern = myElementPattern;
     }
 
-    final List<DElementPattern> patterns = ChildElementFinder.find(2, pattern);
+    List<DElementPattern> patterns = ChildElementFinder.find(2, pattern);
     return myNsDescriptor.convertElementDescriptors(patterns);
   }
 
   protected XmlElementDescriptor findElementDescriptor(XmlTag childTag) {
-    final List<DElementPattern> patterns = ChildElementFinder.find(2, myElementPattern);
-    final XmlElementDescriptor d = myNsDescriptor.findDescriptor(childTag, patterns);
+    List<DElementPattern> patterns = ChildElementFinder.find(2, myElementPattern);
+    XmlElementDescriptor d = myNsDescriptor.findDescriptor(childTag, patterns);
     return d == null ? NULL : d;
   }
 
-  public final XmlElementDescriptor getElementDescriptor(final XmlTag childTag) {
+  public final XmlElementDescriptor getElementDescriptor(XmlTag childTag) {
     return getElementDescriptor(childTag, null);
   }
 
   @Override
   public final XmlElementDescriptor getElementDescriptor(final XmlTag childTag, XmlTag contextTag) {
-    final XmlElementDescriptor value = getCachedValue(childTag, this, DESCR_KEY, new ParameterizedCachedValueProvider<XmlElementDescriptor, RngElementDescriptor>() {
+    XmlElementDescriptor value = getCachedValue(childTag, this, DESCR_KEY, new ParameterizedCachedValueProvider<XmlElementDescriptor, RngElementDescriptor>() {
       @Override
       public CachedValueProvider.Result<XmlElementDescriptor> compute(RngElementDescriptor p) {
-        final XmlElementDescriptor descriptor = p.findElementDescriptor(childTag);
+        XmlElementDescriptor descriptor = p.findElementDescriptor(childTag);
         return CachedValueProvider.Result.create(descriptor, p.getDependences(), childTag);
       }
     });
@@ -124,7 +124,7 @@ public class RngElementDescriptor implements XmlElementDescriptor {
       return getCachedValue(context, this, ATTRS_KEY, new ParameterizedCachedValueProvider<XmlAttributeDescriptor[], RngElementDescriptor>() {
         @Override
         public CachedValueProvider.Result<XmlAttributeDescriptor[]> compute(RngElementDescriptor p) {
-          final XmlAttributeDescriptor[] value = p.collectAttributeDescriptors(context);
+          XmlAttributeDescriptor[] value = p.collectAttributeDescriptors(context);
           return CachedValueProvider.Result.create(value, p.getDependences(), context);
         }
       });
@@ -134,7 +134,7 @@ public class RngElementDescriptor implements XmlElementDescriptor {
   }
 
   private static <D extends PsiElement, T, P> T getCachedValue(D context, P p, Key<ParameterizedCachedValue<T, P>> key, ParameterizedCachedValueProvider<T, P> provider) {
-    final CachedValuesManager mgr = CachedValuesManager.getManager(context.getProject());
+    CachedValuesManager mgr = CachedValuesManager.getManager(context.getProject());
     return mgr.getParameterizedCachedValue(context, key, provider, false, p);
   }
 
@@ -142,14 +142,14 @@ public class RngElementDescriptor implements XmlElementDescriptor {
     return computeAttributeDescriptors(AttributeFinder.find((QName)null, myElementPattern));
   }
 
-  protected XmlAttributeDescriptor[] computeAttributeDescriptors(final Map<DAttributePattern, Pair<? extends Map<String, String>, Boolean>> map) {
-    final Map<QName, RngXmlAttributeDescriptor> name2descriptor = new HashMap<>();
+  protected XmlAttributeDescriptor[] computeAttributeDescriptors(Map<DAttributePattern, Pair<? extends Map<String, String>, Boolean>> map) {
+    Map<QName, RngXmlAttributeDescriptor> name2descriptor = new HashMap<>();
 
     for (DAttributePattern pattern : map.keySet()) {
-      final Pair<? extends Map<String, String>, Boolean> value = map.get(pattern);
+      Pair<? extends Map<String, String>, Boolean> value = map.get(pattern);
       for (QName name : pattern.getName().listNames()) {
         RngXmlAttributeDescriptor descriptor = name2descriptor.get(name);
-        final RngXmlAttributeDescriptor newDescriptor = new RngXmlAttributeDescriptor(this, pattern, value.first, value.second);
+        RngXmlAttributeDescriptor newDescriptor = new RngXmlAttributeDescriptor(this, pattern, value.first, value.second);
         if (descriptor == null) {
           descriptor = newDescriptor;
         }
@@ -160,7 +160,7 @@ public class RngElementDescriptor implements XmlElementDescriptor {
       }
     }
 
-    final Collection<RngXmlAttributeDescriptor> result = name2descriptor.values();
+    Collection<RngXmlAttributeDescriptor> result = name2descriptor.values();
     return result.toArray(new RngXmlAttributeDescriptor[result.size()]);
   }
 
@@ -175,18 +175,18 @@ public class RngElementDescriptor implements XmlElementDescriptor {
   }
 
   protected XmlAttributeDescriptor getAttributeDescriptor(String namespace, String localName) {
-    final QName qname = new QName(namespace, localName);
+    QName qname = new QName(namespace, localName);
 
     return computeAttributeDescriptor(AttributeFinder.find(qname, myElementPattern));
   }
 
-  protected XmlAttributeDescriptor computeAttributeDescriptor(final Map<DAttributePattern, Pair<? extends Map<String, String>, Boolean>> attributes) {
+  protected XmlAttributeDescriptor computeAttributeDescriptor(Map<DAttributePattern, Pair<? extends Map<String, String>, Boolean>> attributes) {
     if (attributes.size() > 0) {
       RngXmlAttributeDescriptor d = null;
-      final Set<DAttributePattern> patterns = attributes.keySet();
+      Set<DAttributePattern> patterns = attributes.keySet();
       for (DAttributePattern pattern : patterns) {
-        final Pair<? extends Map<String, String>, Boolean> pair = attributes.get(pattern);
-        final RngXmlAttributeDescriptor a =
+        Pair<? extends Map<String, String>, Boolean> pair = attributes.get(pattern);
+        RngXmlAttributeDescriptor a =
                 new RngXmlAttributeDescriptor(this, pattern, pair.first, pair.second);
         if (d == null) {
           d = a;
@@ -213,7 +213,7 @@ public class RngElementDescriptor implements XmlElementDescriptor {
   // is this actually used anywhere?
   @Override
   public int getContentType() {
-    final DPattern child = myElementPattern.getChild();
+    DPattern child = myElementPattern.getChild();
     if (child instanceof DEmptyPattern) {
       return CONTENT_TYPE_EMPTY;
     } else if (child instanceof DTextPattern) {
@@ -232,21 +232,21 @@ public class RngElementDescriptor implements XmlElementDescriptor {
 
   @Override
   public PsiElement getDeclaration() {
-    final SmartPsiElementPointer<? extends PsiElement> declaration = myDeclaration;
+    SmartPsiElementPointer<? extends PsiElement> declaration = myDeclaration;
     if (declaration != null) {
-      final PsiElement element = declaration.getElement();
+      PsiElement element = declaration.getElement();
       if (element != null && element.isValid()) {
         return element;
       }
     }
 
-    final PsiElement decl = myNsDescriptor.getDeclaration();
+    PsiElement decl = myNsDescriptor.getDeclaration();
     if (decl == null/* || !decl.isValid()*/) {
       myDeclaration = null;
       return null;
     }
 
-    final PsiElement element = getDeclarationImpl(decl, myElementPattern.getLocation());
+    PsiElement element = getDeclarationImpl(decl, myElementPattern.getLocation());
     if (element != null && element != decl) {
       myDeclaration = SmartPointerManager.getInstance(decl.getProject()).createSmartPsiElementPointer(element);
     }
@@ -254,7 +254,7 @@ public class RngElementDescriptor implements XmlElementDescriptor {
   }
 
   public PsiElement getDeclaration(Locator location) {
-    final PsiElement element = myNsDescriptor.getDeclaration();
+    PsiElement element = myNsDescriptor.getDeclaration();
     if (element == null) {
       return null;
     }
@@ -262,34 +262,34 @@ public class RngElementDescriptor implements XmlElementDescriptor {
   }
 
   private static PsiElement getDeclarationImpl(PsiElement decl, Locator location) {
-    final VirtualFile virtualFile = RngSchemaValidator.findVirtualFile(location.getSystemId());
+    VirtualFile virtualFile = RngSchemaValidator.findVirtualFile(location.getSystemId());
     if (virtualFile == null) {
       return decl;
     }
 
-    final Project project = decl.getProject();
-    final PsiFile file = PsiManager.getInstance(project).findFile(virtualFile);
+    Project project = decl.getProject();
+    PsiFile file = PsiManager.getInstance(project).findFile(virtualFile);
     if (file == null) {
       return decl;
     }
 
-    final int column = location.getColumnNumber();
-    final int line = location.getLineNumber();
+    int column = location.getColumnNumber();
+    int line = location.getLineNumber();
 
-    final Document document = PsiDocumentManager.getInstance(project).getDocument(file);
+    Document document = PsiDocumentManager.getInstance(project).getDocument(file);
     assert document != null;
 
     if (line <= 0 || document.getLineCount() < line - 1) {
       return decl;
     }
-    final int startOffset = document.getLineStartOffset(line - 1);
+    int startOffset = document.getLineStartOffset(line - 1);
 
-    final PsiElement at;
+    PsiElement at;
     if (column > 0) {
       if (decl.getContainingFile().getFileType() == RncFileType.getInstance()) {
-        final PsiElement rncElement = file.findElementAt(startOffset + column);
-        final ASTNode pattern = rncElement != null ? TreeUtil.findParent(rncElement.getNode(), RncElementTypes.PATTERN) : null;
-        final ASTNode nameClass = pattern != null ? pattern.findChildByType(RncElementTypes.NAME_CLASS) : null;
+        PsiElement rncElement = file.findElementAt(startOffset + column);
+        ASTNode pattern = rncElement != null ? TreeUtil.findParent(rncElement.getNode(), RncElementTypes.PATTERN) : null;
+        ASTNode nameClass = pattern != null ? pattern.findChildByType(RncElementTypes.NAME_CLASS) : null;
         return nameClass != null ? nameClass.getPsi() : rncElement;
       }
       at = file.findElementAt(startOffset + column - 2);
@@ -303,18 +303,18 @@ public class RngElementDescriptor implements XmlElementDescriptor {
 
   @Override
   public String getName(PsiElement context) {
-    final QName qName = getQName();
+    QName qName = getQName();
     if (qName == null) {
       return "#unknown";
     }
-    final XmlTag xmlTag = PsiTreeUtil.getParentOfType(context, XmlTag.class, false);
-    final String prefix = xmlTag != null ? xmlTag.getPrefixByNamespace(qName.getNamespaceURI()) : null;
+    XmlTag xmlTag = PsiTreeUtil.getParentOfType(context, XmlTag.class, false);
+    String prefix = xmlTag != null ? xmlTag.getPrefixByNamespace(qName.getNamespaceURI()) : null;
     return format(qName, prefix != null ? prefix : qName.getPrefix());
   }
 
   @Override
   public String getName() {
-    final QName qName = getQName();
+    QName qName = getQName();
     if (qName == null) {
       return "#unknown";
     }
@@ -322,13 +322,13 @@ public class RngElementDescriptor implements XmlElementDescriptor {
   }
 
   private static String format(QName qName, String p) {
-    final String localPart = qName.getLocalPart();
+    String localPart = qName.getLocalPart();
     return p.length() > 0 ? p + ":" + localPart : localPart;
   }
 
   @Nullable
   private QName getQName() {
-    final Iterator<QName> iterator = myElementPattern.getName().listNames().iterator();
+    Iterator<QName> iterator = myElementPattern.getName().listNames().iterator();
     if (!iterator.hasNext()) {
       return null;
     }
@@ -344,7 +344,7 @@ public class RngElementDescriptor implements XmlElementDescriptor {
     if (this == o) return true;
     if (o == null || getClass() != o.getClass()) return false;
 
-    final RngElementDescriptor that = (RngElementDescriptor)o;
+    RngElementDescriptor that = (RngElementDescriptor)o;
 
     if (!myElementPattern.equals(that.myElementPattern)) return false;
 

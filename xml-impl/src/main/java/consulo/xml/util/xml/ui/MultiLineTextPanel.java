@@ -25,7 +25,7 @@ public class MultiLineTextPanel extends TextPanel{
     return myRowCount;
   }
 
-  public final void setRowCount(final int rowCount) {
+  public final void setRowCount(int rowCount) {
     myRowCount = rowCount;
   }
 }

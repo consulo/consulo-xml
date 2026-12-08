@@ -36,11 +36,11 @@ class Html5SectionsProcessor {
     private final XmlTag myTag;
     private LinkedList<Section> myChildren = new LinkedList<Section>();
 
-    private SectionHolder(final XmlTag tag) {
+    private SectionHolder(XmlTag tag) {
       myTag = tag;
     }
 
-    public void addChildSection(final Section section) {
+    public void addChildSection(Section section) {
       myChildren.add(section);
     }
 
@@ -57,11 +57,11 @@ class Html5SectionsProcessor {
     private Section myParent = null;
     private XmlTag myHeader = null;
 
-    public Section(final XmlTag tag) {
+    public Section(XmlTag tag) {
       super(tag);
     }
 
-    public void addChildSection(final Section section) {
+    public void addChildSection(Section section) {
       section.myParent = this;
       super.addChildSection(section);
     }
@@ -70,7 +70,7 @@ class Html5SectionsProcessor {
       return myHeader;
     }
 
-    public void setHeader(final XmlTag header) {
+    public void setHeader(XmlTag header) {
       myHeader = header;
     }
 
@@ -90,19 +90,19 @@ class Html5SectionsProcessor {
   private Section myCurrentSection = null;
   private final Stack<SectionHolder> myStack = new Stack<SectionHolder>();
 
-  public static Collection<Html5SectionTreeElement> processAndGetRootSections(final XmlTag rootTag) {
-    final Html5SectionsProcessor processor = new Html5SectionsProcessor();
+  public static Collection<Html5SectionTreeElement> processAndGetRootSections(XmlTag rootTag) {
+    Html5SectionsProcessor processor = new Html5SectionsProcessor();
     processRecursively(rootTag, processor);
     return processor.getRootSections();
   }
 
-  private static void processRecursively(final XmlTag tag, final Html5SectionsProcessor processor) {
+  private static void processRecursively(XmlTag tag, Html5SectionsProcessor processor) {
     if (tag.getAttribute("hidden") != null) return;
 
     processor.tagEntered(tag);
 
     if (!isHeader(tag)) {
-      for (final XmlTag subTag : tag.getSubTags()) {
+      for (XmlTag subTag : tag.getSubTags()) {
         processRecursively(subTag, processor);
       }
     }
@@ -110,7 +110,7 @@ class Html5SectionsProcessor {
     processor.tagExited(tag);
   }
 
-  private void tagEntered(final XmlTag tag) {
+  private void tagEntered(XmlTag tag) {
     if (isSectioningContentElement(tag) || isSectioningRootElement(tag)) {
       if (myCurrentOutlinee != null) {
         myStack.push(myCurrentOutlinee);
@@ -150,7 +150,7 @@ class Html5SectionsProcessor {
     }
   }
 
-  private void tagExited(final XmlTag tag) {
+  private void tagExited(XmlTag tag) {
     if (!myStack.isEmpty() && myStack.peek().getTag() == tag) {
       assert false;
     }
@@ -158,7 +158,7 @@ class Html5SectionsProcessor {
       // do nothing
     }
     else if (!myStack.isEmpty() && isSectioningContentElement(tag)) {
-      final SectionHolder exitedSectioningContent = myCurrentOutlinee;
+      SectionHolder exitedSectioningContent = myCurrentOutlinee;
       assert exitedSectioningContent.getTag() == tag;
 
       myCurrentOutlinee = myStack.pop();
@@ -169,7 +169,7 @@ class Html5SectionsProcessor {
       }
     }
     else if (!myStack.isEmpty() && isSectioningRootElement(tag)) {
-      final SectionHolder exitedSectioningRoot = myCurrentOutlinee;
+      SectionHolder exitedSectioningRoot = myCurrentOutlinee;
       assert exitedSectioningRoot.getTag() == tag;
       myRootSectionHolders.add(exitedSectioningRoot);
 
@@ -193,7 +193,7 @@ class Html5SectionsProcessor {
   }
 
   private Collection<Html5SectionTreeElement> getRootSections() {
-    final Collection<Html5SectionTreeElement> result = new ArrayList<Html5SectionTreeElement>();
+    Collection<Html5SectionTreeElement> result = new ArrayList<Html5SectionTreeElement>();
     for (SectionHolder sectionHolder : myRootSectionHolders) {
       for (Section section : sectionHolder.getChildren()) {
         result.add(createHtml5SectionTreeElement(section));
@@ -202,7 +202,7 @@ class Html5SectionsProcessor {
     return result;
   }
 
-  private static Html5SectionTreeElement createHtml5SectionTreeElement(final Section section) {
+  private static Html5SectionTreeElement createHtml5SectionTreeElement(Section section) {
     return new Html5SectionTreeElement(section.getTag(),
                                        createChildrenComputable(section.getChildren()),
                                        getHeaderText(section.getHeader()));
@@ -211,7 +211,7 @@ class Html5SectionsProcessor {
   private static Computable<Collection<StructureViewTreeElement>> createChildrenComputable(final Collection<Section> children) {
     return new Computable<Collection<StructureViewTreeElement>>() {
       public Collection<StructureViewTreeElement> compute() {
-        final Collection<StructureViewTreeElement> result = new ArrayList<StructureViewTreeElement>();
+        Collection<StructureViewTreeElement> result = new ArrayList<StructureViewTreeElement>();
         for (Section section : children) {
           result.add(createHtml5SectionTreeElement(section));
         }
@@ -220,10 +220,10 @@ class Html5SectionsProcessor {
     };
   }
 
-  private static String getHeaderText(final @Nullable XmlTag header) {
+  private static String getHeaderText(@Nullable XmlTag header) {
     if (header == null) return null;
 
-    final StringBuilder buf = new StringBuilder();
+    StringBuilder buf = new StringBuilder();
 
     if (HGROUP_ELEMENT.equalsIgnoreCase(header.getLocalName())) {
       for (XmlTag subTag : header.getSubTags()) {
@@ -242,10 +242,10 @@ class Html5SectionsProcessor {
     return buf.toString();
   }
 
-  private static void appendTextRecursively(final XmlTag tag, final StringBuilder buf, final int maximumTextLength) {
+  private static void appendTextRecursively(XmlTag tag, StringBuilder buf, int maximumTextLength) {
     if (buf.length() >= maximumTextLength) return;
 
-    final String text = tag.getValue().getTrimmedText();
+    String text = tag.getValue().getTrimmedText();
     if (!text.isEmpty()) {
       buf.append(text);
     }
@@ -256,28 +256,28 @@ class Html5SectionsProcessor {
     }
   }
 
-  private static boolean isSectioningRootElement(final XmlTag tag) {
+  private static boolean isSectioningRootElement(XmlTag tag) {
     return ArrayUtil.contains(tag.getLocalName().toLowerCase(), SECTIONING_ROOT_ELEMENTS);
   }
 
-  private static boolean isSectioningContentElement(final XmlTag tag) {
+  private static boolean isSectioningContentElement(XmlTag tag) {
     return ArrayUtil.contains(tag.getLocalName().toLowerCase(), SECTIONING_CONTENT_ELEMENTS);
   }
 
-  private static boolean isHeader(final XmlTag tag) {
+  private static boolean isHeader(XmlTag tag) {
     return ArrayUtil.contains(tag.getLocalName().toLowerCase(), HEADER_ELEMENTS) || HGROUP_ELEMENT.equalsIgnoreCase(tag.getLocalName());
   }
 
-  private static int compareHeaderRanks(final XmlTag header1, final XmlTag header2) {
+  private static int compareHeaderRanks(XmlTag header1, XmlTag header2) {
     return getHeaderRank(header2) - getHeaderRank(header1);
   }
 
-  private static int getHeaderRank(final XmlTag header) {
+  private static int getHeaderRank(XmlTag header) {
     if (HGROUP_ELEMENT.equalsIgnoreCase(header.getLocalName())) {
       int minIndex = HEADER_ELEMENTS.length;
 
       for (XmlTag subTag : header.getSubTags()) {
-        final int index = ArrayUtil.indexOf(HEADER_ELEMENTS, subTag.getLocalName().toLowerCase());
+        int index = ArrayUtil.indexOf(HEADER_ELEMENTS, subTag.getLocalName().toLowerCase());
         if (index < minIndex) {
           minIndex = index;
           if (minIndex == 0) break;
@@ -292,7 +292,7 @@ class Html5SectionsProcessor {
       return minIndex + 1;
     }
 
-    final int index = ArrayUtil.indexOf(HEADER_ELEMENTS, header.getLocalName().toLowerCase());
+    int index = ArrayUtil.indexOf(HEADER_ELEMENTS, header.getLocalName().toLowerCase());
     if (index < 0) throw new IllegalArgumentException(header.getName());
     return index + 1;
   }

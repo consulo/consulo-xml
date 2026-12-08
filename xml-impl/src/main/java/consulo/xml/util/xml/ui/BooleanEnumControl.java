@@ -29,13 +29,13 @@ public class BooleanEnumControl extends BaseModifiableControl<JCheckBox, String>
   private final String mySelectedValue;
   private final String myUnselectedValue;
 
-  public BooleanEnumControl(final DomWrapper<String> domWrapper, String selectedValue, String unselectedValue) {
+  public BooleanEnumControl(DomWrapper<String> domWrapper, String selectedValue, String unselectedValue) {
     super(domWrapper);
     mySelectedValue = selectedValue;
     myUnselectedValue = unselectedValue;
   }
 
-  public BooleanEnumControl(final DomWrapper<String> domWrapper, Class<? extends Enum> enumClass, boolean invertedOrder) {
+  public BooleanEnumControl(DomWrapper<String> domWrapper, Class<? extends Enum> enumClass, boolean invertedOrder) {
     this(domWrapper, NamedEnumUtil.getEnumValueByElement(enumClass.getEnumConstants()[invertedOrder ? 0 : 1]), NamedEnumUtil.getEnumValueByElement(enumClass.getEnumConstants()[invertedOrder ? 1 : 0]));
     assert enumClass.getEnumConstants().length == 2 : enumClass;
   }
@@ -58,7 +58,7 @@ public class BooleanEnumControl extends BaseModifiableControl<JCheckBox, String>
     return myUndefined ? null : (getComponent().isSelected() ? mySelectedValue : myUnselectedValue);
   }
 
-  public void setValue(final String value) {
+  public void setValue(String value) {
     myUndefined = value == null;
     getComponent().setSelected(mySelectedValue.equals(value));
   }

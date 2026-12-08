@@ -13,7 +13,7 @@ class PrecisionRestrictDatatype extends ValueRestrictDatatype {
   }
 
   void checkRestriction(Object obj) throws DatatypeException {
-    final int actualPrecision = getPrecision((BigDecimal)obj);
+    int actualPrecision = getPrecision((BigDecimal)obj);
     if (actualPrecision > precision) {
       String message;
       if (precision == 1)

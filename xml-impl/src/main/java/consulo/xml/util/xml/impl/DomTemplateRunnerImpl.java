@@ -47,7 +47,7 @@ public class DomTemplateRunnerImpl extends DomTemplateRunner
 		myProject = project;
 	}
 
-	public <T extends DomElement> void runTemplate(final T t, final String mappingId, final Editor editor)
+	public <T extends DomElement> void runTemplate(T t, String mappingId, Editor editor)
 	{
 		runTemplate(t, mappingId, editor, new HashMap<String, String>());
 	}
@@ -56,16 +56,16 @@ public class DomTemplateRunnerImpl extends DomTemplateRunner
 	public <T extends DomElement> void runTemplate(T t, String mappingId, Editor editor,
 												   Map<String, String> predefinedVars)
 	{
-		final Template template = getTemplate(mappingId);
+		Template template = getTemplate(mappingId);
 		runTemplate(t, editor, template, predefinedVars);
 	}
 
-	public <T extends DomElement> void runTemplate(final T t, final Editor editor, @Nullable final Template template)
+	public <T extends DomElement> void runTemplate(T t, Editor editor, @Nullable Template template)
 	{
 		runTemplate(t, editor, template, new HashMap<String, String>());
 	}
 
-	public <T extends DomElement> void runTemplate(final T t, final Editor editor, @Nullable final Template template, Map<String, String> predefinedVars)
+	public <T extends DomElement> void runTemplate(T t, Editor editor, @Nullable Template template, Map<String, String> predefinedVars)
 	{
 		if(template != null)
 		{
@@ -84,7 +84,7 @@ public class DomTemplateRunnerImpl extends DomTemplateRunner
 	}
 
 	@Nullable
-	protected static Template getTemplate(final String mappingId)
+	protected static Template getTemplate(String mappingId)
 	{
 		return mappingId != null ? TemplateSettings.getInstance().getTemplateById(mappingId) : null;
 	}

@@ -33,7 +33,7 @@ public class XmlEnumeratedTypeImpl extends XmlElementImpl implements XmlEnumerat
   }
 
   public XmlElement[] getEnumeratedValues() {
-    final List<XmlElement> result = new ArrayList<XmlElement>();
+    List<XmlElement> result = new ArrayList<XmlElement>();
     processElements(new FilterElementProcessor(new XmlTokenTypeFilter(XML_NAME), result), this);
     return result.toArray(new XmlElement[result.size()]);
   }

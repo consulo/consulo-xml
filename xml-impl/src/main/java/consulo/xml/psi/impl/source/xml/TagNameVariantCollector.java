@@ -46,24 +46,24 @@ import com.intellij.xml.util.XmlUtil;
 public class TagNameVariantCollector
 {
 
-	public static List<XmlElementDescriptor> getTagDescriptors(final XmlTag element, final Collection<String> namespaces, @Nullable List<String> nsInfo)
+	public static List<XmlElementDescriptor> getTagDescriptors(XmlTag element, Collection<String> namespaces, @Nullable List<String> nsInfo)
 	{
 
 		XmlElementDescriptor elementDescriptor = null;
 		String elementNamespace = element.getNamespacePrefix().isEmpty() ? null : element.getNamespace();
 
-		final Map<String, XmlElementDescriptor> descriptorsMap = new HashMap<>();
+		Map<String, XmlElementDescriptor> descriptorsMap = new HashMap<>();
 		PsiElement context = element.getParent();
 		PsiElement curElement = element.getParent();
 
 		while(curElement instanceof XmlTag)
 		{
-			final XmlTag declarationTag = (XmlTag) curElement;
-			final String namespace = declarationTag.getNamespace();
+			XmlTag declarationTag = (XmlTag) curElement;
+			String namespace = declarationTag.getNamespace();
 
 			if(!descriptorsMap.containsKey(namespace))
 			{
-				final XmlElementDescriptor descriptor = declarationTag.getDescriptor();
+				XmlElementDescriptor descriptor = declarationTag.getDescriptor();
 
 				if(descriptor != null)
 				{
@@ -81,12 +81,12 @@ public class TagNameVariantCollector
 			curElement = curElement.getContext();
 		}
 
-		final Set<XmlNSDescriptor> visited = new HashSet<>();
-		final XmlExtension extension = XmlExtension.getExtension(element.getContainingFile());
-		final ArrayList<XmlElementDescriptor> variants = new ArrayList<>();
-		for(final String namespace : namespaces)
+		Set<XmlNSDescriptor> visited = new HashSet<>();
+		XmlExtension extension = XmlExtension.getExtension(element.getContainingFile());
+		ArrayList<XmlElementDescriptor> variants = new ArrayList<>();
+		for(String namespace : namespaces)
 		{
-			final int initialSize = variants.size();
+			int initialSize = variants.size();
 			processVariantsInNamespace(namespace, element, variants, elementDescriptor, elementNamespace, descriptorsMap, visited, context instanceof XmlTag ? (XmlTag) context : element, extension);
 			if(nsInfo != null)
 			{
@@ -99,7 +99,7 @@ public class TagNameVariantCollector
 			}
 		}
 
-		final boolean hasPrefix = StringUtil.isNotEmpty(element.getNamespacePrefix());
+		boolean hasPrefix = StringUtil.isNotEmpty(element.getNamespacePrefix());
 		return ContainerUtil.filter(variants, descriptor ->
 		{
 			if(descriptor instanceof AnyXmlElementDescriptor)
@@ -114,19 +114,19 @@ public class TagNameVariantCollector
 		});
 	}
 
-	private static void processVariantsInNamespace(final String namespace,
-			final XmlTag element,
-			final List<XmlElementDescriptor> variants,
-			final XmlElementDescriptor elementDescriptor,
-			final String elementNamespace,
-			final Map<String, XmlElementDescriptor> descriptorsMap,
-			final Set<XmlNSDescriptor> visited,
-			XmlTag parent,
-			final XmlExtension extension)
+	private static void processVariantsInNamespace(String namespace,
+                                                   XmlTag element,
+                                                   List<XmlElementDescriptor> variants,
+                                                   XmlElementDescriptor elementDescriptor,
+                                                   String elementNamespace,
+                                                   Map<String, XmlElementDescriptor> descriptorsMap,
+                                                   Set<XmlNSDescriptor> visited,
+                                                   XmlTag parent,
+                                                   XmlExtension extension)
 	{
 		if(descriptorsMap.containsKey(namespace))
 		{
-			final XmlElementDescriptor descriptor = descriptorsMap.get(namespace);
+			XmlElementDescriptor descriptor = descriptorsMap.get(namespace);
 
 			if(isAcceptableNs(element, elementDescriptor, elementNamespace, namespace))
 			{
@@ -172,10 +172,10 @@ public class TagNameVariantCollector
 			if(nsDescriptor != null && !visited.contains(nsDescriptor) && isAcceptableNs(element, elementDescriptor, elementNamespace, namespace))
 			{
 				visited.add(nsDescriptor);
-				final XmlElementDescriptor[] rootElementsDescriptors = nsDescriptor.getRootElementsDescriptors(PsiTreeUtil.getParentOfType(element, XmlDocument.class));
+				XmlElementDescriptor[] rootElementsDescriptors = nsDescriptor.getRootElementsDescriptors(PsiTreeUtil.getParentOfType(element, XmlDocument.class));
 
-				final XmlTag parentTag = extension.getParentTagForNamespace(element, nsDescriptor);
-				final XmlElementDescriptor parentDescriptor;
+				XmlTag parentTag = extension.getParentTagForNamespace(element, nsDescriptor);
+				XmlElementDescriptor parentDescriptor;
 				if(parentTag == element.getParentTag())
 				{
 					parentDescriptor = elementDescriptor;
@@ -197,12 +197,12 @@ public class TagNameVariantCollector
 		}
 	}
 
-	private static XmlNSDescriptor getDescriptor(final XmlTag element, final String namespace, final boolean strict, final XmlExtension extension)
+	private static XmlNSDescriptor getDescriptor(XmlTag element, String namespace, boolean strict, XmlExtension extension)
 	{
 		return extension.getNSDescriptor(element, namespace, strict);
 	}
 
-	static boolean couldContainDescriptor(final XmlTag parentTag, final XmlElementDescriptor parentDescriptor, final XmlElementDescriptor childDescriptor, String childNamespace, boolean strict)
+	static boolean couldContainDescriptor(XmlTag parentTag, XmlElementDescriptor parentDescriptor, XmlElementDescriptor childDescriptor, String childNamespace, boolean strict)
 	{
 
 		if(XmlUtil.nsFromTemplateFramework(childNamespace))
@@ -217,13 +217,13 @@ public class TagNameVariantCollector
 		{
 			return false;
 		}
-		final XmlTag childTag = parentTag.createChildTag(childDescriptor.getName(), childNamespace, null, false);
+		XmlTag childTag = parentTag.createChildTag(childDescriptor.getName(), childNamespace, null, false);
 		childTag.putUserData(XmlElement.INCLUDING_ELEMENT, parentTag);
 		XmlElementDescriptor descriptor = parentDescriptor.getElementDescriptor(childTag, parentTag);
 		return descriptor != null && (!strict || !(descriptor instanceof AnyXmlElementDescriptor));
 	}
 
-	private static boolean isAcceptableNs(final XmlTag element, final XmlElementDescriptor elementDescriptor, final String elementNamespace, final String namespace)
+	private static boolean isAcceptableNs(XmlTag element, XmlElementDescriptor elementDescriptor, String elementNamespace, String namespace)
 	{
 		return !(elementDescriptor instanceof XmlElementDescriptorAwareAboutChildren) || elementNamespace == null || elementNamespace.equals(namespace) || ((XmlElementDescriptorAwareAboutChildren)
 				elementDescriptor).allowElementsFromNamespace(namespace, element.getParentTag());

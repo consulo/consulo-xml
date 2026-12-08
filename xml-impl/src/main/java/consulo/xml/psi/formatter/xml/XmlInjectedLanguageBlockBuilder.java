@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
 public class XmlInjectedLanguageBlockBuilder extends InjectedLanguageBlockBuilder {
   private final XmlFormattingPolicy myXmlFormattingPolicy;
 
-  public XmlInjectedLanguageBlockBuilder(final XmlFormattingPolicy formattingPolicy) {
+  public XmlInjectedLanguageBlockBuilder(XmlFormattingPolicy formattingPolicy) {
     myXmlFormattingPolicy = formattingPolicy;
   }
 
@@ -66,7 +66,7 @@ public class XmlInjectedLanguageBlockBuilder extends InjectedLanguageBlockBuilde
   }
 
   @Override
-  public boolean canProcessFragment(String text, final ASTNode injectionHost) {
+  public boolean canProcessFragment(String text, ASTNode injectionHost) {
     IElementType type = injectionHost.getElementType();
     if (type == XmlElementType.XML_TEXT) {
       text = text.trim();

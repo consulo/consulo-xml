@@ -33,13 +33,13 @@ public class XmlFilePattern<Self extends XmlFilePattern<Self>> extends PsiFilePa
     super(XmlFile.class);
   }
 
-  protected XmlFilePattern(final InitialPatternCondition<XmlFile> condition) {
+  protected XmlFilePattern(InitialPatternCondition<XmlFile> condition) {
     super(condition);
   }
 
   public Self withRootTag(final ElementPattern<XmlTag> rootTag) {
     return with(new PatternCondition<XmlFile>("withRootTag") {
-      public boolean accepts(final XmlFile xmlFile, final ProcessingContext context) {
+      public boolean accepts(XmlFile xmlFile, ProcessingContext context) {
         XmlDocument document = xmlFile.getDocument();
         return document != null && rootTag.getCondition().accepts(document.getRootTag(), context);
       }

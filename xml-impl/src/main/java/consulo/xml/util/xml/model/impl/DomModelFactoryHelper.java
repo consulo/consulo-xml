@@ -36,7 +36,7 @@ public class DomModelFactoryHelper<T extends DomElement> {
 
   @Nullable
   public T getDom(XmlFile configFile) {
-    final DomFileElement<T> element = getDomRoot(configFile);
+    DomFileElement<T> element = getDomRoot(configFile);
     return element == null ? null : element.getRootElement();
   }
 

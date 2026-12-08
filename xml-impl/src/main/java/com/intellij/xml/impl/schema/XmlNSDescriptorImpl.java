@@ -95,18 +95,18 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
         }
         XmlTag[] tags = myTag.getSubTags();
 
-        for (final XmlTag tag : tags) {
+        for (XmlTag tag : tags) {
             if (equalsToSchemaName(tag, INCLUDE_TAG_NAME) || equalsToSchemaName(tag, IMPORT_TAG_NAME)) {
-                final String schemaLocation = tag.getAttributeValue("schemaLocation");
+                String schemaLocation = tag.getAttributeValue("schemaLocation");
                 if (schemaLocation != null) {
-                    final XmlFile xmlFile = XmlUtil.findNamespace(myFile, schemaLocation);
+                    XmlFile xmlFile = XmlUtil.findNamespace(myFile, schemaLocation);
                     addDependency(xmlFile, visited);
                 }
             }
             else if (equalsToSchemaName(tag, REDEFINE_TAG_NAME)) {
                 myRedefinedDescriptorsInProcessing.set(visited);
                 try {
-                    final XmlFile file = getRedefinedElementDescriptorFile(tag);
+                    XmlFile file = getRedefinedElementDescriptorFile(tag);
                     addDependency(file, visited);
                 }
                 finally {
@@ -115,12 +115,12 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
             }
         }
 
-        final String schemaLocationDeclaration = myTag.getAttributeValue("schemaLocation", XmlUtil.XML_SCHEMA_INSTANCE_URI);
+        String schemaLocationDeclaration = myTag.getAttributeValue("schemaLocation", XmlUtil.XML_SCHEMA_INSTANCE_URI);
         if (schemaLocationDeclaration != null) {
-            final StringTokenizer tokenizer = new StringTokenizer(schemaLocationDeclaration);
+            StringTokenizer tokenizer = new StringTokenizer(schemaLocationDeclaration);
 
             while (tokenizer.hasMoreTokens()) {
-                final String uri = tokenizer.nextToken();
+                String uri = tokenizer.nextToken();
 
                 if (tokenizer.hasMoreTokens()) {
                     PsiFile resourceLocation =
@@ -137,15 +137,15 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
         }
     }
 
-    private static void addDependency(final XmlFile file, final Set<PsiFile> visited) {
+    private static void addDependency(XmlFile file, Set<PsiFile> visited) {
         if (file != null) {
-            final XmlDocument document = file.getDocument();
+            XmlDocument document = file.getDocument();
             collectDependencies(document != null ? document.getRootTag() : null, file, visited);
         }
     }
 
     private static boolean checkSchemaNamespace(String name, XmlTag context) {
-        final String namespace = context.getNamespaceByPrefix(XmlUtil.findPrefixByQualifiedName(name));
+        String namespace = context.getNamespaceByPrefix(XmlUtil.findPrefixByQualifiedName(name));
         if (namespace.length() > 0) {
             return checkSchemaNamespace(namespace);
         }
@@ -159,22 +159,22 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
 
     public static boolean checkSchemaNamespace(XmlTag context) {
         LOG.assertTrue(context.isValid());
-        final String namespace = context.getNamespace();
+        String namespace = context.getNamespace();
         if (namespace.length() > 0) {
             return checkSchemaNamespace(namespace);
         }
         return StringUtil.startsWithConcatenation(context.getName(), XSD_PREFIX, ":");
     }
 
-    static XmlNSDescriptorImpl getNSDescriptorToSearchIn(XmlTag rootTag, final String name, XmlNSDescriptorImpl defaultNSDescriptor) {
+    static XmlNSDescriptorImpl getNSDescriptorToSearchIn(XmlTag rootTag, String name, XmlNSDescriptorImpl defaultNSDescriptor) {
         if (name == null) {
             return defaultNSDescriptor;
         }
-        final String namespacePrefix = XmlUtil.findPrefixByQualifiedName(name);
+        String namespacePrefix = XmlUtil.findPrefixByQualifiedName(name);
 
         if (namespacePrefix.length() > 0) {
-            final String namespace = rootTag.getNamespaceByPrefix(namespacePrefix);
-            final XmlNSDescriptor nsDescriptor = rootTag.getNSDescriptor(namespace, true);
+            String namespace = rootTag.getNamespaceByPrefix(namespacePrefix);
+            XmlNSDescriptor nsDescriptor = rootTag.getNSDescriptor(namespace, true);
 
             if (nsDescriptor instanceof XmlNSDescriptorImpl xmlNSDescriptor) {
                 return xmlNSDescriptor;
@@ -185,10 +185,10 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
     }
 
     @Nullable
-    private static XmlElementDescriptor getDescriptorFromParent(final XmlTag tag, XmlElementDescriptor elementDescriptor) {
-        final PsiElement parent = tag.getParent();
+    private static XmlElementDescriptor getDescriptorFromParent(XmlTag tag, XmlElementDescriptor elementDescriptor) {
+        PsiElement parent = tag.getParent();
         if (parent instanceof XmlTag) {
-            final XmlElementDescriptor descriptor = ((XmlTag)parent).getDescriptor();
+            XmlElementDescriptor descriptor = ((XmlTag)parent).getDescriptor();
             if (descriptor != null) {
                 elementDescriptor = descriptor.getElementDescriptor(tag, (XmlTag)parent);
             }
@@ -196,14 +196,14 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
         return elementDescriptor;
     }
 
-    public static boolean processTagsInNamespace(final XmlTag rootTag, String[] tagNames, PsiElementProcessor<XmlTag> processor) {
+    public static boolean processTagsInNamespace(XmlTag rootTag, String[] tagNames, PsiElementProcessor<XmlTag> processor) {
         return processTagsInNamespaceInner(rootTag, tagNames, processor, null);
     }
 
     private static boolean processTagsInNamespaceInner(
-        final XmlTag rootTag,
-        final String[] tagNames,
-        final PsiElementProcessor<XmlTag> processor,
+        XmlTag rootTag,
+        String[] tagNames,
+        PsiElementProcessor<XmlTag> processor,
         Set<XmlTag> visitedTags
     ) {
         if (visitedTags == null) {
@@ -220,7 +220,7 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
         for (XmlTag tag : tags) {
             for (String tagName : tagNames) {
                 if (equalsToSchemaName(tag, tagName)) {
-                    final String name = tag.getAttributeValue("name");
+                    String name = tag.getAttributeValue("name");
 
                     if (name != null && !processor.execute(tag)) {
                         return false;
@@ -231,13 +231,13 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
             }
 
             if (equalsToSchemaName(tag, INCLUDE_TAG_NAME)) {
-                final String schemaLocation = tag.getAttributeValue("schemaLocation");
+                String schemaLocation = tag.getAttributeValue("schemaLocation");
 
                 if (schemaLocation != null) {
-                    final XmlFile xmlFile = XmlUtil.findNamespace(rootTag.getContainingFile(), schemaLocation);
+                    XmlFile xmlFile = XmlUtil.findNamespace(rootTag.getContainingFile(), schemaLocation);
 
                     if (xmlFile != null) {
-                        final XmlDocument includedDocument = xmlFile.getDocument();
+                        XmlDocument includedDocument = xmlFile.getDocument();
 
                         if (includedDocument != null
                             && !processTagsInNamespaceInner(includedDocument.getRootTag(), tagNames, processor, visitedTags)) {
@@ -267,7 +267,7 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
         XmlNSDescriptorImpl nsDescriptor = getNSDescriptorToSearchIn(rootTag, name, descriptor);
 
         if (nsDescriptor != descriptor) {
-            final XmlDocument document = nsDescriptor.getDescriptorFile() != null ? nsDescriptor.getDescriptorFile().getDocument() : null;
+            XmlDocument document = nsDescriptor.getDescriptorFile() != null ? nsDescriptor.getDescriptorFile().getDocument() : null;
             if (document == null) {
                 return null;
             }
@@ -289,12 +289,12 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
     }
 
     private static XmlTag findSpecialTagIn(
-        final XmlTag[] tags,
-        final String specialName,
-        final String name,
-        final XmlTag rootTag,
-        final XmlNSDescriptorImpl descriptor,
-        final HashSet<XmlTag> visited
+        XmlTag[] tags,
+        String specialName,
+        String name,
+        XmlTag rootTag,
+        XmlNSDescriptorImpl descriptor,
+        HashSet<XmlTag> visited
     ) {
         for (XmlTag tag : tags) {
             if (equalsToSchemaName(tag, specialName)) {
@@ -308,15 +308,15 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
                 equalsToSchemaName(tag, IMPORT_TAG_NAME)
                     && rootTag.getNamespaceByPrefix(XmlUtil.findPrefixByQualifiedName(name))
                         .equals(tag.getAttributeValue("namespace")))) {
-                final String schemaLocation = tag.getAttributeValue("schemaLocation");
+                String schemaLocation = tag.getAttributeValue("schemaLocation");
 
                 if (schemaLocation != null) {
-                    final XmlFile xmlFile = XmlUtil.findNamespace(rootTag.getContainingFile(), schemaLocation);
+                    XmlFile xmlFile = XmlUtil.findNamespace(rootTag.getContainingFile(), schemaLocation);
 
                     if (xmlFile != null) {
-                        final XmlDocument document = xmlFile.getDocument();
+                        XmlDocument document = xmlFile.getDocument();
                         if (document != null) {
-                            final XmlTag rTag = findSpecialTag(name, specialName, document.getRootTag(), descriptor, visited);
+                            XmlTag rTag = findSpecialTag(name, specialName, document.getRootTag(), descriptor, visited);
 
                             if (rTag != null) {
                                 return rTag;
@@ -331,9 +331,9 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
                     return rTag;
                 }
 
-                final XmlNSDescriptorImpl nsDescriptor = getRedefinedElementDescriptor(tag);
+                XmlNSDescriptorImpl nsDescriptor = getRedefinedElementDescriptor(tag);
                 if (nsDescriptor != null) {
-                    final XmlTag redefinedRootTag = ((XmlDocument)nsDescriptor.getDeclaration()).getRootTag();
+                    XmlTag redefinedRootTag = ((XmlDocument)nsDescriptor.getDeclaration()).getRootTag();
 
                     rTag = findSpecialTagIn(redefinedRootTag.getSubTags(), specialName, name, redefinedRootTag, nsDescriptor, visited);
                     if (rTag != null) {
@@ -346,11 +346,11 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
         return null;
     }
 
-    public static XmlNSDescriptorImpl getRedefinedElementDescriptor(final XmlTag parentTag) {
+    public static XmlNSDescriptorImpl getRedefinedElementDescriptor(XmlTag parentTag) {
         XmlFile file = getRedefinedElementDescriptorFile(parentTag);
         if (file != null) {
-            final XmlDocument document = file.getDocument();
-            final PsiMetaData metaData = document != null ? document.getMetaData() : null;
+            XmlDocument document = file.getDocument();
+            PsiMetaData metaData = document != null ? document.getMetaData() : null;
             if (metaData instanceof XmlNSDescriptorImpl xmlNSDescriptor) {
                 return xmlNSDescriptor;
             }
@@ -358,15 +358,15 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
         return null;
     }
 
-    public static XmlFile getRedefinedElementDescriptorFile(final XmlTag parentTag) {
-        final String schemaL = parentTag.getAttributeValue(XmlUtil.SCHEMA_LOCATION_ATT);
+    public static XmlFile getRedefinedElementDescriptorFile(XmlTag parentTag) {
+        String schemaL = parentTag.getAttributeValue(XmlUtil.SCHEMA_LOCATION_ATT);
 
         if (schemaL != null) {
-            final PsiReference[] references =
+            PsiReference[] references =
                 parentTag.getAttribute(XmlUtil.SCHEMA_LOCATION_ATT, null).getValueElement().getReferences();
 
             if (references.length > 0) {
-                final PsiElement psiElement = references[references.length - 1].resolve();
+                PsiElement psiElement = references[references.length - 1].resolve();
 
                 if (psiElement instanceof XmlFile) {
                     return ((XmlFile)psiElement);
@@ -402,16 +402,16 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
             return null;
         }
 
-        final QNameKey pair = new QNameKey(namespace, localName);
-        final CachedValue<XmlElementDescriptor> descriptor = myDescriptorsMap.get(pair);
+        QNameKey pair = new QNameKey(namespace, localName);
+        CachedValue<XmlElementDescriptor> descriptor = myDescriptorsMap.get(pair);
         if (descriptor != null) {
-            final XmlElementDescriptor value = descriptor.getValue();
+            XmlElementDescriptor value = descriptor.getValue();
             if (value == null || value.getDeclaration().isValid()) {
                 return value;
             }
         }
 
-        final XmlTag rootTag = myTag;
+        XmlTag rootTag = myTag;
         if (rootTag == null) {
             return null;
         }
@@ -419,22 +419,22 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
         visited.add(this);
 
         LOG.assertTrue(rootTag.isValid());
-        for (final XmlTag tag : tags) {
+        for (XmlTag tag : tags) {
             if (equalsToSchemaName(tag, ELEMENT_TAG_NAME)) {
                 String name = tag.getAttributeValue("name");
 
                 if (name != null) {
                     if (checkElementNameEquivalence(localName, namespace, name, tag)) {
-                        final CachedValue<XmlElementDescriptor> cachedValue =
+                        CachedValue<XmlElementDescriptor> cachedValue =
                             CachedValuesManager.getManager(tag.getProject()).createCachedValue(() ->
                             {
-                                final String name1 = tag.getAttributeValue("name");
+                                String name1 = tag.getAttributeValue("name");
 
                                 if (name1 != null && !name1.equals(pair.second)) {
                                     myDescriptorsMap.remove(pair);
                                     return new CachedValueProvider.Result<>(null, PsiModificationTracker.MODIFICATION_COUNT);
                                 }
-                                final XmlElementDescriptor xmlElementDescriptor = createElementDescriptor(tag);
+                                XmlElementDescriptor xmlElementDescriptor = createElementDescriptor(tag);
                                 return new CachedValueProvider.Result<>(xmlElementDescriptor, xmlElementDescriptor.getDependences());
                             }, false);
                         myDescriptorsMap.put(pair, cachedValue);
@@ -447,15 +447,15 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
                 IMPORT_TAG_NAME
             ) && (namespace.equals(tag.getAttributeValue("namespace")) || namespace.length()
                 == 0 && tag.getAttributeValue("namespace") == null))) {
-                final String schemaLocation = tag.getAttributeValue("schemaLocation");
+                String schemaLocation = tag.getAttributeValue("schemaLocation");
                 if (schemaLocation != null) {
-                    final XmlFile xmlFile = XmlUtil.findNamespace(rootTag.getContainingFile(), schemaLocation);
+                    XmlFile xmlFile = XmlUtil.findNamespace(rootTag.getContainingFile(), schemaLocation);
                     if (xmlFile != null) {
-                        final XmlDocument includedDocument = xmlFile.getDocument();
+                        XmlDocument includedDocument = xmlFile.getDocument();
                         if (includedDocument != null) {
-                            final PsiMetaData data = includedDocument.getMetaData();
+                            PsiMetaData data = includedDocument.getMetaData();
                             if (data instanceof XmlNSDescriptorImpl) {
-                                final XmlElementDescriptor elementDescriptor =
+                                XmlElementDescriptor elementDescriptor =
                                     ((XmlNSDescriptorImpl)data).getElementDescriptor(localName, namespace, visited, reference);
                                 if (elementDescriptor != null) {
                                     //final CachedValue<XmlElementDescriptor> value = includedDocument.getManager().getCachedValuesManager()
@@ -473,9 +473,9 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
                 }
             }
             else if (equalsToSchemaName(tag, REDEFINE_TAG_NAME)) {
-                final XmlNSDescriptorImpl nsDescriptor = getRedefinedElementDescriptor(tag);
+                XmlNSDescriptorImpl nsDescriptor = getRedefinedElementDescriptor(tag);
                 if (nsDescriptor != null) {
-                    final XmlElementDescriptor xmlElementDescriptor =
+                    XmlElementDescriptor xmlElementDescriptor =
                         nsDescriptor.getElementDescriptor(localName, namespace, visited, reference);
                     if (xmlElementDescriptor instanceof XmlElementDescriptorImpl) {
                         return new RedefinedElementDescriptor((XmlElementDescriptorImpl)xmlElementDescriptor, this);
@@ -487,16 +487,16 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
         return null;
     }
 
-    protected XmlElementDescriptor createElementDescriptor(final XmlTag tag) {
+    protected XmlElementDescriptor createElementDescriptor(XmlTag tag) {
         return new XmlElementDescriptorImpl(tag);
     }
 
     private boolean checkElementNameEquivalence(String localName, String namespace, String fqn, XmlTag context) {
-        final String localAttrName = XmlUtil.findLocalNameByQualifiedName(fqn);
+        String localAttrName = XmlUtil.findLocalNameByQualifiedName(fqn);
         if (!localAttrName.equals(localName)) {
             return false;
         }
-        final String attrNamespace = context.getNamespaceByPrefix(XmlUtil.findPrefixByQualifiedName(fqn));
+        String attrNamespace = context.getNamespaceByPrefix(XmlUtil.findPrefixByQualifiedName(fqn));
         if (attrNamespace.equals(namespace)) {
             return true;
         }
@@ -516,7 +516,7 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
     }
 
     @Nullable
-    public XmlAttributeDescriptor getAttribute(String localName, String namespace, final XmlTag context) {
+    public XmlAttributeDescriptor getAttribute(String localName, String namespace, XmlTag context) {
         return getAttributeImpl(localName, namespace, null);
     }
 
@@ -555,23 +555,23 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
                 tag,
                 IMPORT_TAG_NAME
             ) && namespace.equals(tag.getAttributeValue("namespace")))) {
-                final String schemaLocation = tag.getAttributeValue("schemaLocation");
+                String schemaLocation = tag.getAttributeValue("schemaLocation");
 
                 if (schemaLocation != null) {
-                    final XmlFile xmlFile = XmlUtil.findNamespace(myTag.getContainingFile(), schemaLocation);
+                    XmlFile xmlFile = XmlUtil.findNamespace(myTag.getContainingFile(), schemaLocation);
 
                     if (xmlFile != null) {
 
-                        final XmlDocument includedDocument = xmlFile.getDocument();
+                        XmlDocument includedDocument = xmlFile.getDocument();
                         if (includedDocument != null) {
-                            final PsiMetaData data = includedDocument.getMetaData();
+                            PsiMetaData data = includedDocument.getMetaData();
 
                             if (data instanceof XmlNSDescriptorImpl) {
-                                final XmlAttributeDescriptor attributeDescriptor =
+                                XmlAttributeDescriptor attributeDescriptor =
                                     ((XmlNSDescriptorImpl)data).getAttributeImpl(localName, namespace, visited);
 
                                 if (attributeDescriptor != null) {
-                                    final CachedValue<XmlAttributeDescriptor> value =
+                                    CachedValue<XmlAttributeDescriptor> value =
                                         CachedValuesManager.getManager(includedDocument.getProject()).createCachedValue(() ->
                                         {
                                             Object[] deps = attributeDescriptor.getDependences();
@@ -592,7 +592,7 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
         return null;
     }
 
-    protected XmlAttributeDescriptorImpl createAttributeDescriptor(final XmlTag tag) {
+    protected XmlAttributeDescriptorImpl createAttributeDescriptor(XmlTag tag) {
         return new XmlAttributeDescriptorImpl(tag);
     }
 
@@ -608,9 +608,9 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
     }
 
     @Override
-    public TypeDescriptor getTypeDescriptor(final String name, XmlTag context) {
+    public TypeDescriptor getTypeDescriptor(String name, XmlTag context) {
         if (checkSchemaNamespace(name, context)) {
-            final String localNameByQualifiedName = XmlUtil.findLocalNameByQualifiedName(name);
+            String localNameByQualifiedName = XmlUtil.findLocalNameByQualifiedName(name);
 
             if (STD_TYPES.contains(localNameByQualifiedName)
                 && (name.length() == localNameByQualifiedName.length() || UNDECLARED_STD_TYPES.contains(localNameByQualifiedName))) {
@@ -626,7 +626,7 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
         if (myTag == null) {
             return null;
         }
-        final TypeDescriptor typeDescriptor = findTypeDescriptor(qName, instanceTag);
+        TypeDescriptor typeDescriptor = findTypeDescriptor(qName, instanceTag);
         if (!(typeDescriptor instanceof ComplexTypeDescriptorImpl)) {
             return null;
         }
@@ -634,12 +634,12 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
     }
 
     @Nullable
-    protected TypeDescriptor findTypeDescriptor(final String qname) {
+    protected TypeDescriptor findTypeDescriptor(String qname) {
         return findTypeDescriptor(qname, myTag);
     }
 
     @Nullable
-    protected TypeDescriptor findTypeDescriptor(final String qname, XmlTag context) {
+    protected TypeDescriptor findTypeDescriptor(String qname, XmlTag context) {
         String namespace = context.getNamespaceByPrefix(XmlUtil.findPrefixByQualifiedName(qname));
         return findTypeDescriptor(XmlUtil.findLocalNameByQualifiedName(qname), namespace);
     }
@@ -650,12 +650,12 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
     }
 
     @Nullable
-    protected TypeDescriptor findTypeDescriptorImpl(XmlTag rootTag, final String name, String namespace) {
+    protected TypeDescriptor findTypeDescriptorImpl(XmlTag rootTag, String name, String namespace) {
         return RecursionManager.createGuard("findDescriptor").doPreventingRecursion(rootTag, true, () ->
         {
             XmlNSDescriptorImpl responsibleDescriptor = this;
             if (namespace != null && namespace.length() != 0 && !namespace.equals(getDefaultNamespace())) {
-                final XmlNSDescriptor nsDescriptor = rootTag.getNSDescriptor(namespace, true);
+                XmlNSDescriptor nsDescriptor = rootTag.getNSDescriptor(namespace, true);
 
                 if (nsDescriptor instanceof XmlNSDescriptorImpl) {
                     responsibleDescriptor = (XmlNSDescriptorImpl)nsDescriptor;
@@ -670,8 +670,8 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
                 return null;
             }
 
-            final Pair<QNameKey, XmlTag> pair = Pair.create(new QNameKey(name, namespace), rootTag);
-            final CachedValue<TypeDescriptor> descriptor = myTypesMap.get(pair);
+            Pair<QNameKey, XmlTag> pair = Pair.create(new QNameKey(name, namespace), rootTag);
+            CachedValue<TypeDescriptor> descriptor = myTypesMap.get(pair);
             if (descriptor != null) {
                 TypeDescriptor value = descriptor.getValue();
                 if (value == null || (value instanceof ComplexTypeDescriptorImpl && ((ComplexTypeDescriptorImpl)value).getDeclaration()
@@ -686,13 +686,13 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
     }
 
     private TypeDescriptor doFindIn(
-        final XmlTag[] tags,
-        final String name,
-        final String namespace,
-        final Pair<QNameKey, XmlTag> pair,
-        final XmlTag rootTag
+        XmlTag[] tags,
+        String name,
+        String namespace,
+        Pair<QNameKey, XmlTag> pair,
+        XmlTag rootTag
     ) {
-        for (final XmlTag tag : tags) {
+        for (XmlTag tag : tags) {
             if (equalsToSchemaName(tag, "complexType")) {
                 if (name == null) {
                     CachedValue<TypeDescriptor> value = createAndPutTypesCachedValue(tag, pair);
@@ -724,19 +724,19 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
                 tag,
                 IMPORT_TAG_NAME
             ) && (namespace == null || !namespace.equals(getDefaultNamespace())))) {
-                final String schemaLocation = tag.getAttributeValue("schemaLocation");
+                String schemaLocation = tag.getAttributeValue("schemaLocation");
                 if (schemaLocation != null) {
-                    final XmlFile xmlFile = XmlUtil.findNamespace(rootTag.getContainingFile(), schemaLocation);
+                    XmlFile xmlFile = XmlUtil.findNamespace(rootTag.getContainingFile(), schemaLocation);
 
                     if (xmlFile != null) {
-                        final XmlDocument document = xmlFile.getDocument();
+                        XmlDocument document = xmlFile.getDocument();
 
                         if (document != null) {
 
-                            final CachedValue<TypeDescriptor> value =
+                            CachedValue<TypeDescriptor> value =
                                 CachedValuesManager.getManager(tag.getProject()).createCachedValue(() ->
                                 {
-                                    final String currentName = tag.getAttributeValue("name");
+                                    String currentName = tag.getAttributeValue("name");
 
                                     if ((currentName != null && !currentName.equals(XmlUtil.findLocalNameByQualifiedName(name)))
                                         || !xmlFile.isValid() || xmlFile.getDocument() == null) {
@@ -744,17 +744,17 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
                                         return new CachedValueProvider.Result<>(null, PsiModificationTracker.MODIFICATION_COUNT);
                                     }
 
-                                    final XmlDocument document1 = xmlFile.getDocument();
-                                    final XmlNSDescriptorImpl nsDescriptor = findNSDescriptor(tag, document1);
+                                    XmlDocument document1 = xmlFile.getDocument();
+                                    XmlNSDescriptorImpl nsDescriptor = findNSDescriptor(tag, document1);
 
                                     if (nsDescriptor == null) {
                                         myTypesMap.remove(pair);
                                         return new CachedValueProvider.Result<>(null, PsiModificationTracker.MODIFICATION_COUNT);
                                     }
 
-                                    final XmlTag rTag = document1.getRootTag();
+                                    XmlTag rTag = document1.getRootTag();
 
-                                    final TypeDescriptor complexTypeDescriptor = nsDescriptor.findTypeDescriptorImpl(rTag, name, namespace);
+                                    TypeDescriptor complexTypeDescriptor = nsDescriptor.findTypeDescriptorImpl(rTag, name, namespace);
                                     return new CachedValueProvider.Result<>(complexTypeDescriptor, rTag);
                                 }, false);
 
@@ -767,15 +767,15 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
                 }
             }
             else if (equalsToSchemaName(tag, REDEFINE_TAG_NAME)) {
-                final XmlTag[] subTags = tag.getSubTags();
+                XmlTag[] subTags = tag.getSubTags();
                 TypeDescriptor descriptor = doFindIn(subTags, name, namespace, pair, rootTag);
                 if (descriptor != null) {
                     return descriptor;
                 }
 
-                final XmlNSDescriptorImpl nsDescriptor = getRedefinedElementDescriptor(tag);
+                XmlNSDescriptorImpl nsDescriptor = getRedefinedElementDescriptor(tag);
                 if (nsDescriptor != null) {
-                    final XmlTag redefinedRootTag = ((XmlDocument)nsDescriptor.getDeclaration()).getRootTag();
+                    XmlTag redefinedRootTag = ((XmlDocument)nsDescriptor.getDeclaration()).getRootTag();
                     descriptor = doFindIn(redefinedRootTag.getSubTags(), name, namespace, pair, redefinedRootTag);
                     if (descriptor != null) {
                         return descriptor;
@@ -792,10 +792,10 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
             && (namespace == null || namespace.length() == 0 || namespace.equals(getDefaultNamespace()));
     }
 
-    private XmlNSDescriptorImpl findNSDescriptor(final XmlTag tag, final XmlDocument document) {
-        final XmlNSDescriptorImpl nsDescriptor;
+    private XmlNSDescriptorImpl findNSDescriptor(XmlTag tag, XmlDocument document) {
+        XmlNSDescriptorImpl nsDescriptor;
         if (IMPORT_TAG_NAME.equals(tag.getLocalName())) {
-            final XmlNSDescriptor importedDescriptor = (XmlNSDescriptor)document.getMetaData();
+            XmlNSDescriptor importedDescriptor = (XmlNSDescriptor)document.getMetaData();
             nsDescriptor = (importedDescriptor instanceof XmlNSDescriptorImpl xmlNSDescriptor) ? xmlNSDescriptor : this;
         }
         else {
@@ -804,10 +804,10 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
         return nsDescriptor;
     }
 
-    private CachedValue<TypeDescriptor> createAndPutTypesCachedValueSimpleType(final XmlTag tag, final Pair<QNameKey, XmlTag> pair) {
-        final CachedValue<TypeDescriptor> value = CachedValuesManager.getManager(tag.getProject()).createCachedValue(
+    private CachedValue<TypeDescriptor> createAndPutTypesCachedValueSimpleType(XmlTag tag, Pair<QNameKey, XmlTag> pair) {
+        CachedValue<TypeDescriptor> value = CachedValuesManager.getManager(tag.getProject()).createCachedValue(
             () -> {
-                final SimpleTypeDescriptorImpl simpleTypeDescriptor = new SimpleTypeDescriptorImpl(tag);
+                SimpleTypeDescriptorImpl simpleTypeDescriptor = new SimpleTypeDescriptorImpl(tag);
                 return new CachedValueProvider.Result<TypeDescriptor>(simpleTypeDescriptor, tag);
             },
             false
@@ -816,17 +816,17 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
         return value;
     }
 
-    private CachedValue<TypeDescriptor> createAndPutTypesCachedValue(final XmlTag tag, final Pair<QNameKey, XmlTag> pair) {
-        final CachedValue<TypeDescriptor> value = CachedValuesManager.getManager(tag.getProject()).createCachedValue(
+    private CachedValue<TypeDescriptor> createAndPutTypesCachedValue(XmlTag tag, Pair<QNameKey, XmlTag> pair) {
+        CachedValue<TypeDescriptor> value = CachedValuesManager.getManager(tag.getProject()).createCachedValue(
             () ->
             {
-                final String name = tag.getAttributeValue("name");
+                String name = tag.getAttributeValue("name");
 
                 if (name != null && pair.first != null && pair.first.first != null && !name.equals(XmlUtil.findLocalNameByQualifiedName(pair.first.first))) {
                     myTypesMap.remove(pair);
                     return new CachedValueProvider.Result<>(null, PsiModificationTracker.MODIFICATION_COUNT);
                 }
-                final ComplexTypeDescriptorImpl complexTypeDescriptor = new ComplexTypeDescriptorImpl(this, tag);
+                ComplexTypeDescriptorImpl complexTypeDescriptor = new ComplexTypeDescriptorImpl(this, tag);
                 return new CachedValueProvider.Result<>(complexTypeDescriptor, tag);
             },
             false
@@ -838,12 +838,12 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
     @Override
     public XmlElementDescriptor getElementDescriptor(XmlTag tag) {
         PsiElement parent = tag.getParent();
-        final String namespace = tag.getNamespace();
+        String namespace = tag.getNamespace();
         while (parent instanceof XmlTag parentTag && !namespace.equals(parentTag.getNamespace())) {
             parent = parent.getContext();
         }
         if (parent instanceof XmlTag parentTag) {
-            final XmlElementDescriptor parentDescriptor = parentTag.getDescriptor();
+            XmlElementDescriptor parentDescriptor = parentTag.getDescriptor();
 
             if (parentDescriptor != null) {
                 XmlElementDescriptor elementDescriptorFromParent = parentDescriptor.getElementDescriptor(tag, parentTag);
@@ -852,7 +852,7 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
                     elementDescriptorFromParent = getDescriptorFromParent(tag, elementDescriptorFromParent);
                 }
                 if (elementDescriptorFromParent instanceof AnyXmlElementDescriptor) {
-                    final XmlElementDescriptor elementDescriptor = getElementDescriptor(tag.getLocalName(), namespace);
+                    XmlElementDescriptor elementDescriptor = getElementDescriptor(tag.getLocalName(), namespace);
                     if (elementDescriptor != null) {
                         return elementDescriptor;
                     }
@@ -875,12 +875,12 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
     }
 
     @Override
-    public XmlElementDescriptor[] getRootElementsDescriptors(@Nullable final XmlDocument doc) {
+    public XmlElementDescriptor[] getRootElementsDescriptors(@Nullable XmlDocument doc) {
         class CollectElementsProcessor implements PsiElementProcessor<XmlTag> {
             final List<XmlElementDescriptor> result = new ArrayList<>();
 
             @Override
-            public boolean execute(final XmlTag element) {
+            public boolean execute(XmlTag element) {
                 ContainerUtil.addIfNotNull(result, getElementDescriptor(element.getAttributeValue("name"), getDefaultNamespace()));
                 return true;
             }
@@ -888,7 +888,7 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
 
         CollectElementsProcessor processor = new CollectElementsProcessor() {
             @Override
-            public boolean execute(final XmlTag element) {
+            public boolean execute(XmlTag element) {
                 if (!XmlElementDescriptorImpl.isAbstractDeclaration(element)) {
                     return super.execute(element);
                 }
@@ -900,12 +900,12 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
         return processor.result.toArray(new XmlElementDescriptor[processor.result.size()]);
     }
 
-    public XmlAttributeDescriptor[] getRootAttributeDescriptors(final XmlTag context) {
+    public XmlAttributeDescriptor[] getRootAttributeDescriptors(XmlTag context) {
         class CollectAttributesProcessor implements PsiElementProcessor<XmlTag> {
             final List<XmlAttributeDescriptor> result = new ArrayList<>();
 
             @Override
-            public boolean execute(final XmlTag element) {
+            public boolean execute(XmlTag element) {
                 result.add(createAttributeDescriptor(element));
                 return true;
             }
@@ -937,7 +937,7 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
         }
         List<XmlElementDescriptor> result = new SmartList<>();
         for (XmlTag tag : substitutions) {
-            final String substAttr = tag.getAttributeValue("substitutionGroup");
+            String substAttr = tag.getAttributeValue("substitutionGroup");
             if (substAttr != null && checkElementNameEquivalence(localName, namespace, substAttr, tag)) {
                 result.add(createElementDescriptor(tag));
             }
@@ -958,7 +958,7 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
 
             for (XmlTag tag : tags) {
                 if (equalsToSchemaName(tag, ELEMENT_TAG_NAME)) {
-                    final String substAttr = tag.getAttributeValue("substitutionGroup");
+                    String substAttr = tag.getAttributeValue("substitutionGroup");
                     if (substAttr != null) {
                         String substLocalName = XmlUtil.findLocalNameByQualifiedName(substAttr);
                         mySubstitutions.putValue(substLocalName, tag);
@@ -992,7 +992,7 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
             myTag = (XmlTag)element;
         }
         else {
-            final XmlDocument document = myFile.getDocument();
+            XmlDocument document = myFile.getDocument();
 
             if (document != null) {
                 myTag = document.getRootTag();
@@ -1003,8 +1003,8 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
             myTargetNamespace = myTag.getAttributeValue("targetNamespace");
         }
 
-        final Set<PsiFile> dependenciesSet = new HashSet<>();
-        final Set<PsiFile> redefineProcessingSet = myRedefinedDescriptorsInProcessing.get();
+        Set<PsiFile> dependenciesSet = new HashSet<>();
+        Set<PsiFile> redefineProcessingSet = myRedefinedDescriptorsInProcessing.get();
         if (redefineProcessingSet != null) {
             dependenciesSet.addAll(redefineProcessingSet);
         }

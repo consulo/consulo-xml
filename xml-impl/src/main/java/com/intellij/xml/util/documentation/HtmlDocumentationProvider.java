@@ -88,7 +88,7 @@ public class HtmlDocumentationProvider implements LanguageDocumentationProvider 
     }
 
     public static String getUrlForHtml(PsiElement element, XmlTag context) {
-        final EntityDescriptor descriptor = findDocumentationDescriptor(element, context);
+        EntityDescriptor descriptor = findDocumentationDescriptor(element, context);
 
         return descriptor != null ? descriptor.getHelpRef() : null;
     }
@@ -106,7 +106,7 @@ public class HtmlDocumentationProvider implements LanguageDocumentationProvider 
             isTag = false;
         }
         else if (element instanceof XmlTag tag) {
-            final PsiMetaData metaData = tag.getMetaData();
+            PsiMetaData metaData = tag.getMetaData();
             key = (metaData != null) ? metaData.getName() : null;
             isTag = tag.getLocalName().equals(ELEMENT_ELEMENT_NAME);
         }
@@ -116,7 +116,7 @@ public class HtmlDocumentationProvider implements LanguageDocumentationProvider 
         }
         else if (element instanceof XmlAttributeValue) {
             isTag = false;
-            final XmlAttribute xmlAttribute = (XmlAttribute)element.getParent();
+            XmlAttribute xmlAttribute = (XmlAttribute)element.getParent();
             key = xmlAttribute.getName();
         }
         else if (element instanceof XmlAttribute attribute) {
@@ -167,7 +167,7 @@ public class HtmlDocumentationProvider implements LanguageDocumentationProvider 
     }
 
     public String generateDoc(PsiElement element, PsiElement originalElement) {
-        final XmlTag tag = PsiTreeUtil.getParentOfType(originalElement, XmlTag.class, false);
+        XmlTag tag = PsiTreeUtil.getParentOfType(originalElement, XmlTag.class, false);
         String result = generateDocForHtml(element, false, tag, originalElement);
 
         if (result == null && ourStyleProvider != null) {
@@ -190,7 +190,7 @@ public class HtmlDocumentationProvider implements LanguageDocumentationProvider 
     }
 
     protected String generateDocForHtml(PsiElement element, boolean ommitHtmlSpecifics, XmlTag context, PsiElement originalElement) {
-        final EntityDescriptor descriptor = findDocumentationDescriptor(element, context);
+        EntityDescriptor descriptor = findDocumentationDescriptor(element, context);
 
         if (descriptor != null) {
             return generateJavaDoc(descriptor, ommitHtmlSpecifics, originalElement);
@@ -203,7 +203,7 @@ public class HtmlDocumentationProvider implements LanguageDocumentationProvider 
 
     private static String generateJavaDoc(EntityDescriptor descriptor, boolean ommitHtmlSpecifics, PsiElement element) {
         StringBuilder buf = new StringBuilder();
-        final boolean istag = descriptor instanceof HtmlTagDescriptor;
+        boolean istag = descriptor instanceof HtmlTagDescriptor;
 
         if (istag) {
             DocumentationUtil.formatEntityName(XmlLocalize.xmlJavadocTagNameMessage().get(), descriptor.getName(), buf);
@@ -215,7 +215,7 @@ public class HtmlDocumentationProvider implements LanguageDocumentationProvider 
         buf.append(XmlLocalize.xmlJavadocDescriptionMessage()).append(NBSP).append(descriptor.getDescription()).append(BR);
 
         if (istag) {
-            final HtmlTagDescriptor tagDescriptor = (HtmlTagDescriptor)descriptor;
+            HtmlTagDescriptor tagDescriptor = (HtmlTagDescriptor)descriptor;
 
             if (!ommitHtmlSpecifics) {
                 boolean hasStartTag = tagDescriptor.isHasStartTag();
@@ -232,7 +232,7 @@ public class HtmlDocumentationProvider implements LanguageDocumentationProvider 
             }
         }
         else {
-            final HtmlAttributeDescriptor attributeDescriptor = (HtmlAttributeDescriptor)descriptor;
+            HtmlAttributeDescriptor attributeDescriptor = (HtmlAttributeDescriptor)descriptor;
 
             buf.append(XmlLocalize.xmlJavadocAttrTypeMessage(attributeDescriptor.getType())).append(BR);
             if (!attributeDescriptor.isHasDefaultValue()) {
@@ -296,13 +296,13 @@ public class HtmlDocumentationProvider implements LanguageDocumentationProvider 
 
     public PsiElement createNavigationElementHTML(PsiManager psiManager, String text, PsiElement context) {
         String key = text.toLowerCase();
-        final HtmlTagDescriptor descriptor = HtmlDescriptorsTable.getTagDescriptor(key);
+        HtmlTagDescriptor descriptor = HtmlDescriptorsTable.getTagDescriptor(key);
 
         if (descriptor != null && !isAttributeContext(context)) {
             try {
-                final XmlTag tagFromText = XmlElementFactory.getInstance(psiManager.getProject())
+                XmlTag tagFromText = XmlElementFactory.getInstance(psiManager.getProject())
                     .createTagFromText("<" + key + " xmlns=\"" + XmlUtil.XHTML_URI + "\"/>");
-                final XmlElementDescriptor tagDescriptor = tagFromText.getDescriptor();
+                XmlElementDescriptor tagDescriptor = tagFromText.getDescriptor();
                 return tagDescriptor != null ? tagDescriptor.getDeclaration() : null;
             }
             catch (IncorrectOperationException ignore) {
@@ -346,15 +346,15 @@ public class HtmlDocumentationProvider implements LanguageDocumentationProvider 
         return PsiTreeUtil.getParentOfType(context, XmlTag.class, false);
     }
 
-    public static void addColorPreviewAndCodeToLookup(final PsiElement currentElement, final StringBuilder buf) {
-        final Color colorFromElement = UserColorLookup.getColorFromElement(currentElement);
+    public static void addColorPreviewAndCodeToLookup(PsiElement currentElement, StringBuilder buf) {
+        Color colorFromElement = UserColorLookup.getColorFromElement(currentElement);
 
         if (colorFromElement != null) {
             ColorSampleLookupValue.addColorPreviewAndCodeToLookup(colorFromElement, buf);
         }
     }
 
-    public static void registerScriptDocumentationProvider(final DocumentationProvider provider) {
+    public static void registerScriptDocumentationProvider(DocumentationProvider provider) {
         ourScriptProvider = provider;
     }
 }

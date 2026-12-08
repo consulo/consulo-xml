@@ -52,11 +52,11 @@ public abstract class RncElementImpl extends ASTWrapperPsiElement implements Rnc
 
   @Override
   public PsiElement add(PsiElement psiElement) throws consulo.language.util.IncorrectOperationException {
-    final ASTNode astNode = psiElement.getNode();
+    ASTNode astNode = psiElement.getNode();
     assert astNode != null;
 
     getNode().addChild(astNode);
-    final PsiElement r = getNode().getLastChildNode().getPsi();
+    PsiElement r = getNode().getLastChildNode().getPsi();
 
     assert r.getClass() == psiElement.getClass();
     return r;
@@ -64,14 +64,14 @@ public abstract class RncElementImpl extends ASTWrapperPsiElement implements Rnc
 
   @Override
   public PsiElement addBefore(PsiElement psiElement, PsiElement anchor) throws consulo.language.util.IncorrectOperationException {
-    final ASTNode child = psiElement.getNode();
+    ASTNode child = psiElement.getNode();
     assert child != null;
 
-    final ASTNode anchorNode = anchor.getNode();
+    ASTNode anchorNode = anchor.getNode();
     assert anchorNode != null;
 
     getNode().addChild(child, anchorNode);
-    final PsiElement r = anchorNode.getTreePrev().getPsi();
+    PsiElement r = anchorNode.getTreePrev().getPsi();
 
     assert r.getClass() == psiElement.getClass();
     return r;
@@ -79,10 +79,10 @@ public abstract class RncElementImpl extends ASTWrapperPsiElement implements Rnc
 
   @Override
   public PsiElement addAfter(PsiElement element, PsiElement anchor) throws consulo.language.util.IncorrectOperationException {
-    final ASTNode astNode = anchor.getNode();
+    ASTNode astNode = anchor.getNode();
     assert astNode != null;
 
-    final ASTNode node = astNode.getTreeNext();
+    ASTNode node = astNode.getTreeNext();
     if (node == null) {
       return add(element);
     } else {
@@ -101,9 +101,9 @@ public abstract class RncElementImpl extends ASTWrapperPsiElement implements Rnc
 
   @Override
   public boolean processDeclarations(PsiScopeProcessor processor, ResolveState substitutor, PsiElement lastParent, PsiElement place) {
-    final ASTNode astNode = getNode();
+    ASTNode astNode = getNode();
 
-    final ASTNode[] children = astNode.getChildren(GRAMMAR_CONTENT);
+    ASTNode[] children = astNode.getChildren(GRAMMAR_CONTENT);
     processor.handleEvent(PsiScopeProcessor.Event.SET_DECLARATION_HOLDER, this);
     for (ASTNode element : children) {
       if (!processor.execute(element.getPsi(), substitutor)) {
@@ -123,7 +123,7 @@ public abstract class RncElementImpl extends ASTWrapperPsiElement implements Rnc
 
   @Override
   public void acceptChildren(Visitor visitor) {
-    final PsiElement[] elements = getChildren();
+    PsiElement[] elements = getChildren();
     //noinspection ForLoopReplaceableByForEach
     for (int i = 0; i < elements.length; i++) {
       PsiElement element = elements[i];

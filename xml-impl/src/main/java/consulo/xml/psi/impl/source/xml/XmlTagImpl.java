@@ -75,11 +75,11 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
   private static final ParameterizedCachedValueProvider<XmlTag[], XmlTagImpl> CACHED_VALUE_PROVIDER = new ParameterizedCachedValueProvider<XmlTag[], XmlTagImpl>() {
     @Override
     public CachedValueProvider.Result<XmlTag[]> compute(XmlTagImpl tag) {
-      final List<XmlTag> result = new ArrayList<>();
+      List<XmlTag> result = new ArrayList<>();
 
       tag.fillSubTags(result);
 
-      final int s = result.size();
+      int s = result.size();
       XmlTag[] tags = s > 0 ? result.toArray(new XmlTag[s]) : EMPTY;
       return CachedValueProvider.Result.create(tags, PsiModificationTracker.MODIFICATION_COUNT, tag.getContainingFile());
     }
@@ -104,11 +104,11 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
 
   @Nullable
   private static XmlNSDescriptor getDtdDescriptor(XmlFile containingFile) {
-    final XmlDocument document = containingFile.getDocument();
+    XmlDocument document = containingFile.getDocument();
     if (document == null) {
       return null;
     }
-    final String url = XmlUtil.getDtdUri(document);
+    String url = XmlUtil.getDtdUri(document);
     if (url == null) {
       return null;
     }
@@ -116,7 +116,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
   }
 
   @Nullable
-  private static String getNSVersion(String ns, final XmlTagImpl xmlTag) {
+  private static String getNSVersion(String ns, XmlTagImpl xmlTag) {
     String versionValue = xmlTag.getAttributeValue("version");
     if (versionValue != null && xmlTag.getNamespace().equals(ns)) {
       return versionValue;
@@ -158,11 +158,11 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
   @Override
   public PsiReference[] getReferences(PsiReferenceService.Hints hints) {
     ProgressManager.checkCanceled();
-    final ASTNode startTagName = XmlChildRole.START_TAG_NAME_FINDER.findChild(this);
+    ASTNode startTagName = XmlChildRole.START_TAG_NAME_FINDER.findChild(this);
     if (startTagName == null) {
       return PsiReference.EMPTY_ARRAY;
     }
-    final ASTNode endTagName = XmlChildRole.CLOSING_TAG_NAME_FINDER.findChild(this);
+    ASTNode endTagName = XmlChildRole.CLOSING_TAG_NAME_FINDER.findChild(this);
     List<PsiReference> refs = new ArrayList<>();
     String prefix = getNamespacePrefix();
 
@@ -233,27 +233,27 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
   }
 
   @Override
-  public XmlNSDescriptor getNSDescriptor(final String namespace, boolean strict) {
-    final XmlTag parentTag = getParentTag();
+  public XmlNSDescriptor getNSDescriptor(String namespace, boolean strict) {
+    XmlTag parentTag = getParentTag();
 
     if (parentTag == null && namespace.equals(XmlUtil.XHTML_URI)) {
-      final XmlNSDescriptor descriptor = getDtdDescriptor(XmlUtil.getContainingFile(this));
+      XmlNSDescriptor descriptor = getDtdDescriptor(XmlUtil.getContainingFile(this));
       if (descriptor != null) {
         return descriptor;
       }
     }
 
     Map<String, CachedValue<XmlNSDescriptor>> map = getNSDescriptorsMap();
-    final CachedValue<XmlNSDescriptor> descriptor = map.get(namespace);
+    CachedValue<XmlNSDescriptor> descriptor = map.get(namespace);
     if (descriptor != null) {
-      final XmlNSDescriptor value = descriptor.getValue();
+      XmlNSDescriptor value = descriptor.getValue();
       if (value != null) {
         return value;
       }
     }
 
     if (parentTag == null) {
-      final XmlDocument parentOfType = PsiTreeUtil.getParentOfType(this, XmlDocument.class);
+      XmlDocument parentOfType = PsiTreeUtil.getParentOfType(this, XmlDocument.class);
       if (parentOfType == null) {
         return null;
       }
@@ -270,26 +270,26 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
 
   @Override
   public void collapseIfEmpty() {
-    final XmlTag[] tags = getSubTags();
+    XmlTag[] tags = getSubTags();
     if (tags.length > 0) {
       return;
     }
-    final ASTNode closingName = XmlChildRole.CLOSING_TAG_NAME_FINDER.findChild(this);
-    final ASTNode startTagEnd = XmlChildRole.START_TAG_END_FINDER.findChild(this);
+    ASTNode closingName = XmlChildRole.CLOSING_TAG_NAME_FINDER.findChild(this);
+    ASTNode startTagEnd = XmlChildRole.START_TAG_END_FINDER.findChild(this);
     if (closingName == null || startTagEnd == null) {
       return;
     }
 
-    final ASTNode closingBracket = closingName.getTreeNext();
+    ASTNode closingBracket = closingName.getTreeNext();
     removeRange(startTagEnd, closingBracket);
-    final LeafElement emptyTagEnd = Factory.createSingleLeafElement(XmlTokenType.XML_EMPTY_ELEMENT_END, "/>", 0, 2, null, getManager());
+    LeafElement emptyTagEnd = Factory.createSingleLeafElement(XmlTokenType.XML_EMPTY_ELEMENT_END, "/>", 0, 2, null, getManager());
     replaceChild(closingBracket, emptyTagEnd);
   }
 
   @Override
   @Nullable
   public String getSubTagText(String qname) {
-    final XmlTag tag = findFirstSubTag(qname);
+    XmlTag tag = findFirstSubTag(qname);
     if (tag == null) {
       return null;
     }
@@ -305,16 +305,16 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
     Map<String, CachedValue<XmlNSDescriptor>> map = null;
     // XSD aware attributes processing
 
-    final String noNamespaceDeclaration = getAttributeValue("noNamespaceSchemaLocation", XmlUtil.XML_SCHEMA_INSTANCE_URI);
-    final String schemaLocationDeclaration = getAttributeValue("schemaLocation", XmlUtil.XML_SCHEMA_INSTANCE_URI);
+    String noNamespaceDeclaration = getAttributeValue("noNamespaceSchemaLocation", XmlUtil.XML_SCHEMA_INSTANCE_URI);
+    String schemaLocationDeclaration = getAttributeValue("schemaLocation", XmlUtil.XML_SCHEMA_INSTANCE_URI);
 
     if (noNamespaceDeclaration != null) {
       map = initializeSchema(XmlUtil.EMPTY_URI, null, noNamespaceDeclaration, null, hasNamespaceDeclarations());
     }
     if (schemaLocationDeclaration != null) {
-      final StringTokenizer tokenizer = new StringTokenizer(schemaLocationDeclaration);
+      StringTokenizer tokenizer = new StringTokenizer(schemaLocationDeclaration);
       while (tokenizer.hasMoreTokens()) {
-        final String uri = tokenizer.nextToken();
+        String uri = tokenizer.nextToken();
         if (tokenizer.hasMoreTokens()) {
           map = initializeSchema(uri, getNSVersion(uri, this), tokenizer.nextToken(), map, hasNamespaceDeclarations());
         }
@@ -323,7 +323,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
     // namespace attributes processing (XSD declaration via ExternalResourceManager)
 
     if (hasNamespaceDeclarations()) {
-      for (final XmlAttribute attribute : getAttributes()) {
+      for (XmlAttribute attribute : getAttributes()) {
         if (attribute.isNamespaceDeclaration()) {
           String ns = attribute.getValue();
           if (ns == null) {
@@ -340,11 +340,11 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
     return map == null ? Collections.<String, CachedValue<XmlNSDescriptor>>emptyMap() : map;
   }
 
-  private Map<String, CachedValue<XmlNSDescriptor>> initializeSchema(final String namespace,
-                                                                     @Nullable final String version,
-                                                                     final String fileLocation,
+  private Map<String, CachedValue<XmlNSDescriptor>> initializeSchema(String namespace,
+                                                                     @Nullable String version,
+                                                                     String fileLocation,
                                                                      Map<String, CachedValue<XmlNSDescriptor>> map,
-                                                                     final boolean nsDecl) {
+                                                                     boolean nsDecl) {
     if (map == null) {
       map = new HashMap<>();
     }
@@ -359,22 +359,22 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
 
       XmlFile currentFile = retrieveFile(fileLocation, version, namespace, nsDecl);
       if (currentFile == null) {
-        final XmlDocument document = XmlUtil.getContainingFile(this).getDocument();
+        XmlDocument document = XmlUtil.getContainingFile(this).getDocument();
         if (document != null) {
-          final String uri = XmlUtil.getDtdUri(document);
+          String uri = XmlUtil.getDtdUri(document);
           if (uri != null) {
-            final XmlFile containingFile = XmlUtil.getContainingFile(document);
-            final XmlFile xmlFile = XmlUtil.findNamespace(containingFile, uri);
+            XmlFile containingFile = XmlUtil.getContainingFile(document);
+            XmlFile xmlFile = XmlUtil.findNamespace(containingFile, uri);
             descriptor = xmlFile == null ? null : (XmlNSDescriptor) xmlFile.getDocument().getMetaData();
           }
 
           // We want to get fixed xmlns attr from dtd and check its default with requested namespace
           if (descriptor instanceof com.intellij.xml.impl.dtd.XmlNSDescriptorImpl) {
-            final XmlElementDescriptor elementDescriptor = descriptor.getElementDescriptor(this);
+            XmlElementDescriptor elementDescriptor = descriptor.getElementDescriptor(this);
             if (elementDescriptor != null) {
-              final XmlAttributeDescriptor attributeDescriptor = elementDescriptor.getAttributeDescriptor("xmlns", this);
+              XmlAttributeDescriptor attributeDescriptor = elementDescriptor.getAttributeDescriptor("xmlns", this);
               if (attributeDescriptor != null && attributeDescriptor.isFixed()) {
-                final String defaultValue = attributeDescriptor.getDefaultValue();
+                String defaultValue = attributeDescriptor.getDefaultValue();
                 if (defaultValue != null && defaultValue.equals(namespace)) {
                   return new CachedValueProvider.Result<>(descriptor, descriptor.getDependences(), this, ExternalResourceManager.getInstance());
                 }
@@ -415,14 +415,14 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
   }
 
   @Nullable
-  private XmlFile retrieveFile(final String fileLocation, final String version, String namespace, boolean nsDecl) {
-    final String targetNs = XmlUtil.getTargetSchemaNsFromTag(this);
+  private XmlFile retrieveFile(String fileLocation, String version, String namespace, boolean nsDecl) {
+    String targetNs = XmlUtil.getTargetSchemaNsFromTag(this);
     if (fileLocation.equals(targetNs)) {
       return null;
     }
 
-    final XmlFile file = XmlUtil.getContainingFile(this);
-    final PsiFile psiFile = ExternalResourceManager.getInstance().getResourceLocation(fileLocation, file, version);
+    XmlFile file = XmlUtil.getContainingFile(this);
+    PsiFile psiFile = ExternalResourceManager.getInstance().getResourceLocation(fileLocation, file, version);
     if (psiFile instanceof XmlFile) {
       return (XmlFile) psiFile;
     }
@@ -431,7 +431,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
   }
 
   @Nullable
-  private PsiMetaOwner retrieveOwner(final XmlFile file, final String namespace) {
+  private PsiMetaOwner retrieveOwner(XmlFile file, String namespace) {
     if (file == null) {
       return namespace.equals(XmlUtil.getTargetSchemaNsFromTag(this)) ? this : null;
     }
@@ -464,12 +464,12 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
       }
     }
 
-    final String namespace = getNamespace();
+    String namespace = getNamespace();
     if (XmlUtil.EMPTY_URI.equals(namespace))    //nonqualified items
     {
-      final XmlTag parent = getParentTag();
+      XmlTag parent = getParentTag();
       if (parent != null) {
-        final XmlElementDescriptor descriptor = parent.getDescriptor();
+        XmlElementDescriptor descriptor = parent.getDescriptor();
         if (descriptor != null) {
           XmlElementDescriptor fromParent = descriptor.getElementDescriptor(this, parent);
           if (fromParent != null && !(fromParent instanceof AnyXmlElementDescriptor)) {
@@ -480,7 +480,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
     }
 
     XmlElementDescriptor elementDescriptor = null;
-    final XmlNSDescriptor nsDescriptor = getNSDescriptor(namespace, false);
+    XmlNSDescriptor nsDescriptor = getNSDescriptor(namespace, false);
 
     if (LOG.isDebugEnabled()) {
       LOG.debug("Descriptor for namespace " + namespace + " is " + (nsDescriptor != null ? nsDescriptor.getClass().getCanonicalName() : "NULL"));
@@ -515,7 +515,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
   public String getName() {
     String name = myName;
     if (name == null) {
-      final ASTNode nameElement = XmlChildRole.START_TAG_NAME_FINDER.findChild(this);
+      ASTNode nameElement = XmlChildRole.START_TAG_NAME_FINDER.findChild(this);
       if (nameElement != null) {
         name = nameElement.getText();
       } else {
@@ -527,19 +527,19 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
   }
 
   @Override
-  public PsiElement setName(final String name) throws IncorrectOperationException {
-    final String oldName = getName();
-    final XmlTagImpl dummyTag = (XmlTagImpl) XmlElementFactory.getInstance(getProject()).createTagFromText(XmlTagUtil.composeTagText(name, "aa"));
-    final XmlTagImpl tag = XmlTagImpl.this;
-    final CharTable charTableByTree = SharedImplUtil.findCharTableByTree(tag);
+  public PsiElement setName(String name) throws IncorrectOperationException {
+    String oldName = getName();
+    XmlTagImpl dummyTag = (XmlTagImpl) XmlElementFactory.getInstance(getProject()).createTagFromText(XmlTagUtil.composeTagText(name, "aa"));
+    XmlTagImpl tag = XmlTagImpl.this;
+    CharTable charTableByTree = SharedImplUtil.findCharTableByTree(tag);
     ASTNode child = XmlChildRole.START_TAG_NAME_FINDER.findChild(tag);
     LOG.assertTrue(child != null, "It seems '" + name + "' is not a valid tag name");
     TreeElement tagElement = (TreeElement) XmlChildRole.START_TAG_NAME_FINDER.findChild(dummyTag);
     LOG.assertTrue(tagElement != null, "What's wrong with it? '" + name + "'");
     tag.replaceChild(child, ChangeUtil.copyElement(tagElement, charTableByTree));
-    final ASTNode childByRole = XmlChildRole.CLOSING_TAG_NAME_FINDER.findChild(tag);
+    ASTNode childByRole = XmlChildRole.CLOSING_TAG_NAME_FINDER.findChild(tag);
     if (childByRole != null) {
-      final TreeElement treeElement = (TreeElement) XmlChildRole.CLOSING_TAG_NAME_FINDER.findChild(dummyTag);
+      TreeElement treeElement = (TreeElement) XmlChildRole.CLOSING_TAG_NAME_FINDER.findChild(dummyTag);
       if (treeElement != null) {
         tag.replaceChild(childByRole, ChangeUtil.copyElement(treeElement, charTableByTree));
       }
@@ -576,7 +576,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
     }
   }
 
-  protected void cacheOneAttributeValue(String name, String value, final Map<String, String> attributesValueMap) {
+  protected void cacheOneAttributeValue(String name, String value, Map<String, String> attributesValueMap) {
     attributesValueMap.put(name, value);
   }
 
@@ -608,7 +608,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
 
           for (String prefix : keysByValue) {
             if (prefix != null && !prefix.isEmpty()) {
-              final String value = getAttributeValue(prefix + ":" + _name);
+              String value = getAttributeValue(prefix + ":" + _name);
               if (value != null) {
                 return value;
               }
@@ -654,10 +654,10 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
   }
 
   @Override
-  public XmlTag[] findSubTags(final String name, @Nullable final String namespace) {
-    final XmlTag[] subTags = getSubTags();
-    final List<XmlTag> result = new ArrayList<>();
-    for (final XmlTag subTag : subTags) {
+  public XmlTag[] findSubTags(String name, @Nullable String namespace) {
+    XmlTag[] subTags = getSubTags();
+    List<XmlTag> result = new ArrayList<>();
+    for (XmlTag subTag : subTags) {
       if (namespace == null) {
         if (name.equals(subTag.getName())) {
           result.add(subTag);
@@ -671,7 +671,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
 
   @Override
   public XmlTag findFirstSubTag(String name) {
-    final XmlTag[] subTags = findSubTags(name);
+    XmlTag[] subTags = findSubTags(name);
     if (subTags.length > 0) {
       return subTags[0];
     }
@@ -684,7 +684,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
       return getAttribute(name);
     }
 
-    final String prefix = getPrefixByNamespace(namespace);
+    String prefix = getPrefixByNamespace(namespace);
     if (prefix == null || prefix.isEmpty()) {
       return null;
     }
@@ -697,14 +697,14 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
     if (qname == null) {
       return null;
     }
-    final XmlAttribute[] attributes = getAttributes();
+    XmlAttribute[] attributes = getAttributes();
 
-    final boolean caseSensitive = isCaseSensitive();
+    boolean caseSensitive = isCaseSensitive();
 
-    for (final XmlAttribute attribute : attributes) {
-      final ASTNode child = XmlChildRole.ATTRIBUTE_NAME_FINDER.findChild(attribute.getNode());
+    for (XmlAttribute attribute : attributes) {
+      ASTNode child = XmlChildRole.ATTRIBUTE_NAME_FINDER.findChild(attribute.getNode());
       if (child instanceof LeafElement) {
-        final LeafElement attrNameElement = (LeafElement) child;
+        LeafElement attrNameElement = (LeafElement) child;
         if ((caseSensitive && Comparing.equal(attrNameElement.getChars(), qname) || !caseSensitive && Comparing.equal(attrNameElement.getChars(), qname, false))) {
           return attribute;
         }
@@ -731,7 +731,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
   public String getNamespaceByPrefix(String prefix) {
     BidirectionalMap<String, String> map = getNamespaceMap();
     if (map != null) {
-      final String ns = map.get(prefix);
+      String ns = map.get(prefix);
       if (ns != null) {
         return ns;
       }
@@ -751,10 +751,10 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
 
       String result = ourGuard.doPreventingRecursion("getNsByPrefix", true, () ->
       {
-        final String nsFromEmptyPrefix = getNamespaceByPrefix("");
-        final XmlNSDescriptor nsDescriptor = getNSDescriptor(nsFromEmptyPrefix, false);
-        final XmlElementDescriptor descriptor = nsDescriptor != null ? nsDescriptor.getElementDescriptor(this) : null;
-        final String nameFromRealDescriptor = descriptor != null && descriptor.getDeclaration() != null && descriptor.getDeclaration().isPhysical() ? descriptor.getName() : "";
+        String nsFromEmptyPrefix = getNamespaceByPrefix("");
+        XmlNSDescriptor nsDescriptor = getNSDescriptor(nsFromEmptyPrefix, false);
+        XmlElementDescriptor descriptor = nsDescriptor != null ? nsDescriptor.getElementDescriptor(this) : null;
+        String nameFromRealDescriptor = descriptor != null && descriptor.getDeclaration() != null && descriptor.getDeclaration().isPhysical() ? descriptor.getName() : "";
         if (nameFromRealDescriptor.equals(getName())) {
           return nsFromEmptyPrefix;
         }
@@ -772,7 +772,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
     BidirectionalMap<String, String> map = getNamespaceMap();
     if (map != null) {
       List<String> keysByValue = map.getKeysByValue(namespace);
-      final String ns = keysByValue == null || keysByValue.isEmpty() ? null : keysByValue.get(0);
+      String ns = keysByValue == null || keysByValue.isEmpty() ? null : keysByValue.get(0);
       if (ns != null) {
         return ns;
       }
@@ -790,7 +790,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
 
   @Override
   public String[] knownNamespaces() {
-    final PsiElement parentElement = getParent();
+    PsiElement parentElement = getParent();
     BidirectionalMap<String, String> map = getNamespaceMap();
     Set<String> known = Collections.emptySet();
     if (map != null) {
@@ -804,9 +804,9 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
     } else {
       XmlExtension xmlExtension = XmlExtension.getExtensionByElement(this);
       if (xmlExtension != null) {
-        final XmlFile xmlFile = xmlExtension.getContainingFile(this);
+        XmlFile xmlFile = xmlExtension.getContainingFile(this);
         if (xmlFile != null) {
-          final XmlTag rootTag = xmlFile.getRootTag();
+          XmlTag rootTag = xmlFile.getRootTag();
           if (rootTag != null && rootTag != this) {
             if (known.isEmpty()) {
               return rootTag.knownNamespaces();
@@ -830,13 +830,13 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
     boolean hasNamespaceDeclarations = hasNamespaceDeclarations();
     if (hasNamespaceDeclarations) {
       map = new BidirectionalMap<>();
-      final XmlAttribute[] attributes = getAttributes();
+      XmlAttribute[] attributes = getAttributes();
 
-      for (final XmlAttribute attribute : attributes) {
+      for (XmlAttribute attribute : attributes) {
         if (attribute.isNamespaceDeclaration()) {
-          final String name = attribute.getName();
+          String name = attribute.getName();
           int splitIndex = name.indexOf(':');
-          final String value = getRealNs(attribute.getValue());
+          String value = getRealNs(attribute.getValue());
 
           if (value != null) {
             if (splitIndex < 0) {
@@ -850,14 +850,14 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
     }
 
     if (parent instanceof XmlDocument) {
-      final XmlExtension extension = XmlExtension.getExtensionByElement(parent);
+      XmlExtension extension = XmlExtension.getExtensionByElement(parent);
       if (extension != null) {
-        final String[][] namespacesFromDocument = extension.getNamespacesFromDocument((XmlDocument) parent, hasNamespaceDeclarations);
+        String[][] namespacesFromDocument = extension.getNamespacesFromDocument((XmlDocument) parent, hasNamespaceDeclarations);
         if (namespacesFromDocument != null) {
           if (map == null) {
             map = new BidirectionalMap<>();
           }
-          for (final String[] prefix2ns : namespacesFromDocument) {
+          for (String[] prefix2ns : namespacesFromDocument) {
             map.put(prefix2ns[0], getRealNs(prefix2ns[1]));
           }
         }
@@ -883,7 +883,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
     return XmlUtil.getSchemaLocation(this, ns);
   }
 
-  protected String getRealNs(final String value) {
+  protected String getRealNs(String value) {
     return value;
   }
 
@@ -891,7 +891,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
   public String getLocalName() {
     String localName = myLocalName;
     if (localName == null) {
-      final String name = getName();
+      String name = getName();
       myLocalName = localName = name.substring(name.indexOf(':') + 1);
     }
     return localName;
@@ -924,12 +924,12 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
   @Override
   public Map<String, String> getLocalNamespaceDeclarations() {
     Map<String, String> namespaces = new HashMap<>();
-    for (final XmlAttribute attribute : getAttributes()) {
+    for (XmlAttribute attribute : getAttributes()) {
       if (!attribute.isNamespaceDeclaration() || attribute.getValue() == null) {
         continue;
       }
       // xmlns -> "", xmlns:a -> a
-      final String localName = attribute.getLocalName();
+      String localName = attribute.getLocalName();
       namespaces.put(localName.equals(attribute.getName()) ? "" : localName, attribute.getValue());
     }
     return namespaces;
@@ -937,7 +937,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
 
   @Override
   public XmlAttribute setAttribute(String qname, String value) throws IncorrectOperationException {
-    final XmlAttribute attribute = getAttribute(qname);
+    XmlAttribute attribute = getAttribute(qname);
 
     if (attribute != null) {
       if (value == null) {
@@ -960,7 +960,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
   @Override
   public XmlAttribute setAttribute(String name, String namespace, String value) throws IncorrectOperationException {
     if (!Comparing.equal(namespace, "")) {
-      final String prefix = getPrefixByNamespace(namespace);
+      String prefix = getPrefixByNamespace(namespace);
       if (prefix != null && !prefix.isEmpty()) {
         name = prefix + ":" + name;
       }
@@ -1045,7 +1045,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
       if (anchor.getPsi() instanceof XmlText) {
         psi = (XmlText) anchor.getPsi();
       } else {
-        final ASTNode other = before ? anchor.getTreePrev() : anchor.getTreeNext();
+        ASTNode other = before ? anchor.getTreePrev() : anchor.getTreeNext();
         if (other != null && other.getPsi() instanceof XmlText) {
           before = !before;
           psi = (XmlText) other.getPsi();
@@ -1062,7 +1062,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
       }
     }
     LOG.assertTrue(child.getPsi() instanceof XmlAttribute || child.getPsi() instanceof XmlTagChild);
-    final InsertAction action;
+    InsertAction action;
     if (child.getElementType() == XmlElementType.XML_ATTRIBUTE) {
       action = new InsertAttributeTransaction(child, anchor, before);
     } else if (anchor == null) {
@@ -1073,17 +1073,17 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
     return action.getFirstInserted();
   }
 
-  protected InsertAction getBodyInsertTransaction(final TreeElement child) {
+  protected InsertAction getBodyInsertTransaction(TreeElement child) {
     return new BodyInsertTransaction(child);
   }
 
   @Override
-  public void deleteChildInternal(final ASTNode child) {
+  public void deleteChildInternal(ASTNode child) {
     if (child.getElementType() == XmlElementType.XML_ATTRIBUTE) {
       XmlTagImpl.super.deleteChildInternal(child);
     } else {
-      final ASTNode treePrev = child.getTreePrev();
-      final ASTNode treeNext = child.getTreeNext();
+      ASTNode treePrev = child.getTreePrev();
+      ASTNode treeNext = child.getTreeNext();
       super.deleteChildInternal(child);
       if (treePrev != null && treeNext != null && treePrev.getElementType() == XmlElementType.XML_TEXT && treeNext.getElementType() == XmlElementType.XML_TEXT) {
         final XmlText prevText = (XmlText) treePrev.getPsi();
@@ -1110,10 +1110,10 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
   private ASTNode expandTag() throws IncorrectOperationException {
     ASTNode endTagStart = XmlChildRole.CLOSING_TAG_START_FINDER.findChild(this);
     if (endTagStart == null) {
-      final XmlTagImpl tagFromText = (XmlTagImpl) XmlElementFactory.getInstance(getProject()).createTagFromText("<" + getName() + "></" + getName() + ">");
-      final ASTNode startTagStart = XmlChildRole.START_TAG_END_FINDER.findChild(tagFromText);
+      XmlTagImpl tagFromText = (XmlTagImpl) XmlElementFactory.getInstance(getProject()).createTagFromText("<" + getName() + "></" + getName() + ">");
+      ASTNode startTagStart = XmlChildRole.START_TAG_END_FINDER.findChild(tagFromText);
       endTagStart = XmlChildRole.CLOSING_TAG_START_FINDER.findChild(tagFromText);
-      final LeafElement emptyTagEnd = (LeafElement) XmlChildRole.EMPTY_TAG_END_FINDER.findChild(this);
+      LeafElement emptyTagEnd = (LeafElement) XmlChildRole.EMPTY_TAG_END_FINDER.findChild(this);
       if (emptyTagEnd != null) {
         removeChild(emptyTagEnd);
       }
@@ -1124,7 +1124,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
 
   @Override
   public XmlTag getParentTag() {
-    final PsiElement parent = getParent();
+    PsiElement parent = getParent();
     if (parent instanceof XmlTag) {
       return (XmlTag) parent;
     }
@@ -1133,7 +1133,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
 
   @Override
   public XmlTagChild getNextSiblingInTag() {
-    final PsiElement nextSibling = getNextSibling();
+    PsiElement nextSibling = getNextSibling();
     if (nextSibling instanceof XmlTagChild) {
       return (XmlTagChild) nextSibling;
     }
@@ -1142,7 +1142,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
 
   @Override
   public XmlTagChild getPrevSiblingInTag() {
-    final PsiElement prevSibling = getPrevSibling();
+    PsiElement prevSibling = getPrevSibling();
     if (prevSibling instanceof XmlTagChild) {
       return (XmlTagChild) prevSibling;
     }
@@ -1158,18 +1158,18 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
 
     @Override
     public TreeElement getFirstInserted() {
-      final ASTNode anchor = expandTag();
+      ASTNode anchor = expandTag();
       if (myChild.getElementType() == XmlElementType.XML_TAG) {
         // compute where to insert tag according to DTD or XSD
-        final XmlElementDescriptor parentDescriptor = getDescriptor();
-        final XmlTag[] subTags = getSubTags();
-        final PsiElement declaration = parentDescriptor != null ? parentDescriptor.getDeclaration() : null;
+        XmlElementDescriptor parentDescriptor = getDescriptor();
+        XmlTag[] subTags = getSubTags();
+        PsiElement declaration = parentDescriptor != null ? parentDescriptor.getDeclaration() : null;
         // filtering out generated dtds
         if (declaration != null && declaration.getContainingFile() != null && declaration.getContainingFile().isPhysical() && subTags.length > 0) {
-          final XmlElementDescriptor[] childElementDescriptors = parentDescriptor.getElementsDescriptors(XmlTagImpl.this);
+          XmlElementDescriptor[] childElementDescriptors = parentDescriptor.getElementsDescriptors(XmlTagImpl.this);
           int subTagNum = -1;
-          for (final XmlElementDescriptor childElementDescriptor : childElementDescriptors) {
-            final String childElementName = childElementDescriptor.getName();
+          for (XmlElementDescriptor childElementDescriptor : childElementDescriptors) {
+            String childElementName = childElementDescriptor.getName();
             while (subTagNum < subTags.length - 1 && subTags[subTagNum + 1].getName().equals(childElementName)) {
               subTagNum++;
             }
@@ -1177,21 +1177,21 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
               // insert child just after anchor
               // insert into the position specified by index
               if (subTagNum >= 0) {
-                final ASTNode subTag = (ASTNode) subTags[subTagNum];
+                ASTNode subTag = (ASTNode) subTags[subTagNum];
                 if (subTag.getTreeParent() != XmlTagImpl.this) {
                   // in entity
-                  final XmlEntityRef entityRef = PsiTreeUtil.getParentOfType(subTags[subTagNum], XmlEntityRef.class);
+                  XmlEntityRef entityRef = PsiTreeUtil.getParentOfType(subTags[subTagNum], XmlEntityRef.class);
                   throw new IncorrectOperationException("Can't insert subtag to the entity. Entity reference text: " + (entityRef == null ? "" : entityRef.getText()));
                 }
                 return XmlTagImpl.super.addInternal(myChild, myChild, subTag, Boolean.FALSE);
               } else {
-                final ASTNode child = XmlChildRole.START_TAG_END_FINDER.findChild(XmlTagImpl.this);
+                ASTNode child = XmlChildRole.START_TAG_END_FINDER.findChild(XmlTagImpl.this);
                 return XmlTagImpl.super.addInternal(myChild, myChild, child, Boolean.FALSE);
               }
             }
           }
         } else {
-          final ASTNode child = XmlChildRole.CLOSING_TAG_START_FINDER.findChild(XmlTagImpl.this);
+          ASTNode child = XmlChildRole.CLOSING_TAG_START_FINDER.findChild(XmlTagImpl.this);
           return XmlTagImpl.super.addInternal(myChild, myChild, child, Boolean.TRUE);
         }
       }
@@ -1204,7 +1204,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
     private final ASTNode myAnchor;
     private final boolean myBefore;
 
-    public InsertAttributeTransaction(final TreeElement child, final ASTNode anchor, final boolean before) {
+    public InsertAttributeTransaction(TreeElement child, ASTNode anchor, boolean before) {
       myChild = child;
       myAnchor = anchor;
       myBefore = before;
@@ -1213,8 +1213,8 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
     @Override
     public TreeElement getFirstInserted() {
       TreeElement myFirstInserted;
-      final String value = ((XmlAttribute) myChild).getValue();
-      final String name = ((XmlAttribute) myChild).getName();
+      String value = ((XmlAttribute) myChild).getValue();
+      String name = ((XmlAttribute) myChild).getName();
       if (myAnchor == null) {
         ASTNode startTagEnd = XmlChildRole.START_TAG_END_FINDER.findChild(XmlTagImpl.this);
         if (startTagEnd == null) {
@@ -1229,7 +1229,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
           }
 
           if (anchor instanceof PsiErrorElement) {
-            final LeafElement token = Factory.createSingleLeafElement(XmlTokenType.XML_EMPTY_ELEMENT_END, "/>", 0, 2, SharedImplUtil.findCharTableByTree(anchor), getManager());
+            LeafElement token = Factory.createSingleLeafElement(XmlTokenType.XML_EMPTY_ELEMENT_END, "/>", 0, 2, SharedImplUtil.findCharTableByTree(anchor), getManager());
             replaceChild(anchor, token);
             startTagEnd = token;
           }
@@ -1253,7 +1253,7 @@ public class XmlTagImpl extends XmlElementImpl implements XmlTag, HintedReferenc
     private final ASTNode myAnchor;
     private final boolean myBefore;
 
-    public GenericInsertTransaction(final TreeElement child, final ASTNode anchor, final boolean before) {
+    public GenericInsertTransaction(TreeElement child, ASTNode anchor, boolean before) {
       myChild = child;
       myAnchor = anchor;
       myBefore = before;

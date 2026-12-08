@@ -55,11 +55,11 @@ public class NullElementDescriptor implements XmlElementDescriptor {
         return null;
     }
 
-    public XmlAttributeDescriptor[] getAttributesDescriptors(final XmlTag context) {
+    public XmlAttributeDescriptor[] getAttributesDescriptors(XmlTag context) {
         return new XmlAttributeDescriptor[0];
     }
 
-    public XmlAttributeDescriptor getAttributeDescriptor(String attributeName, final XmlTag context) {
+    public XmlAttributeDescriptor getAttributeDescriptor(String attributeName, XmlTag context) {
         return null;
     }
 

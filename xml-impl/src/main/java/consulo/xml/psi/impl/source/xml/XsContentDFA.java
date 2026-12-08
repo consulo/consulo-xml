@@ -74,7 +74,7 @@ class XsContentDFA extends XmlContentDFA
 	@Nullable
 	public static XmlContentDFA createContentDFA(XmlTag parentTag)
 	{
-		final PsiFile file = parentTag.getContainingFile().getOriginalFile();
+		PsiFile file = parentTag.getContainingFile().getOriginalFile();
 		if(!(file instanceof XmlFile))
 		{
 			return null;
@@ -115,7 +115,7 @@ class XsContentDFA extends XmlContentDFA
 	@Override
 	public List<XmlElementDescriptor> getPossibleElements()
 	{
-		final List vector = myContentModel.whatCanGoHere(myState);
+		List vector = myContentModel.whatCanGoHere(myState);
 		ArrayList<XmlElementDescriptor> list = new ArrayList<XmlElementDescriptor>();
 		for(Object o : vector)
 		{

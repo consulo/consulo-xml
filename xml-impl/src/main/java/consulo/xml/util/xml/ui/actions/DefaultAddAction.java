@@ -63,8 +63,8 @@ public abstract class DefaultAddAction<T extends DomElement> extends AnAction {
   protected void afterAddition(T newElement) {
   }
 
-  public final void actionPerformed(final AnActionEvent e) {
-    final T result = performElementAddition();
+  public final void actionPerformed(AnActionEvent e) {
+    T result = performElementAddition();
     if (result != null) {
       afterAddition(result);
     }
@@ -76,24 +76,24 @@ public abstract class DefaultAddAction<T extends DomElement> extends AnAction {
     final DomManager domManager = parent.getManager();
     final TypeChooser[] oldChoosers = new TypeChooser[]{null};
     final Type[] aClass = new Type[]{null};
-    final StableElement<T> result = new WriteCommandAction<StableElement<T>>(domManager.getProject(), DomUtil.getFile(parent)) {
+    StableElement<T> result = new WriteCommandAction<StableElement<T>>(domManager.getProject(), DomUtil.getFile(parent)) {
       protected void run(Result<StableElement<T>> result) throws Throwable {
-        final DomElement parentDomElement = getParentDomElement();
-        final T t = (T)getDomCollectionChildDescription().addValue(parentDomElement, getElementType());
+        DomElement parentDomElement = getParentDomElement();
+        T t = (T)getDomCollectionChildDescription().addValue(parentDomElement, getElementType());
         tuneNewValue(t);
         aClass[0] = parent.getGenericInfo().getCollectionChildDescription(t.getXmlElementName()).getType();
         oldChoosers[0] = domManager.getTypeChooserManager().getTypeChooser(aClass[0]);
         final SmartPsiElementPointer pointer =
           SmartPointerManager.getInstance(getProject()).createSmartPsiElementPointer(t.getXmlTag());
         domManager.getTypeChooserManager().registerTypeChooser(aClass[0], new TypeChooser() {
-          public Type chooseType(final XmlTag tag) {
+          public Type chooseType(XmlTag tag) {
             if (tag == pointer.getElement()) {
               return getElementType();
             }
             return oldChoosers[0].chooseType(tag);
           }
 
-          public void distinguishTag(final XmlTag tag, final Type aClass) throws IncorrectOperationException {
+          public void distinguishTag(XmlTag tag, Type aClass) throws IncorrectOperationException {
             oldChoosers[0].distinguishTag(tag, aClass);
           }
 

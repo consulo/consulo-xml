@@ -102,7 +102,7 @@ public class RncCompletionContributor extends CompletionContributor
 
 	private static String[] getKeywords(PsiElement context)
 	{
-		final PsiElement next = PsiTreeUtil.skipSiblingsForward(context, PsiWhiteSpace.class);
+		PsiElement next = PsiTreeUtil.skipSiblingsForward(context, PsiWhiteSpace.class);
 		if(next != null && EscapeUtil.unescapeText(next).equals("="))
 		{
 			return new String[]{"start"};

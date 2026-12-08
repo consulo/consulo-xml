@@ -61,7 +61,7 @@ public class RngHtml5MetaDataContributor implements MetaDataContributor {
         return false;
       }
 
-      final PsiFile file = ((RncDocument)element).getContainingFile();
+      PsiFile file = ((RncDocument)element).getContainingFile();
       String namespace = null;
       if (file instanceof RncFile) {
         for (RncDecl decl : ((RncFile)file).getDeclarations()) {

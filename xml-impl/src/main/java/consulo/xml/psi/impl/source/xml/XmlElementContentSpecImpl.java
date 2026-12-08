@@ -82,7 +82,7 @@ public class XmlElementContentSpecImpl extends XmlElementImpl implements XmlElem
     return ReferenceProvidersRegistry.getReferencesFromProviders(this,XmlElementContentSpec.class);
   }
 
-  public void accept(final PsiElementVisitor visitor) {
+  public void accept(PsiElementVisitor visitor) {
     if (visitor instanceof XmlElementVisitor) {
       ((XmlElementVisitor)visitor).visitXmlElement(this);
     }

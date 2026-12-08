@@ -48,7 +48,7 @@ public abstract class XmlBasedFindUsagesProvider implements FindUsagesProvider
 	{
 		if(element instanceof XmlTag)
 		{
-			final PsiMetaData metaData = ((XmlTag) element).getMetaData();
+			PsiMetaData metaData = ((XmlTag) element).getMetaData();
 			if(metaData != null && metaData.getDeclaration() instanceof XmlTag)
 			{
 				return ((XmlTag) metaData.getDeclaration()).getName();
@@ -107,9 +107,9 @@ public abstract class XmlBasedFindUsagesProvider implements FindUsagesProvider
 	{
 		if(element instanceof XmlTag)
 		{
-			final XmlTag xmlTag = (XmlTag) element;
-			final PsiMetaData metaData = xmlTag.getMetaData();
-			final String name = metaData != null ? DescriptiveNameUtil.getMetaDataName(metaData) : xmlTag.getName();
+			XmlTag xmlTag = (XmlTag) element;
+			PsiMetaData metaData = xmlTag.getMetaData();
+			String name = metaData != null ? DescriptiveNameUtil.getMetaDataName(metaData) : xmlTag.getName();
 
 			String presentableName = metaData == null ? "<" + name + ">" : name;
 			return presentableName + " of file " + xmlTag.getContainingFile().getName();

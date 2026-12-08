@@ -76,7 +76,7 @@ public class AdvancedDtdOptions implements AdvancedOptions {
     myNamespaceMap.setModel(new NamespaceMapModel());
     myNamespaceMap.getColumnModel().getColumn(0).setMaxWidth((int)(new JLabel("Prefix").getPreferredSize().width * 1.2));
 
-    final DefaultActionGroup group = new DefaultActionGroup();
+    DefaultActionGroup group = new DefaultActionGroup();
     group.add(new LegacyAnAction(null, "Remove Entry", AllIcons.General.Remove) {
       @Override
       public void update(AnActionEvent e) {
@@ -93,7 +93,7 @@ public class AdvancedDtdOptions implements AdvancedOptions {
       }
     });
 
-    final ActionToolbar toolbar = ActionManager.getInstance().createActionToolbar(ActionPlaces.UNKNOWN, group, false);
+    ActionToolbar toolbar = ActionManager.getInstance().createActionToolbar(ActionPlaces.UNKNOWN, group, false);
     myToolbar.add(toolbar.getComponent());
   }
 
@@ -104,7 +104,7 @@ public class AdvancedDtdOptions implements AdvancedOptions {
 
   @Override
   public Map<String, ?> getOptions() {
-    final HashMap<String, Object> map = new LinkedHashMap<>();
+    HashMap<String, Object> map = new LinkedHashMap<>();
 
     map.put(INLINE_ATTLIST, myInlineAttlistCheckBox.isSelected());
 
@@ -125,7 +125,7 @@ public class AdvancedDtdOptions implements AdvancedOptions {
       map.put(XMLNS, myDefaultNS.getText() );
     }
 
-    final List<String[]> data = ((NamespaceMapModel)myNamespaceMap.getModel()).getData();
+    List<String[]> data = ((NamespaceMapModel)myNamespaceMap.getModel()).getData();
     for (String[] parts : data) {
       map.put(XMLNS + ":" + parts[0], parts[1]);
     }
@@ -134,7 +134,7 @@ public class AdvancedDtdOptions implements AdvancedOptions {
   }
 
   private static void setText(HashMap<String, Object> map, String option, JTextField field) {
-    final String colonReplacement = field.getText();
+    String colonReplacement = field.getText();
     if (colonReplacement != null && colonReplacement.trim().length() > 0) {
       map.put(option, colonReplacement);
     }
@@ -165,9 +165,9 @@ public class AdvancedDtdOptions implements AdvancedOptions {
       myDefaultNS.setText((String)inputOptions.get(XMLNS));
     }
 
-    final NamespaceMapModel model = (NamespaceMapModel)myNamespaceMap.getModel();
-    final Set<String> set = inputOptions.keySet();
-    final String prefix = XMLNS + ":";
+    NamespaceMapModel model = (NamespaceMapModel)myNamespaceMap.getModel();
+    Set<String> set = inputOptions.keySet();
+    String prefix = XMLNS + ":";
     for (String s : set) {
       if (s.startsWith(prefix)) {
         model.addMapping(s.substring(prefix.length()), (String)inputOptions.get(s));
@@ -176,7 +176,7 @@ public class AdvancedDtdOptions implements AdvancedOptions {
   }
 
   public static Map<String, ?> prepareNamespaceMap(Project project, VirtualFile firstFile) {
-    final PsiFile file = PsiManager.getInstance(project).findFile(firstFile);
+    PsiFile file = PsiManager.getInstance(project).findFile(firstFile);
     if (file == null) {
       return Collections.emptyMap();
     }
@@ -186,17 +186,17 @@ public class AdvancedDtdOptions implements AdvancedOptions {
       @Override
       public void visitElement(PsiElement element) {
         if (element instanceof XmlElementDecl) {
-          final String s = ((XmlElementDecl)element).getName();
+          String s = ((XmlElementDecl)element).getName();
           if (s != null) {
-            final String[] parts = s.split(":");
+            String[] parts = s.split(":");
             if (parts.length > 1) {
               map.put(XMLNS + ":" + parts[0], null);
             }
           }
         } else if (element instanceof XmlAttributeDecl) {
-          final String s = ((XmlAttributeDecl)element).getName();
+          String s = ((XmlAttributeDecl)element).getName();
           if (s != null) {
-            final String[] parts = s.split(":");
+            String[] parts = s.split(":");
             if (parts.length > 1) {
               map.put(XMLNS + ":" + parts[0], null);
             }

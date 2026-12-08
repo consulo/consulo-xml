@@ -38,7 +38,7 @@ import java.util.Map;
  */
 @ExtensionImpl
 public class XmlTagNamesIndex extends XmlIndex<Void> {
-    public static Collection<VirtualFile> getFilesByTagName(String tagName, final Project project) {
+    public static Collection<VirtualFile> getFilesByTagName(String tagName, Project project) {
         return FileBasedIndex.getInstance().getContainingFiles(NAME, tagName, createFilter(project));
     }
 
@@ -57,7 +57,7 @@ public class XmlTagNamesIndex extends XmlIndex<Void> {
     public DataIndexer<String, Void, FileContent> getIndexer() {
         return new DataIndexer<>() {
             @Override
-            public Map<String, Void> map(final FileContent inputData) {
+            public Map<String, Void> map(FileContent inputData) {
                 CharSequence text = inputData.getContentAsText();
                 if (StringUtil.indexOf(text, XmlUtil.XML_SCHEMA_URI) == -1) {
                     return Collections.emptyMap();

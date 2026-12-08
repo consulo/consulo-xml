@@ -33,25 +33,25 @@ public class ChildGenericValueColumnInfo<T extends DomElement> extends DomColumn
   private final TableCellEditor myEditor;
   private final DomFixedChildDescription myChildDescription;
 
-  public ChildGenericValueColumnInfo(final String name,
-                                     final DomFixedChildDescription description,
-                                     final TableCellRenderer renderer,
-                                     final TableCellEditor editor) {
+  public ChildGenericValueColumnInfo(String name,
+                                     DomFixedChildDescription description,
+                                     TableCellRenderer renderer,
+                                     TableCellEditor editor) {
     super(name, renderer);
     myEditor = editor;
     myChildDescription = description;
   }
 
-  public ChildGenericValueColumnInfo(final String name, final DomFixedChildDescription description, final TableCellEditor editor) {
+  public ChildGenericValueColumnInfo(String name, DomFixedChildDescription description, TableCellEditor editor) {
     this(name, description, new DefaultTableCellRenderer(), editor);
   }
 
-  public boolean equals(final Object o) {
+  public boolean equals(Object o) {
     if (this == o) return true;
     if (o == null || getClass() != o.getClass()) return false;
     if (!super.equals(o)) return false;
 
-    final ChildGenericValueColumnInfo that = (ChildGenericValueColumnInfo)o;
+    ChildGenericValueColumnInfo that = (ChildGenericValueColumnInfo)o;
 
     if (!myChildDescription.equals(that.myChildDescription)) return false;
 
@@ -72,26 +72,26 @@ public class ChildGenericValueColumnInfo<T extends DomElement> extends DomColumn
     return (Class<T>)ReflectionUtil.getRawType(myChildDescription.getType());
   }
 
-  public TableCellRenderer getCustomizedRenderer(final T domElement, final TableCellRenderer renderer) {
+  public TableCellRenderer getCustomizedRenderer(T domElement, TableCellRenderer renderer) {
     assert domElement.isValid();
     return getErrorableCellRenderer(renderer, domElement);
   }
 
-  public DefaultTableCellRenderer getErrorableCellRenderer(final TableCellRenderer renderer, final T domElement) {
+  public DefaultTableCellRenderer getErrorableCellRenderer(TableCellRenderer renderer, T domElement) {
     return new ErrorableTableCellRenderer<GenericDomValue>(getGenericValue(domElement), renderer, domElement);
   }
 
-  public void setValue(final T o, final String aValue) {
+  public void setValue(T o, String aValue) {
     getGenericValue(o).setStringValue(aValue);
   }
 
-  protected final GenericDomValue getGenericValue(final T o) {
+  protected final GenericDomValue getGenericValue(T o) {
     return (GenericDomValue)myChildDescription.getValues(o).get(0);
   }
 
   public final String valueOf(T object) {
     if (!object.isValid()) return null;
-    final String stringValue = getGenericValue(object).getStringValue();
+    String stringValue = getGenericValue(object).getStringValue();
     return StringUtil.isEmpty(stringValue) ? getEmptyValuePresentation(object) : stringValue;
   }
 

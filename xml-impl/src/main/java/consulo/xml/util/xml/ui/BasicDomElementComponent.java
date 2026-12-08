@@ -56,7 +56,7 @@ public abstract class BasicDomElementComponent<T extends DomElement> extends Abs
     return false;
   }
 
-  protected final void bindProperties(final DomElement domElement) {
+  protected final void bindProperties(DomElement domElement) {
     if (domElement == null) return;
 
     DomElementAnnotationsManager.getInstance(domElement.getManager().getProject()).addHighlightingListener(new DomElementAnnotationsManager.DomHighlightingListener() {
@@ -71,12 +71,12 @@ public abstract class BasicDomElementComponent<T extends DomElement> extends Abs
       }
     }, this);
 
-    for (final AbstractDomChildrenDescription description : domElement.getGenericInfo().getChildrenDescriptions()) {
-      final JComponent boundComponent = getBoundComponent(description);
+    for (AbstractDomChildrenDescription description : domElement.getGenericInfo().getChildrenDescriptions()) {
+      JComponent boundComponent = getBoundComponent(description);
       if (boundComponent != null) {
         if (description instanceof DomFixedChildDescription && DomUtil.isGenericValueType(description.getType())) {
           if ((description.getValues(domElement)).size() == 1) {
-            final GenericDomValue element = domElement.getManager().createStableValue(() -> domElement.isValid() ? (GenericDomValue)description.getValues(domElement).get(0) : null);
+            GenericDomValue element = domElement.getManager().createStableValue(() -> domElement.isValid() ? (GenericDomValue)description.getValues(domElement).get(0) : null);
             doBind(DomUIFactory.createControl(element, commitOnEveryChange(element)), boundComponent);
           }
           else {
@@ -92,19 +92,19 @@ public abstract class BasicDomElementComponent<T extends DomElement> extends Abs
     reset();
   }
 
-  protected void doBind(final DomUIControl control, final JComponent boundComponent) {
+  protected void doBind(DomUIControl control, JComponent boundComponent) {
     myBoundComponents.put(boundComponent, control);
     control.bind(boundComponent);
     addComponent(control);
   }
 
-  private JComponent getBoundComponent(final AbstractDomChildrenDescription description) {
+  private JComponent getBoundComponent(AbstractDomChildrenDescription description) {
     for (Field field : getClass().getDeclaredFields()) {
       try {
         field.setAccessible(true);
 
         if (description instanceof DomChildrenDescription) {
-          final DomChildrenDescription childrenDescription = (DomChildrenDescription)description;
+          DomChildrenDescription childrenDescription = (DomChildrenDescription)description;
           if (convertFieldName(field.getName(), childrenDescription).equals(childrenDescription.getXmlElementName()) && field.get(this) instanceof JComponent) {
             return (JComponent)field.get(this);
           }
@@ -118,13 +118,13 @@ public abstract class BasicDomElementComponent<T extends DomElement> extends Abs
     return null;
   }
 
-  private String convertFieldName(String propertyName, final DomChildrenDescription description) {
+  private String convertFieldName(String propertyName, DomChildrenDescription description) {
     if (propertyName.startsWith("my")) propertyName = propertyName.substring(2);
 
     String convertedName = description.getDomNameStrategy(getDomElement()).convertName(propertyName);
 
     if (description instanceof DomCollectionChildDescription) {
-      final String unpluralizedStr = StringUtil.unpluralize(convertedName);
+      String unpluralizedStr = StringUtil.unpluralize(convertedName);
 
       if (unpluralizedStr != null) return unpluralizedStr;
     }

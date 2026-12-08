@@ -33,7 +33,7 @@ public class XmlLexer extends MergingLexerAdapter {
     this(false);
   }
 
-  public XmlLexer(final boolean conditionalCommentsSupport) {
+  public XmlLexer(boolean conditionalCommentsSupport) {
     this(new _XmlLexer(new __XmlLexer((Reader)null), conditionalCommentsSupport));
   }
 

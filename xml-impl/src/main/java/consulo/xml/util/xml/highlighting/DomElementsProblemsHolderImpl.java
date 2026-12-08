@@ -45,8 +45,8 @@ public class DomElementsProblemsHolderImpl implements DomElementsProblemsHolder 
 
   private final Function<DomElement, List<DomElementProblemDescriptor>> myDomProblemsGetter =
       new Function<DomElement, List<DomElementProblemDescriptor>>() {
-        public List<DomElementProblemDescriptor> apply(final DomElement s) {
-          final Map<Class<? extends DomElementsInspection>, List<DomElementProblemDescriptor>> map = myCachedErrors.get(s);
+        public List<DomElementProblemDescriptor> apply(DomElement s) {
+          Map<Class<? extends DomElementsInspection>, List<DomElementProblemDescriptor>> map = myCachedErrors.get(s);
           return map != null ? ContainerUtil.concat(map.values()) : Collections.<DomElementProblemDescriptor>emptyList();
         }
       };
@@ -57,25 +57,25 @@ public class DomElementsProblemsHolderImpl implements DomElementsProblemsHolder 
   private static final Supplier<List<DomElementProblemDescriptor>> SMART_LIST_FACTORY = () -> new SmartList<DomElementProblemDescriptor>();
   private final Set<Class<? extends DomElementsInspection>> myPassedInspections = new HashSet<Class<? extends DomElementsInspection>>();
 
-  public DomElementsProblemsHolderImpl(final DomFileElement element) {
+  public DomElementsProblemsHolderImpl(DomFileElement element) {
     myElement = element;
   }
 
-  public final void appendProblems(final DomElementAnnotationHolderImpl holder, final Class<? extends DomElementsInspection> inspectionClass) {
+  public final void appendProblems(DomElementAnnotationHolderImpl holder, Class<? extends DomElementsInspection> inspectionClass) {
     if (isInspectionCompleted(inspectionClass)) return;
 
-    for (final DomElementProblemDescriptor descriptor : holder) {
+    for (DomElementProblemDescriptor descriptor : holder) {
       addProblem(descriptor, inspectionClass);
     }
     myAnnotations.addAll(holder.getAnnotations());
     myPassedInspections.add(inspectionClass);
   }
 
-  public final boolean isInspectionCompleted(final DomElementsInspection inspection) {
+  public final boolean isInspectionCompleted(DomElementsInspection inspection) {
     return isInspectionCompleted(inspection.getClass());
   }
 
-  public final boolean isInspectionCompleted(final Class<? extends DomElementsInspection> inspectionClass) {
+  public final boolean isInspectionCompleted(Class<? extends DomElementsInspection> inspectionClass) {
     synchronized (DomElementAnnotationsManagerImpl.LOCK) {
       return myPassedInspections.contains(inspectionClass);
     }
@@ -85,7 +85,7 @@ public class DomElementsProblemsHolderImpl implements DomElementsProblemsHolder 
     return myAnnotations;
   }
 
-  public final void addProblem(final DomElementProblemDescriptor descriptor, final Class<? extends DomElementsInspection> inspection) {
+  public final void addProblem(DomElementProblemDescriptor descriptor, Class<? extends DomElementsInspection> inspection) {
     consulo.ide.impl.idea.util.containers.ContainerUtil.getOrCreate(consulo.ide.impl.idea.util.containers.ContainerUtil.getOrCreate(myCachedErrors, descriptor.getDomElement(), CONCURRENT_HASH_MAP_FACTORY), inspection,
         SMART_LIST_FACTORY).add(descriptor);
     myCachedChildrenErrors.clear();
@@ -96,13 +96,13 @@ public class DomElementsProblemsHolderImpl implements DomElementsProblemsHolder 
     return myDomProblemsGetter.apply(domElement);
   }
 
-  public List<DomElementProblemDescriptor> getProblems(final DomElement domElement, boolean includeXmlProblems) {
+  public List<DomElementProblemDescriptor> getProblems(DomElement domElement, boolean includeXmlProblems) {
     return getProblems(domElement);
   }
 
-  public List<DomElementProblemDescriptor> getProblems(final DomElement domElement,
-                                                       final boolean includeXmlProblems,
-                                                       final boolean withChildren) {
+  public List<DomElementProblemDescriptor> getProblems(DomElement domElement,
+                                                       boolean includeXmlProblems,
+                                                       boolean withChildren) {
     if (!withChildren || domElement == null || !domElement.isValid()) {
       return getProblems(domElement);
     }
@@ -111,23 +111,23 @@ public class DomElementsProblemsHolderImpl implements DomElementsProblemsHolder 
   }
 
   public List<DomElementProblemDescriptor> getProblems(DomElement domElement,
-                                                       final boolean includeXmlProblems,
-                                                       final boolean withChildren,
-                                                       final HighlightSeverity minSeverity) {
+                                                       boolean includeXmlProblems,
+                                                       boolean withChildren,
+                                                       HighlightSeverity minSeverity) {
     return getProblems(domElement, withChildren, minSeverity);
   }
 
-  public List<DomElementProblemDescriptor> getProblems(final DomElement domElement, final boolean withChildren, final HighlightSeverity minSeverity) {
+  public List<DomElementProblemDescriptor> getProblems(final DomElement domElement, boolean withChildren, final HighlightSeverity minSeverity) {
     return ContainerUtil.findAll(getProblems(domElement, true, withChildren), new Condition<DomElementProblemDescriptor>() {
-      public boolean value(final DomElementProblemDescriptor object) {
+      public boolean value(DomElementProblemDescriptor object) {
         return SeverityRegistrar.getSeverityRegistrar(domElement.getManager().getProject()).compare(object.getHighlightSeverity(), minSeverity) >= 0;
       }
     });
 
   }
 
-  private Map<Class<? extends DomElementsInspection>, List<DomElementProblemDescriptor>> getProblemsMap(final DomElement domElement) {
-    final Map<Class<? extends DomElementsInspection>, List<DomElementProblemDescriptor>> map = myCachedChildrenErrors.get(domElement);
+  private Map<Class<? extends DomElementsInspection>, List<DomElementProblemDescriptor>> getProblemsMap(DomElement domElement) {
+    Map<Class<? extends DomElementsInspection>, List<DomElementProblemDescriptor>> map = myCachedChildrenErrors.get(domElement);
     if (map != null) {
       return map;
     }
@@ -152,9 +152,9 @@ public class DomElementsProblemsHolderImpl implements DomElementsProblemsHolder 
     return problems;
   }
 
-  private static <T> void mergeMaps(final Map<T, List<DomElementProblemDescriptor>> accumulator, @Nullable final Map<T, List<DomElementProblemDescriptor>> toAdd) {
+  private static <T> void mergeMaps(Map<T, List<DomElementProblemDescriptor>> accumulator, @Nullable Map<T, List<DomElementProblemDescriptor>> toAdd) {
     if (toAdd == null) return;
-    for (final Map.Entry<T, List<DomElementProblemDescriptor>> entry : toAdd.entrySet()) {
+    for (Map.Entry<T, List<DomElementProblemDescriptor>> entry : toAdd.entrySet()) {
       consulo.ide.impl.idea.util.containers.ContainerUtil.getOrCreate(accumulator, entry.getKey(), SMART_LIST_FACTORY).addAll(entry.getValue());
     }
   }
@@ -167,7 +167,7 @@ public class DomElementsProblemsHolderImpl implements DomElementsProblemsHolder 
     if (!myElement.isValid()) {
       return Collections.emptyList();
     }
-    final List<DomElementProblemDescriptor> list = getProblemsMap(myElement).get(inspection.getClass());
+    List<DomElementProblemDescriptor> list = getProblemsMap(myElement).get(inspection.getClass());
     return list != null ? new ArrayList<DomElementProblemDescriptor>(list) : Collections.<DomElementProblemDescriptor>emptyList();
   }
 }

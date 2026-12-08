@@ -101,14 +101,14 @@ public class InvocationCache
 		});
 		ourCoreInvocations.put(new JavaMethodSignature("getRawText"), new Invocation()
 		{
-			public final Object invoke(final DomInvocationHandler<?, ?> handler, final Object[] args) throws Throwable
+			public final Object invoke(DomInvocationHandler<?, ?> handler, Object[] args) throws Throwable
 			{
 				return handler.getValue();
 			}
 		});
 		ourCoreInvocations.put(new JavaMethodSignature("getXmlAttribute"), new Invocation()
 		{
-			public final Object invoke(final DomInvocationHandler<?, ?> handler, final Object[] args) throws Throwable
+			public final Object invoke(DomInvocationHandler<?, ?> handler, Object[] args) throws Throwable
 			{
 				return handler.getXmlElement();
 			}
@@ -116,15 +116,15 @@ public class InvocationCache
 		ourCoreInvocations.put(new JavaMethodSignature("getXmlAttributeValue"), new Invocation()
 		{
 			@Nullable
-			public final Object invoke(final DomInvocationHandler<?, ?> handler, final Object[] args) throws Throwable
+			public final Object invoke(DomInvocationHandler<?, ?> handler, Object[] args) throws Throwable
 			{
-				final XmlAttribute attribute = (XmlAttribute) handler.getXmlElement();
+				XmlAttribute attribute = (XmlAttribute) handler.getXmlElement();
 				return attribute != null ? attribute.getValueElement() : null;
 			}
 		});
 		ourCoreInvocations.put(new JavaMethodSignature("getConverter"), new Invocation()
 		{
-			public final Object invoke(final DomInvocationHandler<?, ?> handler, final Object[] args) throws Throwable
+			public final Object invoke(DomInvocationHandler<?, ?> handler, Object[] args) throws Throwable
 			{
 				try
 				{
@@ -132,7 +132,7 @@ public class InvocationCache
 				}
 				catch(Throwable e)
 				{
-					final Throwable cause = e.getCause();
+					Throwable cause = e.getCause();
 					if(cause instanceof ProcessCanceledException)
 					{
 						throw (ProcessCanceledException) cause;
@@ -143,7 +143,7 @@ public class InvocationCache
 		});
 	}
 
-	private static void addCoreInvocations(final Class<?> aClass)
+	private static void addCoreInvocations(Class<?> aClass)
 	{
 		for(final Method method : aClass.getDeclaredMethods())
 		{
@@ -153,8 +153,8 @@ public class InvocationCache
 				{
 					public Object invoke(DomInvocationHandler<?, ?> handler, Object[] args) throws Throwable
 					{
-						final DomElement proxy = handler.getProxy();
-						final Object arg = args[0];
+						DomElement proxy = handler.getProxy();
+						Object arg = args[0];
 						if(proxy == arg)
 						{
 							return true;
@@ -166,7 +166,7 @@ public class InvocationCache
 
 						if(arg instanceof DomElement)
 						{
-							final DomInvocationHandler handler1 = DomManagerImpl.getDomInvocationHandler(proxy);
+							DomInvocationHandler handler1 = DomManagerImpl.getDomInvocationHandler(proxy);
 							return handler1 != null && handler1.equals(DomManagerImpl.getDomInvocationHandler((DomElement) arg));
 						}
 

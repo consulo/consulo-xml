@@ -48,7 +48,7 @@ import java.util.List;
 public abstract class XmlExtension {
     public static final ExtensionPointName<XmlExtension> EP_NAME = ExtensionPointName.create(XmlExtension.class);
 
-    public static XmlExtension getExtension(final PsiFile file) {
+    public static XmlExtension getExtension(PsiFile file) {
         return LanguageCachedValueUtil.getCachedValue(
             file,
             () -> CachedValueProvider.Result.create(calcExtension(file), PsiModificationTracker.MODIFICATION_COUNT)
@@ -66,7 +66,7 @@ public abstract class XmlExtension {
 
     @SuppressWarnings("ConstantConditions")
     public static XmlExtension getExtensionByElement(PsiElement element) {
-        final PsiFile psiFile = element.getContainingFile();
+        PsiFile psiFile = element.getContainingFile();
         if (psiFile != null) {
             return getExtension(psiFile);
         }
@@ -90,15 +90,15 @@ public abstract class XmlExtension {
         }
     }
 
-    public abstract List<TagInfo> getAvailableTagNames(final XmlFile file, final XmlTag context);
+    public abstract List<TagInfo> getAvailableTagNames(XmlFile file, XmlTag context);
 
     @Nullable
-    public TagNameReference createTagNameReference(final ASTNode nameElement, final boolean startTagFlag) {
+    public TagNameReference createTagNameReference(ASTNode nameElement, boolean startTagFlag) {
         return new TagNameReference(nameElement, startTagFlag);
     }
 
     @Nullable
-    public String[][] getNamespacesFromDocument(final XmlDocument parent, boolean declarationsExist) {
+    public String[][] getNamespacesFromDocument(XmlDocument parent, boolean declarationsExist) {
         return declarationsExist ? null : XmlUtil.getDefaultNamespaces(parent);
     }
 
@@ -115,7 +115,7 @@ public abstract class XmlExtension {
     }
 
     @Nullable
-    public abstract SchemaPrefix getPrefixDeclaration(final XmlTag context, String namespacePrefix);
+    public abstract SchemaPrefix getPrefixDeclaration(XmlTag context, String namespacePrefix);
 
     public SearchScope getNsPrefixScope(XmlAttribute declaration) {
         return new LocalSearchScope(declaration.getParent());
@@ -126,12 +126,12 @@ public abstract class XmlExtension {
     }
 
     @Nullable
-    public XmlElementDescriptor getElementDescriptor(XmlTag tag, XmlTag contextTag, final XmlElementDescriptor parentDescriptor) {
+    public XmlElementDescriptor getElementDescriptor(XmlTag tag, XmlTag contextTag, XmlElementDescriptor parentDescriptor) {
         return parentDescriptor.getElementDescriptor(tag, contextTag);
     }
 
     @Nullable
-    public XmlNSDescriptor getNSDescriptor(final XmlTag element, final String namespace, final boolean strict) {
+    public XmlNSDescriptor getNSDescriptor(XmlTag element, String namespace, boolean strict) {
         return element.getNSDescriptor(namespace, strict);
     }
 
@@ -145,27 +145,27 @@ public abstract class XmlExtension {
         if (element == null) {
             return null;
         }
-        final PsiFile psiFile = element.getContainingFile();
+        PsiFile psiFile = element.getContainingFile();
         return psiFile instanceof XmlFile ? (XmlFile)psiFile : null;
     }
 
-    public XmlNSDescriptor getDescriptorFromDoctype(final XmlFile containingFile, XmlNSDescriptor descr) {
+    public XmlNSDescriptor getDescriptorFromDoctype(XmlFile containingFile, XmlNSDescriptor descr) {
         return descr;
     }
 
-    public boolean hasDynamicComponents(final PsiElement element) {
+    public boolean hasDynamicComponents(PsiElement element) {
         return false;
     }
 
-    public boolean isIndirectSyntax(final XmlAttributeDescriptor descriptor) {
+    public boolean isIndirectSyntax(XmlAttributeDescriptor descriptor) {
         return false;
     }
 
-    public boolean shouldBeInserted(final XmlAttributeDescriptor descriptor) {
+    public boolean shouldBeInserted(XmlAttributeDescriptor descriptor) {
         return descriptor.isRequired();
     }
 
-    public boolean isCustomTagAllowed(final XmlTag tag) {
+    public boolean isCustomTagAllowed(XmlTag tag) {
         return false;
     }
 

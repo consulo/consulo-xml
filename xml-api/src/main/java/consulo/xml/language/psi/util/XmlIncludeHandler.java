@@ -47,24 +47,24 @@ public class XmlIncludeHandler {
 
     @Nullable
     public static XmlFile resolveXIncludeFile(XmlTag xincludeTag) {
-        final XmlAttribute hrefAttribute = xincludeTag.getAttribute("href", null);
+        XmlAttribute hrefAttribute = xincludeTag.getAttribute("href", null);
         if (hrefAttribute == null) {
             return null;
         }
 
-        final XmlAttributeValue xmlAttributeValue = hrefAttribute.getValueElement();
+        XmlAttributeValue xmlAttributeValue = hrefAttribute.getValueElement();
         if (xmlAttributeValue == null) {
             return null;
         }
 
-        final FileReferenceSet referenceSet = FileReferenceSet.createSet(xmlAttributeValue, false, true, false);
+        FileReferenceSet referenceSet = FileReferenceSet.createSet(xmlAttributeValue, false, true, false);
 
-        final PsiReference reference = referenceSet.getLastReference();
+        PsiReference reference = referenceSet.getLastReference();
         if (reference == null) {
             return null;
         }
 
-        final PsiElement target = reference.resolve();
+        PsiElement target = reference.resolve();
 
         return target instanceof XmlFile file ? file : null;
     }

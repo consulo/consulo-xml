@@ -21,18 +21,18 @@ import java.util.List;
 public class AttributeChildDescriptionImpl extends DomChildDescriptionImpl implements DomAttributeChildDescription<Void> {
   private final JavaMethod myGetterMethod;
 
-  protected AttributeChildDescriptionImpl(final XmlName attributeName, final JavaMethod getter) {
+  protected AttributeChildDescriptionImpl(XmlName attributeName, JavaMethod getter) {
     super(attributeName, getter.getGenericReturnType());
     myGetterMethod = getter;
   }
 
-  public AttributeChildDescriptionImpl(final XmlName attributeName, Type type) {
+  public AttributeChildDescriptionImpl(XmlName attributeName, Type type) {
     super(attributeName, type);
     myGetterMethod = null;
   }
 
   public DomNameStrategy getDomNameStrategy(DomElement parent) {
-    final DomNameStrategy strategy = DomImplUtil.getDomNameStrategy(ReflectionUtil.getRawType(getType()), true);
+    DomNameStrategy strategy = DomImplUtil.getDomNameStrategy(ReflectionUtil.getRawType(getType()), true);
     return strategy == null ? parent.getNameStrategy() : strategy;
   }
 
@@ -48,7 +48,7 @@ public class AttributeChildDescriptionImpl extends DomChildDescriptionImpl imple
 
   @Nullable
   public <T extends Annotation> T getAnnotation(Class<T> annotationClass) {
-    final JavaMethod method = getGetterMethod();
+    JavaMethod method = getGetterMethod();
     return method == null ? super.getAnnotation(annotationClass) : method.getAnnotation(annotationClass);
   }
 
@@ -61,23 +61,23 @@ public class AttributeChildDescriptionImpl extends DomChildDescriptionImpl imple
   }
 
   public GenericAttributeValue getDomAttributeValue(DomElement parent) {
-    final DomInvocationHandler handler = DomManagerImpl.getDomInvocationHandler(parent);
+    DomInvocationHandler handler = DomManagerImpl.getDomInvocationHandler(parent);
     if (handler != null) {
       return getDomAttributeValue(handler);
     }
     return (GenericAttributeValue)myGetterMethod.invoke(parent, ArrayUtil.EMPTY_OBJECT_ARRAY);
   }
 
-  public GenericAttributeValue getDomAttributeValue(final DomInvocationHandler handler) {
+  public GenericAttributeValue getDomAttributeValue(DomInvocationHandler handler) {
     return (GenericAttributeValue)handler.getAttributeChild(this).getProxy();
   }
 
-  public boolean equals(final Object o) {
+  public boolean equals(Object o) {
     if (this == o) return true;
     if (o == null || getClass() != o.getClass()) return false;
     if (!super.equals(o)) return false;
 
-    final AttributeChildDescriptionImpl that = (AttributeChildDescriptionImpl)o;
+    AttributeChildDescriptionImpl that = (AttributeChildDescriptionImpl)o;
 
     if (myGetterMethod != null ? !myGetterMethod.equals(that.myGetterMethod) : that.myGetterMethod != null) return false;
 

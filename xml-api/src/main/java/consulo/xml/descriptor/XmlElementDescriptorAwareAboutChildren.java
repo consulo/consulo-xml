@@ -18,5 +18,5 @@ package consulo.xml.descriptor;
 import consulo.xml.language.psi.XmlTag;
 
 public interface XmlElementDescriptorAwareAboutChildren {
-    boolean allowElementsFromNamespace(final String namespace, final XmlTag context);
+    boolean allowElementsFromNamespace(String namespace, XmlTag context);
 }

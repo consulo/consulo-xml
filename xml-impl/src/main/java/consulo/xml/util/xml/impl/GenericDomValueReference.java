@@ -60,16 +60,16 @@ public class GenericDomValueReference<T> extends PsiReferenceBase<XmlElement> im
 
   protected TextRange createTextRange() {
     if (myGenericValue instanceof GenericAttributeValue) {
-      final GenericAttributeValue genericAttributeValue = (GenericAttributeValue) myGenericValue;
-      final XmlAttributeValue attributeValue = genericAttributeValue.getXmlAttributeValue();
+      GenericAttributeValue genericAttributeValue = (GenericAttributeValue) myGenericValue;
+      XmlAttributeValue attributeValue = genericAttributeValue.getXmlAttributeValue();
       if (attributeValue == null) {
         return TextRange.from(0, genericAttributeValue.getXmlAttribute().getTextLength());
       }
 
-      final int length = attributeValue.getTextLength();
+      int length = attributeValue.getTextLength();
       return length < 2 ? TextRange.from(0, length) : new TextRange(1, length - 1);
     }
-    final XmlTag tag = myGenericValue.getXmlTag();
+    XmlTag tag = myGenericValue.getXmlTag();
     assert tag != null;
     return XmlTagUtil.getTrimmedValueRange(tag);
   }
@@ -84,7 +84,7 @@ public class GenericDomValueReference<T> extends PsiReferenceBase<XmlElement> im
 
   @Nullable
   protected PsiElement resolveInner(T o) {
-    final Converter<T> converter = getConverter();
+    Converter<T> converter = getConverter();
     if (converter instanceof ResolvingConverter) {
       return ((ResolvingConverter<T>) converter).resolve(o, getConvertContext());
     }
@@ -97,9 +97,9 @@ public class GenericDomValueReference<T> extends PsiReferenceBase<XmlElement> im
       return target == null ? null : PomService.convertToPsi(target);
     }
     if (o instanceof MergedObject) {
-      final List<T> list = ((MergedObject<T>) o).getImplementations();
-      for (final T o1 : list) {
-        final PsiElement psiElement = resolveInner(o1);
+      List<T> list = ((MergedObject<T>) o).getImplementations();
+      for (T o1 : list) {
+        PsiElement psiElement = resolveInner(o1);
         if (psiElement != null) {
           return psiElement;
         }
@@ -108,8 +108,8 @@ public class GenericDomValueReference<T> extends PsiReferenceBase<XmlElement> im
     return o != null ? getElement() : null;
   }
 
-  public boolean isReferenceTo(final PsiElement element) {
-    final Converter<T> converter = getConverter();
+  public boolean isReferenceTo(PsiElement element) {
+    Converter<T> converter = getConverter();
     if (converter instanceof ResolvingConverter) {
       T value = myGenericValue.getValue();
       if (value instanceof DomElement && element instanceof PomTargetPsiElement) {
@@ -135,7 +135,7 @@ public class GenericDomValueReference<T> extends PsiReferenceBase<XmlElement> im
 
   @Nullable
   public PsiElement resolve() {
-    final T value = myGenericValue.getValue();
+    T value = myGenericValue.getValue();
     return value == null ? null : resolveInner(value);
   }
 
@@ -145,7 +145,7 @@ public class GenericDomValueReference<T> extends PsiReferenceBase<XmlElement> im
 
   @Override
   public LocalizeValue buildUnresolvedMessage(String s) {
-    final ConvertContext context = getConvertContext();
+    ConvertContext context = getConvertContext();
     return getConverter().buildUnresolvedMessage(getStringValue(), context);
   }
 
@@ -153,8 +153,8 @@ public class GenericDomValueReference<T> extends PsiReferenceBase<XmlElement> im
     return ConvertContextFactory.createConvertContext(DomManagerImpl.getDomInvocationHandler(myGenericValue));
   }
 
-  public PsiElement handleElementRename(final String newElementName) throws IncorrectOperationException {
-    final Converter<T> converter = getConverter();
+  public PsiElement handleElementRename(String newElementName) throws IncorrectOperationException {
+    Converter<T> converter = getConverter();
     if (converter instanceof ResolvingConverter) {
       ((ResolvingConverter) converter).handleElementRename(myGenericValue, getConvertContext(), newElementName);
       return myGenericValue.getXmlTag();
@@ -163,7 +163,7 @@ public class GenericDomValueReference<T> extends PsiReferenceBase<XmlElement> im
   }
 
   public PsiElement bindToElement(PsiElement element) throws consulo.language.util.IncorrectOperationException {
-    final Converter<T> converter = getConverter();
+    Converter<T> converter = getConverter();
     if (converter instanceof ResolvingConverter) {
       ((ResolvingConverter) converter).bindReference(myGenericValue, getConvertContext(), element);
       return myGenericValue.getXmlTag();
@@ -182,15 +182,15 @@ public class GenericDomValueReference<T> extends PsiReferenceBase<XmlElement> im
   }
 
   public Object[] getVariants() {
-    final Converter<T> converter = getConverter();
+    Converter<T> converter = getConverter();
     if (converter instanceof EnumConverter || converter == ResolvingConverter.BOOLEAN_CONVERTER) {
       if (DomCompletionContributor.isSchemaEnumerated(getElement())) return ArrayUtil.EMPTY_OBJECT_ARRAY;
     }
 
     if (converter instanceof ResolvingConverter) {
-      final ResolvingConverter<T> resolvingConverter = (ResolvingConverter<T>) converter;
+      ResolvingConverter<T> resolvingConverter = (ResolvingConverter<T>) converter;
       ArrayList<Object> result = new ArrayList<Object>();
-      final ConvertContext convertContext = getConvertContext();
+      ConvertContext convertContext = getConvertContext();
       for (T variant : resolvingConverter.getVariants(convertContext)) {
         LookupElement lookupElement = resolvingConverter.createLookupElement(variant);
         if (lookupElement != null) {
@@ -202,7 +202,7 @@ public class GenericDomValueReference<T> extends PsiReferenceBase<XmlElement> im
           result.add(ElementPresentationManager.getInstance().createVariant(variant, name, ((ResolvingConverter) converter).getPsiElement(variant)));
         }
       }
-      for (final String string : resolvingConverter.getAdditionalVariants(convertContext)) {
+      for (String string : resolvingConverter.getAdditionalVariants(convertContext)) {
         result.add(LookupValueFactory.createLookupValue(string, null));
       }
       return result.toArray();

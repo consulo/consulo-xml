@@ -40,15 +40,15 @@ public class SchemaNSDescriptor extends XmlNSDescriptorImpl {
     private static final String NAME_ATTR_NAME = "name";
 
     private static final Validator<XmlTag> ELEMENT_VALIDATOR = new Validator<XmlTag>() {
-        public void validate(final XmlTag tag, Validator.ValidationHost host) {
+        public void validate(XmlTag tag, Validator.ValidationHost host) {
             if (!isFromSchemaNs(tag)) {
                 return;
             }
-            final boolean hasRefAttribute = tag.getAttributeValue(REF_ATTR_NAME) != null;
+            boolean hasRefAttribute = tag.getAttributeValue(REF_ATTR_NAME) != null;
 
             if (hasRefAttribute) {
                 for (XmlAttribute attr : tag.getAttributes()) {
-                    final String name = attr.getName();
+                    String name = attr.getName();
 
                     if (name.indexOf(':') == -1 &&
                         !MIN_OCCURS_ATTR_NAME.equals(name) &&
@@ -64,13 +64,13 @@ public class SchemaNSDescriptor extends XmlNSDescriptorImpl {
                 }
             }
 
-            final String minOccursValue = tag.getAttributeValue("minOccurs");
-            final String maxOccursValue = tag.getAttributeValue(MAX_OCCURS_ATTR_VALUE);
+            String minOccursValue = tag.getAttributeValue("minOccurs");
+            String maxOccursValue = tag.getAttributeValue(MAX_OCCURS_ATTR_VALUE);
 
             if (minOccursValue != null && maxOccursValue != null) {
                 try {
-                    final int minOccurs = Integer.parseInt(minOccursValue);
-                    final int maxOccurs = Integer.parseInt(maxOccursValue);
+                    int minOccurs = Integer.parseInt(minOccursValue);
+                    int maxOccurs = Integer.parseInt(maxOccursValue);
                     if (maxOccurs < minOccurs) {
                         host.addMessage(
                             tag.getAttribute(MAX_OCCURS_ATTR_VALUE, null).getValueElement(),
@@ -95,7 +95,7 @@ public class SchemaNSDescriptor extends XmlNSDescriptorImpl {
     };
 
     private static final Validator<XmlTag> ATTRIBUTE_VALIDATOR = new Validator<XmlTag>() {
-        public void validate(final XmlTag tag, ValidationHost host) {
+        public void validate(XmlTag tag, ValidationHost host) {
             if (!isFromSchemaNs(tag)) {
                 return;
             }
@@ -126,26 +126,26 @@ public class SchemaNSDescriptor extends XmlNSDescriptorImpl {
 
     private static final XmlUtil.DuplicationInfoProvider<XmlTag> SCHEMA_ATTR_DUP_INFO_PROVIDER =
         new XmlUtil.DuplicationInfoProvider<XmlTag>() {
-            public String getName(final XmlTag t) {
+            public String getName(XmlTag t) {
                 return t.getAttributeValue(NAME_ATTR_NAME);
             }
 
-            public String getNameKey(final XmlTag t, String name) {
+            public String getNameKey(XmlTag t, String name) {
                 return name;
             }
 
-            public PsiElement getNodeForMessage(final XmlTag t) {
+            public PsiElement getNodeForMessage(XmlTag t) {
                 return t.getAttribute(NAME_ATTR_NAME, null).getValueElement();
             }
         };
 
     private static final Validator<XmlTag> ELEMENT_AND_ATTR_VALIDATOR = new Validator<XmlTag>() {
-        public void validate(final XmlTag tag, ValidationHost host) {
+        public void validate(XmlTag tag, ValidationHost host) {
             if (!isFromSchemaNs(tag)) {
                 return;
             }
-            final String nsPrefix = tag.getNamespacePrefix();
-            final XmlTag[] attrDeclTags = tag.findSubTags((nsPrefix.length() > 0 ? nsPrefix + ":" : "") + "attribute");
+            String nsPrefix = tag.getNamespacePrefix();
+            XmlTag[] attrDeclTags = tag.findSubTags((nsPrefix.length() > 0 ? nsPrefix + ":" : "") + "attribute");
 
             XmlUtil.doDuplicationCheckForElements(
                 attrDeclTags,
@@ -154,7 +154,7 @@ public class SchemaNSDescriptor extends XmlNSDescriptorImpl {
                 host
             );
 
-            final XmlTag[] elementDeclTags = tag.findSubTags((nsPrefix.length() > 0 ? nsPrefix + ":" : "") + "element");
+            XmlTag[] elementDeclTags = tag.findSubTags((nsPrefix.length() > 0 ? nsPrefix + ":" : "") + "element");
 
             XmlUtil.doDuplicationCheckForElements(
                 elementDeclTags,
@@ -165,12 +165,12 @@ public class SchemaNSDescriptor extends XmlNSDescriptorImpl {
         }
     };
 
-    private static boolean isFromSchemaNs(final XmlTag tag) {
+    private static boolean isFromSchemaNs(XmlTag tag) {
         return XmlUtil.XML_SCHEMA_URI.equals(tag.getNamespace());
     }
 
-    protected XmlElementDescriptor createElementDescriptor(final XmlTag tag) {
-        final XmlElementDescriptor descriptor = super.createElementDescriptor(tag);
+    protected XmlElementDescriptor createElementDescriptor(XmlTag tag) {
+        XmlElementDescriptor descriptor = super.createElementDescriptor(tag);
         String localName = tag.getAttributeValue(NAME_ATTR_NAME);
         if (ELEMENT_TAG_NAME.equals(localName)) {
             ((XmlElementDescriptorImpl)descriptor).setValidator(ELEMENT_VALIDATOR);

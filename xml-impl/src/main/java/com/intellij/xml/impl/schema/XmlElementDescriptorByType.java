@@ -52,11 +52,11 @@ public class XmlElementDescriptorByType extends XmlElementDescriptorImpl {
     public XmlNSDescriptor getNSDescriptor() {
         XmlNSDescriptor nsDescriptor = NSDescriptor;
         if (nsDescriptor == null) {
-            final XmlFile file = XmlUtil.getContainingFile(getType(null).getDeclaration());
+            XmlFile file = XmlUtil.getContainingFile(getType(null).getDeclaration());
             if (file == null) {
                 return null;
             }
-            final XmlDocument document = file.getDocument();
+            XmlDocument document = file.getDocument();
             if (document == null) {
                 return null;
             }
@@ -87,7 +87,7 @@ public class XmlElementDescriptorByType extends XmlElementDescriptorImpl {
         return false;
     }
 
-    public boolean equals(final Object o) {
+    public boolean equals(Object o) {
         if (this == o) {
             return true;
         }
@@ -95,7 +95,7 @@ public class XmlElementDescriptorByType extends XmlElementDescriptorImpl {
             return false;
         }
 
-        final XmlElementDescriptorByType that = (XmlElementDescriptorByType)o;
+        XmlElementDescriptorByType that = (XmlElementDescriptorByType)o;
 
         if (myType != null ? !myType.equals(that.myType) : that.myType != null) {
             return false;

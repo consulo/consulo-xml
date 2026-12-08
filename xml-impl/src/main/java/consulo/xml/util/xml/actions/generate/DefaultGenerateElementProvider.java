@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
 public abstract class DefaultGenerateElementProvider<T extends DomElement> extends GenerateDomElementProvider<T> {
   private final Class<T> myChildElementClass;
 
-  public DefaultGenerateElementProvider(final String name, Class<T> childElementClass) {
+  public DefaultGenerateElementProvider(String name, Class<T> childElementClass) {
     super(name);
 
     myChildElementClass = childElementClass;
@@ -49,21 +49,21 @@ public abstract class DefaultGenerateElementProvider<T extends DomElement> exten
 
 
   @Nullable
-  public T generate(final Project project, final Editor editor, final PsiFile file) {
+  public T generate(Project project, Editor editor, PsiFile file) {
     return generate(getParentDomElement(project, editor, file), editor);
   }
 
   @Nullable
-  protected abstract DomElement getParentDomElement(final Project project, final Editor editor, final PsiFile file);
+  protected abstract DomElement getParentDomElement(Project project, Editor editor, PsiFile file);
 
   @SuppressWarnings({"unchecked"})
   @Nullable
-  public T generate(@Nullable final DomElement parent, final Editor editor) {
+  public T generate(@Nullable DomElement parent, Editor editor) {
     if (parent == null) {
       return null;
     }
 
-    final List<? extends DomCollectionChildDescription> list = parent.getGenericInfo().getCollectionChildrenDescriptions();
+    List<? extends DomCollectionChildDescription> list = parent.getGenericInfo().getCollectionChildrenDescriptions();
 
     for (DomCollectionChildDescription childDescription : list) {
       if (ReflectionUtil.getRawType(childDescription.getType()).isAssignableFrom(myChildElementClass)) {
@@ -101,9 +101,9 @@ public abstract class DefaultGenerateElementProvider<T extends DomElement> exten
     return null;
   }
 
-  private static int getCollectionIndex(final DomElement parent,
-                                        final DomCollectionChildDescription childDescription,
-                                        final Editor editor) {
+  private static int getCollectionIndex(DomElement parent,
+                                        DomCollectionChildDescription childDescription,
+                                        Editor editor) {
     int offset = editor.getCaretModel().getOffset();
 
     for (int i = 0; i < childDescription.getValues(parent).size(); i++) {

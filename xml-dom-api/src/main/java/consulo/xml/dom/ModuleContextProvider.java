@@ -21,7 +21,7 @@ public abstract class ModuleContextProvider {
   public static Module[] getModules(@Nullable PsiFile context) {
     if (context == null) return Module.EMPTY_ARRAY;
 
-    final Set<consulo.module.Module> modules = new HashSet<>();
+    Set<consulo.module.Module> modules = new HashSet<>();
     for (ModuleContextProvider moduleContextProvider : EP_NAME.getExtensionList()) {
       ContainerUtil.addAllNotNull(modules, moduleContextProvider.getContextModules(context));
     }

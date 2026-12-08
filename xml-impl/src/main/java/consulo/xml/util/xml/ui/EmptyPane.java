@@ -30,7 +30,7 @@ public class EmptyPane {
   private JLabel myLabel;
 
   public EmptyPane(String text) {
-    final Color color = UIUtil.getSeparatorColor();
+    Color color = UIUtil.getSeparatorColor();
     myLabel.setForeground(color);
     myLabel.setText(text);
     myPanel.setBackground(UIUtil.getTreeBackground());
@@ -45,7 +45,7 @@ public class EmptyPane {
   }
 
   public static void addToPanel(JPanel panel, String text) {
-    final EmptyPane emptyPane = new EmptyPane(text);
+    EmptyPane emptyPane = new EmptyPane(text);
     panel.setLayout(new BorderLayout());
     panel.add(emptyPane.getComponent(), BorderLayout.CENTER);
   }

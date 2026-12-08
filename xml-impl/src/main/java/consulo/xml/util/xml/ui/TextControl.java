@@ -38,20 +38,20 @@ import java.util.function.Function;
  */
 public class TextControl extends EditorTextFieldControl<TextPanel>
 {
-	public TextControl(final DomWrapper<String> domWrapper)
+	public TextControl(DomWrapper<String> domWrapper)
 	{
 		super(domWrapper);
 	}
 
-	public TextControl(final DomWrapper<String> domWrapper, final boolean commitOnEveryChange)
+	public TextControl(DomWrapper<String> domWrapper, boolean commitOnEveryChange)
 	{
 		super(domWrapper, commitOnEveryChange);
 	}
 
 	@Override
-	protected EditorTextField getEditorTextField(final TextPanel panel)
+	protected EditorTextField getEditorTextField(TextPanel panel)
 	{
-		final Component component = panel.getComponent(0);
+		Component component = panel.getComponent(0);
 		if(component instanceof ReferenceEditorWithBrowseButton)
 		{
 			return ((ReferenceEditorWithBrowseButton) component).getEditorTextField();
@@ -70,7 +70,7 @@ public class TextControl extends EditorTextFieldControl<TextPanel>
 		final Function<String, Document> factory = new Function<String, Document>()
 		{
 			@Override
-			public Document apply(final String s)
+			public Document apply(String s)
 			{
 				return PsiDocumentManager.getInstance(project).getDocument(PsiFileFactory.getInstance(project).createFileFromText("a.txt",
 						PlainTextLanguage.INSTANCE, "", true, false));
@@ -82,7 +82,7 @@ public class TextControl extends EditorTextFieldControl<TextPanel>
 			@Override
 			protected EditorEx createEditor()
 			{
-				final EditorEx editor = super.createEditor();
+				EditorEx editor = super.createEditor();
 				return boundedComponent1 instanceof MultiLineTextPanel ? makeBigEditor(editor, ((MultiLineTextPanel) boundedComponent1).getRowCount
 						()) : editor;
 			}
@@ -91,7 +91,7 @@ public class TextControl extends EditorTextFieldControl<TextPanel>
 
 		if(boundedComponent instanceof BigTextPanel)
 		{
-			final ReferenceEditorWithBrowseButton editor = new ReferenceEditorWithBrowseButton(null, editorTextField, factory);
+			ReferenceEditorWithBrowseButton editor = new ReferenceEditorWithBrowseButton(null, editorTextField, factory);
 			boundedComponent.add(editor);
 			editor.addActionListener(new ActionListener()
 			{
@@ -103,7 +103,7 @@ public class TextControl extends EditorTextFieldControl<TextPanel>
 						@Override
 						protected EditorEx createEditor()
 						{
-							final EditorEx editor = super.createEditor();
+							EditorEx editor = super.createEditor();
 							editor.setEmbeddedIntoDialogWrapper(true);
 							return makeBigEditor(editor, 5);
 						}
@@ -126,10 +126,10 @@ public class TextControl extends EditorTextFieldControl<TextPanel>
 		return boundedComponent;
 	}
 
-	private static EditorEx makeBigEditor(final EditorEx editor, int rowCount)
+	private static EditorEx makeBigEditor(EditorEx editor, int rowCount)
 	{
 		editor.setVerticalScrollbarVisible(true);
-		final JTextArea area = new JTextArea(10, 50);
+		JTextArea area = new JTextArea(10, 50);
 		area.setRows(rowCount);
 		editor.getComponent().setPreferredSize(area.getPreferredSize());
 		return editor;

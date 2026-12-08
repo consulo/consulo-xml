@@ -65,7 +65,7 @@ public abstract class XsdEnumerationDescriptor<T extends XmlElement> extends Xml
     }
 
     private String[] getEnumeratedValues(boolean forCompletion) {
-        final List<String> list = new SmartList<>();
+        List<String> list = new SmartList<>();
         processEnumeration(
             null,
             (element, s) -> {
@@ -83,14 +83,14 @@ public abstract class XsdEnumerationDescriptor<T extends XmlElement> extends Xml
 
     private boolean processEnumeration(XmlElement context, PairProcessor<PsiElement, String> processor, boolean forCompletion) {
         XmlTag contextTag = context != null ? PsiTreeUtil.getContextOfType(context, XmlTag.class, false) : null;
-        final XmlElementDescriptorImpl elementDescriptor =
+        XmlElementDescriptorImpl elementDescriptor =
             (XmlElementDescriptorImpl)XmlUtil.findXmlDescriptorByType(getDeclaration(), contextTag);
 
         if (elementDescriptor != null && elementDescriptor.getType() instanceof ComplexTypeDescriptorImpl typeDescriptor) {
             return processEnumerationImpl(typeDescriptor.getDeclaration(), processor, forCompletion);
         }
 
-        final String namespacePrefix = getDeclaration().getNamespacePrefix();
+        String namespacePrefix = getDeclaration().getNamespacePrefix();
         XmlTag type = getDeclaration().findFirstSubTag(((namespacePrefix.length() > 0) ? namespacePrefix + ":" : "") + "simpleType");
 
         if (type != null) {
@@ -101,8 +101,8 @@ public abstract class XsdEnumerationDescriptor<T extends XmlElement> extends Xml
     }
 
     private boolean processEnumerationImpl(
-        final XmlTag declaration,
-        final PairProcessor<PsiElement, String> pairProcessor,
+        XmlTag declaration,
+        PairProcessor<PsiElement, String> pairProcessor,
         boolean forCompletion
     ) {
         XmlAttribute name = declaration.getAttribute("name");
@@ -118,7 +118,7 @@ public abstract class XsdEnumerationDescriptor<T extends XmlElement> extends Xml
             return true;
         }
         else {
-            final Ref<Boolean> found = new Ref<>(Boolean.FALSE);
+            Ref<Boolean> found = new Ref<>(Boolean.FALSE);
             myExhaustiveEnum = XmlUtil.processEnumerationValues(
                 declaration,
                 tag -> {
@@ -146,8 +146,8 @@ public abstract class XsdEnumerationDescriptor<T extends XmlElement> extends Xml
     }
 
     @Override
-    public PsiElement getEnumeratedValueDeclaration(XmlElement xmlElement, final String value) {
-        final Ref<PsiElement> result = new Ref<>();
+    public PsiElement getEnumeratedValueDeclaration(XmlElement xmlElement, String value) {
+        Ref<PsiElement> result = new Ref<>();
         processEnumeration(getDeclaration(), (element, s) -> {
             if (value.equals(s)) {
                 result.set(element);

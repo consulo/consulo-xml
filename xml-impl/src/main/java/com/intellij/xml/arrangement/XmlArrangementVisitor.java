@@ -33,7 +33,7 @@ public class XmlArrangementVisitor extends XmlElementVisitor {
 
     @Override
     public void visitXmlFile(XmlFile file) {
-        final XmlTag tag = file.getRootTag();
+        XmlTag tag = file.getRootTag();
 
         if (tag != null) {
             tag.accept(this);
@@ -42,15 +42,15 @@ public class XmlArrangementVisitor extends XmlElementVisitor {
 
     @Override
     public void visitXmlTag(XmlTag tag) {
-        final XmlElementArrangementEntry entry =
+        XmlElementArrangementEntry entry =
             createNewEntry(tag.getTextRange(), XML_TAG, null, true);
         processEntry(entry, tag);
     }
 
     @Override
     public void visitXmlAttribute(XmlAttribute attribute) {
-        final String name = attribute.isNamespaceDeclaration() ? "" : attribute.getName();
-        final XmlElementArrangementEntry entry =
+        String name = attribute.isNamespaceDeclaration() ? "" : attribute.getName();
+        XmlElementArrangementEntry entry =
             createNewEntry(attribute.getTextRange(), XML_ATTRIBUTE, name, true);
         processEntry(entry, null);
     }
@@ -78,8 +78,8 @@ public class XmlArrangementVisitor extends XmlElementVisitor {
         if (!isWithinBounds(range)) {
             return null;
         }
-        final DefaultArrangementEntry current = getCurrent();
-        final XmlElementArrangementEntry entry =
+        DefaultArrangementEntry current = getCurrent();
+        XmlElementArrangementEntry entry =
             new XmlElementArrangementEntry(current, range, type, name, canBeMatched);
 
         if (current == null) {

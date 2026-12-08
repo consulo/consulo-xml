@@ -26,6 +26,6 @@ import java.util.List;
  * @author peter
  */
 public interface AbstractCollectionChildDescription extends AbstractDomChildrenDescription {
-  List<XmlTag> getSubTags(DomInvocationHandler handler, final XmlTag[] subTags, final XmlFile file);
+  List<XmlTag> getSubTags(DomInvocationHandler handler, XmlTag[] subTags, XmlFile file);
   EvaluatedXmlName createEvaluatedXmlName(DomInvocationHandler parent, XmlTag childTag);
 }

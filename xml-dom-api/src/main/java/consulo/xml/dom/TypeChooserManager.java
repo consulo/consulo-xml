@@ -28,13 +28,13 @@ public class TypeChooserManager {
   private final Map<Type, TypeChooser> myClassChoosers = new ConcurrentHashMap<Type, TypeChooser>();
 
   public TypeChooser getTypeChooser(final Type type) {
-    final TypeChooser typeChooser = myClassChoosers.get(type);
+    TypeChooser typeChooser = myClassChoosers.get(type);
     return typeChooser != null ? typeChooser : new TypeChooser() {
-      public Type chooseType(final XmlTag tag) {
+      public Type chooseType(XmlTag tag) {
         return type;
       }
 
-      public void distinguishTag(final XmlTag tag, final Type aClass) {
+      public void distinguishTag(XmlTag tag, Type aClass) {
       }
 
       public Type[] getChooserTypes() {
@@ -43,7 +43,7 @@ public class TypeChooserManager {
     };
   }
 
-  public void registerTypeChooser(final Type aClass, final TypeChooser typeChooser) {
+  public void registerTypeChooser(Type aClass, TypeChooser typeChooser) {
     myClassChoosers.put(aClass, typeChooser);
   }
 

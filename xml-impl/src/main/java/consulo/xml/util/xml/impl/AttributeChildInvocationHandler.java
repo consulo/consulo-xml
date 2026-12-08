@@ -24,10 +24,10 @@ import org.jspecify.annotations.Nullable;
 public class AttributeChildInvocationHandler extends DomInvocationHandler<AttributeChildDescriptionImpl, AttributeStub> {
   private static final Logger LOG = Logger.getInstance("#AttributeChildInvocationHandler");
 
-  protected AttributeChildInvocationHandler(final EvaluatedXmlName attributeName,
-                                            final AttributeChildDescriptionImpl description,
-                                            final DomManagerImpl manager,
-                                            final DomParentStrategy strategy,
+  protected AttributeChildInvocationHandler(EvaluatedXmlName attributeName,
+                                            AttributeChildDescriptionImpl description,
+                                            DomManagerImpl manager,
+                                            DomParentStrategy strategy,
                                             @Nullable AttributeStub stub) {
     super(description.getType(), strategy, attributeName, description, manager, false, stub);
   }
@@ -43,10 +43,10 @@ public class AttributeChildInvocationHandler extends DomInvocationHandler<Attrib
     return true;
   }
 
-  protected XmlElement recomputeXmlElement(final DomInvocationHandler parent) {
+  protected XmlElement recomputeXmlElement(DomInvocationHandler parent) {
     if (!parent.isValid()) return null;
 
-    final XmlTag tag = parent.getXmlTag();
+    XmlTag tag = parent.getXmlTag();
     if (tag == null) return null;
 
     return tag.getAttribute(getXmlElementName(), getXmlApiCompatibleNamespace(parent));
@@ -54,7 +54,7 @@ public class AttributeChildInvocationHandler extends DomInvocationHandler<Attrib
 
   @Nullable
   private String getXmlApiCompatibleNamespace(DomInvocationHandler parent) {
-    final XmlTag tag = parent.getXmlTag();
+    XmlTag tag = parent.getXmlTag();
     if (tag == null) {
       return null;
     }
@@ -68,13 +68,13 @@ public class AttributeChildInvocationHandler extends DomInvocationHandler<Attrib
     XmlAttribute attribute = (XmlAttribute)getXmlElement();
     if (attribute != null) return attribute;
 
-    final DomManagerImpl manager = getManager();
-    final boolean b = manager.setChanging(true);
+    DomManagerImpl manager = getManager();
+    boolean b = manager.setChanging(true);
     try {
       attribute = ensureTagExists().setAttribute(getXmlElementName(), getXmlApiCompatibleNamespace(getParentHandler()), "");
       setXmlElement(attribute);
       getManager().cacheHandler(DomManagerImpl.DOM_ATTRIBUTE_HANDLER_KEY, attribute, this);
-      final DomElement element = getProxy();
+      DomElement element = getProxy();
       manager.fireEvent(new DomEvent(element, true));
       return attribute;
     }
@@ -88,7 +88,7 @@ public class AttributeChildInvocationHandler extends DomInvocationHandler<Attrib
   }
 
   public <T extends DomElement> T createStableCopy() {
-    final DomElement parentCopy = getParent().createStableCopy();
+    DomElement parentCopy = getParent().createStableCopy();
     return getManager().createStableValue(() -> parentCopy.isValid() ? (T) getChildDescription().getValues(parentCopy).get(0) : null);
   }
 
@@ -112,12 +112,12 @@ public class AttributeChildInvocationHandler extends DomInvocationHandler<Attrib
 
   @Nullable
   public final XmlTag getXmlTag() {
-    final DomInvocationHandler handler = getParentHandler();
+    DomInvocationHandler handler = getParentHandler();
     return handler == null ? null : handler.getXmlTag();
   }
 
   public final XmlTag ensureTagExists() {
-    final DomInvocationHandler parent = getParentHandler();
+    DomInvocationHandler parent = getParentHandler();
     assert parent != null : "write operations should be performed on the DOM having a parent, your DOM may be not very fresh";
     return parent.ensureTagExists();
   }
@@ -127,9 +127,9 @@ public class AttributeChildInvocationHandler extends DomInvocationHandler<Attrib
     if (myStub != null) {
       return myStub.getValue();
     }
-    final XmlAttribute attribute = (XmlAttribute)getXmlElement();
+    XmlAttribute attribute = (XmlAttribute)getXmlElement();
     if (attribute != null) {
-      final XmlAttributeValue value = attribute.getValueElement();
+      XmlAttributeValue value = attribute.getValueElement();
       if (value != null && value.getTextLength() >= 2) {
         return attribute.getDisplayValue();
       }
@@ -137,15 +137,15 @@ public class AttributeChildInvocationHandler extends DomInvocationHandler<Attrib
     return null;
   }
 
-  public void copyFrom(final DomElement other) {
+  public void copyFrom(DomElement other) {
     setValue(((GenericAttributeValue) other).getStringValue());
   }
 
-  protected void setValue(@Nullable final String value) {
+  protected void setValue(@Nullable String value) {
     final XmlTag tag = ensureTagExists();
     final String attributeName = getXmlElementName();
     final String namespace = getXmlApiCompatibleNamespace(getParentHandler());
-    final String oldValue = StringUtil.unescapeXml(tag.getAttributeValue(attributeName, namespace));
+    String oldValue = StringUtil.unescapeXml(tag.getAttributeValue(attributeName, namespace));
     final String newValue = XmlStringUtil.escapeString(value);
     if (Comparing.equal(oldValue, newValue, true)) return;
 
@@ -161,8 +161,8 @@ public class AttributeChildInvocationHandler extends DomInvocationHandler<Attrib
         }
       }
     });
-    final DomElement proxy = getProxy();
-    final DomElement element = proxy;
+    DomElement proxy = getProxy();
+    DomElement element = proxy;
     getManager().fireEvent(oldValue != null ? new DomEvent(proxy, false) : new DomEvent(element, true));
   }
 

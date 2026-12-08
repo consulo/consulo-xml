@@ -33,13 +33,13 @@ public class NumberValueConverter extends ResolvingConverter<String> {
   private final boolean myAllowEmpty;
 
 
-  public NumberValueConverter(final Class numberClass, final boolean allowEmpty) {
+  public NumberValueConverter(Class numberClass, boolean allowEmpty) {
     myNumberClass = numberClass;
     myAllowEmpty = allowEmpty;
   }
 
   @Override
-  public String fromString(@Nullable final String s, final ConvertContext context) {
+  public String fromString(@Nullable String s, ConvertContext context) {
     if (s == null) return null;
 
     if (myAllowEmpty && s.trim().length() == 0) return s;
@@ -48,12 +48,12 @@ public class NumberValueConverter extends ResolvingConverter<String> {
   }
 
   @Override
-  public String toString(@Nullable final String s, final ConvertContext context) {
+  public String toString(@Nullable String s, ConvertContext context) {
     return null;
   }
 
   @Override
-  public LocalizeValue buildUnresolvedMessage(@Nullable final String s, final ConvertContext context) {
+  public LocalizeValue buildUnresolvedMessage(@Nullable String s, ConvertContext context) {
     if (s == null) return super.buildUnresolvedMessage(s, context);
 
     return s.isBlank() ?

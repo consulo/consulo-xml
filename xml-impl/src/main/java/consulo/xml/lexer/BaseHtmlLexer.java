@@ -91,7 +91,7 @@ public abstract class BaseHtmlLexer extends DelegateLexer
 		@Override
 		public void handleElement(Lexer lexer)
 		{
-			final CharSequence buffer;
+			CharSequence buffer;
 			if(lexerOfCacheBufferSequence == lexer)
 			{
 				buffer = cachedBufferSequence;
@@ -102,7 +102,7 @@ public abstract class BaseHtmlLexer extends DelegateLexer
 				buffer = cachedBufferSequence;
 				lexerOfCacheBufferSequence = lexer;
 			}
-			final char firstCh = buffer.charAt(lexer.getTokenStart());
+			char firstCh = buffer.charAt(lexer.getTokenStart());
 
 			if(seenTemplate && !seenScript && !seenTag)
 			{
@@ -151,8 +151,8 @@ public abstract class BaseHtmlLexer extends DelegateLexer
 				name = name.toLowerCase();
 			}
 
-			final boolean style = name.equals(TOKEN_STYLE);
-			final int state = getState() & BASE_STATE_MASK;
+			boolean style = name.equals(TOKEN_STYLE);
+			int state = getState() & BASE_STATE_MASK;
 			if(isLangAttributeSupported() && name.equals(TOKEN_TEMPLATE) && isHtmlTagState(state))
 			{
 				if(seenTag)
@@ -164,7 +164,7 @@ public abstract class BaseHtmlLexer extends DelegateLexer
 				seenTemplate = true;
 				return;
 			}
-			final boolean script = name.equals(TOKEN_SCRIPT) || ((name.startsWith(TOKEN_ON) && name.indexOf(':') == -1 && !isHtmlTagState(state) && HtmlDescriptorsTable.getAttributeDescriptor(name)
+			boolean script = name.equals(TOKEN_SCRIPT) || ((name.startsWith(TOKEN_ON) && name.indexOf(':') == -1 && !isHtmlTagState(state) && HtmlDescriptorsTable.getAttributeDescriptor(name)
 					!= null));
 
 			if(style || script)
@@ -464,7 +464,7 @@ public abstract class BaseHtmlLexer extends DelegateLexer
 			value = new TokenHandler()
 			{
 				@Override
-				public void handleElement(final Lexer lexer)
+				public void handleElement(Lexer lexer)
 				{
 					tokenHandler.handleElement(lexer);
 					newHandler.handleElement(lexer);
@@ -476,13 +476,13 @@ public abstract class BaseHtmlLexer extends DelegateLexer
 	}
 
 	@Override
-	public void start(final CharSequence buffer, final int startOffset, final int endOffset, final int initialState)
+	public void start(CharSequence buffer, int startOffset, int endOffset, int initialState)
 	{
 		initState(initialState);
 		super.start(buffer, startOffset, endOffset, initialState & BASE_STATE_MASK);
 	}
 
-	private void initState(final int initialState)
+	private void initState(int initialState)
 	{
 		seenScript = (initialState & SEEN_SCRIPT) != 0;
 		seenStyle = (initialState & SEEN_STYLE) != 0;
@@ -501,8 +501,8 @@ public abstract class BaseHtmlLexer extends DelegateLexer
 		int lastState = 0;
 		int lastStart = 0;
 
-		final CharSequence buf = base.getBufferSequence();
-		final char[] bufArray = CharArrayUtil.fromSequenceWithoutCopying(buf);
+		CharSequence buf = base.getBufferSequence();
+		char[] bufArray = CharArrayUtil.fromSequenceWithoutCopying(buf);
 
 		if(seenTag)
 		{
@@ -515,7 +515,7 @@ public abstract class BaseHtmlLexer extends DelegateLexer
 					if(base.getTokenType() == XmlTokenType.XML_COMMENT_CHARACTERS)
 					{
 						// we should terminate on first occurence of </
-						final int end = base.getTokenEnd();
+						int end = base.getTokenEnd();
 
 						for(int i = base.getTokenStart(); i < end; ++i)
 						{
@@ -609,7 +609,7 @@ public abstract class BaseHtmlLexer extends DelegateLexer
 				.equalsIgnoreCase(name);
 	}
 
-	protected boolean isValidAttributeValueTokenType(final IElementType tokenType)
+	protected boolean isValidAttributeValueTokenType(IElementType tokenType)
 	{
 		return tokenType == XmlTokenType.XML_ATTRIBUTE_VALUE_TOKEN || tokenType == XmlTokenType.XML_ENTITY_REF_TOKEN || tokenType == XmlTokenType.XML_CHAR_ENTITY_REF;
 	}

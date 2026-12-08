@@ -44,13 +44,13 @@ public class RngValidateHandler implements ValidateXmlHandler {
 
     @Override
     public void doValidate(XmlFile file) {
-        final XmlFile schema = getRngSchema(file);
+        XmlFile schema = getRngSchema(file);
         if (schema == null) {
             return;
         }
 
-        final VirtualFile instanceFile = file.getVirtualFile();
-        final VirtualFile schemaFile = schema.getVirtualFile();
+        VirtualFile instanceFile = file.getVirtualFile();
+        VirtualFile schemaFile = schema.getVirtualFile();
         if (instanceFile == null || schemaFile == null) {
             return;
         }
@@ -65,13 +65,13 @@ public class RngValidateHandler implements ValidateXmlHandler {
 
     @Nullable
     private static XmlFile getRngSchema(XmlFile file) {
-        final RngElementDescriptor descriptor = getRootDescriptor(file);
+        RngElementDescriptor descriptor = getRootDescriptor(file);
         if (descriptor == null) {
             return null;
         }
 
-        final PsiElement element = descriptor.getDeclaration();
-        final XmlFile schema = PsiTreeUtil.getParentOfType(element, XmlFile.class);
+        PsiElement element = descriptor.getDeclaration();
+        XmlFile schema = PsiTreeUtil.getParentOfType(element, XmlFile.class);
         if (schema == null) {
             return null;
         }
@@ -81,7 +81,7 @@ public class RngValidateHandler implements ValidateXmlHandler {
     private static RngElementDescriptor getRootDescriptor(PsiFile file) {
         try {
             if (file instanceof XmlFile) {
-                final XmlElementDescriptor descriptor = ((XmlFile) file).getDocument().getRootTag().getDescriptor();
+                XmlElementDescriptor descriptor = ((XmlFile) file).getDocument().getRootTag().getDescriptor();
                 if (descriptor instanceof RngElementDescriptor) {
                     return (RngElementDescriptor) descriptor;
                 }
@@ -93,10 +93,10 @@ public class RngValidateHandler implements ValidateXmlHandler {
         return null;
     }
 
-    private static void doRun(final Project project, final VirtualFile instanceFile, final VirtualFile schemaFile) {
+    private static void doRun(Project project, VirtualFile instanceFile, VirtualFile schemaFile) {
         saveFiles(instanceFile, schemaFile);
 
-        final MessageViewHelper helper = new MessageViewHelper(project, CONTENT_NAME, KEY);
+        MessageViewHelper helper = new MessageViewHelper(project, CONTENT_NAME, KEY);
 
         helper.openMessageView(() -> doRun(project, instanceFile, schemaFile));
 
@@ -128,25 +128,25 @@ public class RngValidateHandler implements ValidateXmlHandler {
     }
 
     private static void doValidation(VirtualFile instanceFile, VirtualFile schemaFile, org.xml.sax.ErrorHandler eh) {
-        final SchemaReader sr = FileTypeRegistry.getInstance().isFileOfType(schemaFile, RncFileType.getInstance()) ?
+        SchemaReader sr = FileTypeRegistry.getInstance().isFileOfType(schemaFile, RncFileType.getInstance()) ?
             CompactSchemaReader.getInstance() :
             new AutoSchemaReader();
 
-        final PropertyMapBuilder properties = new PropertyMapBuilder();
+        PropertyMapBuilder properties = new PropertyMapBuilder();
         ValidateProperty.ERROR_HANDLER.put(properties, eh);
 
         // TODO: should some options dialog displayed before validating?
         RngProperty.CHECK_ID_IDREF.add(properties);
 
         try {
-            final String schemaPath = VirtualFileUtil.fixIDEAUrl(schemaFile.getUrl());
+            String schemaPath = VirtualFileUtil.fixIDEAUrl(schemaFile.getUrl());
             try {
-                final ValidationDriver driver = new ValidationDriver(properties.toPropertyMap(), sr);
-                final InputSource in = ValidationDriver.uriOrFileInputSource(schemaPath);
+                ValidationDriver driver = new ValidationDriver(properties.toPropertyMap(), sr);
+                InputSource in = ValidationDriver.uriOrFileInputSource(schemaPath);
                 in.setEncoding(schemaFile.getCharset().name());
 
                 if (driver.loadSchema(in)) {
-                    final String path = VirtualFileUtil.fixIDEAUrl(instanceFile.getUrl());
+                    String path = VirtualFileUtil.fixIDEAUrl(instanceFile.getUrl());
                     try {
                         driver.validate(ValidationDriver.uriOrFileInputSource(path));
                     }
@@ -170,9 +170,9 @@ public class RngValidateHandler implements ValidateXmlHandler {
 
     public static void saveFiles(VirtualFile... files) {
         // ensure the validation/conversion runs on the current content
-        final FileDocumentManager mgr = FileDocumentManager.getInstance();
+        FileDocumentManager mgr = FileDocumentManager.getInstance();
         for (VirtualFile f : files) {
-            final Document document = mgr.getDocument(f);
+            Document document = mgr.getDocument(f);
             if (document != null) {
                 mgr.saveDocument(document);
             }

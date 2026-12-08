@@ -25,21 +25,21 @@ public class ModuleContentRootSearchScope extends GlobalSearchScope {
   private final ModuleRootManager myRootManager;
   private final Module myModule;
 
-  public ModuleContentRootSearchScope(final Module module) {
+  public ModuleContentRootSearchScope(Module module) {
     super(module.getProject());
     myRootManager = ModuleRootManager.getInstance(module);
     myModule = module;
   }
 
-  public boolean contains(final VirtualFile file) {
+  public boolean contains(VirtualFile file) {
     return myRootManager.getFileIndex().isInContent(file);
   }
 
-  public int compare(final VirtualFile file1, final VirtualFile file2) {
+  public int compare(VirtualFile file1, VirtualFile file2) {
     return 0;
   }
 
-  public boolean isSearchInModuleContent(final Module aModule) {
+  public boolean isSearchInModuleContent(Module aModule) {
     return aModule == myModule;
   }
 

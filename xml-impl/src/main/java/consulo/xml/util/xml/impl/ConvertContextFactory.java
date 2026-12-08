@@ -12,7 +12,7 @@ public class ConvertContextFactory {
       };
    }
 
-   public static ConvertContext createConvertContext(final DomInvocationHandler element) {
+   public static ConvertContext createConvertContext(DomInvocationHandler element) {
      return new ConvertContextImpl(element);
    }
 }

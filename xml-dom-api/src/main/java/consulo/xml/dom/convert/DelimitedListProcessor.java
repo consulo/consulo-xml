@@ -23,11 +23,11 @@ public abstract class DelimitedListProcessor {
 
   private final String myDelimiters;
 
-  public DelimitedListProcessor(final String delimiters) {
+  public DelimitedListProcessor(String delimiters) {
     myDelimiters = delimiters;
   }
 
-  public void processText(final String text) {
+  public void processText(String text) {
     int start;
     int pos = 0;
 
@@ -46,11 +46,11 @@ public abstract class DelimitedListProcessor {
 
   }
 
-  protected abstract void processToken(final int start, final int end, final boolean delimitersOnly);
+  protected abstract void processToken(int start, int end, boolean delimitersOnly);
 
   protected int skipDelimiters(String s, int pos) {
     while (pos < s.length()) {
-      final char ch = s.charAt(pos);
+      char ch = s.charAt(pos);
       if (!isDelimiter(ch)) {
         break;
       }

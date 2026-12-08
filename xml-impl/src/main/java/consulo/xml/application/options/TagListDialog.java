@@ -32,7 +32,7 @@ public class TagListDialog extends DialogWrapper {
         super(true);
         myPanel = ToolbarDecorator.createDecorator(myList)
             .setAddAction(button -> {
-                final String tagName = Messages.showInputDialog(
+                String tagName = Messages.showInputDialog(
                     ApplicationLocalize.editboxEnterTagName().get(),
                     ApplicationLocalize.titleTagName().get(),
                     UIUtil.getQuestionIcon()

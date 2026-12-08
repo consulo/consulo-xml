@@ -21,18 +21,18 @@ public class IndexedElementInvocationHandler extends DomInvocationHandler<FixedC
   private static final Logger LOG = Logger.getInstance("#IndexedElementInvocationHandler");
   private final int myIndex;
 
-  public IndexedElementInvocationHandler(final EvaluatedXmlName tagName,
-                                         final FixedChildDescriptionImpl description,
-                                         final int index,
-                                         final DomParentStrategy strategy,
-                                         final DomManagerImpl manager,
+  public IndexedElementInvocationHandler(EvaluatedXmlName tagName,
+                                         FixedChildDescriptionImpl description,
+                                         int index,
+                                         DomParentStrategy strategy,
+                                         DomManagerImpl manager,
                                          @Nullable ElementStub stub) {
     super(description.getType(), strategy, tagName, description, manager, strategy.getXmlElement() != null, stub);
     myIndex = index;
   }
 
   @SuppressWarnings({"EqualsWhichDoesntCheckParameterClass"})
-  public boolean equals(final Object obj) {
+  public boolean equals(Object obj) {
     return super.equals(obj) && myIndex == ((IndexedElementInvocationHandler)obj).myIndex;
   }
 
@@ -40,11 +40,11 @@ public class IndexedElementInvocationHandler extends DomInvocationHandler<FixedC
     return super.hashCode() * 239 + myIndex;
   }
 
-  protected XmlElement recomputeXmlElement(final DomInvocationHandler parentHandler) {
-    final XmlTag tag = parentHandler.getXmlTag();
+  protected XmlElement recomputeXmlElement(DomInvocationHandler parentHandler) {
+    XmlTag tag = parentHandler.getXmlTag();
     if (tag == null) return null;
 
-    final List<XmlTag> tags = DomImplUtil.findSubTags(tag, getXmlName(), parentHandler.getFile());
+    List<XmlTag> tags = DomImplUtil.findSubTags(tag, getXmlName(), parentHandler.getFile());
     if (tags.size() <= myIndex) return null;
 
     return tags.get(myIndex);
@@ -53,10 +53,10 @@ public class IndexedElementInvocationHandler extends DomInvocationHandler<FixedC
   protected XmlTag setEmptyXmlTag() {
     final DomInvocationHandler parent = getParentHandler();
     assert parent != null : "write operations should be performed on the DOM having a parent, your DOM may be not very fresh";
-    final FixedChildDescriptionImpl description = getChildDescription();
-    final XmlFile xmlFile = getFile();
+    FixedChildDescriptionImpl description = getChildDescription();
+    XmlFile xmlFile = getFile();
     parent.createFixedChildrenTags(getXmlName(), description, myIndex);
-    final List<XmlTag> tags = DomImplUtil.findSubTags(parent.getXmlTag(), getXmlName(), xmlFile);
+    List<XmlTag> tags = DomImplUtil.findSubTags(parent.getXmlTag(), getXmlName(), xmlFile);
     if (tags.size() > myIndex) {
       return tags.get(myIndex);
     }
@@ -65,7 +65,7 @@ public class IndexedElementInvocationHandler extends DomInvocationHandler<FixedC
     getManager().runChange(new Runnable() {
       public void run() {
         try {
-          final XmlTag parentTag = parent.getXmlTag();
+          XmlTag parentTag = parent.getXmlTag();
           newTag[0] = (XmlTag)parentTag.add(parent.createChildTag(getXmlName()));
         }
         catch (IncorrectOperationException e) {
@@ -77,17 +77,17 @@ public class IndexedElementInvocationHandler extends DomInvocationHandler<FixedC
   }
 
   public void undefineInternal() {
-    final DomInvocationHandler parent = getParentHandler();
+    DomInvocationHandler parent = getParentHandler();
     assert parent != null : "write operations should be performed on the DOM having a parent, your DOM may be not very fresh";
-    final XmlTag parentTag = parent.getXmlTag();
+    XmlTag parentTag = parent.getXmlTag();
     if (parentTag == null) return;
 
-    final EvaluatedXmlName xmlElementName = getXmlName();
-    final FixedChildDescriptionImpl description = getChildDescription();
+    EvaluatedXmlName xmlElementName = getXmlName();
+    FixedChildDescriptionImpl description = getChildDescription();
 
-    final int totalCount = description.getCount();
+    int totalCount = description.getCount();
 
-    final List<XmlTag> subTags = DomImplUtil.findSubTags(parentTag, xmlElementName, getFile());
+    List<XmlTag> subTags = DomImplUtil.findSubTags(parentTag, xmlElementName, getFile());
     if (subTags.size() <= myIndex) {
       return;
     }
@@ -95,7 +95,7 @@ public class IndexedElementInvocationHandler extends DomInvocationHandler<FixedC
     XmlTag tag = getXmlTag();
     if (tag == null) return;
 
-    final boolean changing = getManager().setChanging(true);
+    boolean changing = getManager().setChanging(true);
     try {
       detach();
       if (totalCount == myIndex + 1 && subTags.size() >= myIndex + 1) {
@@ -118,15 +118,15 @@ public class IndexedElementInvocationHandler extends DomInvocationHandler<FixedC
   }
 
   public final <T extends Annotation> T getAnnotation(Class<T> annotationClass) {
-    final T annotation = getChildDescription().getAnnotation(myIndex, annotationClass);
+    T annotation = getChildDescription().getAnnotation(myIndex, annotationClass);
     if (annotation != null) return annotation;
 
     return getClassAnnotation(annotationClass);
   }
 
   public final DomElement createPathStableCopy() {
-    final DomFixedChildDescription description = getChildDescription();
-    final DomElement parentCopy = getParent().createStableCopy();
+    DomFixedChildDescription description = getChildDescription();
+    DomElement parentCopy = getParent().createStableCopy();
     return getManager().createStableValue(() -> parentCopy.isValid() ? description.getValues(parentCopy).get(myIndex) : null);
   }
 

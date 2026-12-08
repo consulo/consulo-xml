@@ -31,18 +31,18 @@ public class VisitorDescription {
   private final ConcurrentClassMap<Method> myMethods = new ConcurrentClassMap<Method>();
   private static final String VISIT = "visit";
 
-  public VisitorDescription(final Class<? extends DomElementVisitor> visitorClass) {
+  public VisitorDescription(Class<? extends DomElementVisitor> visitorClass) {
     myVisitorClass = visitorClass;
-    for (final Method method : ReflectionUtil.getClassPublicMethods(visitorClass)) {
-      final Class<?>[] parameterTypes = method.getParameterTypes();
+    for (Method method : ReflectionUtil.getClassPublicMethods(visitorClass)) {
+      Class<?>[] parameterTypes = method.getParameterTypes();
       if (parameterTypes.length != 1) {
         continue;
       }
-      final Class<?> domClass = parameterTypes[0];
+      Class<?> domClass = parameterTypes[0];
       if (!ReflectionUtil.isAssignable(DomElement.class, domClass)) {
         continue;
       }
-      final String methodName = method.getName();
+      String methodName = method.getName();
       if (VISIT.equals(methodName) || methodName.startsWith(VISIT) /*&& domClass.getSimpleName().equals(methodName.substring(VISIT.length()))*/) {
         method.setAccessible(true);
         myMethods.put(domClass, method);
@@ -51,7 +51,7 @@ public class VisitorDescription {
   }
 
   public void acceptElement(DomElementVisitor visitor, DomElement element) {
-    final Method method = myMethods.get(element.getClass());
+    Method method = myMethods.get(element.getClass());
     assert method != null : myVisitorClass + " can't accept element of type " + element.getClass();
     DomReflectionUtil.invokeMethod(method, visitor, element);
   }

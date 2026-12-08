@@ -12,7 +12,7 @@ import java.lang.reflect.Type;
 public abstract class DomChildDescriptionImpl extends AbstractDomChildDescriptionImpl implements DomChildrenDescription {
   private final XmlName myTagName;
 
-  protected DomChildDescriptionImpl(final XmlName tagName, final Type type) {
+  protected DomChildDescriptionImpl(XmlName tagName, Type type) {
     super(type);
     myTagName = tagName;
   }
@@ -33,11 +33,11 @@ public abstract class DomChildDescriptionImpl extends AbstractDomChildDescriptio
     return getCommonPresentableName(getDomNameStrategy(parent));
   }
 
-  public boolean equals(final Object o) {
+  public boolean equals(Object o) {
     if (this == o) return true;
     if (!super.equals(o)) return false;
 
-    final DomChildDescriptionImpl that = (DomChildDescriptionImpl)o;
+    DomChildDescriptionImpl that = (DomChildDescriptionImpl)o;
 
     if (myTagName != null ? !myTagName.equals(that.myTagName) : that.myTagName != null) return false;
 
@@ -50,7 +50,7 @@ public abstract class DomChildDescriptionImpl extends AbstractDomChildDescriptio
     return result;
   }
 
-  public int compareTo(final AbstractDomChildDescriptionImpl o) {
+  public int compareTo(AbstractDomChildDescriptionImpl o) {
     return o instanceof DomChildDescriptionImpl ? myTagName.compareTo(((DomChildDescriptionImpl)o).myTagName) : 1;
   }
 }

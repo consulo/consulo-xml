@@ -44,7 +44,7 @@ public abstract class XmlSchemaProvider {
       if (file.getProject().isDefault()) {
         return null;
       }
-        final boolean dumb = DumbService.getInstance(file.getProject()).isDumb();
+        boolean dumb = DumbService.getInstance(file.getProject()).isDumb();
         for (XmlSchemaProvider provider : EP_NAME.getExtensionList()) {
             if (dumb && !DumbService.isDumbAware(provider)) {
                 continue;
@@ -53,7 +53,7 @@ public abstract class XmlSchemaProvider {
             if (file instanceof XmlFile && !provider.isAvailable((XmlFile)file)) {
                 continue;
             }
-            final XmlFile schema = provider.getSchema(namespace, module, file);
+            XmlFile schema = provider.getSchema(namespace, module, file);
             if (schema != null) {
                 return schema;
             }
@@ -63,8 +63,8 @@ public abstract class XmlSchemaProvider {
 
     @Nullable
     public static XmlFile findSchema(String namespace, PsiFile baseFile) {
-        final PsiDirectory directory = baseFile.getParent();
-        final Module module = ModuleUtilCore.findModuleForPsiElement(directory == null ? baseFile : directory);
+        PsiDirectory directory = baseFile.getParent();
+        Module module = ModuleUtilCore.findModuleForPsiElement(directory == null ? baseFile : directory);
         return findSchema(namespace, module, baseFile);
     }
 
@@ -73,7 +73,7 @@ public abstract class XmlSchemaProvider {
      */
     @Deprecated
     @Nullable
-    public static XmlSchemaProvider getAvailableProvider(final XmlFile file) {
+    public static XmlSchemaProvider getAvailableProvider(XmlFile file) {
         for (XmlSchemaProvider provider : EP_NAME.getExtensionList()) {
             if (provider.isAvailable(file)) {
                 return provider;
@@ -82,15 +82,15 @@ public abstract class XmlSchemaProvider {
         return null;
     }
 
-    public static List<XmlSchemaProvider> getAvailableProviders(final XmlFile file) {
+    public static List<XmlSchemaProvider> getAvailableProviders(XmlFile file) {
         return ContainerUtil.findAll(EP_NAME.getExtensionList(), it -> it.isAvailable(file));
     }
 
     @Nullable
-    public abstract XmlFile getSchema(String url, @Nullable Module module, final PsiFile baseFile);
+    public abstract XmlFile getSchema(String url, @Nullable Module module, PsiFile baseFile);
 
 
-    public boolean isAvailable(final XmlFile file) {
+    public boolean isAvailable(XmlFile file) {
         return false;
     }
 
@@ -101,17 +101,17 @@ public abstract class XmlSchemaProvider {
      * @param tagName optional
      * @return available namespace uris, or <code>null</code> if the provider did not recognize the file.
      */
-    public Set<String> getAvailableNamespaces(final XmlFile file, @Nullable final String tagName) {
+    public Set<String> getAvailableNamespaces(XmlFile file, @Nullable String tagName) {
         return Collections.emptySet();
     }
 
     @Nullable
-    public String getDefaultPrefix(String namespace, final XmlFile context) {
+    public String getDefaultPrefix(String namespace, XmlFile context) {
         return null;
     }
 
     @Nullable
-    public Set<String> getLocations(String namespace, final XmlFile context) {
+    public Set<String> getLocations(String namespace, XmlFile context) {
         return null;
     }
 }

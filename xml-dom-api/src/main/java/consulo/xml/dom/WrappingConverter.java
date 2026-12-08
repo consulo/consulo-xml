@@ -28,11 +28,11 @@ import java.util.List;
  */
 public abstract class WrappingConverter extends Converter<Object> {
 
-  public Object fromString(@Nullable String s, final ConvertContext context) {
-    final List<Converter> converters = getConverters((GenericDomValue)context.getInvocationElement());
+  public Object fromString(@Nullable String s, ConvertContext context) {
+    List<Converter> converters = getConverters((GenericDomValue)context.getInvocationElement());
     if (converters.isEmpty()) return s;
     for (Converter converter : converters) {
-      final Object o = converter.fromString(s, context);
+      Object o = converter.fromString(s, context);
       if (o != null) {
         return o;
       }
@@ -40,11 +40,11 @@ public abstract class WrappingConverter extends Converter<Object> {
     return null;
   }
 
-  public String toString(@Nullable Object t, final ConvertContext context) {
-    final List<Converter> converters = getConverters((GenericDomValue)context.getInvocationElement());
+  public String toString(@Nullable Object t, ConvertContext context) {
+    List<Converter> converters = getConverters((GenericDomValue)context.getInvocationElement());
     if (converters.isEmpty()) return String.valueOf(t);
     for (Converter converter : converters) {
-      final String s = converter.toString(t, context);
+      String s = converter.toString(t, context);
       if (s != null) {
         return s;
       }
@@ -52,15 +52,15 @@ public abstract class WrappingConverter extends Converter<Object> {
     return null;
   }
 
-  public List<Converter> getConverters(final GenericDomValue domElement) {
-    final Converter converter = getConverter(domElement);
+  public List<Converter> getConverters(GenericDomValue domElement) {
+    Converter converter = getConverter(domElement);
     return converter == null ? Collections.<Converter>emptyList() : Collections.singletonList(converter);
   }
 
   @Nullable
-  public abstract Converter getConverter(final GenericDomValue domElement);
+  public abstract Converter getConverter(GenericDomValue domElement);
 
-  public static Converter getDeepestConverter(final Converter converter, final GenericDomValue domValue) {
+  public static Converter getDeepestConverter(Converter converter, GenericDomValue domValue) {
     Converter cur = converter;
     Converter next;
     int guard = 0;

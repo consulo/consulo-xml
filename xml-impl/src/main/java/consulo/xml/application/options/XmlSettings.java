@@ -54,7 +54,7 @@ public class XmlSettings implements PersistentStateComponent<XmlSettings> {
     }
 
     @Override
-    public void loadState(final XmlSettings state) {
+    public void loadState(XmlSettings state) {
         XmlSerializerUtil.copyBean(state, this);
     }
 }

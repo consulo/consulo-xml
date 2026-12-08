@@ -22,7 +22,7 @@ import consulo.xml.dom.DomFileElement;
 public class DomFileElementNode extends BaseDomElementNode {
   private final DomFileElement myFileElement;
 
-  public DomFileElementNode(final DomFileElement fileElement) {
+  public DomFileElementNode(DomFileElement fileElement) {
     super(fileElement);
 
     myFileElement = fileElement;

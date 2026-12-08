@@ -131,7 +131,7 @@ public class TemplateXmlBlock extends XmlBlock implements IndentInheritingBlock 
         if (myNode.getElementType() != XmlElementType.XML_COMMENT) {
             return EMPTY;
         }
-        final ArrayList<Block> result = new ArrayList<>(3);
+        ArrayList<Block> result = new ArrayList<>(3);
         ASTNode child = myNode.getFirstChildNode();
         boolean hasOuterLangElements = false;
         while (child != null) {

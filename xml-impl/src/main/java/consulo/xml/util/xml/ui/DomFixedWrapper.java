@@ -26,7 +26,7 @@ import java.lang.reflect.InvocationTargetException;
 public class DomFixedWrapper<T> extends DomWrapper<T>{
   private final GenericDomValue myDomElement;
 
-  public DomFixedWrapper(final GenericDomValue<? extends T> domElement) {
+  public DomFixedWrapper(GenericDomValue<? extends T> domElement) {
     myDomElement = domElement;
   }
 
@@ -34,12 +34,12 @@ public class DomFixedWrapper<T> extends DomWrapper<T>{
     return myDomElement;
   }
 
-  public void setValue(final T value) throws IllegalAccessException, InvocationTargetException {
+  public void setValue(T value) throws IllegalAccessException, InvocationTargetException {
     DomUIFactory.SET_VALUE_METHOD.invoke(getWrappedElement(), value);
   }
 
   public T getValue() throws IllegalAccessException, InvocationTargetException {
-    final DomElement element = getWrappedElement();
+    DomElement element = getWrappedElement();
     return element.isValid() ? (T)DomUIFactory.GET_VALUE_METHOD.invoke(element) : null;
   }
 

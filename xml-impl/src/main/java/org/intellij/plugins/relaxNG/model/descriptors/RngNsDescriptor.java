@@ -73,7 +73,7 @@ public class RngNsDescriptor implements XmlNSDescriptorEx, Validator {
     }
 
     XmlTag _tag = tag;
-    final LinkedList<XmlTag> chain = new LinkedList<>();
+    LinkedList<XmlTag> chain = new LinkedList<>();
     while (_tag != null) {
       chain.addFirst(_tag);
       _tag = _tag.getParentTag();
@@ -105,7 +105,7 @@ public class RngNsDescriptor implements XmlNSDescriptorEx, Validator {
         .getParameterizedCachedValue(tag, ROOT_KEY, new ParameterizedCachedValueProvider<XmlElementDescriptor, RngNsDescriptor>() {
           @Override
           public CachedValueProvider.Result<XmlElementDescriptor> compute(RngNsDescriptor o) {
-            final XmlElementDescriptor descr = o.findRootDescriptorInner(tag);
+            XmlElementDescriptor descr = o.findRootDescriptorInner(tag);
             if (descr != null) {
               return CachedValueProvider.Result.create(descr, tag, descr.getDependences(), o.getDependences());
             }
@@ -117,7 +117,7 @@ public class RngNsDescriptor implements XmlNSDescriptorEx, Validator {
   }
 
   private XmlElementDescriptor findRootDescriptorInner(XmlTag tag) {
-    final List<DElementPattern> allNamedPatterns =
+    List<DElementPattern> allNamedPatterns =
       ContainerUtil.findAll(ChildElementFinder.find(-1, myPattern), NamedPatternFilter.INSTANCE);
     XmlElementDescriptor descriptor = findDescriptor(tag, allNamedPatterns);
     return descriptor != null ? descriptor : findDescriptor(tag, ChildElementFinder.find(myPattern));
@@ -129,26 +129,26 @@ public class RngNsDescriptor implements XmlNSDescriptorEx, Validator {
   }
 
   public XmlElementDescriptor findDescriptor(XmlTag tag, List<DElementPattern> list) {
-    final QName qName = new QName(tag.getNamespace(), tag.getLocalName());
+    QName qName = new QName(tag.getNamespace(), tag.getLocalName());
 
     return findDescriptor(qName, list);
   }
 
-  private XmlElementDescriptor findDescriptor(final QName qName, List<DElementPattern> list) {
+  private XmlElementDescriptor findDescriptor(QName qName, List<DElementPattern> list) {
     int max = -1;
     DElementPattern maxPattern = null;
     for (DElementPattern pattern : list) {
-      final NameClass nameClass = pattern.getName();
+      NameClass nameClass = pattern.getName();
       if (nameClass.contains(qName)) {
-        final int spec = nameClass.containsSpecificity(qName);
+        int spec = nameClass.containsSpecificity(qName);
         if (spec > max) {
           maxPattern = pattern;
           max = spec;
         }
       }
     }
-    final List<DElementPattern> patterns = ContainerUtil.findAll(list, pattern -> {
-      final NameClass nameClass = pattern.getName();
+    List<DElementPattern> patterns = ContainerUtil.findAll(list, pattern -> {
+      NameClass nameClass = pattern.getName();
       return nameClass.contains(qName);
     });
 
@@ -169,14 +169,14 @@ public class RngNsDescriptor implements XmlNSDescriptorEx, Validator {
       return XmlElementDescriptor.EMPTY_ARRAY;
     }
 
-    final List<DElementPattern> list = ChildElementFinder.find(-1, myPattern);
+    List<DElementPattern> list = ChildElementFinder.find(-1, myPattern);
     return convertElementDescriptors(list);
   }
 
   XmlElementDescriptor[] convertElementDescriptors(List<DElementPattern> patterns) {
     patterns = ContainerUtil.findAll(patterns, NamedPatternFilter.INSTANCE);
 
-    final Map<QName, List<DElementPattern>> name2patterns = new HashMap<>();
+    Map<QName, List<DElementPattern>> name2patterns = new HashMap<>();
     for (DElementPattern pattern : patterns) {
       for (QName qName : pattern.getName().listNames()) {
         List<DElementPattern> dPatterns = name2patterns.get(qName);
@@ -188,11 +188,11 @@ public class RngNsDescriptor implements XmlNSDescriptorEx, Validator {
       }
     }
 
-    final List<XmlElementDescriptor> result = new ArrayList<>();
+    List<XmlElementDescriptor> result = new ArrayList<>();
 
     for (QName qName : name2patterns.keySet()) {
-      final List<DElementPattern> patternList = name2patterns.get(qName);
-      final XmlElementDescriptor descriptor = findDescriptor(qName, patternList);
+      List<DElementPattern> patternList = name2patterns.get(qName);
+      XmlElementDescriptor descriptor = findDescriptor(qName, patternList);
       if (descriptor != null) {
         result.add(descriptor);
       }
@@ -214,9 +214,9 @@ public class RngNsDescriptor implements XmlNSDescriptorEx, Validator {
   public synchronized PsiElement getDeclaration() {
     if (!myElement.isValid() || !myFile.isValid()) {
       if (myUrl != null) {
-        final VirtualFile fileByUrl = VirtualFileManager.getInstance().findFileByUrl(myUrl);
+        VirtualFile fileByUrl = VirtualFileManager.getInstance().findFileByUrl(myUrl);
         if (fileByUrl != null) {
-          final PsiFile file = myManager.findFile(fileByUrl);
+          PsiFile file = myManager.findFile(fileByUrl);
           if (file instanceof XmlFile) {
             init(((XmlFile)file).getDocument());
           }
@@ -242,8 +242,8 @@ public class RngNsDescriptor implements XmlNSDescriptorEx, Validator {
       if (DumbService.isDumb(myElement.getProject())) {
         return new Object[] { ModificationTracker.EVER_CHANGED, ExternalResourceManager.getInstance()};
       }
-      final Object[] a = { myElement, ExternalResourceManager.getInstance() };
-      final PsiElementProcessor.CollectElements<XmlFile> processor = new PsiElementProcessor.CollectElements<>();
+      Object[] a = { myElement, ExternalResourceManager.getInstance() };
+      PsiElementProcessor.CollectElements<XmlFile> processor = new PsiElementProcessor.CollectElements<>();
       RelaxIncludeIndex.processForwardDependencies(myFile, processor);
       if (processor.getCollection().size() > 0) {
         return ArrayUtil.mergeArrays(a, processor.toArray());
@@ -260,7 +260,7 @@ public class RngNsDescriptor implements XmlNSDescriptorEx, Validator {
     myFile = element instanceof XmlFile ? (XmlFile)element : (XmlFile)element.getContainingFile();
     myManager = myFile.getManager();
 
-    final VirtualFile file = myFile.getVirtualFile();
+    VirtualFile file = myFile.getVirtualFile();
     if (file != null) {
       myUrl = file.getUrl();
     }
@@ -269,12 +269,12 @@ public class RngNsDescriptor implements XmlNSDescriptorEx, Validator {
   }
 
   @Override
-  public void validate(PsiElement context, final ValidationHost host) {
-    final XmlDocument doc = PsiTreeUtil.getContextOfType(context, XmlDocument.class, false);
+  public void validate(PsiElement context, ValidationHost host) {
+    XmlDocument doc = PsiTreeUtil.getContextOfType(context, XmlDocument.class, false);
     if (doc == null) {
       return;
     }
-    final XmlTag rootTag = doc.getRootTag();
+    XmlTag rootTag = doc.getRootTag();
     if (rootTag == null) {
       return;
     }
@@ -287,12 +287,12 @@ public class RngNsDescriptor implements XmlNSDescriptorEx, Validator {
   //@Override
   @Override
   public XmlElementDescriptor getElementDescriptor(String localName, String namespace) {
-    final QName qName = new QName(namespace, localName);
+    QName qName = new QName(namespace, localName);
     CachedValue<XmlElementDescriptor> cachedValue = myDescriptorsMap.get(qName);
     if (cachedValue == null) {
       cachedValue =
         CachedValuesManager.getManager(myElement.getProject()).createCachedValue(() -> {
-          final XmlElementDescriptor descriptor = findRootDescriptorInner(qName);
+          XmlElementDescriptor descriptor = findRootDescriptorInner(qName);
           return descriptor != null
                  ? new CachedValueProvider.Result<>(descriptor, descriptor.getDependences())
                  : new CachedValueProvider.Result<>(null, getDependences());

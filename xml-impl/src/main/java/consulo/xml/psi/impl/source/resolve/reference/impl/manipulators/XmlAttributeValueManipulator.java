@@ -50,19 +50,19 @@ public class XmlAttributeValueManipulator extends AbstractElementManipulator<Xml
 	public static <T extends PsiElement> T handleContentChange(T element,
 															   TextRange range,
 															   String newContent,
-															   final IElementType tokenType)
+															   IElementType tokenType)
 	{
 		CheckUtil.checkWritable(element);
-		final CompositeElement attrNode = (CompositeElement) element.getNode();
-		final ASTNode valueNode = attrNode.findLeafElementAt(range.getStartOffset());
+		CompositeElement attrNode = (CompositeElement) element.getNode();
+		ASTNode valueNode = attrNode.findLeafElementAt(range.getStartOffset());
 		LOG.assertTrue(valueNode != null, "Leaf not found in " + attrNode + " at offset " + range.getStartOffset() + " in element " + element);
-		final PsiElement elementToReplace = valueNode.getPsi();
+		PsiElement elementToReplace = valueNode.getPsi();
 
 		String text;
 		try
 		{
 			text = elementToReplace.getText();
-			final int offsetInParent = elementToReplace.getStartOffsetInParent();
+			int offsetInParent = elementToReplace.getStartOffsetInParent();
 			String textBeforeRange = text.substring(0, range.getStartOffset() - offsetInParent);
 			String textAfterRange = text.substring(range.getEndOffset() - offsetInParent, text.length());
 			text = textBeforeRange + newContent + textAfterRange;
@@ -72,23 +72,23 @@ public class XmlAttributeValueManipulator extends AbstractElementManipulator<Xml
 			LOG.error("Range: " + range + " in text: '" + element.getText() + "'", e);
 			throw e;
 		}
-		final CharTable charTableByTree = SharedImplUtil.findCharTableByTree(attrNode);
-		final LeafElement newValueElement = Factory.createSingleLeafElement(tokenType, text, charTableByTree, element.getManager());
+		CharTable charTableByTree = SharedImplUtil.findCharTableByTree(attrNode);
+		LeafElement newValueElement = Factory.createSingleLeafElement(tokenType, text, charTableByTree, element.getManager());
 
 		attrNode.replaceChildInternal(valueNode, newValueElement);
 		return element;
 	}
 
-	public TextRange getRangeInElement(final XmlAttributeValue xmlAttributeValue)
+	public TextRange getRangeInElement(XmlAttributeValue xmlAttributeValue)
 	{
-		final PsiElement child = xmlAttributeValue.getFirstChild();
+		PsiElement child = xmlAttributeValue.getFirstChild();
 		if(child == null)
 		{
 			return TextRange.EMPTY_RANGE;
 		}
-		final ASTNode node = child.getNode();
+		ASTNode node = child.getNode();
 		assert node != null;
-		final int textLength = xmlAttributeValue.getTextLength();
+		int textLength = xmlAttributeValue.getTextLength();
 		if(node.getElementType() == XmlTokenType.XML_ATTRIBUTE_VALUE_START_DELIMITER)
 		{
 			return new TextRange(1, textLength <= 1 ? 1 : textLength - 1);

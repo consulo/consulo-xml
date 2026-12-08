@@ -46,8 +46,8 @@ public class ElementPresentationManagerImpl extends ElementPresentationManager {
     return result.toArray();
   }
 
-  public Object createVariant(final Object variant, final String name, final PsiElement psiElement) {
-    final LookupElementBuilder builder;
+  public Object createVariant(Object variant, String name, PsiElement psiElement) {
+    LookupElementBuilder builder;
     if (psiElement != null) {
       builder = LookupElementBuilder.create(psiElement, name);
     }

@@ -121,21 +121,21 @@ public class XmlAttributeDeclImpl extends XmlElementImpl implements XmlAttribute
   }
 
   public boolean isIdAttribute() {
-    final PsiElement elementType = findElementType();
+    PsiElement elementType = findElementType();
 
     return elementType != null && elementType.getText().equals(ID_ATT);
   }
 
   private PsiElement findElementType() {
-    final PsiElement elementName = findElementByTokenType(XML_NAME);
-    final PsiElement nextSibling = (elementName != null) ? elementName.getNextSibling() : null;
-    final PsiElement elementType = (nextSibling instanceof PsiWhiteSpace) ? nextSibling.getNextSibling() : nextSibling;
+    PsiElement elementName = findElementByTokenType(XML_NAME);
+    PsiElement nextSibling = (elementName != null) ? elementName.getNextSibling() : null;
+    PsiElement elementType = (nextSibling instanceof PsiWhiteSpace) ? nextSibling.getNextSibling() : nextSibling;
 
     return elementType;
   }
 
   public boolean isIdRefAttribute() {
-    final PsiElement elementType = findElementType();
+    PsiElement elementType = findElementType();
 
     return elementType != null && elementType.getText().equals(IDREF_ATT);
   }
@@ -156,20 +156,20 @@ public class XmlAttributeDeclImpl extends XmlElementImpl implements XmlAttribute
 
   public boolean canNavigate() {
     if (isPhysical()) return super.canNavigate();
-    final PsiNamedElement psiNamedElement = XmlUtil.findRealNamedElement(this);
+    PsiNamedElement psiNamedElement = XmlUtil.findRealNamedElement(this);
     return psiNamedElement != null && psiNamedElement != this && ((Navigatable) psiNamedElement).canNavigate();
   }
 
-  public void navigate(final boolean requestFocus) {
+  public void navigate(boolean requestFocus) {
     if (isPhysical()) {
       super.navigate(requestFocus);
       return;
     }
-    final PsiNamedElement psiNamedElement = XmlUtil.findRealNamedElement(this);
+    PsiNamedElement psiNamedElement = XmlUtil.findRealNamedElement(this);
     Navigatable navigatable = EditSourceUtil.getDescriptor(psiNamedElement);
 
     if (psiNamedElement instanceof XmlEntityDecl) {
-      final OpenFileDescriptor fileDescriptor = (OpenFileDescriptor) navigatable;
+      OpenFileDescriptor fileDescriptor = (OpenFileDescriptor) navigatable;
       navigatable = OpenFileDescriptorFactory.getInstance(
           fileDescriptor.getProject()).builder(fileDescriptor.getFile()).offset(psiNamedElement.getTextRange().getStartOffset() + psiNamedElement.getText().indexOf(getName())).build();
     }

@@ -34,20 +34,20 @@ import consulo.xml.language.psi.XmlElement;
 public class PathReferenceConverter extends Converter<PathReference> implements CustomReferenceConverter {
   public final static Converter<PathReference> INSTANCE = new PathReferenceConverter();
 
-  public PathReference fromString(@Nullable final String s, final ConvertContext context) {
-    final XmlElement element = context.getXmlElement();
+  public PathReference fromString(@Nullable String s, ConvertContext context) {
+    XmlElement element = context.getXmlElement();
     return s == null || element == null ? null : PathReferenceManager.getInstance().getPathReference(s, element);
   }
 
-  public String toString(final PathReference t, final ConvertContext context) {
+  public String toString(PathReference t, ConvertContext context) {
     return t == null ? null : t.getPath();
   }
 
-  public PsiReference[] createReferences(final GenericDomValue genericDomValue, final PsiElement element, final ConvertContext context) {
+  public PsiReference[] createReferences(GenericDomValue genericDomValue, PsiElement element, ConvertContext context) {
     return createReferences(element, true);
   }
 
-  public PsiReference[] createReferences(final PsiElement psiElement, final boolean soft) {
+  public PsiReference[] createReferences(PsiElement psiElement, boolean soft) {
     return PathReferenceManager.getInstance().createReferences(psiElement, soft);
   }
 }

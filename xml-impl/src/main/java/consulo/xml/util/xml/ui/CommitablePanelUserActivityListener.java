@@ -37,7 +37,7 @@ public class CommitablePanelUserActivityListener implements UserActivityListener
     this(null, project);
   }
 
-  public CommitablePanelUserActivityListener(final Committable panel, Project project) {
+  public CommitablePanelUserActivityListener(Committable panel, Project project) {
     myPanel = panel;
     myProject = project;
   }
@@ -61,7 +61,7 @@ public class CommitablePanelUserActivityListener implements UserActivityListener
   }
 
   private static void cancel() {
-    final ProgressIndicator indicator = ProgressManager.getInstance().getProgressIndicator();
+    ProgressIndicator indicator = ProgressManager.getInstance().getProgressIndicator();
     if (indicator != null) {
       indicator.cancel();
     }
@@ -73,7 +73,7 @@ public class CommitablePanelUserActivityListener implements UserActivityListener
     }
   }
 
-  protected final void commit(final Committable panel) {
+  protected final void commit(Committable panel) {
     getProject().getInstance(CommittableUtil.class).commit(panel);
   }
 

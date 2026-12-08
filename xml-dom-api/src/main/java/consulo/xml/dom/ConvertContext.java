@@ -41,7 +41,7 @@ public abstract class ConvertContext {
 
   @Nullable
   public XmlElement getReferenceXmlElement() {
-    final XmlElement element = getXmlElement();
+    XmlElement element = getXmlElement();
     if (element instanceof XmlTag) {
       return element;
     }

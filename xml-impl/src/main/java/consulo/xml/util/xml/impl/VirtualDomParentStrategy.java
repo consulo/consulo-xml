@@ -28,7 +28,7 @@ public class VirtualDomParentStrategy implements DomParentStrategy {
   private long myModCount;
   private final PsiFile myModificationTracker;
 
-  public VirtualDomParentStrategy(final DomInvocationHandler parentHandler) {
+  public VirtualDomParentStrategy(DomInvocationHandler parentHandler) {
     myParentHandler = parentHandler;
     myModificationTracker = parentHandler.getFile();
     myModCount = getModCount();
@@ -46,12 +46,12 @@ public class VirtualDomParentStrategy implements DomParentStrategy {
     return null;
   }
 
-  public synchronized DomParentStrategy refreshStrategy(final DomInvocationHandler handler) {
+  public synchronized DomParentStrategy refreshStrategy(DomInvocationHandler handler) {
     if (!myParentHandler.isValid()) return this;
 
-    final long modCount = getModCount();
+    long modCount = getModCount();
     if (modCount != myModCount) {
-      final XmlElement xmlElement = handler.recomputeXmlElement(myParentHandler);
+      XmlElement xmlElement = handler.recomputeXmlElement(myParentHandler);
       if (xmlElement != null) {
         return new PhysicalDomParentStrategy(xmlElement, DomManagerImpl.getDomManager(xmlElement.getProject()));
       }
@@ -60,7 +60,7 @@ public class VirtualDomParentStrategy implements DomParentStrategy {
     return this;
   }
 
-  public DomParentStrategy setXmlElement(final XmlElement element) {
+  public DomParentStrategy setXmlElement(XmlElement element) {
     return new PhysicalDomParentStrategy(element, DomManagerImpl.getDomManager(element.getProject()));
   }
 
@@ -87,11 +87,11 @@ public class VirtualDomParentStrategy implements DomParentStrategy {
     return false;
   }
 
-  public boolean equals(final Object o) {
+  public boolean equals(Object o) {
     if (this == o) return true;
     if (!(o instanceof VirtualDomParentStrategy)) return false;
 
-    final VirtualDomParentStrategy that = (VirtualDomParentStrategy)o;
+    VirtualDomParentStrategy that = (VirtualDomParentStrategy)o;
 
     if (!myParentHandler.equals(that.myParentHandler)) return false;
 

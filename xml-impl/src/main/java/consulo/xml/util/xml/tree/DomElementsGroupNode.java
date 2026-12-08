@@ -38,8 +38,8 @@ public class DomElementsGroupNode extends AbstractDomElementNode {
   private final String myChildrenTagName;
   private final DomCollectionChildDescription myChildDescription;
 
-  public DomElementsGroupNode(final DomElement modelElement, DomCollectionChildDescription description, SimpleNode parent,
-                              final DomElement rootDomElement) {
+  public DomElementsGroupNode(DomElement modelElement, DomCollectionChildDescription description, SimpleNode parent,
+                              DomElement rootDomElement) {
     super(modelElement, parent);
     myParentElement = modelElement;
     myChildDescription = description;
@@ -50,7 +50,7 @@ public class DomElementsGroupNode extends AbstractDomElementNode {
   public SimpleNode[] getChildren() {
     if (!myParentElement.isValid()) return NO_CHILDREN;
 
-    final List<SimpleNode> simpleNodes = new ArrayList<SimpleNode>();
+    List<SimpleNode> simpleNodes = new ArrayList<SimpleNode>();
     for (DomElement domChild : myChildDescription.getStableValues(myParentElement)) {
       if (shouldBeShown(domChild.getDomElementType())) {
         simpleNodes.add(new BaseDomElementNode(domChild, myRootDomElement, this));
@@ -68,11 +68,11 @@ public class DomElementsGroupNode extends AbstractDomElementNode {
 
     clearColoredText();
 
-    final boolean showErrors = hasErrors();
-    final int childrenCount = getChildren().length;
+    boolean showErrors = hasErrors();
+    int childrenCount = getChildren().length;
 
     if (childrenCount > 0) {
-      final SimpleTextAttributes textAttributes =
+      SimpleTextAttributes textAttributes =
         showErrors ? getWavedAttributes(SimpleTextAttributes.STYLE_BOLD) :  new SimpleTextAttributes(SimpleTextAttributes.STYLE_BOLD, SimpleTextAttributes.REGULAR_ATTRIBUTES.getFgColor());
 
       addColoredFragment(getNodeName(), textAttributes);
@@ -88,9 +88,9 @@ public class DomElementsGroupNode extends AbstractDomElementNode {
     if (!myParentElement.isValid()) return false;
 
     for (DomElement domElement : myChildDescription.getStableValues(myParentElement)) {
-      final DomElementAnnotationsManager annotationsManager = DomElementAnnotationsManager.getInstance(myProject);
-      final DomElementsProblemsHolder holder = annotationsManager.getCachedProblemHolder(domElement);
-      final List<DomElementProblemDescriptor> problems = holder.getProblems(domElement, true, HighlightSeverity.ERROR);
+      DomElementAnnotationsManager annotationsManager = DomElementAnnotationsManager.getInstance(myProject);
+      DomElementsProblemsHolder holder = annotationsManager.getCachedProblemHolder(domElement);
+      List<DomElementProblemDescriptor> problems = holder.getProblems(domElement, true, HighlightSeverity.ERROR);
       if (problems.size() > 0) return true;
     }
 

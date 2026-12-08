@@ -57,7 +57,7 @@ public class UriEncoder {
 
   static private String encode(String s, int flags) {
     StringBuffer encoded = null;
-    final int len = s.length();
+    int len = s.length();
     for (int i = 0; i < len; i++) {
       char c = s.charAt(i);
       boolean mustEncode;

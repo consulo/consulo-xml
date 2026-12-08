@@ -80,7 +80,7 @@ public class ExternalDocumentValidator {
 
     private WeakReference<List<ValidationInfo>> myInfos; // last jaxp validation result
 
-    private void runJaxpValidation(final XmlElement element, Validator.ValidationHost host) {
+    private void runJaxpValidation(XmlElement element, Validator.ValidationHost host) {
         final PsiFile file = element.getContainingFile();
 
         if (myFile == file &&
@@ -103,7 +103,7 @@ public class ExternalDocumentValidator {
         if (document == null) {
             return;
         }
-        final List<ValidationInfo> results = new LinkedList<>();
+        List<ValidationInfo> results = new LinkedList<>();
 
         myHost = (context, message, type) -> {
             ValidationInfo o = new ValidationInfo(context, message, type);
@@ -126,7 +126,7 @@ public class ExternalDocumentValidator {
                                 return;
                             }
 
-                            final VirtualFile errorFile = myHandler.getProblemFile(e);
+                            VirtualFile errorFile = myHandler.getProblemFile(e);
                             if (!Comparing.equal(errorFile, file.getVirtualFile()) && errorFile != null) {
                                 return; // error in attached schema
                             }
@@ -142,7 +142,7 @@ public class ExternalDocumentValidator {
                             }
                             PsiElement currentElement = PsiDocumentManager.getInstance(project).getPsiFile(document).findElementAt(offset);
                             PsiElement originalElement = currentElement;
-                            final String elementText = currentElement.getText();
+                            String elementText = currentElement.getText();
 
                             if (elementText.equals("</")) {
                                 currentElement = currentElement.getNextSibling();
@@ -176,11 +176,11 @@ public class ExternalDocumentValidator {
                             else {
                                 if (messageId.startsWith(ATTRIBUTE_MESSAGE_PREFIX)) {
                                     String prefix = "of attribute ";
-                                    final int i = localizedMessage.indexOf(prefix);
+                                    int i = localizedMessage.indexOf(prefix);
 
                                     if (i != -1) {
                                         int messagePrefixLength = prefix.length() + i;
-                                        final int nextQuoteIndex = localizedMessage.indexOf(
+                                        int nextQuoteIndex = localizedMessage.indexOf(
                                             localizedMessage.charAt(messagePrefixLength),
                                             messagePrefixLength + 1
                                         );
@@ -206,13 +206,13 @@ public class ExternalDocumentValidator {
                                     }
                                 }
                                 else if (localizedMessage.startsWith(ATTRIBUTE_ERROR_PREFIX)) {
-                                    final int messagePrefixLength = ATTRIBUTE_ERROR_PREFIX.length();
+                                    int messagePrefixLength = ATTRIBUTE_ERROR_PREFIX.length();
 
                                     if (localizedMessage.charAt(messagePrefixLength) == '"' ||
                                         localizedMessage.charAt(messagePrefixLength) == '\''
                                     ) {
                                         // extract the attribute name from message and get it from tag!
-                                        final int nextQuoteIndex = localizedMessage.indexOf(
+                                        int nextQuoteIndex = localizedMessage.indexOf(
                                             localizedMessage.charAt(messagePrefixLength),
                                             messagePrefixLength + 1
                                         );
@@ -286,7 +286,7 @@ public class ExternalDocumentValidator {
         return warning == ValidateXmlActionHandler.ProblemType.WARNING ? Validator.ValidationHost.ErrorType.WARNING : Validator.ValidationHost.ErrorType.ERROR;
     }
 
-    private static PsiElement getNodeForMessage(final PsiElement currentElement) {
+    private static PsiElement getNodeForMessage(PsiElement currentElement) {
         PsiElement parentOfType = PsiTreeUtil.getNonStrictParentOfType(
             currentElement,
             XmlTag.class,
@@ -316,9 +316,9 @@ public class ExternalDocumentValidator {
 
     private PsiElement addProblemToTagName(
         PsiElement currentElement,
-        final PsiElement originalElement,
-        final String localizedMessage,
-        final ValidateXmlActionHandler.ProblemType problemType
+        PsiElement originalElement,
+        String localizedMessage,
+        ValidateXmlActionHandler.ProblemType problemType
     ) {
         currentElement = PsiTreeUtil.getParentOfType(currentElement, XmlTag.class, false);
         if (currentElement == null) {
@@ -349,8 +349,8 @@ public class ExternalDocumentValidator {
         }
     }
 
-    public static synchronized void doValidation(final XmlDocument document, final Validator.ValidationHost host) {
-        final PsiFile containingFile = document.getContainingFile();
+    public static synchronized void doValidation(XmlDocument document, Validator.ValidationHost host) {
+        PsiFile containingFile = document.getContainingFile();
         if (containingFile == null) {
             return;
         }
@@ -359,7 +359,7 @@ public class ExternalDocumentValidator {
             return;
         }
 
-        final FileType fileType = containingFile.getViewProvider().getVirtualFile().getFileType();
+        FileType fileType = containingFile.getViewProvider().getVirtualFile().getFileType();
         if (fileType != XmlFileType.INSTANCE && fileType != XHtmlFileType.INSTANCE) {
             return;
         }
@@ -370,7 +370,7 @@ public class ExternalDocumentValidator {
             }
         }
 
-        final XmlTag rootTag = document.getRootTag();
+        XmlTag rootTag = document.getRootTag();
         if (rootTag == null) {
             return;
         }
@@ -380,10 +380,10 @@ public class ExternalDocumentValidator {
             return;
         }
 
-        final Project project = document.getProject();
+        Project project = document.getProject();
 
-        final InspectionProfile profile = InspectionProjectProfileManager.getInstance(project).getInspectionProfile();
-        final InspectionToolWrapper toolWrapper =
+        InspectionProfile profile = InspectionProjectProfileManager.getInstance(project).getInspectionProfile();
+        InspectionToolWrapper toolWrapper =
             profile.getInspectionTool(INSPECTION_SHORT_NAME, containingFile);
 
         if (toolWrapper == null) {

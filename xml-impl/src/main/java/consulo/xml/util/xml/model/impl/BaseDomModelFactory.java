@@ -46,7 +46,7 @@ public abstract class BaseDomModelFactory<S extends UserDataHolder, T extends Do
   private final SimpleModelFactory<T,M> mySimpleDomModelFactory;
   private final MultipleDomModelFactory<S, T, M> myMultipleDomModelFactory;
 
-  protected BaseDomModelFactory(Class<T> aClass, final Project project, String name) {
+  protected BaseDomModelFactory(Class<T> aClass, Project project, String name) {
     super(aClass, DomService.getInstance().createModelMerger());
 
     myProject = project;
@@ -56,16 +56,16 @@ public abstract class BaseDomModelFactory<S extends UserDataHolder, T extends Do
     myMultipleDomModelFactory = createMultipleDomModelFactory(aClass, getModelMerger(), project, name);
   }
 
-  protected abstract S getModelScope(final XmlFile file);
+  protected abstract S getModelScope(XmlFile file);
 
   @Nullable
   protected abstract List<M> computeAllModels(S scope);
 
-  protected abstract M createCombinedModel(Set<XmlFile> configFiles, DomFileElement<T> mergedModel, M firstModel, final S scope);
+  protected abstract M createCombinedModel(Set<XmlFile> configFiles, DomFileElement<T> mergedModel, M firstModel, S scope);
 
   @Nullable
   public M getModel(C context){
-    final PsiFile psiFile = context.getContainingFile();
+    PsiFile psiFile = context.getContainingFile();
     if (psiFile instanceof XmlFile) {
       return getModelByConfigFile((XmlFile)psiFile);
     }
@@ -83,7 +83,7 @@ public abstract class BaseDomModelFactory<S extends UserDataHolder, T extends Do
 
   public Object[] computeDependencies(@Nullable M model, @Nullable S scope) {
 
-    final ArrayList<Object> dependencies = new ArrayList<Object>();
+    ArrayList<Object> dependencies = new ArrayList<Object>();
     dependencies.add(PsiModificationTracker.MODIFICATION_COUNT);
     if (scope != null) {
       dependencies.add(ProjectRootManager.getInstance(getProject()));
@@ -96,9 +96,9 @@ public abstract class BaseDomModelFactory<S extends UserDataHolder, T extends Do
     if (scope == null) {
       return null;
     }
-    final List<M> models = getAllModels(scope);
+    List<M> models = getAllModels(scope);
     for (M model : models) {
-      final Set<XmlFile> configFiles = model.getConfigFiles();
+      Set<XmlFile> configFiles = model.getConfigFiles();
       if (configFiles.contains(psiFile)) {
         return model;
       }
@@ -116,7 +116,7 @@ public abstract class BaseDomModelFactory<S extends UserDataHolder, T extends Do
   }
 
   @Nullable
-  public DomFileElement<T> createMergedModelRoot(final Set<XmlFile> configFiles) {
+  public DomFileElement<T> createMergedModelRoot(Set<XmlFile> configFiles) {
     return mySimpleDomModelFactory.createMergedModelRoot(configFiles);
   }
 
@@ -125,26 +125,26 @@ public abstract class BaseDomModelFactory<S extends UserDataHolder, T extends Do
                                                                                   final Project project,
                                                                                   final String name) {
     return new CachedMultipleDomModelFactory<S, T, M, C>(aClass, modelMerger, project, name) {
-      public M getModel(final C context) {
+      public M getModel(C context) {
         return BaseDomModelFactory.this.getModel(context);
       }
 
-      protected List<M> computeAllModels(final S scope) {
+      protected List<M> computeAllModels(S scope) {
         return BaseDomModelFactory.this.computeAllModels(scope);
       }
 
-      protected M createCombinedModel(final Set<XmlFile> configFiles,
-                                      final DomFileElement<T> mergedModel,
-                                      final M firstModel,
-                                      final S scope) {
+      protected M createCombinedModel(Set<XmlFile> configFiles,
+                                      DomFileElement<T> mergedModel,
+                                      M firstModel,
+                                      S scope) {
         return BaseDomModelFactory.this.createCombinedModel(configFiles, mergedModel, firstModel, scope);
       }
 
-      public Object[] computeDependencies(@Nullable final M model, @Nullable final S scope) {
+      public Object[] computeDependencies(@Nullable M model, @Nullable S scope) {
         return BaseDomModelFactory.this.computeDependencies(model, scope);
       }
 
-      public S getModelScope(final XmlFile xmlFile) {
+      public S getModelScope(XmlFile xmlFile) {
         return BaseDomModelFactory.this.getModelScope(xmlFile);
       }
     };
@@ -156,11 +156,11 @@ public abstract class BaseDomModelFactory<S extends UserDataHolder, T extends Do
                                                                         final String name) {
     return new CachedSimpleDomModelFactory<T, M, S>(aClass, modelMerger, project, name) {
 
-      protected M computeModel(final XmlFile psiFile, @Nullable final S scope) {
+      protected M computeModel(XmlFile psiFile, @Nullable S scope) {
         return BaseDomModelFactory.this.computeModel(psiFile, scope);
       }
 
-      public Object[] computeDependencies(@Nullable final M model, @Nullable final S scope) {
+      public Object[] computeDependencies(@Nullable M model, @Nullable S scope) {
         return BaseDomModelFactory.this.computeDependencies(model, scope);
       }
 

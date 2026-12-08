@@ -31,7 +31,7 @@ public class XmlAttributeValueGetter
 {
 	public static String[] getEnumeratedValues(XmlAttribute attribute)
 	{
-		final XmlAttributeDescriptor descriptor = attribute.getDescriptor();
+		XmlAttributeDescriptor descriptor = attribute.getDescriptor();
 		if(descriptor == null)
 		{
 			return ArrayUtil.EMPTY_STRING_ARRAY;

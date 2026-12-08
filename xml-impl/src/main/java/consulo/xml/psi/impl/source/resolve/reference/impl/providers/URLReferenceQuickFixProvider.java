@@ -37,7 +37,7 @@ public class URLReferenceQuickFixProvider extends UnresolvedReferenceQuickFixPro
     registrar.register(new ManuallySetupExtResourceAction());
     registrar.register(new IgnoreExtResourceAction());
 
-    final PsiElement parentElement = ref.getElement().getParent();
+    PsiElement parentElement = ref.getElement().getParent();
     if (parentElement instanceof XmlAttribute && ((XmlAttribute) parentElement).isNamespaceDeclaration()) {
       registrar.register(new AddXsiSchemaLocationForExtResourceAction());
     }

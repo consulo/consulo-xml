@@ -26,7 +26,7 @@ import javax.swing.table.TableCellEditor;
  */
 public class BooleanColumnInfo extends DomColumnInfo<GenericDomValue<Boolean>, Boolean> {
 
-  public BooleanColumnInfo(final String name) {
+  public BooleanColumnInfo(String name) {
     super(name, new BooleanTableCellRenderer());
   }
 
@@ -38,12 +38,12 @@ public class BooleanColumnInfo extends DomColumnInfo<GenericDomValue<Boolean>, B
     return Boolean.class;
   }
 
-  public final void setValue(final GenericDomValue<Boolean> o, final Boolean aValue) {
+  public final void setValue(GenericDomValue<Boolean> o, Boolean aValue) {
     o.setValue(aValue);
   }
 
   public final Boolean valueOf(GenericDomValue<Boolean> object) {
-    final Boolean value = object.getValue();
+    Boolean value = object.getValue();
     return value == null ? Boolean.FALSE : value;
   }
 }

@@ -92,14 +92,14 @@ public class XMLParserDefinition implements ParserDefinition
 	@Override
 	public SpaceRequirements spaceExistenceTypeBetweenTokens(ASTNode left, ASTNode right)
 	{
-		final Lexer lexer = createLexer(LanguageVersionUtil.findDefaultVersion(XMLLanguage.INSTANCE));
+		Lexer lexer = createLexer(LanguageVersionUtil.findDefaultVersion(XMLLanguage.INSTANCE));
 		return canStickTokensTogetherByLexerInXml(left, right, lexer, 0);
 	}
 
-	public static SpaceRequirements canStickTokensTogetherByLexerInXml(final ASTNode left,
-																	   final ASTNode right,
-																	   final Lexer lexer,
-																	   int state)
+	public static SpaceRequirements canStickTokensTogetherByLexerInXml(ASTNode left,
+                                                                       ASTNode right,
+                                                                       Lexer lexer,
+                                                                       int state)
 	{
 		if(left.getElementType() == XmlTokenType.XML_ATTRIBUTE_VALUE_TOKEN ||
 				right.getElementType() == XmlTokenType.XML_ATTRIBUTE_VALUE_TOKEN)

@@ -47,24 +47,24 @@ public class DomResolveConverter<T extends DomElement> extends ResolvingConverte
   private final SoftFactoryMap<DomElement, CachedValue<Map<String, DomElement>>> myResolveCache = new SoftFactoryMap<>() {
     @Override
     protected CachedValue<Map<String, DomElement>> create(final DomElement scope) {
-      final DomManager domManager = scope.getManager();
-      final Project project = domManager.getProject();
+      DomManager domManager = scope.getManager();
+      Project project = domManager.getProject();
       return CachedValuesManager.getManager(project).createCachedValue(new CachedValueProvider<Map<String, DomElement>>() {
         @Override
         public Result<Map<String, DomElement>> compute() {
-          final Map<String, DomElement> map = new HashMap<>();
+          Map<String, DomElement> map = new HashMap<>();
           visitDomElement(scope, map);
           return new Result<>(map, PsiModificationTracker.MODIFICATION_COUNT);
         }
 
-        private void visitDomElement(DomElement element, final Map<String, DomElement> map) {
+        private void visitDomElement(DomElement element, Map<String, DomElement> map) {
           if (myClass.isInstance(element)) {
-            final String name = ElementPresentationManager.getElementName(element);
+            String name = ElementPresentationManager.getElementName(element);
             if (name != null && !map.containsKey(name)) {
               map.put(name, element);
             }
           } else {
-            for (final DomElement child : DomUtil.getDefinedChildren(element, true, myAttribute)) {
+            for (DomElement child : DomUtil.getDefinedChildren(element, true, myAttribute)) {
               visitDomElement(child, map);
             }
           }
@@ -77,7 +77,7 @@ public class DomResolveConverter<T extends DomElement> extends ResolvingConverte
 
   private final Class<T> myClass;
 
-  public DomResolveConverter(final Class<T> aClass) {
+  public DomResolveConverter(Class<T> aClass) {
     myClass = aClass;
     myAttribute = GenericAttributeValue.class.isAssignableFrom(myClass);
   }
@@ -89,7 +89,7 @@ public class DomResolveConverter<T extends DomElement> extends ResolvingConverte
 
   @Override
   @SuppressWarnings("unchecked")
-  public final T fromString(final String s, final ConvertContext context) {
+  public final T fromString(String s, ConvertContext context) {
     if (s == null) return null;
     return (T) myResolveCache.get(getResolvingScope(context)).getValue().get(s);
   }
@@ -106,37 +106,37 @@ public class DomResolveConverter<T extends DomElement> extends ResolvingConverte
     return resolveResult != null && element.getManager().areElementsEquivalent(element, resolveResult.getXmlElement());
   }
 
-  private static DomElement getResolvingScope(final ConvertContext context) {
-    final DomElement invocationElement = context.getInvocationElement();
+  private static DomElement getResolvingScope(ConvertContext context) {
+    DomElement invocationElement = context.getInvocationElement();
     return invocationElement.getManager().getResolvingScope((GenericDomValue)invocationElement);
   }
 
   @Override
-  public LocalizeValue buildUnresolvedMessage(final String s, final ConvertContext context) {
+  public LocalizeValue buildUnresolvedMessage(String s, ConvertContext context) {
     return CodeInsightLocalize.errorCannotResolve01(TypePresentationService.getInstance().getTypeNameOrStub(myClass), s);
   }
 
   @Override
-  public final String toString(final T t, final ConvertContext context) {
+  public final String toString(T t, ConvertContext context) {
     if (t == null) return null;
     return ElementPresentationManager.getElementName(t);
   }
 
   @Override
   @SuppressWarnings("unchecked")
-  public Collection<? extends T> getVariants(final ConvertContext context) {
-    final DomElement reference = context.getInvocationElement();
-    final DomElement scope = reference.getManager().getResolvingScope((GenericDomValue)reference);
+  public Collection<? extends T> getVariants(ConvertContext context) {
+    DomElement reference = context.getInvocationElement();
+    DomElement scope = reference.getManager().getResolvingScope((GenericDomValue)reference);
     return (Collection<T>)myResolveCache.get(scope).getValue().values();
   }
 
   @Override
-  public LocalQuickFix[] getQuickFixes(final ConvertContext context) {
-    final DomElement element = context.getInvocationElement();
-    final GenericDomValue value = ((GenericDomValue)element).createStableCopy();
-    final String newName = value.getStringValue();
+  public LocalQuickFix[] getQuickFixes(ConvertContext context) {
+    DomElement element = context.getInvocationElement();
+    GenericDomValue value = ((GenericDomValue)element).createStableCopy();
+    String newName = value.getStringValue();
     if (newName == null) return LocalQuickFix.EMPTY_ARRAY;
-    final DomElement scope = value.getManager().getResolvingScope(value);
+    DomElement scope = value.getManager().getResolvingScope(value);
     return ResolvingElementQuickFix.createFixes(newName, myClass, scope);
   }
 }

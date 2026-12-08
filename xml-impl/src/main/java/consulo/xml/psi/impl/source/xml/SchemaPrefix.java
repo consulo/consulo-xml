@@ -35,7 +35,7 @@ public class SchemaPrefix extends RenameableFakePsiElement {
   private final TextRange myRange;
   private final String myName;
 
-  public SchemaPrefix(final XmlAttribute parent, TextRange range, String name) {
+  public SchemaPrefix(XmlAttribute parent, TextRange range, String name) {
     super(parent);
     myRange = range;
     myName = name;

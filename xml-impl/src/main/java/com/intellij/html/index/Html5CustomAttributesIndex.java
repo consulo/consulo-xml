@@ -56,7 +56,7 @@ public class Html5CustomAttributesIndex extends ScalarIndexExtension<String> {
             CharSequence input = inputData.getContentAsText();
             Language language = ((LanguageFileType)inputData.getFileType()).getLanguage();
             if (language == HTMLLanguage.INSTANCE || language == XHTMLLanguage.INSTANCE) {
-                final Lexer lexer = (language == HTMLLanguage.INSTANCE ? new HtmlHighlightingLexer() : new XHtmlHighlightingLexer());
+                Lexer lexer = (language == HTMLLanguage.INSTANCE ? new HtmlHighlightingLexer() : new XHtmlHighlightingLexer());
                 lexer.start(input);
                 Map<String, Void> result = new HashMap<>();
                 IElementType tokenType = lexer.getTokenType();
@@ -85,7 +85,7 @@ public class Html5CustomAttributesIndex extends ScalarIndexExtension<String> {
             return false;
         }
 
-        final FileType fileType = file.getFileType();
+        FileType fileType = file.getFileType();
         return fileType == HtmlFileType.INSTANCE || fileType == XHtmlFileType.INSTANCE;
     };
 

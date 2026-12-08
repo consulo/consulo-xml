@@ -77,7 +77,7 @@ public class UserColorLookup extends LookupElementDecorator<LookupElement> {
     }
 
     @Nullable
-    public static Color getColorFromElement(final PsiElement element) {
+    public static Color getColorFromElement(PsiElement element) {
         return element instanceof XmlToken ? ColorSampleLookupValue.getColor(element.getText()) : null;
     }
 }

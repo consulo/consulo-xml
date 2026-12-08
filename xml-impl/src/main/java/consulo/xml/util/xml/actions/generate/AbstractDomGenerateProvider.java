@@ -36,19 +36,19 @@ public abstract class AbstractDomGenerateProvider<T extends DomElement> extends 
   @Nullable
   private final String myMappingId;
 
-  public AbstractDomGenerateProvider(final String description, final Class<T> aClass) {
+  public AbstractDomGenerateProvider(String description, Class<T> aClass) {
     this(description, aClass, null);
   }
 
-  public AbstractDomGenerateProvider(final String description, final Class<T> aClass, @Nullable String mappingId) {
+  public AbstractDomGenerateProvider(String description, Class<T> aClass, @Nullable String mappingId) {
     super(description, aClass);
     myMappingId = mappingId;
   }
 
-  public T generate(final Project project, final Editor editor, final PsiFile file) {
+  public T generate(Project project, Editor editor, PsiFile file) {
     DomElement parentDomElement = getParentDomElement(project, editor, file);
 
-    final T t = generate(parentDomElement, editor);
+    T t = generate(parentDomElement, editor);
 
     runTemplate(editor, file, t, getPredefinedVars(parentDomElement, t, editor, file));
 
@@ -82,26 +82,26 @@ public abstract class AbstractDomGenerateProvider<T extends DomElement> extends 
     }
   }
 
-  protected void runTemplate(final Editor editor, final PsiFile file, final T t, Map<String, String> predefinedVars) {
+  protected void runTemplate(Editor editor, PsiFile file, T t, Map<String, String> predefinedVars) {
     DomTemplateRunner.getInstance(file.getProject()).runTemplate(t, myMappingId, editor, predefinedVars);
   }
 
-  protected abstract DomElement getParentDomElement(final Project project, final Editor editor, final PsiFile file);
+  protected abstract DomElement getParentDomElement(Project project, Editor editor, PsiFile file);
 
   @SuppressWarnings({"unchecked"})
-  protected void doNavigate(final DomElementNavigationProvider navigateProvider, final DomElement copy) {
-    final DomElement element = getElementToNavigate((T)copy);
+  protected void doNavigate(DomElementNavigationProvider navigateProvider, DomElement copy) {
+    DomElement element = getElementToNavigate((T)copy);
     if (element != null) {
       super.doNavigate(navigateProvider, element);
     }
   }
 
   @Nullable
-  protected DomElement getElementToNavigate(final T t) {
+  protected DomElement getElementToNavigate(T t) {
     return t;
   }
 
-  protected static String getDescription(final Class<? extends DomElement> aClass) {
+  protected static String getDescription(Class<? extends DomElement> aClass) {
     return StringUtil.join(Arrays.asList(NameUtil.nameToWords(aClass.getSimpleName())), " ");
   }
 

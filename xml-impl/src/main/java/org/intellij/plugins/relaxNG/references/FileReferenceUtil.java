@@ -36,12 +36,12 @@ import static consulo.xml.language.psi.pattern.XmlPatterns.*;
  */
 public class FileReferenceUtil {
 
-  public static PsiReference[] restrict(FileReferenceSet set, final Condition<PsiFile> cond) {
+  public static PsiReference[] restrict(FileReferenceSet set, Condition<PsiFile> cond) {
     return restrict(set, cond, null);
   }
 
-  public static PsiReference[] restrict(FileReferenceSet set, final Condition<PsiFile> cond, final Boolean soft) {
-    final FileReference[] references = set.getAllReferences();
+  public static PsiReference[] restrict(FileReferenceSet set, Condition<PsiFile> cond, Boolean soft) {
+    FileReference[] references = set.getAllReferences();
 
     return ContainerUtil.map2Array(references, PsiReference.class, (Function<FileReference, PsiReference>) fileReference -> new MyFileReference(fileReference, cond, soft));
   }
@@ -97,7 +97,7 @@ public class FileReferenceUtil {
 
     @Override
     public PsiFileSystemItem resolve() {
-      final PsiFileSystemItem result = super.resolve();
+      PsiFileSystemItem result = super.resolve();
       if (result instanceof PsiFile) {
         if (!myCond.value((PsiFile)result)) {
           return null;
@@ -108,7 +108,7 @@ public class FileReferenceUtil {
 
     @Override
     public Object[] getVariants() {
-      final Object[] variants = super.getVariants();
+      Object[] variants = super.getVariants();
       return ContainerUtil.findAll(variants, o -> {
         /*if (o instanceof CandidateInfo) {
           o = ((CandidateInfo)o).getElement();

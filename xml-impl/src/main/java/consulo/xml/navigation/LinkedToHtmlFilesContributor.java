@@ -37,33 +37,33 @@ import java.util.Set;
 @ExtensionImpl
 public class LinkedToHtmlFilesContributor extends RelatedToHtmlFilesContributor {
   @Override
-  public void fillRelatedFiles(final XmlFile xmlFile, final Set<PsiFile> resultSet) {
+  public void fillRelatedFiles(XmlFile xmlFile, final Set<PsiFile> resultSet) {
     HtmlLinkUtil.processLinks(xmlFile, new Processor<XmlTag>() {
       @Override
       public boolean process(XmlTag tag) {
-        final XmlAttribute attribute = tag.getAttribute("href");
+        XmlAttribute attribute = tag.getAttribute("href");
         if (attribute == null) {
           return true;
         }
 
-        final XmlAttributeValue link = attribute.getValueElement();
+        XmlAttributeValue link = attribute.getValueElement();
         if (link == null) {
           return true;
         }
 
         for (PsiReference reference : link.getReferences()) {
           if (reference instanceof PsiPolyVariantReference) {
-            final ResolveResult[] results = ((PsiPolyVariantReference)reference).multiResolve(false);
+            ResolveResult[] results = ((PsiPolyVariantReference)reference).multiResolve(false);
 
             for (ResolveResult result : results) {
-              final PsiElement resolvedElement = result.getElement();
+              PsiElement resolvedElement = result.getElement();
               if (resolvedElement instanceof PsiFile) {
                 resultSet.add((PsiFile)resolvedElement);
               }
             }
           }
           else {
-            final PsiElement resolvedElement = reference.resolve();
+            PsiElement resolvedElement = reference.resolve();
             if (resolvedElement instanceof PsiFile) {
               resultSet.add((PsiFile)resolvedElement);
             }

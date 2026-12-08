@@ -8,11 +8,11 @@ import consulo.util.lang.Pair;
 public class GetFixedChildInvocation implements Invocation {
   private final Pair<FixedChildDescriptionImpl,Integer> myPair;
 
-  public GetFixedChildInvocation(final Pair<FixedChildDescriptionImpl, Integer> pair) {
+  public GetFixedChildInvocation(Pair<FixedChildDescriptionImpl, Integer> pair) {
     myPair = pair;
   }
 
-  public Object invoke(final DomInvocationHandler<?, ?> handler, final Object[] args) throws Throwable {
+  public Object invoke(DomInvocationHandler<?, ?> handler, Object[] args) throws Throwable {
     return handler.getFixedChild(myPair).getProxy();
   }
 }

@@ -33,9 +33,9 @@ import java.util.List;
  */
 public abstract class XmlBasedSurroundDescriptor implements SurroundDescriptor {
   public PsiElement[] getElementsToSurround(PsiFile file, int startOffset, int endOffset) {
-    final Pair<XmlTagChild, XmlTagChild> childrenInRange = XmlUtil.findTagChildrenInRange(file, startOffset, endOffset);
+    Pair<XmlTagChild, XmlTagChild> childrenInRange = XmlUtil.findTagChildrenInRange(file, startOffset, endOffset);
     if (childrenInRange == null) {
-      final PsiElement elementAt = file.findElementAt(startOffset);
+      PsiElement elementAt = file.findElementAt(startOffset);
       if (elementAt instanceof XmlToken &&
           ((XmlToken)elementAt).getTokenType() == XmlTokenType.XML_DATA_CHARACTERS) {
         return new PsiElement[] {elementAt};

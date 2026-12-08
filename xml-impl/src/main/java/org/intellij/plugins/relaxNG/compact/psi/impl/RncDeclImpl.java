@@ -36,19 +36,19 @@ public class RncDeclImpl extends RncElementImpl implements RncDecl {
 
   @Override
   public String getPrefix() {
-    final ASTNode ns = findIdentifierNode();
+    ASTNode ns = findIdentifierNode();
     return ns != null ? EscapeUtil.unescapeText(ns) : null;
   }
 
   @Override
   public String getDeclaredNamespace() {
-    final ASTNode ns = getNode().findChildByType(RncTokenTypes.LITERAL);
+    ASTNode ns = getNode().findChildByType(RncTokenTypes.LITERAL);
     return ns != null ? EscapeUtil.parseLiteralValue(ns) : null;
   }
 
   @Override
   public int getTextOffset() {
-    final ASTNode ns = findIdentifierNode();
+    ASTNode ns = findIdentifierNode();
     if (ns != null) {
       return ns.getStartOffset();
     }
@@ -57,9 +57,9 @@ public class RncDeclImpl extends RncElementImpl implements RncDecl {
 
   private ASTNode findIdentifierNode() {
     // namespace text = "..." is valid - "text" is parsed as a keyword though
-    final ASTNode node = getNode().findChildByType(RncTokenTypes.IDENTIFIERS);
+    ASTNode node = getNode().findChildByType(RncTokenTypes.IDENTIFIERS);
     if (node == null) {
-      final ASTNode[] nodes = getNode().getChildren(RncTokenTypes.KEYWORDS);
+      ASTNode[] nodes = getNode().getChildren(RncTokenTypes.KEYWORDS);
       if (nodes.length > 1) {
         return nodes[1];
       }
@@ -69,13 +69,13 @@ public class RncDeclImpl extends RncElementImpl implements RncDecl {
 
   @Override
   public String getName() {
-    final String s = getPrefix();
+    String s = getPrefix();
     return s != null ? s : "";
   }
 
   @Override
   public PsiElement setName(String name) throws IncorrectOperationException {
-    final ASTNode node = findIdentifierNode();
+    ASTNode node = findIdentifierNode();
     if (node == null) return this;
     node.getTreeParent().replaceChild(node, RenameUtil.createIdentifierNode(getManager(), name));
     return this;

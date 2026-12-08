@@ -27,7 +27,7 @@ import org.intellij.plugins.relaxNG.xml.dom.RngDefine;
 public abstract class RngDefineImpl extends RngDomElementBase implements RngDefine {
   @Override
   public void setName(String name) {
-    final GenericAttributeValue<String> value = getNameAttr();
+    GenericAttributeValue<String> value = getNameAttr();
     if (value.getStringValue() != null) {
       value.setStringValue(name);
     }

@@ -33,7 +33,7 @@ public class JavaMethodSignature {
   private final String myMethodName;
   private final Class[] myMethodParameters;
 
-  public JavaMethodSignature(final String methodName, final Class... methodParameters) {
+  public JavaMethodSignature(String methodName, Class... methodParameters) {
     myMethodName = methodName;
     myMethodParameters = methodParameters.length == 0 ? ArrayUtil.EMPTY_CLASS_ARRAY : methodParameters;
   }
@@ -47,7 +47,7 @@ public class JavaMethodSignature {
   }
 
   @Nullable
-  public final Method findMethod(final Class aClass) {
+  public final Method findMethod(Class aClass) {
     Method method = getDeclaredMethod(aClass);
     if (method == null && aClass.isInterface()) {
       method = getDeclaredMethod(Object.class);
@@ -55,21 +55,21 @@ public class JavaMethodSignature {
     return method;
   }
 
-  private void collectMethods(final Class aClass, List<Method> methods) {
+  private void collectMethods(Class aClass, List<Method> methods) {
     addMethodWithSupers(aClass, findMethod(aClass), methods);
   }
 
   @Nullable
-  private Method getDeclaredMethod(final Class aClass) {
-    final Method method = ReflectionUtil.getMethod(aClass, myMethodName, myMethodParameters);
+  private Method getDeclaredMethod(Class aClass) {
+    Method method = ReflectionUtil.getMethod(aClass, myMethodName, myMethodParameters);
     return method == null ? ReflectionUtil.getDeclaredMethod(aClass, myMethodName, myMethodParameters) : method;
   }
 
-  private void addMethodWithSupers(final Class aClass, final Method method, List<Method> methods) {
+  private void addMethodWithSupers(Class aClass, Method method, List<Method> methods) {
     if (method != null) {
       methods.add(method);
     }
-    final Class superClass = aClass.getSuperclass();
+    Class superClass = aClass.getSuperclass();
     if (superClass != null) {
       collectMethods(superClass, methods);
     } else {
@@ -77,21 +77,21 @@ public class JavaMethodSignature {
         collectMethods(Object.class, methods);
       }
     }
-    for (final Class anInterface : aClass.getInterfaces()) {
+    for (Class anInterface : aClass.getInterfaces()) {
       collectMethods(anInterface, methods);
     }
   }
 
-  public final List<Method> getAllMethods(final Class startFrom) {
-    final ArrayList<Method> methods = new ArrayList<Method>();
+  public final List<Method> getAllMethods(Class startFrom) {
+    ArrayList<Method> methods = new ArrayList<Method>();
     collectMethods(startFrom, methods);
     return methods;
   }
 
   @Nullable
-  public final <T extends Annotation> Method findAnnotatedMethod(final Class<T> annotationClass, final Class startFrom) {
+  public final <T extends Annotation> Method findAnnotatedMethod(Class<T> annotationClass, Class startFrom) {
     for (Method method : getAllMethods(startFrom)) {
-      final T annotation = method.getAnnotation(annotationClass);
+      T annotation = method.getAnnotation(annotationClass);
       if (annotation != null && ReflectionUtil.isAssignable(method.getDeclaringClass(), startFrom)) {
         return method;
       }
@@ -104,11 +104,11 @@ public class JavaMethodSignature {
   }
 
   @Override
-  public boolean equals(final Object o) {
+  public boolean equals(Object o) {
     if (this == o) return true;
     if (o == null || getClass() != o.getClass()) return false;
 
-    final JavaMethodSignature that = (JavaMethodSignature)o;
+    JavaMethodSignature that = (JavaMethodSignature)o;
 
     if (!myMethodName.equals(that.myMethodName)) return false;
     if (!Arrays.equals(myMethodParameters, that.myMethodParameters)) return false;

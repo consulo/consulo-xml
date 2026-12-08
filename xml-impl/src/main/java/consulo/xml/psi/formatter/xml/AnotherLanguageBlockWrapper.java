@@ -31,10 +31,10 @@ public class AnotherLanguageBlockWrapper extends AbstractXmlBlock{
   private final InjectedLanguageBlockWrapper myInjectedBlock;
   private final Indent myIndent;
 
-  public AnotherLanguageBlockWrapper(final ASTNode node,
-                                     final XmlFormattingPolicy policy,
-                                     final Block original, final Indent indent,
-                                     final int offset,
+  public AnotherLanguageBlockWrapper(ASTNode node,
+                                     XmlFormattingPolicy policy,
+                                     Block original, Indent indent,
+                                     int offset,
                                      @Nullable TextRange range) {
     super(node, original.getWrap(), original.getAlignment(), policy, false);
     myInjectedBlock = new InjectedLanguageBlockWrapper(original, offset, range, null);
@@ -70,7 +70,7 @@ public class AnotherLanguageBlockWrapper extends AbstractXmlBlock{
     return myInjectedBlock.getSpacing(child1,  child2);
   }
 
-  public ChildAttributes getChildAttributes(final int newChildIndex) {
+  public ChildAttributes getChildAttributes(int newChildIndex) {
     return myInjectedBlock.getChildAttributes(newChildIndex);
   }
 }

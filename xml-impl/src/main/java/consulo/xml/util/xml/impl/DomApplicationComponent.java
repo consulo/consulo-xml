@@ -51,7 +51,7 @@ public class DomApplicationComponent
 	final ReflectionAssignabilityCache assignabilityCache = new ReflectionAssignabilityCache();
 	private final Map<Class, DomElementsAnnotator> myClass2Annotator = ConcurrentFactoryMap.createMap(key ->
 	{
-		final DomFileDescription desc = findFileDescription(key);
+		DomFileDescription desc = findFileDescription(key);
 		return desc == null ? null : desc.createAnnotator();
 	});
 
@@ -91,7 +91,7 @@ public class DomApplicationComponent
 		return myAcceptingOtherRootTagNamesDescriptions;
 	}
 
-	public final synchronized void registerFileDescription(final DomFileDescription description)
+	public final synchronized void registerFileDescription(DomFileDescription description)
 	{
 		myRootTagName2FileDescription.get(description.getRootTagName()).add(description);
 		if(description.acceptsOtherRootTagNames())
@@ -104,7 +104,7 @@ public class DomApplicationComponent
 
 	public synchronized List<DomFileDescription> getAllFileDescriptions()
 	{
-		final List<DomFileDescription> result = new ArrayList<>();
+		List<DomFileDescription> result = new ArrayList<>();
 		for(Set<DomFileDescription> descriptions : myRootTagName2FileDescription.values())
 		{
 			result.addAll(descriptions);
@@ -143,7 +143,7 @@ public class DomApplicationComponent
 	}
 
 	@Nullable
-	final Class<? extends DomElement> getImplementation(final Class concreteInterface)
+	final Class<? extends DomElement> getImplementation(Class concreteInterface)
 	{
 		//noinspection unchecked
 		DomElementImplementationProvider provider = myCachedImplementationClasses.get(concreteInterface);
@@ -155,12 +155,12 @@ public class DomApplicationComponent
 		return myTypeChooserManager;
 	}
 
-	public final StaticGenericInfo getStaticGenericInfo(final Type type)
+	public final StaticGenericInfo getStaticGenericInfo(Type type)
 	{
 		return myGenericInfos.getCachedValue(type);
 	}
 
-	final InvocationCache getInvocationCache(final Class type)
+	final InvocationCache getInvocationCache(Class type)
 	{
 		return myInvocationCaches.getCachedValue(type);
 	}

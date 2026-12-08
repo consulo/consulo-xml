@@ -28,18 +28,18 @@ import org.jspecify.annotations.Nullable;
  * @author peter
  */
 public class XmlElementPattern<T extends XmlElement,Self extends XmlElementPattern<T,Self>> extends PsiElementPattern<T,Self> {
-  protected XmlElementPattern(final Class<T> aClass) {
+  protected XmlElementPattern(Class<T> aClass) {
     super(aClass);
   }
 
-  public XmlElementPattern(final InitialPatternCondition<T> condition) {
+  public XmlElementPattern(InitialPatternCondition<T> condition) {
     super(condition);
   }
 
   public static class Capture extends XmlElementPattern<XmlElement, Capture> {
     public Capture() {
       super(new InitialPatternCondition<XmlElement>(XmlElement.class) {
-        public boolean accepts(@Nullable final Object o, final ProcessingContext context) {
+        public boolean accepts(@Nullable Object o, ProcessingContext context) {
           return o instanceof XmlElement;
         }
       });
@@ -49,7 +49,7 @@ public class XmlElementPattern<T extends XmlElement,Self extends XmlElementPatte
   public static class XmlTextPattern extends XmlElementPattern<XmlText, XmlTextPattern> {
     public XmlTextPattern() {
       super(new InitialPatternCondition<XmlText>(XmlText.class) {
-        public boolean accepts(@Nullable final Object o, final ProcessingContext context) {
+        public boolean accepts(@Nullable Object o, ProcessingContext context) {
           return o instanceof XmlText;
         }
       });
@@ -59,7 +59,7 @@ public class XmlElementPattern<T extends XmlElement,Self extends XmlElementPatte
   public static class XmlEntityRefPattern extends XmlElementPattern<XmlEntityRef, XmlEntityRefPattern> {
     public XmlEntityRefPattern() {
       super(new InitialPatternCondition<XmlEntityRef>(XmlEntityRef.class) {
-        public boolean accepts(@Nullable final Object o, final ProcessingContext context) {
+        public boolean accepts(@Nullable Object o, ProcessingContext context) {
           return o instanceof XmlEntityRef;
         }
       });

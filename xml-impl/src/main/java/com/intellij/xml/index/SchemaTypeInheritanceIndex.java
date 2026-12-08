@@ -48,12 +48,12 @@ public class SchemaTypeInheritanceIndex extends XmlIndex<Set<SchemaTypeInfo>> {
     private static final ID<String, Set<SchemaTypeInfo>> NAME = ID.create("SchemaTypeInheritance");
     private static final Logger LOG = Logger.getInstance("#SchemaTypeInheritanceIndex");
 
-    private static List<Set<SchemaTypeInfo>> getDirectChildrenOfType(final Project project, final String ns, final String name) {
+    private static List<Set<SchemaTypeInfo>> getDirectChildrenOfType(Project project, String ns, String name) {
         GlobalSearchScope filter = createFilter(project);
         return FileBasedIndex.getInstance().getValues(NAME, NsPlusTag.INSTANCE.encode(Pair.create(ns, name)), filter);
     }
 
-    public static BiFunction<String, String, List<Set<SchemaTypeInfo>>> getWorker(final Project project, final VirtualFile currentFile) {
+    public static BiFunction<String, String, List<Set<SchemaTypeInfo>>> getWorker(Project project, VirtualFile currentFile) {
         return new MyWorker(currentFile, project);
     }
 
@@ -105,8 +105,8 @@ public class SchemaTypeInheritanceIndex extends XmlIndex<Set<SchemaTypeInfo>> {
         return new DataIndexer<>() {
             @Override
             public Map<String, Set<SchemaTypeInfo>> map(FileContent inputData) {
-                final Map<String, Set<SchemaTypeInfo>> map = new HashMap<>();
-                final MultiMap<SchemaTypeInfo, SchemaTypeInfo> multiMap =
+                Map<String, Set<SchemaTypeInfo>> map = new HashMap<>();
+                MultiMap<SchemaTypeInfo, SchemaTypeInfo> multiMap =
                     XsdComplexTypeInfoBuilder.parse(Readers.readerFromCharSequence(inputData.getContentAsText()));
                 for (SchemaTypeInfo key : multiMap.keySet()) {
                     map.put(
@@ -134,12 +134,12 @@ public class SchemaTypeInheritanceIndex extends XmlIndex<Set<SchemaTypeInfo>> {
 
             @Override
             public Set<SchemaTypeInfo> read(DataInput in) throws IOException {
-                final Set<SchemaTypeInfo> set = new HashSet<>();
-                final int size = DataInputOutputUtil.readINT(in);
+                Set<SchemaTypeInfo> set = new HashSet<>();
+                int size = DataInputOutputUtil.readINT(in);
                 for (int i = 0; i < size; i++) {
-                    final String nsUri = IOUtil.readUTF(in);
-                    final String tagName = IOUtil.readUTF(in);
-                    final boolean isType = in.readBoolean();
+                    String nsUri = IOUtil.readUTF(in);
+                    String tagName = IOUtil.readUTF(in);
+                    boolean isType = in.readBoolean();
                     set.add(new SchemaTypeInfo(tagName, isType, nsUri));
                 }
                 return set;
@@ -156,7 +156,7 @@ public class SchemaTypeInheritanceIndex extends XmlIndex<Set<SchemaTypeInfo>> {
         }
 
         public Pair<String, String> decode(String s) {
-            final int i = s.indexOf(ourSeparator);
+            int i = s.indexOf(ourSeparator);
             return i <= 0 ? Pair.create("", s) : Pair.create(s.substring(0, i), s.substring(i + 1));
         }
     }

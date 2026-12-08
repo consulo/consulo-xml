@@ -38,10 +38,10 @@ public class RncTokenTypes
 		assert RngCompactLanguage.INSTANCE != null;
 		try
 		{
-			final Field[] fields = CompactSyntaxConstants.class.getFields();
+			Field[] fields = CompactSyntaxConstants.class.getFields();
 			for(Field field : fields)
 			{
-				final String name = field.getName();
+				String name = field.getName();
 				if(name.equals("DEFAULT"))
 				{
 					break;
@@ -54,7 +54,7 @@ public class RncTokenTypes
 				}
 			}
 
-			final String[] tokens = CompactSyntaxConstants.tokenImage;
+			String[] tokens = CompactSyntaxConstants.tokenImage;
 			for(int i = 0; i < tokens.length; i++)
 			{
 				String token = tokens[i];
@@ -81,12 +81,12 @@ public class RncTokenTypes
 	public static IElementType get(int i)
 	{
 		assert !ourTokenTypes.isEmpty();
-		final IElementType type = ourTokenTypes.get(i);
+		IElementType type = ourTokenTypes.get(i);
 		assert type != null : "Unknown token kind: " + i;
 		return type;
 	}
 
-	private static IElementType get(final String name)
+	private static IElementType get(String name)
 	{
 		assert !ourTokenTypes.isEmpty();
 		for(IElementType iElementType : ourTokenTypes.values())

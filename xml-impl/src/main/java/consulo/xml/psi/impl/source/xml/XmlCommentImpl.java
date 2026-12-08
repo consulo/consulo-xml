@@ -81,14 +81,14 @@ public class XmlCommentImpl extends XmlElementImpl implements XmlComment, XmlEle
     return MetaDataService.getInstance().getMeta(this);
   }
 
-  public PsiLanguageInjectionHost updateText(final String text) {
-    final PsiFile psiFile = getContainingFile();
+  public PsiLanguageInjectionHost updateText(String text) {
+    PsiFile psiFile = getContainingFile();
 
-    final XmlDocument document =
+    XmlDocument document =
         ((XmlFile) PsiFileFactory.getInstance(getProject()).createFileFromText("dummy", psiFile.getFileType(), text)).getDocument();
     assert document != null;
 
-    final XmlComment comment = PsiTreeUtil.getChildOfType(document, XmlComment.class);
+    XmlComment comment = PsiTreeUtil.getChildOfType(document, XmlComment.class);
 
     assert comment != null;
     replaceAllChildrenToChildrenOf(comment.getNode());

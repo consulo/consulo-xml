@@ -25,7 +25,7 @@ public class SchemaTypeInfo implements Comparable<SchemaTypeInfo> {
     //  private final String myFileUrl;
     private final boolean myIsTypeName; // false -> enclosing element name
 
-    public SchemaTypeInfo(String tagName, final boolean isTypeName, String namespace) {
+    public SchemaTypeInfo(String tagName, boolean isTypeName, String namespace) {
         myNamespaceUri = namespace;
         myTagName = tagName;
         myIsTypeName = isTypeName;

@@ -43,10 +43,10 @@ public class ConfigFilesTreeBuilder {
     }
 
     public Set<PsiFile> buildTree(DefaultMutableTreeNode root, ConfigFileSearcher... searchers) {
-        final Set<PsiFile> psiFiles = new HashSet<>();
-        final MultiMap<Module, PsiFile> files = new MultiMap<>();
-        final MultiMap<VirtualFile, PsiFile> jars = new MultiMap<>();
-        final MultiMap<VirtualFile, PsiFile> virtualFiles = new MultiMap<>();
+        Set<PsiFile> psiFiles = new HashSet<>();
+        MultiMap<Module, PsiFile> files = new MultiMap<>();
+        MultiMap<VirtualFile, PsiFile> jars = new MultiMap<>();
+        MultiMap<VirtualFile, PsiFile> virtualFiles = new MultiMap<>();
 
         for (ConfigFileSearcher searcher : searchers) {
             files.putAllValues(searcher.getFilesByModules());
@@ -70,8 +70,8 @@ public class ConfigFilesTreeBuilder {
     }
 
     public DefaultMutableTreeNode addFile(VirtualFile file) {
-        final DefaultMutableTreeNode root = (DefaultMutableTreeNode)myTree.getModel().getRoot();
-        final DefaultMutableTreeNode treeNode = createFileNode(file);
+        DefaultMutableTreeNode root = (DefaultMutableTreeNode)myTree.getModel().getRoot();
+        DefaultMutableTreeNode treeNode = createFileNode(file);
         root.add(treeNode);
         DefaultTreeModel model = (DefaultTreeModel)myTree.getModel();
         model.nodeStructureChanged(root);
@@ -80,15 +80,15 @@ public class ConfigFilesTreeBuilder {
     }
 
     public Set<PsiFile> buildModuleNodes(
-        final MultiMap<Module, PsiFile> files,
-        final MultiMap<VirtualFile, PsiFile> jars,
+        MultiMap<Module, PsiFile> files,
+        MultiMap<VirtualFile, PsiFile> jars,
         DefaultMutableTreeNode root
     ) {
 
-        final HashSet<PsiFile> psiFiles = new HashSet<PsiFile>();
-        final List<Module> modules = new ArrayList<consulo.module.Module>(files.keySet());
+        HashSet<PsiFile> psiFiles = new HashSet<PsiFile>();
+        List<Module> modules = new ArrayList<consulo.module.Module>(files.keySet());
         Collections.sort(modules, new Comparator<Module>() {
-            public int compare(final consulo.module.Module o1, final Module o2) {
+            public int compare(consulo.module.Module o1, Module o2) {
                 return o1.getName().compareTo(o2.getName());
             }
         });
@@ -115,10 +115,10 @@ public class ConfigFilesTreeBuilder {
             }
         }
         for (VirtualFile file : jars.keySet()) {
-            final List<PsiFile> list = new ArrayList<>(jars.get(file));
-            final PsiFile jar = list.get(0).getManager().findFile(file);
+            List<PsiFile> list = new ArrayList<>(jars.get(file));
+            PsiFile jar = list.get(0).getManager().findFile(file);
             if (jar != null) {
-                final DefaultMutableTreeNode jarNode = createFileNode(jar);
+                DefaultMutableTreeNode jarNode = createFileNode(jar);
                 root.add(jarNode);
                 Collections.sort(list, FILE_COMPARATOR);
                 for (PsiFile psiFile : list) {
@@ -148,7 +148,7 @@ public class ConfigFilesTreeBuilder {
     private void addChildrenFiles(Set<PsiFile> psiFiles, DefaultMutableTreeNode parentNode, List<PsiFile> moduleFiles) {
         Collections.sort(moduleFiles, FILE_COMPARATOR);
         for (PsiFile file : moduleFiles) {
-            final DefaultMutableTreeNode fileNode = createFileNode(file);
+            DefaultMutableTreeNode fileNode = createFileNode(file);
             parentNode.add(fileNode);
             psiFiles.add(file);
         }
@@ -164,28 +164,28 @@ public class ConfigFilesTreeBuilder {
       if (!(value instanceof DefaultMutableTreeNode)) {
         return;
       }
-        final Object object = ((DefaultMutableTreeNode)value).getUserObject();
+        Object object = ((DefaultMutableTreeNode)value).getUserObject();
         if (object instanceof FileType) {
-            final FileType fileType = (FileType)object;
+            FileType fileType = (FileType)object;
             renderer.setIcon(fileType.getIcon());
             renderer.append(getFileTypeNodeName(fileType), SimpleTextAttributes.REGULAR_ATTRIBUTES);
         }
         else if (object instanceof consulo.module.Module) {
-            final consulo.module.Module module = (consulo.module.Module)object;
+            consulo.module.Module module = (consulo.module.Module)object;
             renderer.setIcon(AllIcons.Nodes.Module);
-            final String moduleName = module.getName();
+            String moduleName = module.getName();
             renderer.append(moduleName, SimpleTextAttributes.REGULAR_ATTRIBUTES);
         }
         else if (object instanceof PsiFile) {
-            final PsiFile psiFile = (PsiFile)object;
-            final Image icon = IconDescriptorUpdaters.getIcon(psiFile, 0);
+            PsiFile psiFile = (PsiFile)object;
+            Image icon = IconDescriptorUpdaters.getIcon(psiFile, 0);
             renderer.setIcon(icon);
-            final String fileName = psiFile.getName();
+            String fileName = psiFile.getName();
             renderer.append(fileName, SimpleTextAttributes.REGULAR_ATTRIBUTES);
-            final VirtualFile virtualFile = psiFile.getVirtualFile();
+            VirtualFile virtualFile = psiFile.getVirtualFile();
             if (virtualFile != null) {
                 String path = virtualFile.getPath();
-                final int i = path.indexOf(ArchiveFileSystem.ARCHIVE_SEPARATOR);
+                int i = path.indexOf(ArchiveFileSystem.ARCHIVE_SEPARATOR);
                 if (i >= 0) {
                     path = path.substring(i + ArchiveFileSystem.ARCHIVE_SEPARATOR.length());
                 }
@@ -197,7 +197,7 @@ public class ConfigFilesTreeBuilder {
             renderer.setIcon(VirtualFilePresentation.getIcon(file));
             renderer.append(file.getName(), SimpleTextAttributes.REGULAR_ATTRIBUTES);
             String path = file.getPath();
-            final int i = path.indexOf(ArchiveFileSystem.ARCHIVE_SEPARATOR);
+            int i = path.indexOf(ArchiveFileSystem.ARCHIVE_SEPARATOR);
             if (i >= 0) {
                 path = path.substring(i + ArchiveFileSystem.ARCHIVE_SEPARATOR.length());
             }
@@ -207,7 +207,7 @@ public class ConfigFilesTreeBuilder {
 
     public static void installSearch(JTree tree) {
         new TreeSpeedSearch(tree, treePath -> {
-            final Object object = ((DefaultMutableTreeNode)treePath.getLastPathComponent()).getUserObject();
+            Object object = ((DefaultMutableTreeNode)treePath.getLastPathComponent()).getUserObject();
             if (object instanceof Module) {
                 return ((Module)object).getName();
             }

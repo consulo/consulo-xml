@@ -56,17 +56,17 @@ public class ComboControl extends BaseModifiableControl<JComboBox, String> {
     }
   };
 
-  public ComboControl(final GenericDomValue genericDomValue, final Supplier<List<Pair<String, Image>>> dataFactory) {
+  public ComboControl(GenericDomValue genericDomValue, Supplier<List<Pair<String, Image>>> dataFactory) {
     this(new DomStringWrapper(genericDomValue), dataFactory);
   }
 
-  public ComboControl(final DomWrapper<String> domWrapper, final Supplier<List<Pair<String, Image>>> dataFactory) {
+  public ComboControl(DomWrapper<String> domWrapper, Supplier<List<Pair<String, Image>>> dataFactory) {
     super(domWrapper);
     myDataFactory = dataFactory;
     reset();
   }
 
-  public ComboControl(final DomWrapper<String> domWrapper, final Class<? extends Enum> aClass) {
+  public ComboControl(DomWrapper<String> domWrapper, Class<? extends Enum> aClass) {
     super(domWrapper);
     myDataFactory = createEnumFactory(aClass);
     reset();
@@ -76,28 +76,28 @@ public class ComboControl extends BaseModifiableControl<JComboBox, String> {
     return myNullable;
   }
 
-  public final void setNullable(final boolean nullable) {
+  public final void setNullable(boolean nullable) {
     myNullable = nullable;
   }
 
-  public ComboControl(final GenericDomValue<?> reference) {
+  public ComboControl(GenericDomValue<?> reference) {
     this(reference, createResolvingFunction(reference));
   }
 
   public static Supplier<List<Pair<String, Image>>> createResolvingFunction(final GenericDomValue<?> reference) {
     return new Supplier<List<Pair<String, Image>>>() {
       public List<Pair<String, Image>> get() {
-        final Converter converter = reference.getConverter();
+        Converter converter = reference.getConverter();
         if (converter instanceof ResolvingConverter) {
-          final AbstractConvertContext context = new AbstractConvertContext() {
+          AbstractConvertContext context = new AbstractConvertContext() {
             public DomElement getInvocationElement() {
               return reference;
             }
           };
-          final ResolvingConverter<?> resolvingConverter = (ResolvingConverter) converter;
-          final Collection<?> variants = resolvingConverter.getVariants(context);
-          final List<Pair<String, Image>> all = ContainerUtil.map(variants, new Function<Object, Pair<String, Image>>() {
-            public Pair<String, Image> apply(final Object s) {
+          ResolvingConverter<?> resolvingConverter = (ResolvingConverter) converter;
+          Collection<?> variants = resolvingConverter.getVariants(context);
+          List<Pair<String, Image>> all = ContainerUtil.map(variants, new Function<Object, Pair<String, Image>>() {
+            public Pair<String, Image> apply(Object s) {
               return Pair.create(ElementPresentationManager.getElementName(s), ElementPresentationManager.getIcon(s));
             }
           });
@@ -125,19 +125,19 @@ public class ComboControl extends BaseModifiableControl<JComboBox, String> {
     };
   }
 
-  public static <T extends Enum> JComboBox createEnumComboBox(final Class<T> type) {
+  public static <T extends Enum> JComboBox createEnumComboBox(Class<T> type) {
     return tuneUpComboBox(new JComboBox(), createEnumFactory(type));
   }
 
-  private static JComboBox tuneUpComboBox(final JComboBox comboBox, Supplier<List<Pair<String, Image>>> dataFactory) {
-    final List<Pair<String, Image>> list = dataFactory.get();
+  private static JComboBox tuneUpComboBox(JComboBox comboBox, Supplier<List<Pair<String, Image>>> dataFactory) {
+    List<Pair<String, Image>> list = dataFactory.get();
     final Set<String> standardValues = new HashSet<>();
-    for (final Pair<String, Image> pair : list) {
+    for (Pair<String, Image> pair : list) {
       comboBox.addItem(new ComboBoxItem(pair));
       standardValues.add(pair.first);
     }
     return initComboBox(comboBox, new Condition<String>() {
-      public boolean value(final String object) {
+      public boolean value(String object) {
         return standardValues.contains(object);
       }
     });
@@ -158,16 +158,16 @@ public class ComboControl extends BaseModifiableControl<JComboBox, String> {
     }
   }
 
-  static JComboBox initComboBox(final JComboBox comboBox, final Condition<String> validity) {
+  static JComboBox initComboBox(JComboBox comboBox, final Condition<String> validity) {
     comboBox.setEditable(false);
     comboBox.setPrototypeDisplayValue(new ComboBoxItem("A", null));
     comboBox.setRenderer(new DefaultListCellRenderer() {
       public Component getListCellRendererComponent(JList list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
         super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-        final Pair<String, Icon> pair = (Pair<String, Icon>) value;
-        final String text = pair == null ? null : pair.first;
+        Pair<String, Icon> pair = (Pair<String, Icon>) value;
+        String text = pair == null ? null : pair.first;
         setText(text);
-        final Dimension dimension = getPreferredSize();
+        Dimension dimension = getPreferredSize();
         if (!validity.value(text)) {
           setFont(getFont().deriveFont(Font.ITALIC));
           setForeground(JBColor.RED);
@@ -180,28 +180,28 @@ public class ComboControl extends BaseModifiableControl<JComboBox, String> {
     return comboBox;
   }
 
-  protected JComboBox createMainComponent(final JComboBox boundedComponent) {
+  protected JComboBox createMainComponent(JComboBox boundedComponent) {
     return initComboBox(boundedComponent == null ? new JComboBox() : boundedComponent, new Condition<String>() {
-      public boolean value(final String object) {
+      public boolean value(String object) {
         return isValidValue(object);
       }
     });
   }
 
-  public boolean isValidValue(final String object) {
+  public boolean isValidValue(String object) {
     return myNullable && object == EMPTY.first || myIcons.containsKey(object);
   }
 
   private boolean dataChanged(List<Pair<String, Image>> newData) {
-    final JComboBox comboBox = getComponent();
-    final int size = comboBox.getItemCount();
-    final List<Pair<String, Image>> oldData = new ArrayList<>(size);
+    JComboBox comboBox = getComponent();
+    int size = comboBox.getItemCount();
+    List<Pair<String, Image>> oldData = new ArrayList<>(size);
     for (int i = 0; i < size; i++) {
       oldData.add((Pair<String, Image>) comboBox.getItemAt(i));
     }
 
     if (myNullable) {
-      final LinkedList<Pair<String, Image>> list = new LinkedList<>(newData);
+      LinkedList<Pair<String, Image>> list = new LinkedList<>(newData);
       list.addFirst(EMPTY);
       newData = list;
     }
@@ -214,8 +214,8 @@ public class ComboControl extends BaseModifiableControl<JComboBox, String> {
   }
 
   protected void doReset() {
-    final List<Pair<String, Image>> data = myDataFactory.get();
-    final JComboBox comboBox = getComponent();
+    List<Pair<String, Image>> data = myDataFactory.get();
+    JComboBox comboBox = getComponent();
     comboBox.removeItemListener(myCommitListener);
     try {
       if (!dataChanged(data)) {
@@ -223,13 +223,13 @@ public class ComboControl extends BaseModifiableControl<JComboBox, String> {
         return;
       }
 
-      final String oldValue = getValue();
+      String oldValue = getValue();
       myIcons.clear();
       comboBox.removeAllItems();
       if (myNullable) {
         comboBox.addItem(EMPTY);
       }
-      for (final Pair<String, Image> s : data) {
+      for (Pair<String, Image> s : data) {
         comboBox.addItem(new ComboBoxItem(s));
         myIcons.put(s.first, s.second);
       }
@@ -242,12 +242,12 @@ public class ComboControl extends BaseModifiableControl<JComboBox, String> {
 
   @Nullable
   public final String getValue() {
-    final Pair<String, Image> pair = (Pair<String, Image>) getComponent().getSelectedItem();
+    Pair<String, Image> pair = (Pair<String, Image>) getComponent().getSelectedItem();
     return pair == null || pair == EMPTY ? null : pair.first;
   }
 
-  public final void setValue(final String value) {
-    final JComboBox component = getComponent();
+  public final void setValue(String value) {
+    JComboBox component = getComponent();
     if (!isValidValue(value)) {
       component.setEditable(true);
     }
@@ -257,7 +257,7 @@ public class ComboControl extends BaseModifiableControl<JComboBox, String> {
 
 
   protected void updateComponent() {
-    final DomElement domElement = getDomElement();
+    DomElement domElement = getDomElement();
     if (domElement == null || !domElement.isValid()) return;
 
     final JComboBox comboBox = getComponent();
@@ -268,13 +268,13 @@ public class ComboControl extends BaseModifiableControl<JComboBox, String> {
         if (!project.isOpen()) return;
         if (!getDomWrapper().isValid()) return;
 
-        final DomElement domElement = getDomElement();
+        DomElement domElement = getDomElement();
         if (domElement == null || !domElement.isValid()) return;
 
-        final DomElementAnnotationsManager manager = DomElementAnnotationsManager.getInstance(project);
-        final DomElementsProblemsHolder holder = manager.getCachedProblemHolder(domElement);
-        final List<DomElementProblemDescriptor> errorProblems = holder.getProblems(domElement);
-        final List<DomElementProblemDescriptor> warningProblems = holder.getProblems(domElement, true, HighlightSeverity.WARNING);
+        DomElementAnnotationsManager manager = DomElementAnnotationsManager.getInstance(project);
+        DomElementsProblemsHolder holder = manager.getCachedProblemHolder(domElement);
+        List<DomElementProblemDescriptor> errorProblems = holder.getProblems(domElement);
+        List<DomElementProblemDescriptor> warningProblems = holder.getProblems(domElement, true, HighlightSeverity.WARNING);
 
         Color background = getDefaultBackground();
         comboBox.setToolTipText(null);
@@ -287,8 +287,8 @@ public class ComboControl extends BaseModifiableControl<JComboBox, String> {
           comboBox.setToolTipText(TooltipUtils.getTooltipText(warningProblems));
         }
 
-        final Pair<String, Icon> pair = (Pair<String, Icon>) comboBox.getSelectedItem();
-        final String s = pair == null ? null : pair.first;
+        Pair<String, Icon> pair = (Pair<String, Icon>) comboBox.getSelectedItem();
+        String s = pair == null ? null : pair.first;
         background = s != null && s.trim().length() > 0 ? getDefaultBackground() : background;
 
         comboBox.setBackground(background);

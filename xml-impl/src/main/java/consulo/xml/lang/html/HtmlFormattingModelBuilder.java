@@ -38,7 +38,7 @@ public class HtmlFormattingModelBuilder implements FormattingModelBuilder
 	{
 		PsiFile psiFile = context.getContainingFile();
 		CodeStyleSettings settings = context.getCodeStyleSettings();
-		final FormattingDocumentModel documentModel = FormattingDocumentModel.create(psiFile);
+		FormattingDocumentModel documentModel = FormattingDocumentModel.create(psiFile);
 		return new XmlFormattingModel(psiFile, new XmlBlock(SourceTreeToPsiMap.psiElementToTree(psiFile), null, null, new HtmlPolicy(settings, documentModel), null, null, false), documentModel);
 	}
 

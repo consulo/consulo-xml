@@ -37,15 +37,15 @@ public class DomFileEditor<T extends BasicDomElementComponent> extends Perspecti
     private final Supplier<? extends T> myComponentFactory;
     private T myComponent;
 
-    public DomFileEditor(final DomElement element, final String name, final T component) {
+    public DomFileEditor(DomElement element, String name, T component) {
         this(element.getManager().getProject(), DomUtil.getFile(element).getVirtualFile(), name, component);
     }
 
-    public DomFileEditor(final Project project, final VirtualFile file, final String name, final T component) {
+    public DomFileEditor(Project project, VirtualFile file, String name, T component) {
         this(project, file, name, (Supplier<T>) () -> component);
     }
 
-    public DomFileEditor(final Project project, final VirtualFile file, final String name, final Supplier<? extends T> component) {
+    public DomFileEditor(Project project, VirtualFile file, String name, Supplier<? extends T> component) {
         super(project, file);
         myComponentFactory = component;
         myName = name;
@@ -115,7 +115,7 @@ public class DomFileEditor<T extends BasicDomElementComponent> extends Perspecti
 
     @Override
     protected void setSelectedDomElement(DomElement domElement) {
-        final DomUIControl domControl = DomUINavigationProvider.findDomControl(myComponent, domElement);
+        DomUIControl domControl = DomUINavigationProvider.findDomControl(myComponent, domElement);
         if (domControl != null) {
             domControl.navigate(domElement);
         }

@@ -43,7 +43,7 @@ import java.util.function.Function;
 @ServiceAPI(ComponentScope.APPLICATION)
 public abstract class ElementPresentationManager {
     private static final Map<Class, Method> ourNameValueMethods = ConcurrentFactoryMap.createMap(key -> {
-        for (final Method method : ReflectionUtil.getClassPublicMethods(key)) {
+        for (Method method : ReflectionUtil.getClassPublicMethods(key)) {
             if (JavaMethod.getMethod(key, method).getAnnotation(NameValue.class) != null) {
                 return method;
             }
@@ -73,7 +73,7 @@ public abstract class ElementPresentationManager {
      * Use {@link LookupElementBuilder}
      */
     @Deprecated
-    public abstract Object createVariant(final Object variant, final String name, final PsiElement psiElement);
+    public abstract Object createVariant(Object variant, String name, PsiElement psiElement);
 
     public abstract <T> Object[] createVariants(Collection<T> elements, Function<T, String> namer, int iconFlags);
 
@@ -95,10 +95,10 @@ public abstract class ElementPresentationManager {
             return (String) o;
         }
         if (o instanceof GenericValue) {
-            final GenericValue gv = (GenericValue) o;
-            final String s = gv.getStringValue();
+            GenericValue gv = (GenericValue) o;
+            String s = gv.getStringValue();
             if (s == null) {
-                final Object value = gv.getValue();
+                Object value = gv.getValue();
                 if (value != null) {
                     return String.valueOf(value);
                 }
@@ -109,8 +109,8 @@ public abstract class ElementPresentationManager {
     }
 
     @Nullable
-    public static Object invokeNameValueMethod(final Object element) {
-        final Method nameValueMethod = findNameValueMethod(element.getClass());
+    public static Object invokeNameValueMethod(Object element) {
+        Method nameValueMethod = findNameValueMethod(element.getClass());
         if (nameValueMethod == null) {
             return null;
         }
@@ -119,14 +119,14 @@ public abstract class ElementPresentationManager {
     }
 
     public static String getTypeNameForObject(Object o) {
-        final Object firstImpl = ModelMergerUtil.getFirstImplementation(o);
+        Object firstImpl = ModelMergerUtil.getFirstImplementation(o);
         o = firstImpl != null ? firstImpl : o;
         String typeName = TypePresentationService.getInstance().getTypeName(o);
         if (typeName != null) {
             return typeName;
         }
         if (o instanceof DomElement) {
-            final DomElement element = (DomElement) o;
+            DomElement element = (DomElement) o;
             return StringUtil.capitalizeWords(element.getNameStrategy().splitIntoWords(element.getXmlElementName()), true);
         }
         return TypePresentationService.getDefaultTypeName(o.getClass());
@@ -137,7 +137,7 @@ public abstract class ElementPresentationManager {
             return ((Iconable) o).getIcon(0);
         }
 
-        final Image[] icons = getIconsForClass(o.getClass(), o);
+        Image[] icons = getIconsForClass(o.getClass(), o);
         if (icons != null && icons.length > 0) {
             return icons[0];
         }
@@ -150,9 +150,9 @@ public abstract class ElementPresentationManager {
     }
 
     @Nullable
-    private static Image[] getIconsForClass(final Class clazz, @Nullable Object o) {
+    private static Image[] getIconsForClass(Class clazz, @Nullable Object o) {
         TypePresentationService service = TypePresentationService.getInstance();
-        final Image icon = o == null ? service.getTypeIcon(clazz) : service.getIcon(o);
+        Image icon = o == null ? service.getTypeIcon(clazz) : service.getIcon(o);
         if (icon != null) {
             return new Image[]{icon};
         }
@@ -160,14 +160,14 @@ public abstract class ElementPresentationManager {
         return null;
     }
 
-    public static Method findNameValueMethod(final Class<? extends Object> aClass) {
+    public static Method findNameValueMethod(Class<? extends Object> aClass) {
         synchronized (ourNameValueMethods) {
             return ourNameValueMethods.get(aClass);
         }
     }
 
     @Nullable
-    public static <T> T findByName(Collection<T> collection, final String name) {
+    public static <T> T findByName(Collection<T> collection, String name) {
         return ContainerUtil.find(collection, object -> Comparing.equal(name, getElementName(object), true));
     }
 }

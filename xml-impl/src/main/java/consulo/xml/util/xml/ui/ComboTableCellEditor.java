@@ -34,7 +34,7 @@ public class ComboTableCellEditor extends DefaultCellEditor {
   private Map<String, consulo.ui.image.Image> myData;
   private static final Pair<String,Icon> EMPTY = Pair.create(" ", null);
 
-  public ComboTableCellEditor(Supplier<List<Pair<String, Image>>> dataFactory, final boolean nullable) {
+  public ComboTableCellEditor(Supplier<List<Pair<String, Image>>> dataFactory, boolean nullable) {
     super(new JComboBox());
     myDataFactory = dataFactory;
     myNullable = nullable;
@@ -45,29 +45,29 @@ public class ComboTableCellEditor extends DefaultCellEditor {
     ComboControl.initComboBox(comboBox, object -> myData != null && myData.containsKey(object) || myNullable && EMPTY.first == object);
   }
 
-  public ComboTableCellEditor(Class<? extends Enum> anEnum, final boolean nullable) {
+  public ComboTableCellEditor(Class<? extends Enum> anEnum, boolean nullable) {
     this(ComboControl.createEnumFactory(anEnum), nullable);
   }
 
   public Object getCellEditorValue() {
-    final Pair<String,Icon> cellEditorValue = (Pair<String,Icon>)super.getCellEditorValue();
+    Pair<String,Icon> cellEditorValue = (Pair<String,Icon>)super.getCellEditorValue();
     return EMPTY == cellEditorValue || null == cellEditorValue ? null : cellEditorValue.first;
   }
 
   public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
-    final List<Pair<String, consulo.ui.image.Image>> list = myDataFactory.get();
+    List<Pair<String, consulo.ui.image.Image>> list = myDataFactory.get();
     myData = new HashMap<>();
 
-    final JComboBox comboBox = (JComboBox)editorComponent;
+    JComboBox comboBox = (JComboBox)editorComponent;
     comboBox.removeAllItems();
     if (myNullable) {
       comboBox.addItem(EMPTY);
     }
-    for (final Pair<String, Image> pair : list) {
+    for (Pair<String, Image> pair : list) {
       myData.put(pair.first, pair.second);
       comboBox.addItem(pair);
     }
-    final Pair<Object, Image> pair = Pair.create(value, myData.get(value));
+    Pair<Object, Image> pair = Pair.create(value, myData.get(value));
     comboBox.setEditable(true);
     super.getTableCellEditorComponent(table, pair, isSelected, row, column);
     comboBox.setEditable(false);

@@ -29,7 +29,7 @@ import java.util.function.BiPredicate;
  */
 public abstract class XmlNamedElementPattern<T extends XmlElement & PsiNamedElement,Self extends XmlNamedElementPattern<T,Self>> extends XmlElementPattern<T,Self> {
 
-  public XmlNamedElementPattern(final InitialPatternCondition<T> condition) {
+  public XmlNamedElementPattern(InitialPatternCondition<T> condition) {
     super(condition);
   }
 
@@ -46,17 +46,17 @@ public abstract class XmlNamedElementPattern<T extends XmlElement & PsiNamedElem
 
   public Self withLocalName(final ElementPattern<String> localName) {
     return with(new PsiNamePatternCondition<T>("withLocalName", localName) {
-      public String getPropertyValue(final Object o) {
+      public String getPropertyValue(Object o) {
         return o instanceof XmlElement ? getLocalName((T)o) : null;
       }
     });
   }
 
-  public Self withNamespace(final String namespace) {
+  public Self withNamespace(String namespace) {
     return withNamespace(StandardPatterns.string().equalTo(namespace));
   }
 
-  public Self withNamespace(final String... namespaces) {
+  public Self withNamespace(String... namespaces) {
     return withNamespace(StandardPatterns.string().oneOf(namespaces));
   }
 
@@ -74,7 +74,7 @@ public abstract class XmlNamedElementPattern<T extends XmlElement & PsiNamedElem
   public static class XmlAttributePattern extends XmlNamedElementPattern<XmlAttribute, XmlAttributePattern> {
     protected XmlAttributePattern() {
       super(new InitialPatternCondition<XmlAttribute>(XmlAttribute.class) {
-        public boolean accepts(@Nullable final Object o, final ProcessingContext context) {
+        public boolean accepts(@Nullable Object o, ProcessingContext context) {
           return o instanceof XmlAttribute;
         }
       });

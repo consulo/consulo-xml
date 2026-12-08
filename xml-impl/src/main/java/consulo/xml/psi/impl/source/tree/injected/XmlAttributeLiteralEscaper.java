@@ -38,7 +38,7 @@ public class XmlAttributeLiteralEscaper extends LiteralTextEscaper<XmlAttributeV
 	}
 
 	@Override
-	public boolean decode(final TextRange rangeInsideHost, StringBuilder outChars)
+	public boolean decode(TextRange rangeInsideHost, StringBuilder outChars)
 	{
 		TextRange valueTextRange = myXmlAttribute.getValueTextRange();
 		int startInDecoded = myXmlAttribute.physicalToDisplay(rangeInsideHost.getStartOffset() - valueTextRange.getStartOffset());
@@ -56,7 +56,7 @@ public class XmlAttributeLiteralEscaper extends LiteralTextEscaper<XmlAttributeV
 	}
 
 	@Override
-	public int getOffsetInHost(final int offsetInDecoded, final TextRange rangeInsideHost)
+	public int getOffsetInHost(int offsetInDecoded, TextRange rangeInsideHost)
 	{
 		TextRange valueTextRange = myXmlAttribute.getValueTextRange();
 		int displayStart = myXmlAttribute.physicalToDisplay(rangeInsideHost.getStartOffset());

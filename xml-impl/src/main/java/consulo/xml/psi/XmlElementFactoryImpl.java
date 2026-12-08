@@ -70,8 +70,8 @@ public class XmlElementFactoryImpl extends XmlElementFactory
 		{
 			type = XmlFileType.INSTANCE;
 		}
-		final XmlDocument document = createXmlDocument(text, "dummy." + type.getDefaultExtension(), type);
-		final XmlTag tag = document.getRootTag();
+		XmlDocument document = createXmlDocument(text, "dummy." + type.getDefaultExtension(), type);
+		XmlTag tag = document.getRootTag();
 		if(tag == null)
 		{
 			throw new IncorrectOperationException("Incorrect tag text");
@@ -99,7 +99,7 @@ public class XmlElementFactoryImpl extends XmlElementFactory
 
 	private XmlAttribute createAttribute(String name, String value, FileType fileType)
 	{
-		final char quoteChar;
+		char quoteChar;
 		if(!value.contains("\""))
 		{
 			quoteChar = '"';
@@ -113,7 +113,7 @@ public class XmlElementFactoryImpl extends XmlElementFactory
 			quoteChar = '"';
 			value = StringUtil.replace(value, "\"", "&quot;");
 		}
-		final XmlDocument document = createXmlDocument("<tag " + name + "=" + quoteChar + value + quoteChar + "/>", "dummy.xml", fileType);
+		XmlDocument document = createXmlDocument("<tag " + name + "=" + quoteChar + value + quoteChar + "/>", "dummy.xml", fileType);
 		XmlTag tag = document.getRootTag();
 		assert tag != null;
 		XmlAttribute[] attributes = tag.getAttributes();
@@ -124,8 +124,8 @@ public class XmlElementFactoryImpl extends XmlElementFactory
 	@Override
 	public XmlText createDisplayText(String s) throws IncorrectOperationException
 	{
-		final XmlTag tagFromText = createTagFromText("<a>" + XmlTagUtil.getCDATAQuote(s) + "</a>");
-		final XmlText[] textElements = tagFromText.getValue().getTextElements();
+		XmlTag tagFromText = createTagFromText("<a>" + XmlTagUtil.getCDATAQuote(s) + "</a>");
+		XmlText[] textElements = tagFromText.getValue().getTextElements();
 		if(textElements.length == 0)
 		{
 			return (XmlText) ASTFactory.composite(XmlElementType.XML_TEXT);
@@ -136,8 +136,8 @@ public class XmlElementFactoryImpl extends XmlElementFactory
 	@Override
 	public XmlTag createXHTMLTagFromText(String text) throws IncorrectOperationException
 	{
-		final XmlDocument document = createXmlDocument(text, "dummy.xhtml", XHtmlFileType.INSTANCE);
-		final XmlTag tag = document.getRootTag();
+		XmlDocument document = createXmlDocument(text, "dummy.xhtml", XHtmlFileType.INSTANCE);
+		XmlTag tag = document.getRootTag();
 		assert tag != null;
 		return tag;
 	}
@@ -145,13 +145,13 @@ public class XmlElementFactoryImpl extends XmlElementFactory
 	@Override
 	public XmlTag createHTMLTagFromText(String text) throws IncorrectOperationException
 	{
-		final XmlDocument document = createXmlDocument(text, "dummy.html", HtmlFileType.INSTANCE);
-		final XmlTag tag = document.getRootTag();
+		XmlDocument document = createXmlDocument(text, "dummy.html", HtmlFileType.INSTANCE);
+		XmlTag tag = document.getRootTag();
 		assert tag != null;
 		return tag;
 	}
 
-	private XmlDocument createXmlDocument(final CharSequence text, final String fileName, FileType fileType)
+	private XmlDocument createXmlDocument(CharSequence text, String fileName, FileType fileType)
 	{
 		PsiFile fileFromText = PsiFileFactory.getInstance(myProject).createFileFromText(fileName, fileType, text);
 

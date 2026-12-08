@@ -46,10 +46,10 @@ public class PrefixReferenceProvider extends PsiReferenceProvider {
 
   @Override
   public PsiReference[] getReferencesByElement(PsiElement element, ProcessingContext context) {
-    final XmlAttributeValue value = (XmlAttributeValue)element;
+    XmlAttributeValue value = (XmlAttributeValue)element;
 
-    final String s = value.getValue();
-    final int i = s.indexOf(':');
+    String s = value.getValue();
+    int i = s.indexOf(':');
     if (i <= 0 || s.startsWith("xml:")) {
       return PsiReference.EMPTY_ARRAY;
     }
@@ -67,12 +67,12 @@ public class PrefixReferenceProvider extends PsiReferenceProvider {
     @Override
     @Nullable
     public PsiElement resolve() {
-      final String prefix = getCanonicalText();
+      String prefix = getCanonicalText();
       XmlTag tag = PsiTreeUtil.getParentOfType(getElement(), XmlTag.class);
       while (tag != null) {
         if (tag.getLocalNamespaceDeclarations().containsKey(prefix)) {
-          final XmlAttribute attribute = tag.getAttribute("xmlns:" + prefix, "");
-          final TextRange textRange = TextRange.from("xmlns:".length(), prefix.length());
+          XmlAttribute attribute = tag.getAttribute("xmlns:" + prefix, "");
+          TextRange textRange = TextRange.from("xmlns:".length(), prefix.length());
           return new SchemaPrefix(attribute, textRange, prefix);
         }
         tag = tag.getParentTag();
@@ -83,9 +83,9 @@ public class PrefixReferenceProvider extends PsiReferenceProvider {
     @Override
     public boolean isReferenceTo(PsiElement element) {
       if (element instanceof SchemaPrefix && element.getContainingFile() == myElement.getContainingFile()) {
-        final PsiElement e = resolve();
+        PsiElement e = resolve();
         if (e instanceof SchemaPrefix) {
-          final String s = ((SchemaPrefix)e).getName();
+          String s = ((SchemaPrefix)e).getName();
           return s != null && s.equals(((SchemaPrefix)element).getName());
         }
       }
@@ -95,11 +95,11 @@ public class PrefixReferenceProvider extends PsiReferenceProvider {
     @Nullable
     @Override
     public LocalQuickFix[] getQuickFixes() {
-      final PsiElement element = getElement();
-      final XmlElementFactory factory = XmlElementFactory.getInstance(element.getProject());
-      final String value = ((XmlAttributeValue)element).getValue();
-      final String[] name = value.split(":");
-      final XmlTag tag = factory.createTagFromText("<" + (name.length > 1 ? name[1] : value) + " />", XMLLanguage.INSTANCE);
+      PsiElement element = getElement();
+      XmlElementFactory factory = XmlElementFactory.getInstance(element.getProject());
+      String value = ((XmlAttributeValue)element).getValue();
+      String[] name = value.split(":");
+      XmlTag tag = factory.createTagFromText("<" + (name.length > 1 ? name[1] : value) + " />", XMLLanguage.INSTANCE);
 
       return new LocalQuickFix[]{XmlQuickFixFactory.getInstance().createNSDeclarationIntentionFix(tag, getCanonicalText(), null)};
     }

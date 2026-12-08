@@ -36,7 +36,7 @@ public class RncParentRefImpl extends RncRefImpl implements RncParentRef {
 
   @Override // super asserts nameNode != null
   public String getReferencedName() {
-    final ASTNode node = findNameNode();
+    ASTNode node = findNameNode();
     return node == null ? null : super.getReferencedName();
   }
 
@@ -47,7 +47,7 @@ public class RncParentRefImpl extends RncRefImpl implements RncParentRef {
 
   @Override
   public int getTextOffset() {
-    final ASTNode astNode = findNameNode();
+    ASTNode astNode = findNameNode();
     return astNode != null ? astNode.getStartOffset() : getTextRange().getStartOffset();
   }
 
@@ -57,7 +57,7 @@ public class RncParentRefImpl extends RncRefImpl implements RncParentRef {
     return new PatternReference(this) {
       @Override
       protected RncGrammar getScope() {
-        final PsiElement scope = PsiTreeUtil.getParentOfType(getElement(), RncGrammar.class, true, PsiFile.class);
+        PsiElement scope = PsiTreeUtil.getParentOfType(getElement(), RncGrammar.class, true, PsiFile.class);
         if (scope == null) {
           return null;
         }

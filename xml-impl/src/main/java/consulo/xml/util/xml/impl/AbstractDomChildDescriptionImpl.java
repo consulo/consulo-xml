@@ -45,7 +45,7 @@ public abstract class AbstractDomChildDescriptionImpl implements AbstractDomChil
   private Map<Class, Annotation> myCustomAnnotations;
   @Nullable private Map myUserMap;
 
-  protected AbstractDomChildDescriptionImpl(final Type type) {
+  protected AbstractDomChildDescriptionImpl(Type type) {
     myType = type;
   }
 
@@ -85,23 +85,23 @@ public abstract class AbstractDomChildDescriptionImpl implements AbstractDomChil
     return result;
   }
 
-  public void setUserMap(final Map userMap) {
+  public void setUserMap(Map userMap) {
     myUserMap = userMap;
   }
 
   @Nullable
-  public <T extends Annotation> T getAnnotation(final Class<T> annotationClass) {
+  public <T extends Annotation> T getAnnotation(Class<T> annotationClass) {
     return myCustomAnnotations == null ? null : (T)myCustomAnnotations.get(annotationClass);
   }
 
-  public <T> T getUserData(final Key<T> key) {
+  public <T> T getUserData(Key<T> key) {
     return myUserMap == null ? null : (T)myUserMap.get(key);
   }
 
   public final List<? extends DomElement> getStableValues(final DomElement parent) {
-    final List<? extends DomElement> list = getValues(parent);
-    final ArrayList<DomElement> result = new ArrayList<DomElement>(list.size());
-    final DomManager domManager = parent.getManager();
+    List<? extends DomElement> list = getValues(parent);
+    ArrayList<DomElement> result = new ArrayList<DomElement>(list.size());
+    DomManager domManager = parent.getManager();
     for (int i = 0; i < list.size(); i++) {
       final int i1 = i;
       result.add(domManager.createStableValue(new Supplier<DomElement>() {
@@ -109,7 +109,7 @@ public abstract class AbstractDomChildDescriptionImpl implements AbstractDomChil
         public DomElement get() {
           if (!parent.isValid()) return null;
 
-          final List<? extends DomElement> domElements = getValues(parent);
+          List<? extends DomElement> domElements = getValues(parent);
           return domElements.size() > i1 ? domElements.get(i1) : null;
         }
       }));
@@ -123,7 +123,7 @@ public abstract class AbstractDomChildDescriptionImpl implements AbstractDomChil
   }
 
   public DomNameStrategy getDomNameStrategy(DomElement parent) {
-    final DomNameStrategy strategy = DomImplUtil.getDomNameStrategy(ReflectionUtil.getRawType(getType()), false);
+    DomNameStrategy strategy = DomImplUtil.getDomNameStrategy(ReflectionUtil.getRawType(getType()), false);
     return strategy == null ? parent.getNameStrategy() : strategy;
   }
 
@@ -153,22 +153,22 @@ public abstract class AbstractDomChildDescriptionImpl implements AbstractDomChil
   }
 
   @Nullable
-  public PsiElement getDeclaration(final Project project) {
+  public PsiElement getDeclaration(Project project) {
     DomElement domDeclaration = getDomDeclaration();
     if (domDeclaration != null) {
-      final DomTargetImpl target = DomTargetImpl.getTarget(domDeclaration);
+      DomTargetImpl target = DomTargetImpl.getTarget(domDeclaration);
       if (target != null) {
         return PomService.convertToPsi(target);
       }
       return domDeclaration.getXmlElement();
     }
-    final DomAnchor anchor = getUserData(DomExtensionImpl.KEY_DOM_DECLARATION);
+    DomAnchor anchor = getUserData(DomExtensionImpl.KEY_DOM_DECLARATION);
     if (anchor != null) {
       return anchor.getContainingFile();
     }
-    final SmartPsiElementPointer<?> pointer = getUserData(DomExtensionImpl.DECLARING_ELEMENT_KEY);
+    SmartPsiElementPointer<?> pointer = getUserData(DomExtensionImpl.DECLARING_ELEMENT_KEY);
     if (pointer != null) {
-      final PsiElement element = pointer.getElement();
+      PsiElement element = pointer.getElement();
       if (element != null) {
         return element;
       }
@@ -179,7 +179,7 @@ public abstract class AbstractDomChildDescriptionImpl implements AbstractDomChil
 
   @Override
   public DomElement getDomDeclaration() {
-    final DomAnchor anchor = getUserData(DomExtensionImpl.KEY_DOM_DECLARATION);
+    DomAnchor anchor = getUserData(DomExtensionImpl.KEY_DOM_DECLARATION);
     if (anchor != null) {
       return anchor.retrieveDomElement();
     }

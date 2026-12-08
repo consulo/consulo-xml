@@ -87,13 +87,13 @@ public class HtmlDescriptorsTable {
         }
     }
 
-    private static void loadHtmlElements(final String resourceName, Collection<String> htmlTagNames) throws JDOMException, IOException {
-        final Document document = JDOMUtil.loadDocument(HtmlDescriptorsTable.class.getResourceAsStream(resourceName));
-        final List elements = document.getRootElement().getChildren(TAG_ELEMENT_NAME);
-        final String baseHtmlExtDocUrl = document.getRootElement().getAttribute(BASE_HELP_REF_ATTR).getValue();
+    private static void loadHtmlElements(String resourceName, Collection<String> htmlTagNames) throws JDOMException, IOException {
+        Document document = JDOMUtil.loadDocument(HtmlDescriptorsTable.class.getResourceAsStream(resourceName));
+        List elements = document.getRootElement().getChildren(TAG_ELEMENT_NAME);
+        String baseHtmlExtDocUrl = document.getRootElement().getAttribute(BASE_HELP_REF_ATTR).getValue();
 
         for (Object object : elements) {
-            final Element element = (Element)object;
+            Element element = (Element)object;
             String htmlTagName = element.getAttributeValue(NAME_ATTR);
             htmlTagNames.add(htmlTagName);
 
@@ -113,9 +113,9 @@ public class HtmlDescriptorsTable {
             }
         }
 
-        final List attributes = document.getRootElement().getChildren(ATTRIBUTE_ELEMENT_NAME);
+        List attributes = document.getRootElement().getChildren(ATTRIBUTE_ELEMENT_NAME);
         for (Object attribute : attributes) {
-            final Element element = (Element)attribute;
+            Element element = (Element)attribute;
             String attrName = element.getAttributeValue(NAME_ATTR);
 
             HtmlAttributeDescriptor value = new HtmlAttributeDescriptor();
@@ -155,7 +155,7 @@ public class HtmlDescriptorsTable {
             int tokenCount = tokenizer.countTokens();
 
             for (int i = 0; i < tokenCount; ++i) {
-                final String s = tokenizer.nextToken();
+                String s = tokenizer.nextToken();
 
                 if (s.equals("!")) {
                     value.setParentSetIsExclusionSet(true);

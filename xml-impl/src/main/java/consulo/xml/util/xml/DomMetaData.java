@@ -46,10 +46,10 @@ public class DomMetaData<T extends DomElement> implements PsiWritableMetaData, P
   }
 
   public final String getName() {
-    final String s = ElementPresentationManager.getElementName(myElement);
+    String s = ElementPresentationManager.getElementName(myElement);
     if (s != null) return s;
 
-    final GenericDomValue value = getNameElement(myElement);
+    GenericDomValue value = getNameElement(myElement);
     return value == null ? null : value.getStringValue();
   }
 
@@ -59,17 +59,17 @@ public class DomMetaData<T extends DomElement> implements PsiWritableMetaData, P
     myNameElement = getNameElement(myElement);
   }
 
-  public void setElement(final T element) {
+  public void setElement(T element) {
     myElement = element;
   }
 
   @Nullable
-  protected GenericDomValue getNameElement(final T t) {
+  protected GenericDomValue getNameElement(T t) {
     return myElement.getGenericInfo().getNameDomElement(t);
   }
 
   public Object[] getDependences() {
-    final PsiElement declaration = getDeclaration();
+    PsiElement declaration = getDeclaration();
     if (myElement != null && myElement.isValid()) {
       return new Object[]{DomUtil.getRoot(myElement), declaration};
     }

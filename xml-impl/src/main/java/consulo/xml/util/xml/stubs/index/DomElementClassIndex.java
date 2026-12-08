@@ -44,13 +44,13 @@ public class DomElementClassIndex extends StringStubIndexExtension<PsiFile> {
     return ourInstance;
   }
 
-  public boolean hasStubElementsOfType(final DomFileElement domFileElement, final Class<? extends DomElement> clazz) {
-    final VirtualFile file = domFileElement.getFile().getVirtualFile();
+  public boolean hasStubElementsOfType(DomFileElement domFileElement, Class<? extends DomElement> clazz) {
+    VirtualFile file = domFileElement.getFile().getVirtualFile();
     if (!(file instanceof VirtualFileWithId)) {
       return false;
     }
 
-    final String clazzName = clazz.getName();
+    String clazzName = clazz.getName();
     final int virtualFileId = ((VirtualFileWithId) file).getId();
 
     CommonProcessors.FindFirstProcessor<? super PsiFile> processor = new CommonProcessors.FindFirstProcessor<PsiFile>();

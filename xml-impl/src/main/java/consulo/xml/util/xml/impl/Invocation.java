@@ -7,6 +7,6 @@ import org.jspecify.annotations.Nullable;
  */
 public interface Invocation {
   @Nullable
-  Object invoke(final DomInvocationHandler<?, ?> handler, final Object[] args) throws Throwable;
+  Object invoke(DomInvocationHandler<?, ?> handler, Object[] args) throws Throwable;
 
 }

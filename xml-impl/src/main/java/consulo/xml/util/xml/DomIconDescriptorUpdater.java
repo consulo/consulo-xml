@@ -42,7 +42,7 @@ public class DomIconDescriptorUpdater implements IconDescriptorUpdater
 			DomFileDescription<?> description = DomManager.getDomManager(element.getProject()).getDomFileDescription((XmlFile) element);
 			if(description != null)
 			{
-				final Image fileIcon = description.getFileIcon(flags);
+				Image fileIcon = description.getFileIcon(flags);
 				if(fileIcon != null)
 				{
 					iconDescriptor.setMainIcon(fileIcon);

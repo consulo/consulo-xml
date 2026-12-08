@@ -245,8 +245,8 @@ public class PatternDumper {
     }
 
     public VoidValue caseChoice(ChoicePattern p) {
-      final Pattern p1 = p.getOperand1();
-      final Pattern p2 = p.getOperand2();
+      Pattern p1 = p.getOperand1();
+      Pattern p2 = p.getOperand2();
       if (p1 instanceof EmptyPattern)
         p2.apply(optionalDumper);
       else if (p2 instanceof EmptyPattern)
@@ -303,7 +303,7 @@ public class PatternDumper {
 
     private void startData(DataPattern p) {
       startElement("data");
-      final Name dtName = p.getDatatypeName();
+      Name dtName = p.getDatatypeName();
       attribute("type", dtName.getLocalName());
       attribute("datatypeLibrary", dtName.getNamespaceUri());
       for (Iterator<String> iter = p.getParams().iterator(); iter.hasNext();) {
@@ -329,7 +329,7 @@ public class PatternDumper {
       attribute("type", dtName.getLocalName());
       attribute("datatypeLibrary", dtName.getNamespaceUri());
       String stringValue = p.getStringValue();
-      final Object value = p.getValue();
+      Object value = p.getValue();
       String ns = "";
       // XXX won't work with a datatypeLibrary that doesn't use Name to implement QName's
       if (value instanceof Name) {

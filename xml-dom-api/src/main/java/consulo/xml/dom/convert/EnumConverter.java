@@ -22,7 +22,7 @@ public class EnumConverter<T extends Enum> extends ResolvingConverter<T> {
 
     private final Class<T> myType;
 
-    private EnumConverter(final Class<T> aClass) {
+    private EnumConverter(Class<T> aClass) {
         myType = aClass;
     }
 
@@ -30,30 +30,30 @@ public class EnumConverter<T extends Enum> extends ResolvingConverter<T> {
         return ourCache.get(aClass);
     }
 
-    private String getStringValue(final T anEnum) {
+    private String getStringValue(T anEnum) {
         return NamedEnumUtil.getEnumValueByElement(anEnum);
     }
 
     @Override
-    public final T fromString(final String s, final ConvertContext context) {
+    public final T fromString(String s, ConvertContext context) {
         return s == null ? null : (T) NamedEnumUtil.getEnumElementByValue((Class) myType, s);
     }
 
     @Override
-    public final String toString(final T t, final ConvertContext context) {
+    public final String toString(T t, ConvertContext context) {
         return t == null ? null : getStringValue(t);
     }
 
     @Override
-    public LocalizeValue buildUnresolvedMessage(@Nullable final String s, final ConvertContext context) {
+    public LocalizeValue buildUnresolvedMessage(@Nullable String s, ConvertContext context) {
         return DomLocalize.errorUnknownEnumValueMessage(StringUtil.notNullize(s));
     }
 
     @Override
-    public Collection<? extends T> getVariants(final ConvertContext context) {
-        final XmlElement element = context.getXmlElement();
+    public Collection<? extends T> getVariants(ConvertContext context) {
+        XmlElement element = context.getXmlElement();
         if (element instanceof XmlTag) {
-            final XmlTag simpleContent = XsdSchemeUtil.getSchemaSimpleContent((XmlTag) element);
+            XmlTag simpleContent = XsdSchemeUtil.getSchemaSimpleContent((XmlTag) element);
             if (simpleContent != null && XsdSchemeUtil.collectEnumerationValues(simpleContent, new HashSet<String>())) {
                 return Collections.emptyList();
             }

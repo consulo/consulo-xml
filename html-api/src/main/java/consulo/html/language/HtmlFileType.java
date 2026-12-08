@@ -64,7 +64,7 @@ public class HtmlFileType extends XmlLikeFileType {
     }
 
     @Override
-    public String getCharset(final VirtualFile file, final byte[] content) {
+    public String getCharset(VirtualFile file, byte[] content) {
         String charset = XmlCharsetDetector.extractXmlEncodingFromProlog(content);
         if (charset != null) {
             return charset;
@@ -81,7 +81,7 @@ public class HtmlFileType extends XmlLikeFileType {
     }
 
     @Override
-    public Charset extractCharsetFromFileContent(@Nullable final Project project, @Nullable final VirtualFile file, final CharSequence content) {
+    public Charset extractCharsetFromFileContent(@Nullable Project project, @Nullable VirtualFile file, CharSequence content) {
         String name = XmlCharsetDetector.extractXmlEncodingFromProlog(content);
         Charset charset = CharsetToolkit.forName(name);
 

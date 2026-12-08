@@ -33,16 +33,16 @@ import org.jspecify.annotations.Nullable;
  */
 public abstract class Converter<T> {
   @Nullable
-  public abstract T fromString(@Nullable String s, final ConvertContext context);
+  public abstract T fromString(@Nullable String s, ConvertContext context);
   @Nullable
-  public abstract String toString(@Nullable T t, final ConvertContext context);
+  public abstract String toString(@Nullable T t, ConvertContext context);
 
   /**
    * @param s string value that couldn't be resolved
    * @param context context
    * @return error message used to highlight the errors somewhere in the UI, most often - like unresolved references in XML
    */
-  public LocalizeValue buildUnresolvedMessage(@Nullable String s, final ConvertContext context) {
+  public LocalizeValue buildUnresolvedMessage(@Nullable String s, ConvertContext context) {
     return DomLocalize.errorCannotConvertDefaultMessage(StringUtil.notNullize(s));
   }
 
@@ -53,7 +53,7 @@ public abstract class Converter<T> {
   @Deprecated
   public static final Converter<Integer> INTEGER_CONVERTER = new Converter<>() {
     @Override
-    public Integer fromString(final String s, final ConvertContext context) {
+    public Integer fromString(String s, ConvertContext context) {
       if (s == null) return null;
       try {
         return Integer.decode(s);
@@ -64,12 +64,12 @@ public abstract class Converter<T> {
     }
 
     @Override
-    public String toString(final Integer t, final ConvertContext context) {
+    public String toString(Integer t, ConvertContext context) {
       return t == null? null: t.toString();
     }
 
     @Override
-    public LocalizeValue buildUnresolvedMessage(final String s, final ConvertContext context) {
+    public LocalizeValue buildUnresolvedMessage(String s, ConvertContext context) {
       return DomLocalize.valueShouldBeInteger();
     }
   };
@@ -77,12 +77,12 @@ public abstract class Converter<T> {
   @Deprecated
   public static final Converter<String> EMPTY_CONVERTER = new Converter<>() {
     @Override
-    public String fromString(final String s, final ConvertContext context) {
+    public String fromString(String s, ConvertContext context) {
       return s;
     }
 
     @Override
-    public String toString(final String t, final ConvertContext context) {
+    public String toString(String t, ConvertContext context) {
       return t;
     }
   };

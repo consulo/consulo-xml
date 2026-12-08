@@ -65,20 +65,20 @@ public class RngSchemaValidator extends ExternalAnnotator<RngSchemaValidator.MyV
 	@Override
 	public MyValidationMessageConsumer collectInformation(final PsiFile file)
 	{
-		final FileType type = file.getFileType();
+		FileType type = file.getFileType();
 		if(type != XmlFileType.INSTANCE && type != RncFileType.getInstance())
 		{
 			return null;
 		}
-		final XmlFile xmlfile = (XmlFile) file;
-		final XmlDocument document = xmlfile.getDocument();
+		XmlFile xmlfile = (XmlFile) file;
+		XmlDocument document = xmlfile.getDocument();
 		if(document == null)
 		{
 			return null;
 		}
 		if(type == XmlFileType.INSTANCE)
 		{
-			final XmlTag rootTag = document.getRootTag();
+			XmlTag rootTag = document.getRootTag();
 			if(rootTag == null)
 			{
 				return null;
@@ -176,7 +176,7 @@ public class RngSchemaValidator extends ExternalAnnotator<RngSchemaValidator.MyV
 
 	public static void handleError(SAXParseException ex, PsiFile file, Document document, ValidationMessageConsumer consumer)
 	{
-		final String systemId = ex.getSystemId();
+		String systemId = ex.getSystemId();
 		if(LOG.isDebugEnabled())
 		{
 			LOG.debug("RNG Schema error: " + ex.getMessage() + " [" + systemId + "]");
@@ -184,25 +184,25 @@ public class RngSchemaValidator extends ExternalAnnotator<RngSchemaValidator.MyV
 
 		if(systemId != null)
 		{
-			final VirtualFile virtualFile = findVirtualFile(systemId);
+			VirtualFile virtualFile = findVirtualFile(systemId);
 			if(!Comparing.equal(virtualFile, file.getVirtualFile()))
 			{
 				return;
 			}
 		}
 
-		final PsiElement at;
-		final int line = ex.getLineNumber();
+		PsiElement at;
+		int line = ex.getLineNumber();
 		if(line > 0)
 		{
-			final int column = ex.getColumnNumber();
-			final int startOffset = document.getLineStartOffset(line - 1);
+			int column = ex.getColumnNumber();
+			int startOffset = document.getLineStartOffset(line - 1);
 
 			if(column > 0)
 			{
 				if(file.getFileType() == RncFileType.getInstance())
 				{
-					final PsiElement e = file.findElementAt(startOffset + column);
+					PsiElement e = file.findElementAt(startOffset + column);
 					if(e == null)
 					{
 						at = e;
@@ -219,20 +219,20 @@ public class RngSchemaValidator extends ExternalAnnotator<RngSchemaValidator.MyV
 			}
 			else
 			{
-				final PsiElement e = file.findElementAt(startOffset);
+				PsiElement e = file.findElementAt(startOffset);
 				at = e != null ? PsiTreeUtil.nextLeaf(e) : null;
 			}
 		}
 		else
 		{
-			final XmlDocument d = ((XmlFile) file).getDocument();
+			XmlDocument d = ((XmlFile) file).getDocument();
 			assert d != null;
-			final XmlTag rootTag = d.getRootTag();
+			XmlTag rootTag = d.getRootTag();
 			assert rootTag != null;
 			at = rootTag.getFirstChild();
 		}
 
-		final PsiElement host;
+		PsiElement host;
 		if(file instanceof RncFile)
 		{
 			host = at;
@@ -287,23 +287,23 @@ public class RngSchemaValidator extends ExternalAnnotator<RngSchemaValidator.MyV
 		@Override
 		public void onMessage(PsiElement host, String message)
 		{
-			final ASTNode node = host.getNode();
+			ASTNode node = host.getNode();
 			assert node != null;
 
 			if(host instanceof XmlAttribute)
 			{
-				final ASTNode nameNode = XmlChildRole.ATTRIBUTE_NAME_FINDER.findChild(node);
+				ASTNode nameNode = XmlChildRole.ATTRIBUTE_NAME_FINDER.findChild(node);
 				createAnnotation(nameNode, message);
 			}
 			else if(host instanceof XmlTag)
 			{
-				final ASTNode start = XmlChildRole.START_TAG_NAME_FINDER.findChild(node);
+				ASTNode start = XmlChildRole.START_TAG_NAME_FINDER.findChild(node);
 				if(start != null)
 				{
 					createAnnotation(start, message);
 				}
 
-				final ASTNode end = XmlChildRole.CLOSING_TAG_NAME_FINDER.findChild(node);
+				ASTNode end = XmlChildRole.CLOSING_TAG_NAME_FINDER.findChild(node);
 				if(end != null)
 				{
 					createAnnotation(end, message);
@@ -333,10 +333,10 @@ public class RngSchemaValidator extends ExternalAnnotator<RngSchemaValidator.MyV
 		{
 			if (MISSING_START_ELEMENT.equals(message))
 			{
-				final PsiFile psiFile = node.getPsi().getContainingFile();
+				PsiFile psiFile = node.getPsi().getContainingFile();
 				if (psiFile instanceof XmlFile xmlFile)
 				{
-					final PsiElementProcessor.FindElement<XmlFile> processor = new PsiElementProcessor.FindElement<>();
+					PsiElementProcessor.FindElement<XmlFile> processor = new PsiElementProcessor.FindElement<>();
 					RelaxIncludeIndex.processBackwardDependencies(xmlFile, processor);
 					if (processor.isFound())
 					{

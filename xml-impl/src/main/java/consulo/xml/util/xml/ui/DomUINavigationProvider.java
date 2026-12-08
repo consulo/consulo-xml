@@ -29,7 +29,7 @@ public class DomUINavigationProvider extends DomElementNavigationProvider {
 
   private final CompositeCommittable myComponent;
 
-  public DomUINavigationProvider(final CompositeCommittable component) {
+  public DomUINavigationProvider(CompositeCommittable component) {
     myComponent = component;
   }
 
@@ -39,7 +39,7 @@ public class DomUINavigationProvider extends DomElementNavigationProvider {
   }
 
   public void navigate(DomElement domElement, boolean requestFocus) {
-    final DomUIControl domUIControl = findDomControl(myComponent, domElement);
+    DomUIControl domUIControl = findDomControl(myComponent, domElement);
     if(domUIControl != null) {
       domUIControl.navigate(domElement);
     }
@@ -49,10 +49,10 @@ public class DomUINavigationProvider extends DomElementNavigationProvider {
     return findDomControl(myComponent, domElement) != null;
   }
 
-  public static DomElement findDomElement(final BasicDomElementComponent compositCommitable) {
-    final Component component = KeyboardFocusManager.getCurrentKeyboardFocusManager().getPermanentFocusOwner();
+  public static DomElement findDomElement(BasicDomElementComponent compositCommitable) {
+    Component component = KeyboardFocusManager.getCurrentKeyboardFocusManager().getPermanentFocusOwner();
     if (component != null) {
-      final DomElement domElement = findDomElement(compositCommitable, component);
+      DomElement domElement = findDomElement(compositCommitable, component);
       if (domElement != null) {
         return domElement;
       }
@@ -60,31 +60,31 @@ public class DomUINavigationProvider extends DomElementNavigationProvider {
     return compositCommitable.getDomElement();
   }
 
-  public static DomElement findDomElement(final CompositeCommittable compositCommitable, final Component component) {
-    final List<Committable> list = compositCommitable.getChildren();
+  public static DomElement findDomElement(CompositeCommittable compositCommitable, Component component) {
+    List<Committable> list = compositCommitable.getChildren();
     for (Committable committable : list) {
       if (committable instanceof DomUIControl) {
-        final DomUIControl uiControl = (DomUIControl)committable;
+        DomUIControl uiControl = (DomUIControl)committable;
         if (uiControl.getComponent().isAncestorOf(component)) {
           return uiControl.getDomElement();
         }
       } else if (committable instanceof CompositeCommittable) {
-        final DomElement element = findDomElement((CompositeCommittable)committable, component);
+        DomElement element = findDomElement((CompositeCommittable)committable, component);
         if (element != null) return element;
       }
     }
     return null;
   }
 
-  public static DomUIControl findDomControl(final CompositeCommittable compositCommitable, final DomElement domElement) {
-    final List<Committable> list = compositCommitable.getChildren();
+  public static DomUIControl findDomControl(CompositeCommittable compositCommitable, DomElement domElement) {
+    List<Committable> list = compositCommitable.getChildren();
     for (Committable committable : list) {
       if (committable instanceof DomUIControl) {
           if(((DomUIControl)committable).canNavigate(domElement)) {
             return (DomUIControl)committable;
           }
       } else if (committable instanceof CompositeCommittable) {
-        final DomUIControl control = findDomControl((CompositeCommittable)committable, domElement);
+        DomUIControl control = findDomControl((CompositeCommittable)committable, domElement);
         if(control != null) return control;
       }
     }

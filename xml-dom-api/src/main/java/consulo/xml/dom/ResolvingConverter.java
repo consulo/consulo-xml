@@ -38,15 +38,15 @@ import java.util.Set;
 public abstract class ResolvingConverter<T> extends Converter<T> {
   @Deprecated
   public static final ResolvingConverter EMPTY_CONVERTER = new ResolvingConverter() {
-    public Collection getVariants(final ConvertContext context) {
+    public Collection getVariants(ConvertContext context) {
       return Collections.emptyList();
     }
 
-    public Object fromString(final String s, final ConvertContext context) {
+    public Object fromString(String s, ConvertContext context) {
       return s;
     }
 
-    public String toString(final Object t, final ConvertContext context) {
+    public String toString(Object t, ConvertContext context) {
       return String.valueOf(t);
     }
   };
@@ -54,7 +54,7 @@ public abstract class ResolvingConverter<T> extends Converter<T> {
   /** @see consulo.xml.dom.convert.BooleanValueConverter */
   @Deprecated
   public static final Converter<Boolean> BOOLEAN_CONVERTER = new ResolvingConverter<Boolean>() {
-    public Boolean fromString(final String s, final ConvertContext context) {
+    public Boolean fromString(String s, ConvertContext context) {
       if ("true".equalsIgnoreCase(s)) {
         return Boolean.TRUE;
       }
@@ -64,14 +64,14 @@ public abstract class ResolvingConverter<T> extends Converter<T> {
       return null;
     }
 
-    public String toString(final Boolean t, final ConvertContext context) {
+    public String toString(Boolean t, ConvertContext context) {
       return t == null? null:t.toString();
     }
 
-    public Collection<? extends Boolean> getVariants(final ConvertContext context) {
-      final DomElement element = context.getInvocationElement();
+    public Collection<? extends Boolean> getVariants(ConvertContext context) {
+      DomElement element = context.getInvocationElement();
       if (element instanceof GenericDomValue) {
-        final SubTag annotation = element.getAnnotation(SubTag.class);
+        SubTag annotation = element.getAnnotation(SubTag.class);
         if (annotation != null && annotation.indicator()) return Collections.emptyList();
       }
 
@@ -79,7 +79,7 @@ public abstract class ResolvingConverter<T> extends Converter<T> {
     }
   };
 
-  public LocalizeValue buildUnresolvedMessage(@Nullable String s, final ConvertContext context) {
+  public LocalizeValue buildUnresolvedMessage(@Nullable String s, ConvertContext context) {
     return CodeInsightLocalize.errorCannotResolveDefaultMessage(s);
   }
 
@@ -87,7 +87,7 @@ public abstract class ResolvingConverter<T> extends Converter<T> {
    * @param context context
    * @return reference completion variants
    */
-  public abstract Collection<? extends T> getVariants(final ConvertContext context);
+  public abstract Collection<? extends T> getVariants(ConvertContext context);
 
   /**
    * @return additional reference variants. They won't resolve to anywhere, but won't be highlighted as errors.
@@ -101,7 +101,7 @@ public abstract class ResolvingConverter<T> extends Converter<T> {
    * @return additional reference variants. They won't resolve to anywhere, but won't be highlighted as errors.
    * They will also appear in the completion dropdown.
    */
-  public Set<String> getAdditionalVariants(final ConvertContext context) {
+  public Set<String> getAdditionalVariants(ConvertContext context) {
     return getAdditionalVariants();
   }
 
@@ -111,8 +111,8 @@ public abstract class ResolvingConverter<T> extends Converter<T> {
    * @param context context
    * @param newElementName new element name
    */
-  public void handleElementRename(final GenericDomValue<T> genericValue, final ConvertContext context,
-                                  final String newElementName) {
+  public void handleElementRename(GenericDomValue<T> genericValue, ConvertContext context,
+                                  String newElementName) {
     genericValue.setStringValue(newElementName);
   }
 
@@ -122,7 +122,7 @@ public abstract class ResolvingConverter<T> extends Converter<T> {
    * @param context context
    * @param newTarget new target
    */
-  public void bindReference(final GenericDomValue<T> genericValue, final ConvertContext context, final PsiElement newTarget) {
+  public void bindReference(GenericDomValue<T> genericValue, ConvertContext context, PsiElement newTarget) {
     if (newTarget instanceof XmlTag) {
       DomElement domElement = genericValue.getManager().getDomElement((XmlTag) newTarget);
       if (domElement != null) {
@@ -154,8 +154,8 @@ public abstract class ResolvingConverter<T> extends Converter<T> {
    * @param context context
    * @return is reference to?
    */
-  public boolean isReferenceTo(PsiElement element, final String stringValue, @Nullable T resolveResult,
-                               final ConvertContext context) {
+  public boolean isReferenceTo(PsiElement element, String stringValue, @Nullable T resolveResult,
+                               ConvertContext context) {
     return resolveResult != null && element.getManager().areElementsEquivalent(element, getPsiElement(resolveResult));
   }
 
@@ -166,8 +166,8 @@ public abstract class ResolvingConverter<T> extends Converter<T> {
    * @return PSI element to resolve to. By default calls {@link #getPsiElement(Object)} method
    */
   @Nullable
-  public PsiElement resolve(final T o, final ConvertContext context) {
-    final PsiElement psiElement = getPsiElement(o);
+  public PsiElement resolve(T o, ConvertContext context) {
+    PsiElement psiElement = getPsiElement(o);
     return psiElement == null && o != null ? DomUtil.getValueElement((GenericDomValue)context.getInvocationElement()) : psiElement;
   }
 
@@ -175,7 +175,7 @@ public abstract class ResolvingConverter<T> extends Converter<T> {
    * @param context context
    * @return LocalQuickFix'es to correct non-resolved value (e.g. 'create from usage')
    */
-  public LocalQuickFix[] getQuickFixes(final ConvertContext context) {
+  public LocalQuickFix[] getQuickFixes(ConvertContext context) {
     return LocalQuickFix.EMPTY_ARRAY;
   }
 
@@ -198,11 +198,11 @@ public abstract class ResolvingConverter<T> extends Converter<T> {
    */
   public static abstract class StringConverter extends ResolvingConverter<String> {
 
-    public String fromString(final String s, final ConvertContext context) {
+    public String fromString(String s, ConvertContext context) {
       return s;
     }
 
-    public String toString(final String s, final ConvertContext context) {
+    public String toString(String s, ConvertContext context) {
       return s;
     }
   }
@@ -219,11 +219,11 @@ public abstract class ResolvingConverter<T> extends Converter<T> {
       myWrappedConverter = converter;
     }
 
-    public T fromString(final String s, final ConvertContext context) {
+    public T fromString(String s, ConvertContext context) {
       return myWrappedConverter.fromString(s, context);
     }
 
-    public String toString(final T t, final ConvertContext context) {
+    public String toString(T t, ConvertContext context) {
       return myWrappedConverter.toString(t, context);
     }
   }

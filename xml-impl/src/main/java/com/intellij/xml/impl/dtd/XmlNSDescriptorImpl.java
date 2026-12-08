@@ -46,19 +46,19 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
     private static final SimpleFieldCache<CachedValue<Map<String, XmlElementDescriptor>>, XmlNSDescriptorImpl> myCachedDeclsCache =
         new SimpleFieldCache<>() {
             @Override
-            protected final CachedValue<Map<String, XmlElementDescriptor>> compute(final XmlNSDescriptorImpl xmlNSDescriptor) {
+            protected final CachedValue<Map<String, XmlElementDescriptor>> compute(XmlNSDescriptorImpl xmlNSDescriptor) {
                 return xmlNSDescriptor.doBuildDeclarationMap();
             }
 
             @Override
-            protected final CachedValue<Map<String, XmlElementDescriptor>> getValue(final XmlNSDescriptorImpl xmlNSDescriptor) {
+            protected final CachedValue<Map<String, XmlElementDescriptor>> getValue(XmlNSDescriptorImpl xmlNSDescriptor) {
                 return xmlNSDescriptor.myCachedDecls;
             }
 
             @Override
             protected final void putValue(
-                final CachedValue<Map<String, XmlElementDescriptor>> cachedValue,
-                final XmlNSDescriptorImpl xmlNSDescriptor
+                CachedValue<Map<String, XmlElementDescriptor>> cachedValue,
+                XmlNSDescriptorImpl xmlNSDescriptor
             ) {
                 xmlNSDescriptor.myCachedDecls = cachedValue;
             }
@@ -68,17 +68,17 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
     private static final XmlUtil.DuplicationInfoProvider<XmlElementDecl> XML_ELEMENT_DECL_PROVIDER =
         new XmlUtil.DuplicationInfoProvider<>() {
             @Override
-            public String getName(final XmlElementDecl psiElement) {
+            public String getName(XmlElementDecl psiElement) {
                 return psiElement.getName();
             }
 
             @Override
-            public String getNameKey(final XmlElementDecl psiElement, final String name) {
+            public String getNameKey(XmlElementDecl psiElement, String name) {
                 return name;
             }
 
             @Override
-            public PsiElement getNodeForMessage(final XmlElementDecl psiElement) {
+            public PsiElement getNodeForMessage(XmlElementDecl psiElement) {
                 return psiElement.getNameElement();
             }
         };
@@ -92,7 +92,7 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
     }
 
     public XmlElementDescriptor[] getElements() {
-        final Collection<XmlElementDescriptor> declarations = buildDeclarationMap().values();
+        Collection<XmlElementDescriptor> declarations = buildDeclarationMap().values();
         return declarations.toArray(new XmlElementDescriptor[declarations.size()]);
     }
 
@@ -104,14 +104,14 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
     private CachedValue<Map<String, XmlElementDescriptor>> doBuildDeclarationMap() {
         return CachedValuesManager.getManager(myElement.getProject()).createCachedValue(() ->
         {
-            final List<XmlElementDecl> result = new ArrayList<>();
+            List<XmlElementDecl> result = new ArrayList<>();
             myElement.processElements(new FilterElementProcessor(new ClassFilter(XmlElementDecl.class), result), getDeclaration());
-            final Map<String, XmlElementDescriptor> ret = new LinkedHashMap<>((int)(result.size() * 1.5));
+            Map<String, XmlElementDescriptor> ret = new LinkedHashMap<>((int)(result.size() * 1.5));
             Set<PsiFile> dependencies = new HashSet<>(1);
             dependencies.add(myDescriptorFile);
 
-            for (final XmlElementDecl xmlElementDecl : result) {
-                final String name = xmlElementDecl.getName();
+            for (XmlElementDecl xmlElementDecl : result) {
+                String name = xmlElementDecl.getName();
                 if (name != null) {
                     if (!ret.containsKey(name)) {
                         ret.put(name, new XmlElementDescriptorImpl(xmlElementDecl));
@@ -137,18 +137,18 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
     }
 
     @Override
-    public XmlElementDescriptor[] getRootElementsDescriptors(@Nullable final XmlDocument document) {
+    public XmlElementDescriptor[] getRootElementsDescriptors(@Nullable XmlDocument document) {
         // Suggest more appropriate variant if DOCTYPE <element_name> exists
-        final XmlProlog prolog = document != null ? document.getProlog() : null;
+        XmlProlog prolog = document != null ? document.getProlog() : null;
 
         if (prolog != null) {
-            final XmlDoctype doctype = prolog.getDoctype();
+            XmlDoctype doctype = prolog.getDoctype();
 
             if (doctype != null) {
-                final XmlElement element = doctype.getNameElement();
+                XmlElement element = doctype.getNameElement();
 
                 if (element != null) {
-                    final XmlElementDescriptor descriptor = getElementDescriptor(element.getText());
+                    XmlElementDescriptor descriptor = getElementDescriptor(element.getText());
 
                     if (descriptor != null) {
                         return new XmlElementDescriptor[]{descriptor};
@@ -200,7 +200,7 @@ public class XmlNSDescriptorImpl implements XmlNSDescriptorEx, Validator<XmlDocu
     @Override
     public void validate(XmlDocument document, ValidationHost host) {
         if (document.getLanguage() == DTDLanguage.INSTANCE) {
-            final List<XmlElementDecl> decls = new ArrayList<>(3);
+            List<XmlElementDecl> decls = new ArrayList<>(3);
 
             XmlUtil.processXmlElements(document, element -> {
                 if (element instanceof XmlElementDecl elementDecl) {

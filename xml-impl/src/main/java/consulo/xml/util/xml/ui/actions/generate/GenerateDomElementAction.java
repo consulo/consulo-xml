@@ -35,7 +35,7 @@ public class GenerateDomElementAction extends CodeInsightAction {
 
   protected final GenerateDomElementProvider myProvider;
 
-  public GenerateDomElementAction(final GenerateDomElementProvider generateProvider, @Nullable Image icon) {
+  public GenerateDomElementAction(GenerateDomElementProvider generateProvider, @Nullable Image icon) {
     getTemplatePresentation().setDescription(generateProvider.getDescription());
     getTemplatePresentation().setText(generateProvider.getDescription());
     getTemplatePresentation().setIcon(icon);
@@ -44,7 +44,7 @@ public class GenerateDomElementAction extends CodeInsightAction {
     
   }
 
-  public GenerateDomElementAction(final GenerateDomElementProvider generateProvider) {
+  public GenerateDomElementAction(GenerateDomElementProvider generateProvider) {
       this(generateProvider, null);
   }
 
@@ -53,14 +53,14 @@ public class GenerateDomElementAction extends CodeInsightAction {
       public void invoke(final Project project, final Editor editor, final PsiFile file) {
         final Runnable runnable = new Runnable() {
           public void run() {
-            final DomElement element = myProvider.generate(project, editor, file);
+            DomElement element = myProvider.generate(project, editor, file);
             myProvider.navigate(element);
           }
         };
         
         if (GenerateDomElementAction.this.startInWriteAction()) {
           new WriteCommandAction(project, file) {
-            protected void run(final Result result) throws Throwable {
+            protected void run(Result result) throws Throwable {
               runnable.run();
             }
           }.execute();
@@ -80,8 +80,8 @@ public class GenerateDomElementAction extends CodeInsightAction {
     return true;
   }
 
-  protected boolean isValidForFile(final Project project, final Editor editor, final PsiFile file) {
-    final DomElement element = DomUtil.getContextElement(editor);
+  protected boolean isValidForFile(Project project, Editor editor, PsiFile file) {
+    DomElement element = DomUtil.getContextElement(editor);
     return element != null && myProvider.isAvailableForElement(element);
   }
 

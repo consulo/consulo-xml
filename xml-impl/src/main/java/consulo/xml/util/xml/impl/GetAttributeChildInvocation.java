@@ -6,11 +6,11 @@ package consulo.xml.util.xml.impl;
 public class GetAttributeChildInvocation implements Invocation {
   private final AttributeChildDescriptionImpl myDescription;
 
-  public GetAttributeChildInvocation(final AttributeChildDescriptionImpl description) {
+  public GetAttributeChildInvocation(AttributeChildDescriptionImpl description) {
     myDescription = description;
   }
 
-  public Object invoke(final DomInvocationHandler<?, ?> handler, final Object[] args) throws Throwable {
+  public Object invoke(DomInvocationHandler<?, ?> handler, Object[] args) throws Throwable {
     return handler.getAttributeChild(myDescription).getProxy();
   }
 }

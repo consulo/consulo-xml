@@ -77,10 +77,10 @@ class OverridingDefineRenderer extends GutterIconRenderer implements DumbAware {
 
   static void doClickAction(AnActionEvent e, Collection<Define> set, String title) {
     if (set.size() == 1) {
-      final Navigatable n = (Navigatable)set.iterator().next().getPsiElement();
+      Navigatable n = (Navigatable)set.iterator().next().getPsiElement();
       OpenSourceUtil.navigate(true, n);
     } else {
-      final Define[] array = set.toArray(new Define[set.size()]);
+      Define[] array = set.toArray(new Define[set.size()]);
       PopupNavigationUtil.getPsiElementPopup(ContainerUtil.map(array, CommonElement::getPsiElement, PsiElement.EMPTY_ARRAY), title).show(new RelativePoint((MouseEvent)e.getInputEvent()));
     }
   }

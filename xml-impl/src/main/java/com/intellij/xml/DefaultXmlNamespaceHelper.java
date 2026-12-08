@@ -50,24 +50,24 @@ public class DefaultXmlNamespaceHelper extends XmlNamespaceHelper {
     }
 
     public void insertNamespaceDeclaration(
-        final XmlFile file,
-        @Nullable final Editor editor,
-        final Set<String> possibleNamespaces,
+        XmlFile file,
+        @Nullable Editor editor,
+        Set<String> possibleNamespaces,
         @Nullable String nsPrefix,
-        @Nullable final Runner<String, IncorrectOperationException> runAfter
+        @Nullable Runner<String, IncorrectOperationException> runAfter
     ) throws IncorrectOperationException {
 
-        final String namespace = possibleNamespaces.iterator().next();
+        String namespace = possibleNamespaces.iterator().next();
 
-        final Project project = file.getProject();
-        final XmlTag rootTag = file.getRootTag();
+        Project project = file.getProject();
+        XmlTag rootTag = file.getRootTag();
         assert rootTag != null;
         XmlAttribute anchor = getAnchor(rootTag);
 
-        final List<XmlSchemaProvider> providers = XmlSchemaProvider.getAvailableProviders(file);
+        List<XmlSchemaProvider> providers = XmlSchemaProvider.getAvailableProviders(file);
         String prefix = getPrefix(file, nsPrefix, namespace, providers);
 
-        final XmlElementFactory elementFactory = XmlElementFactory.getInstance(project);
+        XmlElementFactory elementFactory = XmlElementFactory.getInstance(project);
         String location = getLocation(file, namespace, providers);
         String xsiPrefix = null;
         if (location != null) {
@@ -78,8 +78,8 @@ public class DefaultXmlNamespaceHelper extends XmlNamespaceHelper {
             }
         }
 
-        final String qname = "xmlns" + (prefix.length() > 0 ? ":" + prefix : "");
-        final XmlAttribute attribute = elementFactory.createXmlAttribute(qname, namespace);
+        String qname = "xmlns" + (prefix.length() > 0 ? ":" + prefix : "");
+        XmlAttribute attribute = elementFactory.createXmlAttribute(qname, namespace);
         if (anchor == null) {
             rootTag.add(attribute);
         }
@@ -89,13 +89,13 @@ public class DefaultXmlNamespaceHelper extends XmlNamespaceHelper {
 
         if (location != null) {
             XmlAttribute locationAttribute = rootTag.getAttribute(XmlUtil.SCHEMA_LOCATION_ATT, XmlUtil.XML_SCHEMA_INSTANCE_URI);
-            final String pair = namespace + " " + location;
+            String pair = namespace + " " + location;
             if (locationAttribute == null) {
                 locationAttribute = elementFactory.createXmlAttribute(xsiPrefix + ":" + XmlUtil.SCHEMA_LOCATION_ATT, pair);
                 rootTag.add(locationAttribute);
             }
             else {
-                final String value = locationAttribute.getValue();
+                String value = locationAttribute.getValue();
                 if (!StringUtil.notNullize(value).contains(namespace)) {
                     if (value == null || StringUtil.isEmptyOrSpaces(value)) {
                         locationAttribute.setValue(pair);
@@ -109,11 +109,11 @@ public class DefaultXmlNamespaceHelper extends XmlNamespaceHelper {
         XmlUtil.reformatTagStart(rootTag);
 
         if (editor != null && namespace.length() == 0) {
-            final XmlAttribute xmlAttribute = rootTag.getAttribute(qname);
+            XmlAttribute xmlAttribute = rootTag.getAttribute(qname);
             if (xmlAttribute != null) {
-                final XmlAttributeValue value = xmlAttribute.getValueElement();
+                XmlAttributeValue value = xmlAttribute.getValueElement();
                 assert value != null;
-                final int startOffset = value.getTextOffset();
+                int startOffset = value.getTextOffset();
                 editor.getCaretModel().moveToOffset(startOffset);
                 editor.getScrollingModel().scrollToCaret(ScrollType.RELATIVE);
             }
@@ -140,10 +140,10 @@ public class DefaultXmlNamespaceHelper extends XmlNamespaceHelper {
     }
 
     private static XmlAttribute getAnchor(XmlTag rootTag) {
-        final XmlAttribute[] attributes = rootTag.getAttributes();
+        XmlAttribute[] attributes = rootTag.getAttributes();
         XmlAttribute anchor = null;
         for (XmlAttribute attribute : attributes) {
-            final XmlAttributeDescriptor descriptor = attribute.getDescriptor();
+            XmlAttributeDescriptor descriptor = attribute.getDescriptor();
             if (attribute.isNamespaceDeclaration() || (descriptor != null && descriptor.isRequired())) {
                 anchor = attribute;
             }
@@ -167,36 +167,36 @@ public class DefaultXmlNamespaceHelper extends XmlNamespaceHelper {
         return location;
     }
 
-    public Set<String> guessUnboundNamespaces(final PsiElement element, XmlFile file) {
+    public Set<String> guessUnboundNamespaces(PsiElement element, XmlFile file) {
         if (!(element instanceof XmlTag)) {
             return Collections.emptySet();
         }
-        final XmlTag tag = (XmlTag)element;
-        final String name = tag.getLocalName();
-        final Set<String> byTagName = getNamespacesByTagName(name, file);
+        XmlTag tag = (XmlTag)element;
+        String name = tag.getLocalName();
+        Set<String> byTagName = getNamespacesByTagName(name, file);
         if (!byTagName.isEmpty()) {
             Set<String> filtered = new HashSet<>(byTagName);
             filtered.removeAll(Arrays.asList(tag.knownNamespaces()));
             return filtered;
         }
-        final Set<String> set = guessNamespace(file, name);
+        Set<String> set = guessNamespace(file, name);
         set.removeAll(Arrays.asList(tag.knownNamespaces()));
 
-        final XmlTag parentTag = tag.getParentTag();
+        XmlTag parentTag = tag.getParentTag();
         ns:
         for (Iterator<String> i = set.iterator(); i.hasNext(); ) {
-            final String s = i.next();
-            final Collection<XmlFile> namespaces =
+            String s = i.next();
+            Collection<XmlFile> namespaces =
                 XmlUtil.findNSFilesByURI(s, element.getProject(), ModuleUtilCore.findModuleForPsiElement(file));
             for (XmlFile namespace : namespaces) {
-                final XmlDocument document = namespace.getDocument();
+                XmlDocument document = namespace.getDocument();
                 assert document != null;
-                final XmlNSDescriptor nsDescriptor = (XmlNSDescriptor)document.getMetaData();
+                XmlNSDescriptor nsDescriptor = (XmlNSDescriptor)document.getMetaData();
                 assert nsDescriptor != null;
                 if (parentTag != null) {
                     continue ns;
                 }
-                final XmlElementDescriptor[] descriptors = nsDescriptor.getRootElementsDescriptors(document);
+                XmlElementDescriptor[] descriptors = nsDescriptor.getRootElementsDescriptors(document);
                 for (XmlElementDescriptor descriptor : descriptors) {
                     if (descriptor == null) {
                         LOG.error(nsDescriptor + " returned null element for getRootElementsDescriptors() array");
@@ -211,12 +211,12 @@ public class DefaultXmlNamespaceHelper extends XmlNamespaceHelper {
         return set;
     }
 
-    private static Set<String> guessNamespace(final PsiFile file, String tagName) {
-        final Project project = file.getProject();
-        final Collection<VirtualFile> files = XmlTagNamesIndex.getFilesByTagName(tagName, project);
-        final Set<String> possibleUris = new LinkedHashSet<>(files.size());
+    private static Set<String> guessNamespace(PsiFile file, String tagName) {
+        Project project = file.getProject();
+        Collection<VirtualFile> files = XmlTagNamesIndex.getFilesByTagName(tagName, project);
+        Set<String> possibleUris = new LinkedHashSet<>(files.size());
         for (VirtualFile virtualFile : files) {
-            final String namespace = XmlNamespaceIndex.getNamespace(virtualFile, project, file);
+            String namespace = XmlNamespaceIndex.getNamespace(virtualFile, project, file);
             if (namespace != null) {
                 possibleUris.add(namespace);
             }
@@ -224,8 +224,8 @@ public class DefaultXmlNamespaceHelper extends XmlNamespaceHelper {
         return possibleUris;
     }
 
-    public Set<String> getNamespacesByTagName(final String tagName, final XmlFile context) {
-        final List<XmlSchemaProvider> providers = XmlSchemaProvider.getAvailableProviders(context);
+    public Set<String> getNamespacesByTagName(String tagName, XmlFile context) {
+        List<XmlSchemaProvider> providers = XmlSchemaProvider.getAvailableProviders(context);
 
         HashSet<String> set = new HashSet<>();
         for (XmlSchemaProvider provider : providers) {

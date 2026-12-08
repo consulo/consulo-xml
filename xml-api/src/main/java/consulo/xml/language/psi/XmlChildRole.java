@@ -29,7 +29,7 @@ public interface XmlChildRole {
 
     RoleFinder START_TAG_NAME_FINDER = new RoleFinder() {
         public ASTNode findChild(ASTNode parent) {
-            final PsiElement element = XmlTagUtil.getStartTagNameElement((XmlTag) parent.getPsi());
+            PsiElement element = XmlTagUtil.getStartTagNameElement((XmlTag) parent.getPsi());
             return element == null ? null : element.getNode();
         }
     };
@@ -37,7 +37,7 @@ public interface XmlChildRole {
     RoleFinder CLOSING_TAG_NAME_FINDER = new RoleFinder() {
         @Nullable
         public ASTNode findChild(ASTNode parent) {
-            final PsiElement element = XmlTagUtil.getEndTagNameElement((XmlTag) parent.getPsi());
+            PsiElement element = XmlTagUtil.getEndTagNameElement((XmlTag) parent.getPsi());
             return element == null ? null : element.getNode();
         }
     };

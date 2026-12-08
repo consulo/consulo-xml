@@ -66,8 +66,8 @@ public class HTMLColorsPage implements ColorSettingsPage {
   public ColorDescriptor[] getColorDescriptors() {
     // todo: make preview for it
 
-    final EditorColorKey[] colorKeys = XmlTagTreeHighlightingColors.getColorKeys();
-    final ColorDescriptor[] colorDescriptors = new ColorDescriptor[colorKeys.length];
+    EditorColorKey[] colorKeys = XmlTagTreeHighlightingColors.getColorKeys();
+    ColorDescriptor[] colorDescriptors = new ColorDescriptor[colorKeys.length];
 
     for (int i = 0; i < colorDescriptors.length; i++) {
       colorDescriptors[i] = new ColorDescriptor(OptionsBundle.message("options.html.attribute.descriptor.tag.tree", i + 1),

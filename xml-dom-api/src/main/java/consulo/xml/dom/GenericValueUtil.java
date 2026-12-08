@@ -35,37 +35,37 @@ public class GenericValueUtil {
   public static Function<GenericValue, Object> OBJECT_VALUE = GenericValue::getValue;
 
 
-  public static boolean containsString(final List<? extends GenericValue<?>> list, String value) {
+  public static boolean containsString(List<? extends GenericValue<?>> list, String value) {
     for (GenericValue<?> o : list) {
       if (Comparing.equal(value, o.getStringValue())) return true;
     }
     return false;
   }
 
-  public static <T> boolean containsValue(final List<? extends GenericValue<? extends T>> list, T value) {
+  public static <T> boolean containsValue(List<? extends GenericValue<? extends T>> list, T value) {
     for (GenericValue<? extends T> o : list) {
       if (Comparing.equal(value, o.getValue())) return true;
     }
     return false;
   }
 
-  public static <T> Collection<T> getValueCollection(final Collection<? extends GenericValue<? extends T>> collection, Collection<T> result) {
+  public static <T> Collection<T> getValueCollection(Collection<? extends GenericValue<? extends T>> collection, Collection<T> result) {
     for (GenericValue<? extends T> o : collection) {
       ContainerUtil.addIfNotNull(result, o.getValue());
     }
     return result;
   }
 
-  public static Collection<String> getStringCollection(final Collection<? extends GenericValue> collection, Collection<String> result) {
+  public static Collection<String> getStringCollection(Collection<? extends GenericValue> collection, Collection<String> result) {
     for (GenericValue o : collection) {
       ContainerUtil.addIfNotNull(result, o.getStringValue());
     }
     return result;
   }
 
-  public static Collection<String> getClassStringCollection(final Collection<? extends GenericValue> collection, Collection<String> result) {
+  public static Collection<String> getClassStringCollection(Collection<? extends GenericValue> collection, Collection<String> result) {
     for (GenericValue o : collection) {
-      final String value = o.getStringValue();
+      String value = o.getStringValue();
       if (value != null) {
         result.add(value.replace('$', '.'));
       }

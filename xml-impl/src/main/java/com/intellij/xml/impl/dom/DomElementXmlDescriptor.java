@@ -39,12 +39,12 @@ import java.util.List;
 public class DomElementXmlDescriptor extends AbstractDomChildrenDescriptor implements XmlHighlightingAwareElementDescriptor {
     private final DomChildrenDescription myChildrenDescription;
 
-    public DomElementXmlDescriptor(final DomElement domElement) {
+    public DomElementXmlDescriptor(DomElement domElement) {
         super(domElement.getManager());
         myChildrenDescription = new MyRootDomChildrenDescription(domElement);
     }
 
-    public DomElementXmlDescriptor(final DomChildrenDescription childrenDescription, final DomManager manager) {
+    public DomElementXmlDescriptor(DomChildrenDescription childrenDescription, DomManager manager) {
         super(manager);
         myChildrenDescription = childrenDescription;
     }
@@ -61,21 +61,21 @@ public class DomElementXmlDescriptor extends AbstractDomChildrenDescriptor imple
     }
 
     @Override
-    public String getName(final PsiElement context) {
-        final String name = getDefaultName();
+    public String getName(PsiElement context) {
+        String name = getDefaultName();
         if (context instanceof XmlTag tag) {
-            final PsiFile file = tag.getContainingFile();
+            PsiFile file = tag.getContainingFile();
             DomElement element = myManager.getDomElement(tag);
             if (element == null && tag.getParentTag() != null) {
                 element = myManager.getDomElement(tag.getParentTag());
             }
             if (element != null && file instanceof XmlFile && !(myChildrenDescription instanceof MyRootDomChildrenDescription)) {
-                final String namespace = DomService.getInstance()
+                String namespace = DomService.getInstance()
                     .getEvaluatedXmlName(element)
                     .evaluateChildName(myChildrenDescription.getXmlName())
                     .getNamespace(tag, (XmlFile)file);
                 if (!tag.getNamespaceByPrefix("").equals(namespace)) {
-                    final String s = tag.getPrefixByNamespace(namespace);
+                    String s = tag.getPrefixByNamespace(namespace);
                     if (StringUtil.isNotEmpty(s)) {
                         return s + ":" + name;
                     }
@@ -94,7 +94,7 @@ public class DomElementXmlDescriptor extends AbstractDomChildrenDescriptor imple
     private static class MyRootDomChildrenDescription implements DomChildrenDescription {
         private final DomElement myDomElement;
 
-        public MyRootDomChildrenDescription(final DomElement domElement) {
+        public MyRootDomChildrenDescription(DomElement domElement) {
             myDomElement = domElement;
         }
 
@@ -133,22 +133,22 @@ public class DomElementXmlDescriptor extends AbstractDomChildrenDescriptor imple
         }
 
         @Override
-        public String getCommonPresentableName(final DomNameStrategy strategy) {
+        public String getCommonPresentableName(DomNameStrategy strategy) {
             throw new UnsupportedOperationException("Method getCommonPresentableName not implemented in " + getClass());
         }
 
         @Override
-        public String getCommonPresentableName(final DomElement parent) {
+        public String getCommonPresentableName(DomElement parent) {
             throw new UnsupportedOperationException("Method getCommonPresentableName not implemented in " + getClass());
         }
 
         @Override
-        public List<? extends DomElement> getValues(final DomElement parent) {
+        public List<? extends DomElement> getValues(DomElement parent) {
             throw new UnsupportedOperationException("Method getValues not implemented in " + getClass());
         }
 
         @Override
-        public List<? extends DomElement> getStableValues(final DomElement parent) {
+        public List<? extends DomElement> getStableValues(DomElement parent) {
             throw new UnsupportedOperationException("Method getStableValues not implemented in " + getClass());
         }
 
@@ -158,12 +158,12 @@ public class DomElementXmlDescriptor extends AbstractDomChildrenDescriptor imple
         }
 
         @Override
-        public DomNameStrategy getDomNameStrategy(final DomElement parent) {
+        public DomNameStrategy getDomNameStrategy(DomElement parent) {
             throw new UnsupportedOperationException("Method getDomNameStrategy not implemented in " + getClass());
         }
 
         @Override
-        public <T> T getUserData(final Key<T> key) {
+        public <T> T getUserData(Key<T> key) {
             return null;
         }
 
@@ -174,13 +174,13 @@ public class DomElementXmlDescriptor extends AbstractDomChildrenDescriptor imple
 
         @Override
         @Nullable
-        public <T extends Annotation> T getAnnotation(final Class<T> annotationClass) {
+        public <T extends Annotation> T getAnnotation(Class<T> annotationClass) {
             throw new UnsupportedOperationException("Method getAnnotation not implemented in " + getClass());
         }
 
         @Override
         @Nullable
-        public PsiElement getDeclaration(final Project project) {
+        public PsiElement getDeclaration(Project project) {
             return PomService.convertToPsi(project, this);
         }
 

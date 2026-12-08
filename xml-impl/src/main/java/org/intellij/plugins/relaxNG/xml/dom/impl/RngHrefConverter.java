@@ -33,8 +33,8 @@ public class RngHrefConverter extends Converter<XmlFile> implements CustomRefere
   @Override
   public XmlFile fromString(@Nullable String s, ConvertContext context) {
     if (s != null) {
-      final GenericAttributeValue<XmlFile> element = (GenericAttributeValue<XmlFile>) context.getInvocationElement();
-      final PsiReference[] references = createReferences(element, element.getXmlAttributeValue(), context);
+      GenericAttributeValue<XmlFile> element = (GenericAttributeValue<XmlFile>) context.getInvocationElement();
+      PsiReference[] references = createReferences(element, element.getXmlAttributeValue(), context);
       if (references.length > 0) {
         PsiElement result = references[references.length - 1].resolve();
         if (result instanceof XmlFile) {
@@ -52,11 +52,11 @@ public class RngHrefConverter extends Converter<XmlFile> implements CustomRefere
 
   @Override
   public PsiReference[] createReferences(GenericDomValue<XmlFile> genericDomValue, PsiElement element, ConvertContext context) {
-    final String s = genericDomValue.getStringValue();
+    String s = genericDomValue.getStringValue();
     if (s == null || element == null) {
       return PsiReference.EMPTY_ARRAY;
     }
-    final FileReferenceSet set = FileReferenceSet.createSet(element, false, false, false);
+    FileReferenceSet set = FileReferenceSet.createSet(element, false, false, false);
     if (set != null) {
       return FileReferenceUtil.restrict(set, FileReferenceUtil.byNamespace(ApplicationLoader.RNG_NAMESPACE), true);
     } else {

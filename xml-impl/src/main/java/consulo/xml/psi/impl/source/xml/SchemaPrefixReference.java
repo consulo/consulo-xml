@@ -106,12 +106,12 @@ public class SchemaPrefixReference extends PsiReferenceBase<XmlElement> implemen
 	{
 		if(myElement instanceof XmlAttribute)
 		{
-			final XmlAttribute attr = (XmlAttribute) myElement;
+			XmlAttribute attr = (XmlAttribute) myElement;
 			return ("xmlns".equals(attr.getNamespacePrefix())) ? attr.setName(attr.getNamespacePrefix() + ":" + name) : attr.setName(name + ":" + attr.getLocalName());
 		}
 		else if(myElement instanceof XmlTag)
 		{
-			final XmlTag tag = (XmlTag) myElement;
+			XmlTag tag = (XmlTag) myElement;
 			return tag.setName(name + ":" + tag.getLocalName());
 		}
 		return super.handleElementRename(name);

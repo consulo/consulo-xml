@@ -142,14 +142,14 @@ public class SchemaReferencesProvider extends PsiReferenceProvider
 	}
 
 	@Override
-	public PsiReference[] getReferencesByElement(PsiElement element, final ProcessingContext context)
+	public PsiReference[] getReferencesByElement(PsiElement element, ProcessingContext context)
 	{
-		final PsiElement parent = element.getParent();
+		PsiElement parent = element.getParent();
 		if(!(parent instanceof XmlAttribute))
 		{
 			return PsiReference.EMPTY_ARRAY;
 		}
-		final String attrName = ((XmlAttribute) parent).getName();
+		String attrName = ((XmlAttribute) parent).getName();
 
 		if(VALUE_ATTR_NAME.equals(attrName))
 		{
@@ -161,10 +161,10 @@ public class SchemaReferencesProvider extends PsiReferenceProvider
 		}
 		else if(MEMBER_TYPES_ATTR_NAME.equals(attrName))
 		{
-			final List<PsiReference> result = new ArrayList<>(1);
-			final String text = element.getText();
+			List<PsiReference> result = new ArrayList<>(1);
+			String text = element.getText();
 			int lastIndex = 1;
-			final int testLength = text.length();
+			int testLength = text.length();
 
 			for(int i = 1; i < testLength; ++i)
 			{
@@ -186,8 +186,8 @@ public class SchemaReferencesProvider extends PsiReferenceProvider
 		}
 		else
 		{
-			final PsiReference prefix = createSchemaPrefixReference(element);
-			final PsiReference ref = createTypeOrElementOrAttributeReference(element, prefix == null ? null : prefix.getCanonicalText());
+			PsiReference prefix = createSchemaPrefixReference(element);
+			PsiReference ref = createTypeOrElementOrAttributeReference(element, prefix == null ? null : prefix.getCanonicalText());
 			return prefix == null ? new PsiReference[]{ref} : new PsiReference[]{
 					ref,
 					prefix
@@ -195,31 +195,31 @@ public class SchemaReferencesProvider extends PsiReferenceProvider
 		}
 	}
 
-	public static PsiReference createTypeOrElementOrAttributeReference(final PsiElement element)
+	public static PsiReference createTypeOrElementOrAttributeReference(PsiElement element)
 	{
 		return createTypeOrElementOrAttributeReference(element, null);
 	}
 
-	public static PsiReference createTypeOrElementOrAttributeReference(final PsiElement element, String ns)
+	public static PsiReference createTypeOrElementOrAttributeReference(PsiElement element, String ns)
 	{
-		final int length = element.getTextLength();
+		int length = element.getTextLength();
 		int offset = (element instanceof XmlAttributeValue) ? XmlUtil.findPrefixByQualifiedName(((XmlAttributeValue) element).getValue()).length() : 0;
 		if(offset > 0)
 		{
 			offset++;
 		}
-		final TypeOrElementOrAttributeReference ref = new TypeOrElementOrAttributeReference(element, length >= 2 ? new TextRange(1 + offset, length - 1) : TextRange.EMPTY_RANGE);
+		TypeOrElementOrAttributeReference ref = new TypeOrElementOrAttributeReference(element, length >= 2 ? new TextRange(1 + offset, length - 1) : TextRange.EMPTY_RANGE);
 		ref.setNamespacePrefix(ns);
 		return ref;
 	}
 
 	@Nullable
-	private static PsiReference createSchemaPrefixReference(final PsiElement element)
+	private static PsiReference createSchemaPrefixReference(PsiElement element)
 	{
 		if(element instanceof XmlAttributeValue)
 		{
-			final XmlAttributeValue attributeValue = (XmlAttributeValue) element;
-			final String prefix = XmlUtil.findPrefixByQualifiedName(attributeValue.getValue());
+			XmlAttributeValue attributeValue = (XmlAttributeValue) element;
+			String prefix = XmlUtil.findPrefixByQualifiedName(attributeValue.getValue());
 			if(!prefix.isEmpty())
 			{
 				return new SchemaPrefixReference(attributeValue, TextRange.from(1, prefix.length()), prefix, null);
@@ -231,13 +231,13 @@ public class SchemaReferencesProvider extends PsiReferenceProvider
 	@Nullable
 	public static XmlNSDescriptorImpl findRedefinedDescriptor(XmlTag tag, String text)
 	{
-		final String localName = XmlUtil.findLocalNameByQualifiedName(text);
+		String localName = XmlUtil.findLocalNameByQualifiedName(text);
 		for(XmlTag parentTag = tag.getParentTag(); parentTag != null; parentTag = parentTag.getParentTag())
 		{
 
 			if(localName.equals(parentTag.getAttributeValue("name")))
 			{
-				final XmlTag grandParent = parentTag.getParentTag();
+				XmlTag grandParent = parentTag.getParentTag();
 
 				if(grandParent != null && "redefine".equals(grandParent.getLocalName()))
 				{

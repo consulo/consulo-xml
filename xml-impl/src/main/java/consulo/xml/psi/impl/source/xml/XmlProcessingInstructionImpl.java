@@ -44,7 +44,7 @@ public class XmlProcessingInstructionImpl extends XmlElementImpl implements XmlP
   }
 
   public XmlTag getParentTag() {
-    final PsiElement parent = getParent();
+    PsiElement parent = getParent();
     if (parent instanceof XmlTag) return (XmlTag) parent;
     return null;
   }
@@ -56,7 +56,7 @@ public class XmlProcessingInstructionImpl extends XmlElementImpl implements XmlP
   }
 
   public XmlTagChild getPrevSiblingInTag() {
-    final PsiElement prevSibling = getPrevSibling();
+    PsiElement prevSibling = getPrevSibling();
     if (prevSibling instanceof XmlTagChild) return (XmlTagChild) prevSibling;
     return null;
   }

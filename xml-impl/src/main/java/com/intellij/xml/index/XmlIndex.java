@@ -55,7 +55,7 @@ public abstract class XmlIndex<V> extends FileBasedIndexExtension<String, V> {
 
             @Override
             public boolean contains(VirtualFile file) {
-                final VirtualFile parent = file.getParent();
+                VirtualFile parent = file.getParent();
                 return parent != null && (parent.getName().equals("standardSchemas") || projectScope.contains(file));
             }
 
@@ -70,7 +70,7 @@ public abstract class XmlIndex<V> extends FileBasedIndexExtension<String, V> {
         final ProjectFileIndex fileIndex = ProjectRootManager.getInstance(module.getProject()).getFileIndex();
         return new VirtualFileFilter() {
             @Override
-            public boolean accept(final VirtualFile file) {
+            public boolean accept(VirtualFile file) {
                 Module moduleForFile = fileIndex.getModuleForFile(file);
                 if (moduleForFile != null) { // in module content
                     return module.equals(moduleForFile);
@@ -87,7 +87,7 @@ public abstract class XmlIndex<V> extends FileBasedIndexExtension<String, V> {
                         }
                     }
                 }
-                final VirtualFile parent = file.getParent();
+                VirtualFile parent = file.getParent();
                 assert parent != null;
                 return parent.getName().equals("standardSchemas");
             }
@@ -103,9 +103,9 @@ public abstract class XmlIndex<V> extends FileBasedIndexExtension<String, V> {
     public FileBasedIndex.InputFilter getInputFilter() {
         return new DefaultFileTypeSpecificInputFilter(XmlFileType.INSTANCE, DTDFileType.INSTANCE) {
             @Override
-            public boolean acceptInput(@Nullable Project project, final VirtualFile file) {
+            public boolean acceptInput(@Nullable Project project, VirtualFile file) {
                 FileType fileType = file.getFileType();
-                final String extension = file.getExtension();
+                String extension = file.getExtension();
                 return XmlFileType.INSTANCE.equals(fileType) && "xsd".equals(extension)
                     || DTDFileType.INSTANCE.equals(fileType) && "dtd".equals(extension);
             }

@@ -40,9 +40,9 @@ public class XmlIconDescriptorUpdater implements IconDescriptorUpdater {
     @Override
     public void updateIcon(IconDescriptor iconDescriptor, PsiElement element, int flags) {
         if (element instanceof XmlFile file) {
-            final VirtualFile vf = file.getVirtualFile();
+            VirtualFile vf = file.getVirtualFile();
             if (vf != null) {
-                final String extension = vf.getExtension();
+                String extension = vf.getExtension();
 
                 if (XSD_FILE_EXTENSION.equals(extension)) {
                     iconDescriptor.setMainIcon(AllIcons.FileTypes.XsdFile);

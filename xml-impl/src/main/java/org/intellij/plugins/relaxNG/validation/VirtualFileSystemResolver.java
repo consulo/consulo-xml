@@ -44,7 +44,7 @@ public class VirtualFileSystemResolver extends AbstractResolver {
     @Nullable
     public static String resolveUri(Identifier id) throws ResolverException {
         try {
-            final String uriRef = id.getUriReference();
+            String uriRef = id.getUriReference();
 
             URI uri = new URI(uriRef);
 

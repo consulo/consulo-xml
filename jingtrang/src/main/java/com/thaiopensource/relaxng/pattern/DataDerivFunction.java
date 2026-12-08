@@ -139,7 +139,7 @@ class DataDerivFunction extends AbstractPatternFunction<Pattern> {
 
   public Pattern caseAfter(AfterPattern p) {
     Pattern p1 = p.getOperand1();
-    final int failStartSize = failSize();
+    int failStartSize = failSize();
     if (memoApplyWithFailure(p1).isNullable())
       return p.getOperand2();
     if (p1.isNullable() && isBlank(str)) {
@@ -150,7 +150,7 @@ class DataDerivFunction extends AbstractPatternFunction<Pattern> {
   }
 
   public Pattern caseChoice(ChoicePattern p) {
-    final int failStartSize = failSize();
+    int failStartSize = failSize();
     Pattern tem = builder.makeChoice(memoApplyWithFailure(p.getOperand1()),
 		  	             memoApplyWithFailure(p.getOperand2()));
     if (!tem.isNotAllowed())
@@ -159,9 +159,9 @@ class DataDerivFunction extends AbstractPatternFunction<Pattern> {
   }
   
   public Pattern caseGroup(GroupPattern p) {
-    final int failStartSize = failSize();
-    final Pattern p1 = p.getOperand1();
-    final Pattern p2 = p.getOperand2();
+    int failStartSize = failSize();
+    Pattern p1 = p.getOperand1();
+    Pattern p2 = p.getOperand2();
     Pattern tem = builder.makeGroup(memoApplyWithFailure(p1), p2);
     if (p1.isNullable())
       tem = builder.makeChoice(tem, memoApplyWithFailure(p2));
@@ -172,8 +172,8 @@ class DataDerivFunction extends AbstractPatternFunction<Pattern> {
 
   // list//interleave is prohibited, so I don't think this can happen
   public Pattern caseInterleave(InterleavePattern p) {
-    final Pattern p1 = p.getOperand1();
-    final Pattern p2 = p.getOperand2();
+    Pattern p1 = p.getOperand1();
+    Pattern p2 = p.getOperand2();
     return builder.makeChoice(builder.makeInterleave(memoApply(p1), p2),
 			      builder.makeInterleave(p1, memoApply(p2)));
   }

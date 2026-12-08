@@ -50,14 +50,14 @@ public class DomImplUtil {
 
   public static void assertValidity(DomElement element, String msg) {
     if (element instanceof DomFileElementImpl) {
-      final String s = ((DomFileElementImpl) element).checkValidity();
+      String s = ((DomFileElementImpl) element).checkValidity();
       if (s != null) {
         throw new AssertionError(s);
       }
       return;
     }
 
-    final DomInvocationHandler handler = DomManagerImpl.getDomInvocationHandler(element);
+    DomInvocationHandler handler = DomManagerImpl.getDomInvocationHandler(element);
     assert handler != null;
     try {
       handler.assertValid();
@@ -66,7 +66,7 @@ public class DomImplUtil {
     }
   }
 
-  public static boolean isTagValueGetter(final JavaMethod method) {
+  public static boolean isTagValueGetter(JavaMethod method) {
     if (!isGetter(method)) {
       return false;
     }
@@ -85,21 +85,21 @@ public class DomImplUtil {
     return false;
   }
 
-  private static boolean hasTagValueAnnotation(final JavaMethod method) {
+  private static boolean hasTagValueAnnotation(JavaMethod method) {
     return method.getAnnotation(TagValue.class) != null;
   }
 
-  public static boolean isGetter(final JavaMethod method) {
-    final String name = method.getName();
-    final boolean isGet = name.startsWith("get");
-    final boolean isIs = !isGet && name.startsWith("is");
+  public static boolean isGetter(JavaMethod method) {
+    String name = method.getName();
+    boolean isGet = name.startsWith("get");
+    boolean isIs = !isGet && name.startsWith("is");
     if (!isGet && !isIs) {
       return false;
     }
     if (method.getGenericParameterTypes().length != 0) {
       return false;
     }
-    final Type returnType = method.getGenericReturnType();
+    Type returnType = method.getGenericReturnType();
     if (isGet) {
       return returnType != void.class;
     }
@@ -107,13 +107,13 @@ public class DomImplUtil {
   }
 
 
-  public static boolean isTagValueSetter(final JavaMethod method) {
+  public static boolean isTagValueSetter(JavaMethod method) {
     boolean setter = method.getName().startsWith("set") && method.getGenericParameterTypes().length == 1 && method.getReturnType() == void.class;
     return setter && (hasTagValueAnnotation(method) || "setValue".equals(method.getName()));
   }
 
   @Nullable
-  public static DomNameStrategy getDomNameStrategy(final Class<?> rawType, boolean isAttribute) {
+  public static DomNameStrategy getDomNameStrategy(Class<?> rawType, boolean isAttribute) {
     Class aClass = null;
     if (isAttribute) {
       NameStrategyForAttributes annotation = DomReflectionUtil.findAnnotationDFS(rawType, NameStrategyForAttributes.class);
@@ -145,7 +145,7 @@ public class DomImplUtil {
     if (!tag.isValid()) {
       throw new AssertionError("Invalid tag");
     }
-    final XmlTag[] tags = tag.getSubTags();
+    XmlTag[] tags = tag.getSubTags();
     if (tags.length == 0) {
       return Collections.emptyList();
     }
@@ -168,7 +168,7 @@ public class DomImplUtil {
     });
   }
 
-  public static List<XmlTag> findSubTags(final XmlTag[] tags, final EvaluatedXmlName name, final XmlFile file) {
+  public static List<XmlTag> findSubTags(XmlTag[] tags, final EvaluatedXmlName name, final XmlFile file) {
     if (tags.length == 0) {
       return Collections.emptyList();
     }
@@ -180,11 +180,11 @@ public class DomImplUtil {
     });
   }
 
-  public static boolean isNameSuitable(final XmlName name, final XmlTag tag, final DomInvocationHandler handler, final XmlFile file) {
+  public static boolean isNameSuitable(XmlName name, XmlTag tag, DomInvocationHandler handler, XmlFile file) {
     return isNameSuitable(handler.createEvaluatedXmlName(name), tag, file);
   }
 
-  private static boolean isNameSuitable(final EvaluatedXmlName evaluatedXmlName, final XmlTag tag, final XmlFile file) {
+  private static boolean isNameSuitable(EvaluatedXmlName evaluatedXmlName, XmlTag tag, XmlFile file) {
     if (!tag.isValid()) {
       TreeElement parent = ((TreeElement) tag).getTreeParent();
       throw new AssertionError("Invalid child tag of valid parent. Parent:" + (parent == null ? null : parent.getPsi().isValid()));
@@ -192,21 +192,21 @@ public class DomImplUtil {
     return isNameSuitable(evaluatedXmlName, tag.getLocalName(), tag.getName(), tag.getNamespace(), file);
   }
 
-  public static boolean isNameSuitable(final EvaluatedXmlName evaluatedXmlName, final String localName, final String qName, final String namespace,
-                                       final XmlFile file) {
-    final String localName1 = evaluatedXmlName.getXmlName().getLocalName();
+  public static boolean isNameSuitable(EvaluatedXmlName evaluatedXmlName, String localName, String qName, String namespace,
+                                       XmlFile file) {
+    String localName1 = evaluatedXmlName.getXmlName().getLocalName();
     return (localName1.equals(localName) || localName1.equals(qName)) && evaluatedXmlName.isNamespaceAllowed(namespace, file,
         !localName1.equals(qName));
   }
 
   @Nullable
   public static XmlName createXmlName(String name, Type type, @Nullable JavaMethod javaMethod) {
-    final Class<?> aClass = getErasure(type);
+    Class<?> aClass = getErasure(type);
     if (aClass == null) return null;
     String key = getNamespaceKey(aClass);
     if (key == null && javaMethod != null) {
-      for (final Method method : javaMethod.getHierarchy()) {
-        final String key1 = getNamespaceKey(method.getDeclaringClass());
+      for (Method method : javaMethod.getHierarchy()) {
+        String key1 = getNamespaceKey(method.getDeclaringClass());
         if (key1 != null) {
           return new XmlName(name, key1);
         }
@@ -224,17 +224,17 @@ public class DomImplUtil {
       return getErasure(((ParameterizedType) type).getRawType());
     }
     if (type instanceof TypeVariable) {
-      for (final Type bound : ((TypeVariable) type).getBounds()) {
-        final Class<?> aClass = getErasure(bound);
+      for (Type bound : ((TypeVariable) type).getBounds()) {
+        Class<?> aClass = getErasure(bound);
         if (aClass != null) {
           return aClass;
         }
       }
     }
     if (type instanceof WildcardType) {
-      final WildcardType wildcardType = (WildcardType) type;
-      for (final Type bound : wildcardType.getUpperBounds()) {
-        final Class<?> aClass = getErasure(bound);
+      WildcardType wildcardType = (WildcardType) type;
+      for (Type bound : wildcardType.getUpperBounds()) {
+        Class<?> aClass = getErasure(bound);
         if (aClass != null) {
           return aClass;
         }
@@ -245,21 +245,21 @@ public class DomImplUtil {
 
   @Nullable
   private static String getNamespaceKey(Class<?> type) {
-    final Namespace namespace = DomReflectionUtil.findAnnotationDFS(type, Namespace.class);
+    Namespace namespace = DomReflectionUtil.findAnnotationDFS(type, Namespace.class);
     return namespace != null ? namespace.value() : null;
   }
 
   @Nullable
-  public static XmlName createXmlName(final String name, final JavaMethod method) {
+  public static XmlName createXmlName(String name, JavaMethod method) {
     return createXmlName(name, method.getGenericReturnType(), method);
   }
 
-  public static List<XmlTag> getCustomSubTags(final DomInvocationHandler handler, final XmlTag[] subTags, final XmlFile file) {
+  public static List<XmlTag> getCustomSubTags(final DomInvocationHandler handler, XmlTag[] subTags, final XmlFile file) {
     if (subTags.length == 0) {
       return Collections.emptyList();
     }
 
-    final DomGenericInfoEx info = handler.getGenericInfo();
+    DomGenericInfoEx info = handler.getGenericInfo();
     final Set<XmlName> usedNames = new HashSet<XmlName>();
     List<? extends DomCollectionChildDescription> collectionChildrenDescriptions = info.getCollectionChildrenDescriptions();
     //noinspection ForLoopReplaceableByForEach
@@ -274,10 +274,10 @@ public class DomImplUtil {
       usedNames.add(description.getXmlName());
     }
     return ContainerUtil.findAll(subTags, new Condition<XmlTag>() {
-      public boolean value(final XmlTag tag) {
+      public boolean value(XmlTag tag) {
         if (StringUtil.isEmpty(tag.getName())) return false;
 
-        for (final XmlName name : usedNames) {
+        for (XmlName name : usedNames) {
           if (isNameSuitable(name, tag, handler, file)) {
             return false;
           }
@@ -303,7 +303,7 @@ public class DomImplUtil {
     XmlTag tag = handler.getXmlTag();
     assert tag != null;
     while (true) {
-      final PsiElement parentTag = PhysicalDomParentStrategy.getParentTagCandidate(tag);
+      PsiElement parentTag = PhysicalDomParentStrategy.getParentTagCandidate(tag);
       if (!(parentTag instanceof XmlTag)) {
         return (XmlFile) tag.getContainingFile();
       }

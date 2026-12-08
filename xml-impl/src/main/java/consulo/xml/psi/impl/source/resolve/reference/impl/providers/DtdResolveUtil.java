@@ -35,11 +35,11 @@ public class DtdResolveUtil
 	@Nullable
 	static XmlNSDescriptor getNsDescriptor(XmlElement element)
 	{
-		final XmlElement parentThatProvidesMetaData = PsiTreeUtil.getParentOfType(CompletionUtilCore.getOriginalElement(element), XmlDocument.class, XmlMarkupDecl.class);
+		XmlElement parentThatProvidesMetaData = PsiTreeUtil.getParentOfType(CompletionUtilCore.getOriginalElement(element), XmlDocument.class, XmlMarkupDecl.class);
 
 		if(parentThatProvidesMetaData instanceof XmlDocument)
 		{
-			final XmlDocument document = (XmlDocument) parentThatProvidesMetaData;
+			XmlDocument document = (XmlDocument) parentThatProvidesMetaData;
 			XmlNSDescriptor rootTagNSDescriptor = document.getRootTagNSDescriptor();
 			if(rootTagNSDescriptor == null)
 			{
@@ -49,8 +49,8 @@ public class DtdResolveUtil
 		}
 		else if(parentThatProvidesMetaData instanceof XmlMarkupDecl)
 		{
-			final XmlMarkupDecl markupDecl = (XmlMarkupDecl) parentThatProvidesMetaData;
-			final PsiMetaData psiMetaData = markupDecl.getMetaData();
+			XmlMarkupDecl markupDecl = (XmlMarkupDecl) parentThatProvidesMetaData;
+			PsiMetaData psiMetaData = markupDecl.getMetaData();
 
 			if(psiMetaData instanceof XmlNSDescriptor)
 			{

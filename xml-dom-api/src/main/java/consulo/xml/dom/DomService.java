@@ -51,7 +51,7 @@ public abstract class DomService {
      */
     public Collection<VirtualFile> getDomFileCandidates(Class<? extends DomElement> rootElementClass, Project project, final GlobalSearchScope scope) {
         return ContainerUtil.findAll(getDomFileCandidates(rootElementClass, project), new Condition<VirtualFile>() {
-            public boolean value(final VirtualFile file) {
+            public boolean value(VirtualFile file) {
                 return scope.contains(file);
             }
         });
@@ -66,7 +66,7 @@ public abstract class DomService {
      * @return DOM file elements containing given root element
      */
     public abstract <T extends DomElement> List<DomFileElement<T>> getFileElements(Class<T> rootElementClass,
-                                                                                   final Project project,
+                                                                                   Project project,
                                                                                    @Nullable GlobalSearchScope scope);
 
     public abstract ModelMerger createModelMerger();
@@ -85,11 +85,11 @@ public abstract class DomService {
         SKIP
     }
 
-    public abstract StructureViewBuilder createSimpleStructureViewBuilder(final XmlFile file, final Function<DomElement, StructureViewMode> modeProvider);
+    public abstract StructureViewBuilder createSimpleStructureViewBuilder(XmlFile file, Function<DomElement, StructureViewMode> modeProvider);
 
     @Nullable
     public DomTarget getTarget(DomElement element) {
-        final GenericDomValue nameElement = element.getGenericInfo().getNameDomElement(element);
+        GenericDomValue nameElement = element.getGenericInfo().getNameDomElement(element);
         if (nameElement == null) {
             return null;
         }

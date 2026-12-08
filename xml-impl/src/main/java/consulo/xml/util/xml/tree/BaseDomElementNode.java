@@ -50,11 +50,11 @@ public class BaseDomElementNode extends AbstractDomElementNode {
   private final String myTagName;
   private final boolean folder;
 
-  public BaseDomElementNode(final DomElement modelElement) {
+  public BaseDomElementNode(DomElement modelElement) {
     this(modelElement, modelElement, null);
   }
 
-  public BaseDomElementNode(final DomElement modelElement, final DomElement modelRootElement, SimpleNode parent) {
+  public BaseDomElementNode(DomElement modelElement, DomElement modelRootElement, SimpleNode parent) {
     super(modelElement, parent);
 
     myDomElement = modelElement;
@@ -71,31 +71,31 @@ public class BaseDomElementNode extends AbstractDomElementNode {
     if (inputEvent instanceof MouseEvent) {
       inputEvent.consume();
     }
-    final DomElement domElement = getDomElement();
+    DomElement domElement = getDomElement();
     if (domElement.isValid()) {
-      final DomElementNavigationProvider provider = DomElementsNavigationManager.getManager(domElement.getManager().getProject())
+      DomElementNavigationProvider provider = DomElementsNavigationManager.getManager(domElement.getManager().getProject())
         .getDomElementsNavigateProvider(DomElementsNavigationManager.DEFAULT_PROVIDER_NAME);
 
       provider.navigate(domElement, true);
     }
   }
 
-  protected final SimpleNode[] doGetChildren(final DomElement element) {
+  protected final SimpleNode[] doGetChildren(DomElement element) {
     if (!element.isValid()) return NO_CHILDREN;
 
     List<SimpleNode> children = new ArrayList<SimpleNode>();
-    final XmlTag tag = element.getXmlTag();
+    XmlTag tag = element.getXmlTag();
     
     if (tag != null && !(tag.getContainingFile() instanceof XmlFile)) return NO_CHILDREN;
-    final XmlElementDescriptor xmlElementDescriptor = tag == null ? null : tag.getDescriptor();
-    final XmlElementDescriptor[] xmlDescriptors = xmlElementDescriptor == null ? null : xmlElementDescriptor.getElementsDescriptors(tag);
+    XmlElementDescriptor xmlElementDescriptor = tag == null ? null : tag.getDescriptor();
+    XmlElementDescriptor[] xmlDescriptors = xmlElementDescriptor == null ? null : xmlElementDescriptor.getElementsDescriptors(tag);
 
     for (DomFixedChildDescription description : element.getGenericInfo().getFixedChildrenDescriptions()) {
       String childName = description.getXmlElementName();
       if (xmlDescriptors != null) {
         if (findDescriptor(xmlDescriptors, childName) == -1) continue;
       }
-      final List<? extends DomElement> values = description.getStableValues(element);
+      List<? extends DomElement> values = description.getStableValues(element);
       if (shouldBeShown(description.getType())) {
         if (DomUtil.isGenericValueType(description.getType())) {
           for (DomElement value : values) {
@@ -137,14 +137,14 @@ public class BaseDomElementNode extends AbstractDomElementNode {
 
   @Nullable
   protected Comparator<AbstractDomElementNode> getDefaultComparator(DomElement element) {
-    final XmlTag tag = element.getXmlTag();
+    XmlTag tag = element.getXmlTag();
     if (tag != null) {
-      final XmlElementDescriptor descriptor = tag.getDescriptor();
+      XmlElementDescriptor descriptor = tag.getDescriptor();
       if (descriptor != null) {
         final XmlElementDescriptor[] childDescriptors = descriptor.getElementsDescriptors(tag);
         if (childDescriptors != null && childDescriptors.length > 1) {
           return new Comparator<AbstractDomElementNode>() {
-            public int compare(final AbstractDomElementNode o1, final AbstractDomElementNode o2) {
+            public int compare(AbstractDomElementNode o1, AbstractDomElementNode o2) {
               return findDescriptor(childDescriptors, o1.getTagName()) - findDescriptor(childDescriptors, o2.getTagName());
             }
           };
@@ -166,7 +166,7 @@ public class BaseDomElementNode extends AbstractDomElementNode {
   public List<DomCollectionChildDescription> getConsolidatedChildrenDescriptions() {
     if (!myDomElement.isValid()) return Collections.emptyList();
 
-    final List<DomCollectionChildDescription> consolidated = new ArrayList<DomCollectionChildDescription>();
+    List<DomCollectionChildDescription> consolidated = new ArrayList<DomCollectionChildDescription>();
     for (DomCollectionChildDescription description : myDomElement.getGenericInfo().getCollectionChildrenDescriptions()) {
       if (isMarkedType(description.getType(), CONSOLIDATED_NODES_KEY)) {
         consolidated.add(description);
@@ -181,19 +181,19 @@ public class BaseDomElementNode extends AbstractDomElementNode {
 
   protected void doUpdate() {
     if (!myDomElement.isValid()) return;
-    final Project project = myDomElement.getManager().getProject();
+    Project project = myDomElement.getManager().getProject();
     if (project.isDisposed()) return;
 
     setIcon(getNodeIcon());
     clearColoredText();
 
-    final DomElementAnnotationsManager manager = DomElementAnnotationsManager.getInstance(project);
-    final DomElementsProblemsHolder holder = manager.getCachedProblemHolder(myDomElement);
-    final List<DomElementProblemDescriptor> problems =
+    DomElementAnnotationsManager manager = DomElementAnnotationsManager.getInstance(project);
+    DomElementsProblemsHolder holder = manager.getCachedProblemHolder(myDomElement);
+    List<DomElementProblemDescriptor> problems =
       holder.getProblems(myDomElement, highlightIfChildrenHaveProblems(), HighlightSeverity.ERROR);
 
     if (problems.size() > 0) {
-      final String toolTip = TooltipUtils.getTooltipText(problems);
+      String toolTip = TooltipUtils.getTooltipText(problems);
       addColoredFragment(getNodeName(), toolTip, getWavedAttributes(SimpleTextAttributes.STYLE_PLAIN));
       if (isShowContainingFileInfo()) {
         addColoredFragment(" (" + DomUtil.getFile(myDomElement).getName() + ")", toolTip, SimpleTextAttributes.GRAY_ATTRIBUTES);
@@ -204,7 +204,7 @@ public class BaseDomElementNode extends AbstractDomElementNode {
     }
     else if (folder) {
       addColoredFragment(getNodeName(), SimpleTextAttributes.REGULAR_BOLD_ATTRIBUTES);
-      final int childrenCount = getChildren().length;
+      int childrenCount = getChildren().length;
       addColoredFragment(" (" + childrenCount + ')', SimpleTextAttributes.GRAY_ATTRIBUTES);
     }
     else {
@@ -220,7 +220,7 @@ public class BaseDomElementNode extends AbstractDomElementNode {
     if (type == null) {
       return false;
     }
-    final List<Class> classes = DomUtil.getFile(getDomElement()).getUserData(key);
+    List<Class> classes = DomUtil.getFile(getDomElement()).getUserData(key);
     if (classes != null) {
       Class clazz = ReflectionUtil.getRawType(type);
       return classes.contains(clazz);
@@ -235,7 +235,7 @@ public class BaseDomElementNode extends AbstractDomElementNode {
   public String getNodeName() {
     if (!myDomElement.isValid()) return "";
 
-    final String name = myDomElement.getPresentation().getElementName();
+    String name = myDomElement.getPresentation().getElementName();
     return name != null && name.trim().length() > 0 ? name : getPropertyName();
   }
 

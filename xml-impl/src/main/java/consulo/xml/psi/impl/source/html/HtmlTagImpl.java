@@ -40,10 +40,10 @@ public class HtmlTagImpl extends XmlTagImpl implements HtmlTag
 	@Override
 	public XmlTag[] findSubTags(String name, String namespace)
 	{
-		final XmlTag[] subTags = getSubTags();
+		XmlTag[] subTags = getSubTags();
 		List<XmlTag> result = null;
 
-		for(final XmlTag subTag : subTags)
+		for(XmlTag subTag : subTags)
 		{
 			if(namespace == null)
 			{
@@ -88,7 +88,7 @@ public class HtmlTagImpl extends XmlTagImpl implements HtmlTag
 	}
 
 	@Override
-	protected void cacheOneAttributeValue(String name, String value, final Map<String, String> attributesValueMap)
+	protected void cacheOneAttributeValue(String name, String value, Map<String, String> attributesValueMap)
 	{
 		name = name.toLowerCase();
 		super.cacheOneAttributeValue(name, value, attributesValueMap);
@@ -104,7 +104,7 @@ public class HtmlTagImpl extends XmlTagImpl implements HtmlTag
 	@Override
 	public String getNamespace()
 	{
-		final String xmlNamespace = super.getNamespace();
+		String xmlNamespace = super.getNamespace();
 
 		if(!getNamespacePrefix().isEmpty())
 		{
@@ -121,7 +121,7 @@ public class HtmlTagImpl extends XmlTagImpl implements HtmlTag
 	}
 
 	@Override
-	protected String getRealNs(final String value)
+	protected String getRealNs(String value)
 	{
 		if(XmlUtil.XHTML_URI.equals(value))
 		{

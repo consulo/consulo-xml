@@ -59,7 +59,7 @@ public abstract class RngDomElementBase implements RngDomElement, Pattern<XmlEle
 
   protected static Pattern getPatternFrom(RngDomElement t) {
     if (t == null) return null;
-    final List<Pattern> list = DomUtil.getChildrenOfType(t, Pattern.class);
+    List<Pattern> list = DomUtil.getChildrenOfType(t, Pattern.class);
     return list.size() > 0 ? list.get(0) : null;
   }
 }

@@ -45,19 +45,19 @@ public class NamespaceFilter implements ElementFilter
 	{
 		if(element instanceof XmlTag)
 		{
-			final XmlTag psiElement = (XmlTag) element;
+			XmlTag psiElement = (XmlTag) element;
 			if(!psiElement.isValid())
 			{
 				return false;
 			}
-			final String ns = psiElement.getNamespace();
+			String ns = psiElement.getNamespace();
 
 			if(isNamespaceAcceptable(ns))
 			{
 				return true;
 			}
 
-			final PsiFile psiFile = psiElement.getContainingFile();
+			PsiFile psiFile = psiElement.getContainingFile();
 			if(psiFile instanceof XmlFile)
 			{
 				// We use file references for as dtd namespace
@@ -67,14 +67,14 @@ public class NamespaceFilter implements ElementFilter
 				{
 					return false;
 				}
-				final XmlProlog prolog = document.getProlog();
+				XmlProlog prolog = document.getProlog();
 
 				if(prolog != null)
 				{
-					final XmlDoctype doctype = prolog.getDoctype();
+					XmlDoctype doctype = prolog.getDoctype();
 					if(doctype != null)
 					{
-						final String publicId = doctype.getPublicId();
+						String publicId = doctype.getPublicId();
 
 						if(publicId != null)
 						{

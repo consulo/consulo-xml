@@ -33,7 +33,7 @@ public abstract class DomNameStrategy {
    * @param xmlElementName XML element name
    * @return Presentable DOM element name
    */
-  public abstract String splitIntoWords(final String xmlElementName);
+  public abstract String splitIntoWords(String xmlElementName);
 
   /**
    * This strategy splits property name into words, decapitalizes them and joins using hyphen as separator,

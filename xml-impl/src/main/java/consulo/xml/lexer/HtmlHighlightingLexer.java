@@ -52,7 +52,7 @@ public class HtmlHighlightingLexer extends BaseHtmlLexer
 			{
 				return;
 			}
-			final IElementType tokenType = lexer.getTokenType();
+			IElementType tokenType = lexer.getTokenType();
 
 			if((tokenType == XmlTokenType.XML_ATTRIBUTE_VALUE_TOKEN && hasSeenAttribute()) ||
 					(tokenType == XmlTokenType.XML_DATA_CHARACTERS && hasSeenTag()) ||
@@ -235,7 +235,7 @@ public class HtmlHighlightingLexer extends BaseHtmlLexer
 			{
 				// we need to convert single xml_name for tag name and attribute name into to separate
 				// lex types for the highlighting!
-				final int state = getState() & BASE_STATE_MASK;
+				int state = getState() & BASE_STATE_MASK;
 
 				if(isHtmlTagState(state))
 				{
@@ -258,7 +258,7 @@ public class HtmlHighlightingLexer extends BaseHtmlLexer
 			)
 			{
 				// we need to convert char entity ref & entity ref in comments as comment chars
-				final int state = getState() & BASE_STATE_MASK;
+				int state = getState() & BASE_STATE_MASK;
 				if(state == _HtmlLexer.COMMENT)
 				{
 					return XmlTokenType.XML_COMMENT_CHARACTERS;

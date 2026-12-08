@@ -54,10 +54,10 @@ public class HTMLControls {
         try {
             // use temporary bytes stream because otherwise inputStreamSkippingBOM will fail
             // on ZipFileInputStream used in jar files
-            final InputStream stream = HTMLControls.class.getResourceAsStream("HtmlControls.xml");
-            final byte[] bytes = StreamUtil.loadFromStream(stream);
+            InputStream stream = HTMLControls.class.getResourceAsStream("HtmlControls.xml");
+            byte[] bytes = StreamUtil.loadFromStream(stream);
             stream.close();
-            final UnsyncByteArrayInputStream bytesStream = new UnsyncByteArrayInputStream(bytes);
+            UnsyncByteArrayInputStream bytesStream = new UnsyncByteArrayInputStream(bytes);
             document = JDOMUtil.loadDocument(CharsetToolkit.inputStreamSkippingBOM(bytesStream));
             bytesStream.close();
         }
@@ -109,7 +109,7 @@ public class HTMLControls {
         @Nullable
         @Override
         public Set<String> fromString(String value) {
-            final Set<String> result = new HashSet<String>();
+            Set<String> result = new HashSet<String>();
             for (String closingTag : StringUtil.split(value, ",")) {
                 result.add(closingTag.trim().toLowerCase(Locale.US));
             }

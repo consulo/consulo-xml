@@ -58,7 +58,7 @@ public class XmlEditorOptions implements PersistentStateComponent<XmlEditorOptio
         return myAutomaticallyInsertClosingTag;
     }
 
-    public void setAutomaticallyInsertClosingTag(final boolean automaticallyInsertClosingTag) {
+    public void setAutomaticallyInsertClosingTag(boolean automaticallyInsertClosingTag) {
         myAutomaticallyInsertClosingTag = automaticallyInsertClosingTag;
     }
 
@@ -66,7 +66,7 @@ public class XmlEditorOptions implements PersistentStateComponent<XmlEditorOptio
         return myAutomaticallyInsertRequiredAttributes;
     }
 
-    public void setAutomaticallyInsertRequiredAttributes(final boolean automaticallyInsertRequiredAttributes) {
+    public void setAutomaticallyInsertRequiredAttributes(boolean automaticallyInsertRequiredAttributes) {
         myAutomaticallyInsertRequiredAttributes = automaticallyInsertRequiredAttributes;
     }
 
@@ -74,7 +74,7 @@ public class XmlEditorOptions implements PersistentStateComponent<XmlEditorOptio
         return myAutomaticallyStartAttribute;
     }
 
-    public void setAutomaticallyStartAttribute(final boolean automaticallyStartAttribute) {
+    public void setAutomaticallyStartAttribute(boolean automaticallyStartAttribute) {
         myAutomaticallyStartAttribute = automaticallyStartAttribute;
     }
 
@@ -143,7 +143,7 @@ public class XmlEditorOptions implements PersistentStateComponent<XmlEditorOptio
     }
 
     @Override
-    public void loadState(final XmlEditorOptions state) {
+    public void loadState(XmlEditorOptions state) {
         XmlSerializerUtil.copyBean(state, this);
     }
 }

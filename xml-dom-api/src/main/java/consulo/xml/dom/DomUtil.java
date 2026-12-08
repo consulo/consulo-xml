@@ -55,7 +55,7 @@ public class DomUtil {
   private static final Key<DomFileElement> FILE_ELEMENT_KEY = Key.create("dom file element");
 
   private static final Map<Type, Class> ourTypeParameters = ConcurrentFactoryMap.createMap(key -> {
-    final Class<?> result = ReflectionUtil.substituteGenericType(GENERIC_VALUE_TYPE_VARIABLE, key);
+    Class<?> result = ReflectionUtil.substituteGenericType(GENERIC_VALUE_TYPE_VARIABLE, key);
     return result == null ? DUMMY : result;
   });
 
@@ -120,13 +120,13 @@ public class DomUtil {
   @Nullable
   public static List<JavaMethod> getFixedPath(DomElement element) {
     assert element.isValid();
-    final LinkedList<JavaMethod> methods = new LinkedList<JavaMethod>();
+    LinkedList<JavaMethod> methods = new LinkedList<JavaMethod>();
     while (true) {
-      final DomElement parent = element.getParent();
+      DomElement parent = element.getParent();
       if (parent instanceof DomFileElement) {
         break;
       }
-      final JavaMethod method = getGetterMethod(element, parent);
+      JavaMethod method = getGetterMethod(element, parent);
       if (method == null) {
         return null;
       }
@@ -137,32 +137,32 @@ public class DomUtil {
   }
 
   @Nullable
-  private static JavaMethod getGetterMethod(final DomElement element, final DomElement parent) {
-    final String xmlElementName = element.getXmlElementName();
-    final String namespace = element.getXmlElementNamespaceKey();
-    final DomGenericInfo genericInfo = parent.getGenericInfo();
+  private static JavaMethod getGetterMethod(DomElement element, DomElement parent) {
+    String xmlElementName = element.getXmlElementName();
+    String namespace = element.getXmlElementNamespaceKey();
+    DomGenericInfo genericInfo = parent.getGenericInfo();
 
     if (element instanceof GenericAttributeValue) {
-      final DomAttributeChildDescription description = genericInfo.getAttributeChildDescription(xmlElementName, namespace);
+      DomAttributeChildDescription description = genericInfo.getAttributeChildDescription(xmlElementName, namespace);
       assert description != null;
       return description.getGetterMethod();
     }
 
-    final DomFixedChildDescription description = genericInfo.getFixedChildDescription(xmlElementName, namespace);
+    DomFixedChildDescription description = genericInfo.getFixedChildDescription(xmlElementName, namespace);
     return description != null ? description.getGetterMethod(description.getValues(parent).indexOf(element)) : null;
   }
 
   @Nullable
   public static Class getGenericValueParameter(Type type) {
-    final Class aClass = ourTypeParameters.get(type);
+    Class aClass = ourTypeParameters.get(type);
     return aClass == DUMMY ? null : aClass;
   }
 
   @Nullable
   public static XmlElement getValueElement(GenericDomValue domValue) {
     if (domValue instanceof GenericAttributeValue) {
-      final GenericAttributeValue value = (GenericAttributeValue) domValue;
-      final XmlAttributeValue attributeValue = value.getXmlAttributeValue();
+      GenericAttributeValue value = (GenericAttributeValue) domValue;
+      XmlAttributeValue attributeValue = value.getXmlAttributeValue();
       return attributeValue == null ? value.getXmlAttribute() : attributeValue;
     } else {
       return domValue.getXmlTag();
@@ -170,42 +170,42 @@ public class DomUtil {
   }
 
   public static List<? extends DomElement> getIdentitySiblings(DomElement element) {
-    final GenericDomValue nameDomElement = element.getGenericInfo().getNameDomElement(element);
+    GenericDomValue nameDomElement = element.getGenericInfo().getNameDomElement(element);
     if (nameDomElement == null) {
       return Collections.emptyList();
     }
 
-    final NameValue nameValue = nameDomElement.getAnnotation(NameValue.class);
+    NameValue nameValue = nameDomElement.getAnnotation(NameValue.class);
     if (nameValue == null || !nameValue.unique()) {
       return Collections.emptyList();
     }
 
-    final String stringValue = ElementPresentationManager.getElementName(element);
+    String stringValue = ElementPresentationManager.getElementName(element);
     if (stringValue == null) {
       return Collections.emptyList();
     }
 
-    final DomElement scope = element.getManager().getIdentityScope(element);
+    DomElement scope = element.getManager().getIdentityScope(element);
     if (scope == null) {
       return Collections.emptyList();
     }
 
-    final DomGenericInfo domGenericInfo = scope.getGenericInfo();
-    final String tagName = element.getXmlElementName();
-    final DomCollectionChildDescription childDescription =
+    DomGenericInfo domGenericInfo = scope.getGenericInfo();
+    String tagName = element.getXmlElementName();
+    DomCollectionChildDescription childDescription =
         domGenericInfo.getCollectionChildDescription(tagName, element.getXmlElementNamespaceKey());
     if (childDescription != null) {
-      final ArrayList<DomElement> list = new ArrayList<DomElement>(childDescription.getValues(scope));
+      ArrayList<DomElement> list = new ArrayList<DomElement>(childDescription.getValues(scope));
       list.remove(element);
       return list;
     }
     return Collections.emptyList();
   }
 
-  public static <T> List<T> getChildrenOfType(final DomElement parent, final Class<T> type) {
+  public static <T> List<T> getChildrenOfType(DomElement parent, final Class<T> type) {
     final List<T> result = new SmartList<T>();
     parent.acceptChildren(new DomElementVisitor() {
-      public void visitDomElement(final DomElement element) {
+      public void visitDomElement(DomElement element) {
         if (type.isInstance(element)) {
           result.add((T) element);
         }
@@ -214,11 +214,11 @@ public class DomUtil {
     return result;
   }
 
-  public static List<DomElement> getDefinedChildren(final DomElement parent, final boolean tags, final boolean attributes) {
+  public static List<DomElement> getDefinedChildren(DomElement parent, boolean tags, boolean attributes) {
     if (parent instanceof MergedObject) {
       final SmartList<DomElement> result = new SmartList<DomElement>();
       parent.acceptChildren(new DomElementVisitor() {
-        public void visitDomElement(final DomElement element) {
+        public void visitDomElement(DomElement element) {
           if (hasXml(element)) {
             result.add(element);
           }
@@ -234,17 +234,17 @@ public class DomUtil {
     }
 
     if (parent instanceof DomFileElement) {
-      final DomFileElement element = (DomFileElement) parent;
+      DomFileElement element = (DomFileElement) parent;
       return tags ? Arrays.asList(element.getRootElement()) : Collections.<DomElement>emptyList();
     }
 
-    final XmlElement xmlElement = parent.getXmlElement();
+    XmlElement xmlElement = parent.getXmlElement();
     if (xmlElement instanceof XmlTag) {
       XmlTag tag = (XmlTag) xmlElement;
-      final DomManager domManager = parent.getManager();
-      final SmartList<DomElement> result = new SmartList<DomElement>();
+      DomManager domManager = parent.getManager();
+      SmartList<DomElement> result = new SmartList<DomElement>();
       if (attributes) {
-        for (final XmlAttribute attribute : tag.getAttributes()) {
+        for (XmlAttribute attribute : tag.getAttributes()) {
           if (!attribute.isValid()) {
             LOG.error("Invalid attr: parent.valid=" + tag.isValid());
             continue;
@@ -256,7 +256,7 @@ public class DomUtil {
         }
       }
       if (tags) {
-        for (final XmlTag subTag : tag.getSubTags()) {
+        for (XmlTag subTag : tag.getSubTags()) {
           if (!subTag.isValid()) {
             LOG.error("Invalid subtag: parent.valid=" + tag.isValid());
             continue;
@@ -280,11 +280,11 @@ public class DomUtil {
     return true;
   }
 
-  public static <T> List<T> getDefinedChildrenOfType(final DomElement parent, final Class<T> type, boolean tags, boolean attributes) {
+  public static <T> List<T> getDefinedChildrenOfType(DomElement parent, Class<T> type, boolean tags, boolean attributes) {
     return ContainerUtil.findAll(getDefinedChildren(parent, tags, attributes), type);
   }
 
-  public static <T> List<T> getDefinedChildrenOfType(final DomElement parent, final Class<T> type) {
+  public static <T> List<T> getDefinedChildrenOfType(DomElement parent, Class<T> type) {
     return getDefinedChildrenOfType(parent, type, true, true);
   }
 
@@ -297,15 +297,15 @@ public class DomUtil {
     if (!strict && ancestor.equals(descendant)) {
       return true;
     }
-    final DomElement parent = descendant.getParent();
+    DomElement parent = descendant.getParent();
     return parent != null && isAncestor(ancestor, parent, false);
   }
 
-  public static void acceptAvailableChildren(final DomElement element, final DomElementVisitor visitor) {
-    final XmlTag tag = element.getXmlTag();
+  public static void acceptAvailableChildren(DomElement element, DomElementVisitor visitor) {
+    XmlTag tag = element.getXmlTag();
     if (tag != null) {
       for (XmlTag xmlTag : tag.getSubTags()) {
-        final DomElement childElement = element.getManager().getDomElement(xmlTag);
+        DomElement childElement = element.getManager().getDomElement(xmlTag);
         if (childElement != null) {
           childElement.accept(visitor);
         }
@@ -313,8 +313,8 @@ public class DomUtil {
     }
   }
 
-  public static Collection<Class> getAllInterfaces(final Class aClass, final Collection<Class> result) {
-    final Class[] interfaces = aClass.getInterfaces();
+  public static Collection<Class> getAllInterfaces(Class aClass, Collection<Class> result) {
+    Class[] interfaces = aClass.getInterfaces();
     ContainerUtil.addAll(result, interfaces);
     if (aClass.getSuperclass() != null) {
       getAllInterfaces(aClass.getSuperclass(), result);
@@ -326,7 +326,7 @@ public class DomUtil {
   }
 
   @Nullable
-  public static <T> T getParentOfType(final DomElement element, final Class<T> requiredClass, final boolean strict) {
+  public static <T> T getParentOfType(DomElement element, Class<T> requiredClass, boolean strict) {
     for (DomElement curElement = strict && element != null ? element.getParent() : element;
          curElement != null;
          curElement = curElement.getParent()) {
@@ -338,23 +338,23 @@ public class DomUtil {
   }
 
   @Nullable
-  public static <T> T getContextElement(@Nullable final Editor editor, Class<T> clazz) {
-    final DomElement element = getContextElement(editor);
+  public static <T> T getContextElement(@Nullable Editor editor, Class<T> clazz) {
+    DomElement element = getContextElement(editor);
     return getParentOfType(element, clazz, false);
   }
 
   @Nullable
-  public static DomElement getContextElement(@Nullable final Editor editor) {
+  public static DomElement getContextElement(@Nullable Editor editor) {
     if (editor == null) {
       return null;
     }
 
-    final Project project = editor.getProject();
+    Project project = editor.getProject();
     if (project == null) {
       return null;
     }
 
-    final PsiFile file = PsiDocumentManager.getInstance(project).getPsiFile(editor.getDocument());
+    PsiFile file = PsiDocumentManager.getInstance(project).getPsiFile(editor.getDocument());
     if (!(file instanceof XmlFile)) {
       return null;
     }
@@ -363,21 +363,21 @@ public class DomUtil {
   }
 
   @Nullable
-  public static DomElement getDomElement(final Editor editor, final PsiFile file) {
+  public static DomElement getDomElement(Editor editor, PsiFile file) {
     return getDomElement(file.findElementAt(editor.getCaretModel().getOffset()));
   }
 
   @Nullable
-  public static DomElement getDomElement(@Nullable final PsiElement element) {
+  public static DomElement getDomElement(@Nullable PsiElement element) {
     if (element == null) {
       return null;
     }
 
-    final Project project = element.getProject();
-    final DomManager domManager = DomManager.getDomManager(project);
-    final XmlAttribute attr = PsiTreeUtil.getParentOfType(element, XmlAttribute.class, false);
+    Project project = element.getProject();
+    DomManager domManager = DomManager.getDomManager(project);
+    XmlAttribute attr = PsiTreeUtil.getParentOfType(element, XmlAttribute.class, false);
     if (attr != null) {
-      final GenericAttributeValue value = domManager.getDomElement(attr);
+      GenericAttributeValue value = domManager.getDomElement(attr);
       if (value != null) {
         return value;
       }
@@ -385,7 +385,7 @@ public class DomUtil {
 
     XmlTag tag = PsiTreeUtil.getParentOfType(element, XmlTag.class, false);
     while (tag != null) {
-      final DomElement domElement = domManager.getDomElement(tag);
+      DomElement domElement = domManager.getDomElement(tag);
       if (domElement != null) {
         return domElement;
       }
@@ -395,19 +395,19 @@ public class DomUtil {
     return null;
   }
 
-  public static <T extends DomElement> T getOriginalElement(final T domElement) {
-    final XmlElement psiElement = domElement.getXmlElement();
+  public static <T extends DomElement> T getOriginalElement(T domElement) {
+    XmlElement psiElement = domElement.getXmlElement();
     if (psiElement == null) {
       return domElement;
     }
 
-    final PsiFile psiFile = psiElement.getContainingFile().getOriginalFile();
-    final TextRange range = psiElement.getTextRange();
-    final PsiElement element = psiFile.findElementAt(range.getStartOffset());
-    final int maxLength = range.getLength();
-    final boolean isAttribute = psiElement instanceof XmlAttribute;
-    final Class<? extends XmlElement> clazz = isAttribute ? XmlAttribute.class : XmlTag.class;
-    final DomManager domManager = domElement.getManager();
+    PsiFile psiFile = psiElement.getContainingFile().getOriginalFile();
+    TextRange range = psiElement.getTextRange();
+    PsiElement element = psiFile.findElementAt(range.getStartOffset());
+    int maxLength = range.getLength();
+    boolean isAttribute = psiElement instanceof XmlAttribute;
+    Class<? extends XmlElement> clazz = isAttribute ? XmlAttribute.class : XmlTag.class;
+    DomManager domManager = domElement.getManager();
     DomElement current = null;
     for (XmlElement next = PsiTreeUtil.getParentOfType(element, clazz, false);
          next != null && next.getTextLength() <= maxLength;
@@ -420,23 +420,23 @@ public class DomUtil {
     return (T) current;
   }
 
-  public static <T extends DomElement> T addElementAfter(final T anchor) {
-    final DomElement parent = anchor.getParent();
-    final DomCollectionChildDescription childDescription = (DomCollectionChildDescription) anchor.getChildDescription();
+  public static <T extends DomElement> T addElementAfter(T anchor) {
+    DomElement parent = anchor.getParent();
+    DomCollectionChildDescription childDescription = (DomCollectionChildDescription) anchor.getChildDescription();
     assert parent != null;
-    final List<? extends DomElement> list = childDescription.getValues(parent);
-    final int i = list.indexOf(anchor);
+    List<? extends DomElement> list = childDescription.getValues(parent);
+    int i = list.indexOf(anchor);
     assert i >= 0;
     return (T) childDescription.addValue(parent, i + 1);
   }
 
   @Nullable
-  public static <T extends DomElement> T findDomElement(@Nullable final PsiElement element, final Class<T> beanClass) {
+  public static <T extends DomElement> T findDomElement(@Nullable PsiElement element, Class<T> beanClass) {
     return findDomElement(element, beanClass, true);
   }
 
   @Nullable
-  public static <T extends DomElement> T findDomElement(@Nullable final PsiElement element, final Class<T> beanClass, boolean strict) {
+  public static <T extends DomElement> T findDomElement(@Nullable PsiElement element, Class<T> beanClass, boolean strict) {
     if (element == null) {
       return null;
     }
@@ -483,7 +483,7 @@ public class DomUtil {
    */
   public static DomElement getRoot(DomElement domElement) {
     while (true) {
-      final DomElement parent = domElement.getParent();
+      DomElement parent = domElement.getParent();
       if (parent == null) {
         return domElement;
       }
@@ -495,8 +495,8 @@ public class DomUtil {
     return element.getXmlElement() != null;
   }
 
-  public static Pair<TextRange, PsiElement> getProblemRange(final XmlTag tag) {
-    final PsiElement startToken = XmlTagUtil.getStartTagNameElement(tag);
+  public static Pair<TextRange, PsiElement> getProblemRange(XmlTag tag) {
+    PsiElement startToken = XmlTagUtil.getStartTagNameElement(tag);
     if (startToken == null) {
       return Pair.create(tag.getTextRange(), (PsiElement) tag);
     }
@@ -505,8 +505,8 @@ public class DomUtil {
   }
 
   @SuppressWarnings("ForLoopReplaceableByForEach")
-  public static <T extends DomElement> List<T> getChildrenOf(DomElement parent, final Class<T> type) {
-    final List<T> list = new SmartList<T>();
+  public static <T extends DomElement> List<T> getChildrenOf(DomElement parent, Class<T> type) {
+    List<T> list = new SmartList<T>();
     List<? extends AbstractDomChildrenDescription> descriptions = parent.getGenericInfo().getChildrenDescriptions();
     for (int i = 0, descriptionsSize = descriptions.size(); i < descriptionsSize; i++) {
       AbstractDomChildrenDescription description = descriptions.get(i);

@@ -19,7 +19,7 @@ class RejectAction extends NoResultAction {
    * @param state The section state.
    */
   void perform(SectionState state) throws SAXException {
-    final ModeUsage modeUsage = getModeUsage();
+    ModeUsage modeUsage = getModeUsage();
     state.reject();
     state.addChildMode(modeUsage, null);
     state.addAttributeValidationModeUsage(modeUsage);

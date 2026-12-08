@@ -58,9 +58,9 @@ public abstract class AbstractSyntheticBlock implements Block {
 
   private static final Logger LOG = Logger.getInstance(AbstractSyntheticBlock.class);
 
-  private ASTNode getFirstNode(final List<Block> subBlocks) {
+  private ASTNode getFirstNode(List<Block> subBlocks) {
     LOG.assertTrue(!subBlocks.isEmpty());
-    final Block firstBlock = subBlocks.get(0);
+    Block firstBlock = subBlocks.get(0);
     if (firstBlock instanceof AbstractBlock) {
       return ((AbstractBlock)firstBlock).getNode();
     }
@@ -69,9 +69,9 @@ public abstract class AbstractSyntheticBlock implements Block {
     }
   }
 
-  private ASTNode getLastNode(final List<Block> subBlocks) {
+  private ASTNode getLastNode(List<Block> subBlocks) {
     LOG.assertTrue(!subBlocks.isEmpty());
-    final Block lastBlock = subBlocks.get(subBlocks.size() - 1);
+    Block lastBlock = subBlocks.get(subBlocks.size() - 1);
     if (lastBlock instanceof AbstractBlock) {
       return ((AbstractBlock)lastBlock).getNode();
     }
@@ -96,7 +96,7 @@ public abstract class AbstractSyntheticBlock implements Block {
     return null;
   }
 
-  protected static boolean isXmlTagName(final IElementType type1, final IElementType type2) {
+  protected static boolean isXmlTagName(IElementType type1, IElementType type2) {
     if (type1 == XmlElementType.XML_NAME && type2 == XmlElementType.XML_TAG_END) return true;
     if (type1 == XmlElementType.XML_NAME && type2 == XmlElementType.XML_EMPTY_ELEMENT_END) return true;
     if (type1 == XmlElementType.XML_ATTRIBUTE && type2 == XmlElementType.XML_EMPTY_ELEMENT_END) return true;
@@ -109,11 +109,11 @@ public abstract class AbstractSyntheticBlock implements Block {
   }
 
   public boolean isTagDescription() {
-    final ASTNode startTreeNode = myStartTreeNode;
+    ASTNode startTreeNode = myStartTreeNode;
     return isTagDescription(startTreeNode);
   }
 
-  private static boolean isTagDescription(final ASTNode startTreeNode) {
+  private static boolean isTagDescription(ASTNode startTreeNode) {
     return startTreeNode.getElementType() == XmlElementType.XML_START_TAG_START ||
            startTreeNode.getElementType() == XmlElementType.XML_END_TAG_START;
   }
@@ -143,11 +143,11 @@ public abstract class AbstractSyntheticBlock implements Block {
     return isTextTag(myStartTreeNode);
   }
 
-  private boolean isTextTag(final ASTNode treeNode) {
+  private boolean isTextTag(ASTNode treeNode) {
     return isXmlTag(treeNode) && myXmlFormattingPolicy.isTextElement((XmlTag)SourceTreeToPsiMap.treeElementToPsi(treeNode));
   }
 
-  private boolean isXmlTag(final ASTNode treeNode) {
+  private boolean isXmlTag(ASTNode treeNode) {
     return (treeNode.getPsi() instanceof XmlTag);
   }
 
@@ -155,7 +155,7 @@ public abstract class AbstractSyntheticBlock implements Block {
     return isTagDescription(myStartTreeNode);
   }
 
-  protected static TextRange calculateTextRange(final List<Block> subBlocks) {
+  protected static TextRange calculateTextRange(List<Block> subBlocks) {
     return new TextRange(subBlocks.get(0).getTextRange().getStartOffset(),
                          subBlocks.get(subBlocks.size() - 1).getTextRange().getEndOffset());
   }
@@ -202,7 +202,7 @@ public abstract class AbstractSyntheticBlock implements Block {
     return isCDATA(myStartTreeNode.getFirstChildNode());
   }
 
-  private boolean isCDATA(final ASTNode node) {
+  private boolean isCDATA(ASTNode node) {
     return node != null && node.getElementType() == XmlElementType.XML_CDATA;
   }
 
@@ -216,8 +216,8 @@ public abstract class AbstractSyntheticBlock implements Block {
   }
 
   public boolean insertLineFeedAfter() {
-    final List<Block> subBlocks = getSubBlocks();
-    final Block lastBlock = subBlocks.get(subBlocks.size() - 1);
+    List<Block> subBlocks = getSubBlocks();
+    Block lastBlock = subBlocks.get(subBlocks.size() - 1);
     if (lastBlock instanceof XmlTagBlock) {
       return insertLineFeedAfter(((XmlTagBlock)lastBlock).getTag());
     }
@@ -227,7 +227,7 @@ public abstract class AbstractSyntheticBlock implements Block {
     return false;
   }
 
-  protected boolean insertLineFeedAfter(final XmlTag tag) {
+  protected boolean insertLineFeedAfter(XmlTag tag) {
     return myXmlFormattingPolicy.getWrappingTypeForTagBegin(tag) == WrapType.ALWAYS;
   }
 

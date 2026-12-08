@@ -67,8 +67,8 @@ public class RelaxedHtmlFromRngNSDescriptor extends RngNsDescriptor implements R
     }
 
     @Override
-    public XmlElementDescriptor[] getRootElementsDescriptors(@Nullable final XmlDocument doc) {
-        final XmlElementDescriptor[] descriptors = super.getRootElementsDescriptors(doc);
+    public XmlElementDescriptor[] getRootElementsDescriptors(@Nullable XmlDocument doc) {
+        XmlElementDescriptor[] descriptors = super.getRootElementsDescriptors(doc);
         /**
          * HTML 5 descriptor list contains not only HTML elements, but also SVG and MathML. To prevent conflicts
          * we need to prioritize HTML ones {@link RelaxedHtmlFromRngElementDescriptor#compareTo(Object)}

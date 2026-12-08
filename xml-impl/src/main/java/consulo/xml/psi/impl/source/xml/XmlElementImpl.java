@@ -68,7 +68,7 @@ public abstract class XmlElementImpl extends CompositePsiElement implements XmlE
   }
 
   public PsiElement getContext() {
-    final XmlElement data = getUserData(INCLUDING_ELEMENT);
+    XmlElement data = getUserData(INCLUDING_ELEMENT);
     if(data != null) return data;
     return getAstParent();
   }
@@ -79,7 +79,7 @@ public abstract class XmlElementImpl extends CompositePsiElement implements XmlE
 
   public PsiElement getNavigationElement() {
     if (!isPhysical()) {
-      final XmlElement including = getUserData(INCLUDING_ELEMENT);
+      XmlElement including = getUserData(INCLUDING_ELEMENT);
       if (including != null) {
         return including;
       }
@@ -100,8 +100,8 @@ public abstract class XmlElementImpl extends CompositePsiElement implements XmlE
   }
 
   @Nullable
-  protected static String getNameFromEntityRef(final CompositeElement compositeElement, final IElementType xmlEntityDeclStart) {
-    final ASTNode node = compositeElement.findChildByType(xmlEntityDeclStart);
+  protected static String getNameFromEntityRef(CompositeElement compositeElement, IElementType xmlEntityDeclStart) {
+    ASTNode node = compositeElement.findChildByType(xmlEntityDeclStart);
     if (node == null) return null;
     ASTNode name = node.getTreeNext();
 
@@ -113,7 +113,7 @@ public abstract class XmlElementImpl extends CompositePsiElement implements XmlE
       final StringBuilder builder = new StringBuilder();
 
       ((XmlElement)name.getPsi()).processElements(new PsiElementProcessor() {
-        public boolean execute(final PsiElement element) {
+        public boolean execute(PsiElement element) {
           builder.append(element.getText());
           return true;
         }
@@ -128,7 +128,7 @@ public abstract class XmlElementImpl extends CompositePsiElement implements XmlE
   }
 
   @Override
-  public boolean isEquivalentTo(final PsiElement another) {
+  public boolean isEquivalentTo(PsiElement another) {
 
     if (super.isEquivalentTo(another)) return true;
     PsiElement element1 = this;

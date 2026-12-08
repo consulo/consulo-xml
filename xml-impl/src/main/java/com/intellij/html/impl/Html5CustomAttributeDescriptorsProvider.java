@@ -45,15 +45,15 @@ public class Html5CustomAttributeDescriptorsProvider implements XmlAttributeDesc
         if (tag == null || !HtmlUtil.isHtml5Context(tag)) {
             return XmlAttributeDescriptor.EMPTY;
         }
-        final List<String> currentAttrs = new ArrayList<>();
+        List<String> currentAttrs = new ArrayList<>();
         for (XmlAttribute attribute : tag.getAttributes()) {
             currentAttrs.add(attribute.getName());
         }
-        final Project project = tag.getProject();
-        final Collection<String> keys = CachedValuesManager.getManager(project).getCachedValue(project, () ->
+        Project project = tag.getProject();
+        Collection<String> keys = CachedValuesManager.getManager(project).getCachedValue(project, () ->
         {
-            final Collection<String> keys1 = FileBasedIndex.getInstance().getAllKeys(Html5CustomAttributesIndex.INDEX_ID, project);
-            final GlobalSearchScope scope = GlobalSearchScope.allScope(project);
+            Collection<String> keys1 = FileBasedIndex.getInstance().getAllKeys(Html5CustomAttributesIndex.INDEX_ID, project);
+            GlobalSearchScope scope = GlobalSearchScope.allScope(project);
             return CachedValueProvider.Result.<Collection<String>>create(ContainerUtil.filter(
                 keys1,
                 key -> !FileBasedIndex.getInstance().processValues(Html5CustomAttributesIndex.INDEX_ID, key,
@@ -65,7 +65,7 @@ public class Html5CustomAttributeDescriptorsProvider implements XmlAttributeDesc
             return XmlAttributeDescriptor.EMPTY;
         }
 
-        final List<XmlAttributeDescriptor> result = new ArrayList<>();
+        List<XmlAttributeDescriptor> result = new ArrayList<>();
         for (String key : keys) {
             boolean add = true;
             for (String attr : currentAttrs) {

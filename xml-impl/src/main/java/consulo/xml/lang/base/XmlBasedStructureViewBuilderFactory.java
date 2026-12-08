@@ -51,7 +51,7 @@ public abstract class XmlBasedStructureViewBuilderFactory implements PsiStructur
 
 		for(XmlStructureViewBuilderProvider xmlStructureViewBuilderProvider : XmlStructureViewBuilderProvider.EP_NAME.getExtensionList())
 		{
-			final StructureViewBuilder structureViewBuilder = xmlStructureViewBuilderProvider.createStructureViewBuilder((XmlFile) psiFile);
+			StructureViewBuilder structureViewBuilder = xmlStructureViewBuilderProvider.createStructureViewBuilder((XmlFile) psiFile);
 			if(structureViewBuilder != null)
 			{
 				return structureViewBuilder;
@@ -69,7 +69,7 @@ public abstract class XmlBasedStructureViewBuilderFactory implements PsiStructur
 	}
 
 	@Nullable
-	private static StructureViewBuilder getStructureViewBuilderForExtensions(final PsiFile psiFile)
+	private static StructureViewBuilder getStructureViewBuilderForExtensions(PsiFile psiFile)
 	{
 		for(Language language : XMLLanguage.INSTANCE.getLanguageExtensionsForFile(psiFile))
 		{
@@ -78,7 +78,7 @@ public abstract class XmlBasedStructureViewBuilderFactory implements PsiStructur
 			{
 				continue;
 			}
-			final StructureViewBuilder builder = factory.getStructureViewBuilder(psiFile);
+			StructureViewBuilder builder = factory.getStructureViewBuilder(psiFile);
 			if(builder != null)
 			{
 				return builder;

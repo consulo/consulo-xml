@@ -46,7 +46,7 @@ import consulo.xml.psi.filters.position.TargetNamespaceFilter;
 @ExtensionImpl
 public class XmlMetaDataContributor implements MetaDataContributor {
     @Override
-    public void contributeMetaData(final MetaDataRegistrar registrar) {
+    public void contributeMetaData(MetaDataRegistrar registrar) {
         {
             registrar.registerMetaData(
                 new AndFilter(new NamespaceFilter(XmlUtil.SCHEMA_URIS), new ClassFilter(XmlDocument.class)),

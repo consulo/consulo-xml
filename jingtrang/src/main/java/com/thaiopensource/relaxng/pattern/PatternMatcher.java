@@ -125,7 +125,7 @@ public class PatternMatcher implements Cloneable, Matcher {
       }
     }
     else {
-      final ValidatorPatternBuilder builder = shared.builder;
+      ValidatorPatternBuilder builder = shared.builder;
       next = builder.getPatternMemo(builder.makeAfter(shared.findElement(name), memo.getPattern()));
       if (!ok)
         error(next.isNotAllowed() ? "unknown_element" : "out_of_context_element",
@@ -342,8 +342,8 @@ public class PatternMatcher implements Cloneable, Matcher {
     if (ignoreError())
       return null;
     if (qName == null || qName.length() == 0) {
-      final String ns = name.getNamespaceUri();
-      final String localName = name.getLocalName();
+      String ns = name.getNamespaceUri();
+      String localName = name.getLocalName();
       if (ns.length() == 0 || (!isAttribute && ns.equals(context.resolveNamespacePrefix(""))))
         qName = localName;
       else {

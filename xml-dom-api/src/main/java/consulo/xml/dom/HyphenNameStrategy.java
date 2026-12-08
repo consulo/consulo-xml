@@ -27,14 +27,14 @@ import consulo.xml.dom.DomNameStrategy;
  */
 public class HyphenNameStrategy extends DomNameStrategy {
   public String convertName(String propertyName) {
-    final String[] words = NameUtil.nameToWords(propertyName);
+    String[] words = NameUtil.nameToWords(propertyName);
     for (int i = 0; i < words.length; i++) {
       words[i] = StringUtil.decapitalize(words[i]);
     }
     return StringUtil.join(words, "-");
   }
 
-  public String splitIntoWords(final String tagName) {
+  public String splitIntoWords(String tagName) {
     return tagName.replace('-', ' ');
   }
 }

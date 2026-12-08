@@ -30,7 +30,7 @@ public interface DomParentStrategy {
   @Nullable
   XmlElement getXmlElement();
 
-  DomParentStrategy refreshStrategy(final DomInvocationHandler handler);
+  DomParentStrategy refreshStrategy(DomInvocationHandler handler);
 
   DomParentStrategy setXmlElement(XmlElement element);
 

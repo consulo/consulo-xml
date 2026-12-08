@@ -34,13 +34,13 @@ import org.intellij.plugins.relaxNG.xml.dom.RngGrammar;
  * @since 2010-06-09
  */
 public class RelaxIncludeIndex {
-  public static boolean processForwardDependencies(XmlFile file, final PsiElementProcessor<XmlFile> processor) {
+  public static boolean processForwardDependencies(XmlFile file, PsiElementProcessor<XmlFile> processor) {
     VirtualFile virtualFile = file.getVirtualFile();
     if (virtualFile == null) {
       return processor.execute(file);
     }
-    final Project project = file.getProject();
-    final VirtualFile[] files = FileIncludeManager.getManager(project).getIncludedFiles(virtualFile, true);
+    Project project = file.getProject();
+    VirtualFile[] files = FileIncludeManager.getManager(project).getIncludedFiles(virtualFile, true);
 
     return processRelatedFiles(file, files, processor);
   }
@@ -50,18 +50,18 @@ public class RelaxIncludeIndex {
     if (virtualFile == null) {
       return processor.execute(file);
     }
-    final Project project = file.getProject();
-    final VirtualFile[] files = FileIncludeManager.getManager(project).getIncludingFiles(virtualFile, true);
+    Project project = file.getProject();
+    VirtualFile[] files = FileIncludeManager.getManager(project).getIncludingFiles(virtualFile, true);
 
     return processRelatedFiles(file, files, processor);
   }
 
   private static boolean processRelatedFiles(PsiFile file, VirtualFile[] files, PsiElementProcessor<XmlFile> processor) {
     Project project = file.getProject();
-    final PsiManager psiManager = PsiManager.getInstance(project);
-    final PsiFile[] psiFiles = ContainerUtil.map2Array(files, PsiFile.class, file1 -> psiManager.findFile(file1));
+    PsiManager psiManager = PsiManager.getInstance(project);
+    PsiFile[] psiFiles = ContainerUtil.map2Array(files, PsiFile.class, file1 -> psiManager.findFile(file1));
 
-    for (final PsiFile psiFile : psiFiles) {
+    for (PsiFile psiFile : psiFiles) {
       if (!processFile(psiFile, processor)) {
         return false;
       }
@@ -70,7 +70,7 @@ public class RelaxIncludeIndex {
   }
 
   private static boolean processFile(PsiFile psiFile, PsiElementProcessor<XmlFile> processor) {
-    final FileType type = psiFile.getFileType();
+    FileType type = psiFile.getFileType();
     if (type == XmlFileType.INSTANCE && isRngFile(psiFile)) {
       if (!processor.execute((XmlFile)psiFile)) {
         return false;

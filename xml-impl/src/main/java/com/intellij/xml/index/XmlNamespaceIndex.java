@@ -45,11 +45,11 @@ import java.util.function.Function;
 @ExtensionImpl
 public class XmlNamespaceIndex extends XmlIndex<XsdNamespaceBuilder> {
     @Nullable
-    public static String getNamespace(VirtualFile file, final Project project, PsiFile context) {
+    public static String getNamespace(VirtualFile file, Project project, PsiFile context) {
         if (DumbService.isDumb(project) || (context != null && XmlUtil.isStubBuilding())) {
             return computeNamespace(file);
         }
-        final List<XsdNamespaceBuilder> list = FileBasedIndex.getInstance().getValues(NAME, file.getUrl(), createFilter(project));
+        List<XsdNamespaceBuilder> list = FileBasedIndex.getInstance().getValues(NAME, file.getUrl(), createFilter(project));
         return list.size() == 0 ? null : list.get(0).getNamespace();
     }
 
@@ -98,8 +98,8 @@ public class XmlNamespaceIndex extends XmlIndex<XsdNamespaceBuilder> {
     public DataIndexer<String, XsdNamespaceBuilder, FileContent> getIndexer() {
         return new DataIndexer<String, XsdNamespaceBuilder, FileContent>() {
             @Override
-            public Map<String, XsdNamespaceBuilder> map(final FileContent inputData) {
-                final XsdNamespaceBuilder builder;
+            public Map<String, XsdNamespaceBuilder> map(FileContent inputData) {
+                XsdNamespaceBuilder builder;
                 if ("dtd".equals(inputData.getFile().getExtension())) {
                     builder = new XsdNamespaceBuilder(inputData.getFileName(),
                         "",
@@ -110,7 +110,7 @@ public class XmlNamespaceIndex extends XmlIndex<XsdNamespaceBuilder> {
                 else {
                     builder = XsdNamespaceBuilder.computeNamespace(Readers.readerFromCharSequence(inputData.getContentAsText()));
                 }
-                final HashMap<String, XsdNamespaceBuilder> map = new HashMap<>(2);
+                HashMap<String, XsdNamespaceBuilder> map = new HashMap<>(2);
                 String namespace = builder.getNamespace();
                 if (namespace != null) {
                     map.put(namespace, builder);
@@ -159,14 +159,14 @@ public class XmlNamespaceIndex extends XmlIndex<XsdNamespaceBuilder> {
     @Nullable
     public static IndexedRelevantResource<String, XsdNamespaceBuilder> guessSchema(
         String namespace,
-        @Nullable final String tagName,
-        @Nullable final String version,
+        @Nullable String tagName,
+        @Nullable String version,
         @Nullable String schemaLocation,
         consulo.module.@Nullable Module module,
         Project project
     ) {
 
-        final List<IndexedRelevantResource<String, XsdNamespaceBuilder>> resources = getResourcesByNamespace(namespace, project, module);
+        List<IndexedRelevantResource<String, XsdNamespaceBuilder>> resources = getResourcesByNamespace(namespace, project, module);
 
         if (resources.isEmpty()) {
             return null;
@@ -174,7 +174,7 @@ public class XmlNamespaceIndex extends XmlIndex<XsdNamespaceBuilder> {
         if (resources.size() == 1) {
             return resources.get(0);
         }
-        final String fileName = schemaLocation == null ? null : new File(schemaLocation).getName();
+        String fileName = schemaLocation == null ? null : new File(schemaLocation).getName();
         IndexedRelevantResource<String, XsdNamespaceBuilder> resource = Collections.max(resources, (o1, o2) ->
         {
             if (fileName != null) {
@@ -204,8 +204,8 @@ public class XmlNamespaceIndex extends XmlIndex<XsdNamespaceBuilder> {
     @Nullable
     public static XmlFile guessSchema(
         String namespace,
-        @Nullable final String tagName,
-        @Nullable final String version,
+        @Nullable String tagName,
+        @Nullable String version,
         @Nullable String schemaLocation,
         PsiFile file
     ) {

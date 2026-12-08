@@ -43,17 +43,17 @@ public class XsdComplexTypeInfoBuilder extends NanoXmlUtil.IXMLBuilderAdapter {
         myNameSpaceHelper = nameSpaceHelper;
     }
 
-    public static MultiMap<SchemaTypeInfo, SchemaTypeInfo> parse(final InputStream is) {
+    public static MultiMap<SchemaTypeInfo, SchemaTypeInfo> parse(InputStream is) {
         return parse(new InputStreamReader(is));
     }
 
-    public static MultiMap<SchemaTypeInfo, SchemaTypeInfo> parse(final Reader reader) {
+    public static MultiMap<SchemaTypeInfo, SchemaTypeInfo> parse(Reader reader) {
         try {
-            final XsdComplexTypeInfoBuilder builder = new XsdComplexTypeInfoBuilder();
-            final NameSpaceHelper helper = new NameSpaceHelper();
+            XsdComplexTypeInfoBuilder builder = new XsdComplexTypeInfoBuilder();
+            NameSpaceHelper helper = new NameSpaceHelper();
             builder.setNameSpaceHelper(helper);
             NanoXmlUtil.parse(reader, builder, helper);
-            final MultiMap<SchemaTypeInfo, SchemaTypeInfo> map = builder.getMap();
+            MultiMap<SchemaTypeInfo, SchemaTypeInfo> map = builder.getMap();
             return map;
         }
         finally {
@@ -184,14 +184,14 @@ public class XsdComplexTypeInfoBuilder extends NanoXmlUtil.IXMLBuilderAdapter {
         }
     }
 
-    private void putTypeDataToMap(String nsURI, String value, final String typeName, final String typeNamespace) {
+    private void putTypeDataToMap(String nsURI, String value, String typeName, String typeNamespace) {
     /*final int separatorIdx = value.indexOf(':');
     final String ns = separatorIdx <= 0 ? "" : new String(value.substring(0, separatorIdx));
     final String element = separatorIdx <= 0 ? value : new String(value.substring(separatorIdx + 1));
     String nsUri = myNameSpaceHelper.getNamespaces().get(ns);
     nsUri = (nsUri == null ? ns : nsURI);*/
 
-        final boolean isAnonymous = SIGN.equals(typeName);
+        boolean isAnonymous = SIGN.equals(typeName);
         if (isAnonymous && myCurrentElementName != null) {
             myMap.putValue(createSchemaTypeInfo(value, true), createSchemaTypeInfo(myCurrentElementName, false));
         }
@@ -201,10 +201,10 @@ public class XsdComplexTypeInfoBuilder extends NanoXmlUtil.IXMLBuilderAdapter {
         }
     }
 
-    private SchemaTypeInfo createSchemaTypeInfo(final String value, final boolean isType) {
-        final int separatorIdx = value.indexOf(':');
-        final String ns = separatorIdx <= 0 ? "" : new String(value.substring(0, separatorIdx));
-        final String element = separatorIdx <= 0 ? value : new String(value.substring(separatorIdx + 1));
+    private SchemaTypeInfo createSchemaTypeInfo(String value, boolean isType) {
+        int separatorIdx = value.indexOf(':');
+        String ns = separatorIdx <= 0 ? "" : new String(value.substring(0, separatorIdx));
+        String element = separatorIdx <= 0 ? value : new String(value.substring(separatorIdx + 1));
         String nsUri = myNameSpaceHelper.getNamespaces().get(ns);
         nsUri = nsUri == null ? ns : nsUri;
         return new SchemaTypeInfo(element, isType, nsUri);
@@ -229,7 +229,7 @@ public class XsdComplexTypeInfoBuilder extends NanoXmlUtil.IXMLBuilderAdapter {
                         myNamespaces.put("", value);
                     }
                     else if (key.startsWith(XMLNS_)) {
-                        final String prefix = new String(key.substring(XMLNS_.length()));
+                        String prefix = new String(key.substring(XMLNS_.length()));
                         myNamespaces.put(prefix, value);
                     }
                 }

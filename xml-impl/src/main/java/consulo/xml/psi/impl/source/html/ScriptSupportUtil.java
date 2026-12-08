@@ -64,16 +64,16 @@ public class ScriptSupportUtil {
             @Override
             public Result<XmlTag[]> compute() {
               final List<XmlTag> scriptTags = new ArrayList<XmlTag>();
-              final XmlDocument document = HtmlUtil.getRealXmlDocument(element.getDocument());
+              XmlDocument document = HtmlUtil.getRealXmlDocument(element.getDocument());
 
               if (document != null) {
                 PsiElementProcessor psiElementProcessor = new PsiElementProcessor() {
-                  public boolean execute(final PsiElement element) {
+                  public boolean execute(PsiElement element) {
                     if (element instanceof XmlTag) {
-                      final XmlTag tag = (XmlTag)element;
+                      XmlTag tag = (XmlTag)element;
 
                       if (SCRIPT_TAG.equalsIgnoreCase(tag.getName())) {
-                        final XmlElementDescriptor descriptor = tag.getDescriptor();
+                        XmlElementDescriptor descriptor = tag.getDescriptor();
                         if (descriptor != null && SCRIPT_TAG.equals(descriptor.getName())) {
                           scriptTags.add(tag);
                         }
@@ -97,16 +97,16 @@ public class ScriptSupportUtil {
       ProcessingDeclarationsFlag.set("");
 
       for (XmlTag tag : myCachedScriptTags.getValue()) {
-        final XmlTagChild[] children = tag.getValue().getChildren();
+        XmlTagChild[] children = tag.getValue().getChildren();
         for (XmlTagChild child : children) {
           if (!child.processDeclarations(processor, state, null, place)) return false;
         }
 
         if (tag.getAttributeValue("src") != null) {
-          final XmlAttribute attribute = tag.getAttribute("src", null);
+          XmlAttribute attribute = tag.getAttribute("src", null);
 
           if (attribute != null) {
-            final PsiFile psiFile = FileReferenceUtil.findFile(attribute.getValueElement());
+            PsiFile psiFile = FileReferenceUtil.findFile(attribute.getValueElement());
 
             if (psiFile != null && psiFile.isValid()) {
               if (!psiFile.processDeclarations(processor, state, null, place)) {

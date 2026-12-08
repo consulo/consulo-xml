@@ -33,23 +33,23 @@ public class PhysicalDomParentStrategy implements DomParentStrategy {
   private XmlElement myElement;
   private final DomManagerImpl myDomManager;
 
-  public PhysicalDomParentStrategy(final XmlElement element, DomManagerImpl domManager) {
+  public PhysicalDomParentStrategy(XmlElement element, DomManagerImpl domManager) {
     myElement = element;
     myDomManager = domManager;
   }
 
   public DomInvocationHandler getParentHandler() {
-    final XmlTag parentTag = getParentTag(myElement);
+    XmlTag parentTag = getParentTag(myElement);
     assert parentTag != null;
     return myDomManager.getDomHandler(parentTag);
   }
 
-  public static XmlTag getParentTag(final XmlElement xmlElement) {
+  public static XmlTag getParentTag(XmlElement xmlElement) {
     return (XmlTag) getParentTagCandidate(xmlElement);
   }
 
-  public static PsiElement getParentTagCandidate(final XmlElement xmlElement) {
-    final PsiElement parent = xmlElement.getParent();
+  public static PsiElement getParentTagCandidate(XmlElement xmlElement) {
+    PsiElement parent = xmlElement.getParent();
     return parent instanceof XmlEntityRef ? parent.getParent() : parent;
   }
 
@@ -57,11 +57,11 @@ public class PhysicalDomParentStrategy implements DomParentStrategy {
     return myElement;
   }
 
-  public DomParentStrategy refreshStrategy(final DomInvocationHandler handler) {
+  public DomParentStrategy refreshStrategy(DomInvocationHandler handler) {
     return this;
   }
 
-  public DomParentStrategy setXmlElement(final XmlElement element) {
+  public DomParentStrategy setXmlElement(XmlElement element) {
     myElement = element;
     return this;
   }
@@ -72,7 +72,7 @@ public class PhysicalDomParentStrategy implements DomParentStrategy {
   }
 
   public DomParentStrategy clearXmlElement() {
-    final DomInvocationHandler parent = getParentHandler();
+    DomInvocationHandler parent = getParentHandler();
     assert parent != null : "write operations should be performed on the DOM having a parent, your DOM may be not very fresh";
     return new VirtualDomParentStrategy(parent);
   }
@@ -92,23 +92,23 @@ public class PhysicalDomParentStrategy implements DomParentStrategy {
   }
 
   @SuppressWarnings("EqualsWhichDoesntCheckParameterClass")
-  public boolean equals(final Object o) {
+  public boolean equals(Object o) {
     return strategyEquals(this, o);
   }
 
-  public static boolean strategyEquals(DomParentStrategy strategy, final Object o) {
+  public static boolean strategyEquals(DomParentStrategy strategy, Object o) {
 
     if (strategy == o) return true;
     if (!(o instanceof DomParentStrategy)) return false;
-    final XmlElement thatElement = ((DomParentStrategy) o).getXmlElement();
+    XmlElement thatElement = ((DomParentStrategy) o).getXmlElement();
     if (thatElement == null) return false;
     XmlElement element = strategy.getXmlElement();
     if (element == null) return false;
 
     if (xmlElementsEqual(element, thatElement)) {
       if (element != thatElement) {
-        final PsiElement nav1 = element.getNavigationElement();
-        final PsiElement nav2 = thatElement.getNavigationElement();
+        PsiElement nav1 = element.getNavigationElement();
+        PsiElement nav2 = thatElement.getNavigationElement();
         if (nav1 != nav2) {
           PsiElement curContext = findIncluder(element);
           PsiElement navContext = findIncluder(nav1);
@@ -141,7 +141,7 @@ public class PhysicalDomParentStrategy implements DomParentStrategy {
     return cur;
   }
 
-  private static boolean xmlElementsEqual(final PsiElement fst, final PsiElement snd) {
+  private static boolean xmlElementsEqual(PsiElement fst, PsiElement snd) {
     if (fst.equals(snd)) return true;
 
     if (fst.isValid() && fst.isPhysical() || snd.isValid() && snd.isPhysical()) return false;

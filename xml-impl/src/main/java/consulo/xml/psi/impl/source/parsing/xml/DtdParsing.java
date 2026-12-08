@@ -78,7 +78,7 @@ public class DtdParsing extends XmlParsing implements XmlElementType, XmlElement
   }
 
   public ASTNode parse() {
-    final PsiBuilder.Marker root = myBuilder.mark();
+    PsiBuilder.Marker root = myBuilder.mark();
 
     if (myRootType == XmlElementTokenTypeImpl.XML_MARKUP_DECL) {
       parseTopLevelMarkupDecl();
@@ -123,8 +123,8 @@ public class DtdParsing extends XmlParsing implements XmlElementType, XmlElement
     if (myRootType != DTD_FILE) {
       PsiFile file = myBuilder.getContainingFile();
       if (file != null) {
-        final DummyHolder result = DummyHolderFactory.createHolder(file.getManager(), DTDLanguage.INSTANCE, file);
-        final FileElement holder = result.getTreeElement();
+        DummyHolder result = DummyHolderFactory.createHolder(file.getManager(), DTDLanguage.INSTANCE, file);
+        FileElement holder = result.getTreeElement();
         holder.rawAddChildren((TreeElement) astNode);
       }
     }
@@ -505,7 +505,7 @@ public class DtdParsing extends XmlParsing implements XmlElementType, XmlElement
     if (!topLevel && myBuilder.rawLookup(0) != XML_WHITE_SPACE) {
       myBuilder.error(XmlErrorLocalize.dtdParserMessageWhitespaceExpected());
     } else if (!topLevel) {
-      final IElementType tokenType = myBuilder.getTokenType();
+      IElementType tokenType = myBuilder.getTokenType();
       String tokenText;
 
       if (tokenType != XML_LEFT_PAREN &&
@@ -615,7 +615,7 @@ public class DtdParsing extends XmlParsing implements XmlElementType, XmlElement
     addToken();
 
     if (!parseName()) {
-      final IElementType tokenType = myBuilder.getTokenType();
+      IElementType tokenType = myBuilder.getTokenType();
       if (tokenType == XML_LEFT_PAREN) {
         parseGroup();
       } else {
@@ -654,7 +654,7 @@ public class DtdParsing extends XmlParsing implements XmlElementType, XmlElement
 
     addToken();
 
-    final boolean b = parseAttributeContentSpec();
+    boolean b = parseAttributeContentSpec();
     //if (myBuilder.getTokenType() == XML_COMMENT_START) parseComment();
     decl.done(XML_ATTRIBUTE_DECL);
     return b;

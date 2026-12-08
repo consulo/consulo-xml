@@ -29,5 +29,5 @@ public interface ImplicitNamespaceDescriptorProvider {
   ExtensionPointName<ImplicitNamespaceDescriptorProvider> EP_NAME = ExtensionPointName.create(ImplicitNamespaceDescriptorProvider.class);
 
   @Nullable
-  XmlNSDescriptor getNamespaceDescriptor(@Nullable Module module, final String ns, @Nullable PsiFile file);
+  XmlNSDescriptor getNamespaceDescriptor(@Nullable Module module, String ns, @Nullable PsiFile file);
 }

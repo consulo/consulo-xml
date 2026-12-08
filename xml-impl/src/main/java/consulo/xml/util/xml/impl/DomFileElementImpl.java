@@ -108,10 +108,10 @@ public class DomFileElementImpl<T extends DomElement> implements DomFileElement<
   private final DomManagerImpl myManager;
   private final Map<Key,Object> myUserData = new HashMap<Key, Object>();
 
-  protected DomFileElementImpl(final XmlFile file,
-                               final Class<T> rootElementClass,
-                               final EvaluatedXmlNameImpl rootTagName,
-                               final DomManagerImpl manager, final DomFileDescription<T> fileDescription,
+  protected DomFileElementImpl(XmlFile file,
+                               Class<T> rootElementClass,
+                               EvaluatedXmlNameImpl rootTagName,
+                               DomManagerImpl manager, DomFileDescription<T> fileDescription,
                                FileStub stub) {
     myFile = file;
     myRootElementClass = rootElementClass;
@@ -136,9 +136,9 @@ public class DomFileElementImpl<T extends DomElement> implements DomFileElement<
       return null;
     }
 
-    final XmlDocument document = myFile.getDocument();
+    XmlDocument document = myFile.getDocument();
     if (document != null) {
-      final XmlTag tag = document.getRootTag();
+      XmlTag tag = document.getRootTag();
       if (tag != null) {
         if (tag.getTextLength() > 0 && getFileDescription().acceptsOtherRootTagNames()) return tag;
         if (myRootTagName.getXmlName().getLocalName().equals(tag.getLocalName()) &&
@@ -150,11 +150,11 @@ public class DomFileElementImpl<T extends DomElement> implements DomFileElement<
     return null;
   }
 
-  public boolean equals(final Object o) {
+  public boolean equals(Object o) {
     if (this == o) return true;
     if (!(o instanceof DomFileElementImpl)) return false;
 
-    final DomFileElementImpl that = (DomFileElementImpl)o;
+    DomFileElementImpl that = (DomFileElementImpl)o;
 
     if (myFile != null ? !myFile.equals(that.myFile) : that.myFile != null) return false;
     if (myRootElementClass != null ? !myRootElementClass.equals(that.myRootElementClass) : that.myRootElementClass != null) return false;
@@ -221,7 +221,7 @@ public class DomFileElementImpl<T extends DomElement> implements DomFileElement<
     throw new UnsupportedOperationException("Method copyFrom is not yet implemented in " + getClass().getName());
   }
 
-  public final <T extends DomElement> T createMockCopy(final boolean physical) {
+  public final <T extends DomElement> T createMockCopy(boolean physical) {
     throw new UnsupportedOperationException("Method createMockCopy is not yet implemented in " + getClass().getName());
   }
 
@@ -248,9 +248,9 @@ public class DomFileElementImpl<T extends DomElement> implements DomFileElement<
       if (!myFile.isValid()) {
         assert false: myFile + " is not valid";
       } else {
-        final DomFileElementImpl<DomElement> fileElement = myManager.getFileElement(myFile);
+        DomFileElementImpl<DomElement> fileElement = myManager.getFileElement(myFile);
         if (fileElement == null) {
-          final FileDescriptionCachedValueProvider<DomElement> provider = myManager.getOrCreateCachedValueProvider(myFile);
+          FileDescriptionCachedValueProvider<DomElement> provider = myManager.getOrCreateCachedValueProvider(myFile);
           String s = provider.getFileElementWithLogging();
           LOG.error("Null, log=" + s);
         } else {
@@ -323,7 +323,7 @@ public class DomFileElementImpl<T extends DomElement> implements DomFileElement<
     if (!myFile.isValid()) {
       return "Invalid file";
     }
-    final DomFileElementImpl<DomElement> fileElement = myManager.getFileElement(myFile);
+    DomFileElementImpl<DomElement> fileElement = myManager.getFileElement(myFile);
     if (!equals(fileElement)) {
       return "file element changed: " + fileElement + "; fileType=" + myFile.getFileType();
     }
@@ -338,7 +338,7 @@ public class DomFileElementImpl<T extends DomElement> implements DomFileElement<
     return "";
   }
 
-  public void accept(final DomElementVisitor visitor) {
+  public void accept(DomElementVisitor visitor) {
     myManager.getApplicationComponent().getVisitorDescription(visitor.getClass()).acceptElement(visitor, this);
   }
 

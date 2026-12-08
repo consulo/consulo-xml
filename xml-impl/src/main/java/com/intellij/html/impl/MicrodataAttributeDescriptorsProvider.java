@@ -45,9 +45,9 @@ public class MicrodataAttributeDescriptorsProvider implements XmlAttributeDescri
         if (!HtmlUtil.isHtml5Context(context)) {
             return XmlAttributeDescriptor.EMPTY;
         }
-        final String tagName = context.getName();
+        String tagName = context.getName();
         List<XmlAttributeDescriptor> result = new ArrayList<>();
-        final boolean goodContextForProps =
+        boolean goodContextForProps =
             "div".equalsIgnoreCase(tagName) || "span".equalsIgnoreCase(tagName) || "a".equalsIgnoreCase(tagName);
         if (goodContextForProps && hasScopeTag(context)) {
             result.add(new MicrodataPropertyAttributeDescriptor(context));
@@ -109,24 +109,24 @@ public class MicrodataAttributeDescriptorsProvider implements XmlAttributeDescri
 
         @Override
         public boolean isEnumerated() {
-            final String[] enumeratedValues = getEnumeratedValues();
+            String[] enumeratedValues = getEnumeratedValues();
             return enumeratedValues == null ? super.isEnumerated() : enumeratedValues.length > 0;
         }
 
         @Override
         public String[] getEnumeratedValues() {
-            final XmlTag scopeParent = findScopeTag(myContext);
+            XmlTag scopeParent = findScopeTag(myContext);
             return scopeParent != null ? findProperties(scopeParent) : super.getEnumeratedValues();
         }
 
         private static String[] findProperties(XmlTag tag) {
-            final XmlAttribute typeAttribute = tag.getAttribute(ITEM_TYPE);
+            XmlAttribute typeAttribute = tag.getAttribute(ITEM_TYPE);
             if (typeAttribute != null) {
-                final XmlAttributeValue valueElement = typeAttribute.getValueElement();
-                final PsiReference[] references = valueElement != null ? valueElement.getReferences() : PsiReference.EMPTY_ARRAY;
+                XmlAttributeValue valueElement = typeAttribute.getValueElement();
+                PsiReference[] references = valueElement != null ? valueElement.getReferences() : PsiReference.EMPTY_ARRAY;
                 List<String> result = new ArrayList<>();
                 for (PsiReference reference : references) {
-                    final PsiElement target = reference != null ? reference.resolve() : null;
+                    PsiElement target = reference != null ? reference.resolve() : null;
                     if (target instanceof PsiFile file) {
                         result.addAll(extractProperties(file, StringUtil.stripQuotesAroundValue(reference.getCanonicalText())));
                     }

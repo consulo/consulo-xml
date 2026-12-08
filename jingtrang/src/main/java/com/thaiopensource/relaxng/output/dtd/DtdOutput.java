@@ -234,7 +234,7 @@ class DtdOutput {
     public VoidValue visitGroup(GroupPattern p) {
       List<Pattern> list = p.getChildren();
       boolean needSep = false;
-      final int len = list.size();
+      int len = list.size();
       for (int i = 0; i < len; i++) {
         Pattern member = list.get(i);
         ContentType t = getContentType(member);
@@ -258,7 +258,7 @@ class DtdOutput {
         buf.append('*');
       }
       else {
-        final List<Pattern> list = p.getChildren();
+        List<Pattern> list = p.getChildren();
         for (int i = 0, len = list.size(); i < len; i++) {
           Pattern member = list.get(i);
           ContentType t = getContentType(member);
@@ -272,7 +272,7 @@ class DtdOutput {
     public VoidValue visitChoice(ChoicePattern p) {
       List<Pattern> list = p.getChildren();
       boolean needSep = false;
-      final int len = list.size();
+      int len = list.size();
       if (getContentType(p).isA(ContentType.MIXED_ELEMENT_CLASS)) {
         for (int i = 0; i < len; i++) {
           Pattern member = list.get(i);
@@ -670,7 +670,7 @@ class DtdOutput {
     public VoidValue visitChoice(ChoicePattern p) {
       List<Pattern> list = p.getChildren();
       boolean needSep = false;
-      final int len = list.size();
+      int len = list.size();
       for (int i = 0; i < len; i++) {
         Pattern member = list.get(i);
         ContentType t = getContentType(member);
@@ -775,7 +775,7 @@ class DtdOutput {
 
   class GrammarOutput implements ComponentVisitor<VoidValue> {
     public void visitContainer(Container c) {
-      final List<Component> list = c.getComponents();
+      List<Component> list = c.getComponents();
       for (int i = 0, len = list.size(); i < len; i++)
         (list.get(i)).accept(this);
     }
@@ -1103,9 +1103,9 @@ class DtdOutput {
     outputLeadingComments(p);
     List<NameNameClass> names = NameClassSplitter.split(p.getNameClass());
     for (NameNameClass name : names) {
-      final String ns = name.getNamespaceUri();
+      String ns = name.getNamespaceUri();
       String qName = name.getLocalName();
-      final String prefix = analysis.getElementPrefixForNamespaceUri(ns);
+      String prefix = analysis.getElementPrefixForNamespaceUri(ns);
       if (prefix != null)
         qName = prefix + ":" + qName;
       outputNewline();

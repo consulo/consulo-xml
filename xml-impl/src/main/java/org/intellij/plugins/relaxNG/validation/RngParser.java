@@ -120,8 +120,8 @@ public class RngParser {
 
     static final PropertyMap EMPTY_PROPS = new PropertyMapBuilder().toPropertyMap();
 
-    public static DPattern getCachedPattern(final PsiFile descriptorFile, final ErrorHandler eh) {
-        final VirtualFile file = descriptorFile.getVirtualFile();
+    public static DPattern getCachedPattern(PsiFile descriptorFile, ErrorHandler eh) {
+        VirtualFile file = descriptorFile.getVirtualFile();
 
         if (file == null) {
             return parsePattern(descriptorFile, eh, false);
@@ -140,9 +140,9 @@ public class RngParser {
         return pattern;
     }
 
-    public static DPattern parsePattern(final PsiFile file, final ErrorHandler eh, boolean checking) {
+    public static DPattern parsePattern(PsiFile file, ErrorHandler eh, boolean checking) {
         try {
-            final Parseable p = createParsable(file, eh);
+            Parseable p = createParsable(file, eh);
             if (checking) {
                 p.parse(new SchemaBuilderImpl(eh, DT_LIBRARY_FACTORY.getValue(), new SchemaPatternBuilder()));
             }
@@ -154,7 +154,7 @@ public class RngParser {
             LOG.info(e);
         }
         catch (IllegalSchemaException e) {
-            final VirtualFile virtualFile = file.getVirtualFile();
+            VirtualFile virtualFile = file.getVirtualFile();
             if (virtualFile != null) {
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("invalid schema: " + virtualFile.getPresentableUrl(), e);
@@ -167,7 +167,7 @@ public class RngParser {
         return null;
     }
 
-    private static Parseable createParsable(final PsiFile file, final ErrorHandler eh) {
+    private static Parseable createParsable(PsiFile file, final ErrorHandler eh) {
         final InputSource source = makeInputSource(file);
         final VirtualFile virtualFile = file.getVirtualFile();
 
@@ -192,27 +192,27 @@ public class RngParser {
     }
 
     private static String resolveURI(VirtualFile descriptorFile, String s) {
-        final VirtualFile file = UriUtil.findRelativeFile(s, descriptorFile);
+        VirtualFile file = UriUtil.findRelativeFile(s, descriptorFile);
         if (file != null) {
             s = VirtualFileUtil.fixIDEAUrl(file.getUrl());
         }
         return s;
     }
 
-    public static Schema getCachedSchema(final XmlFile descriptorFile) {
+    public static Schema getCachedSchema(XmlFile descriptorFile) {
         CachedValue<Schema> value = descriptorFile.getUserData(SCHEMA_KEY);
         if (value == null) {
-            final CachedValueProvider<Schema> provider = () ->
+            CachedValueProvider<Schema> provider = () ->
             {
-                final InputSource inputSource = makeInputSource(descriptorFile);
+                InputSource inputSource = makeInputSource(descriptorFile);
 
                 try {
                     PropertyMapBuilder properties = new PropertyMapBuilder();
                     properties.put(ValidateProperty.RESOLVER, new VirtualFileSystemResolver());
                     properties.put(RngProperty.DATATYPE_LIBRARY_FACTORY, DT_LIBRARY_FACTORY.get());
 
-                    final Schema schema = new MySchemaReader(descriptorFile).createSchema(inputSource, properties.toPropertyMap());
-                    final PsiElementProcessor.CollectElements<XmlFile> processor = new PsiElementProcessor.CollectElements<>();
+                    Schema schema = new MySchemaReader(descriptorFile).createSchema(inputSource, properties.toPropertyMap());
+                    PsiElementProcessor.CollectElements<XmlFile> processor = new PsiElementProcessor.CollectElements<>();
                     RelaxIncludeIndex.processForwardDependencies(descriptorFile, processor);
                     if (processor.getCollection().size() > 0) {
                         return CachedValueProvider.Result.create(schema, processor.toArray(), descriptorFile);
@@ -230,7 +230,7 @@ public class RngParser {
                 }
             };
 
-            final CachedValuesManager mgr = CachedValuesManager.getManager(descriptorFile.getProject());
+            CachedValuesManager mgr = CachedValuesManager.getManager(descriptorFile.getProject());
             value = mgr.createCachedValue(provider, false);
             descriptorFile.putUserData(SCHEMA_KEY, value);
         }
@@ -238,8 +238,8 @@ public class RngParser {
     }
 
     private static InputSource makeInputSource(PsiFile descriptorFile) {
-        final InputSource inputSource = new InputSource(new StringReader(descriptorFile.getText()));
-        final VirtualFile file = descriptorFile.getVirtualFile();
+        InputSource inputSource = new InputSource(new StringReader(descriptorFile.getText()));
+        VirtualFile file = descriptorFile.getVirtualFile();
         if (file != null) {
             inputSource.setSystemId(VirtualFileUtil.fixIDEAUrl(file.getUrl()));
         }

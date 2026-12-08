@@ -30,37 +30,37 @@ class AddToCompositeCollectionInvocation implements Invocation {
   private final Set<CollectionChildDescriptionImpl> myQnames;
   private final Type myType;
 
-  public AddToCompositeCollectionInvocation(final CollectionChildDescriptionImpl tagName, final Set<CollectionChildDescriptionImpl> qnames, final Type type) {
+  public AddToCompositeCollectionInvocation(CollectionChildDescriptionImpl tagName, Set<CollectionChildDescriptionImpl> qnames, Type type) {
     myMainDescription = tagName;
     myQnames = qnames;
     myType = type;
   }
 
-  public Object invoke(final DomInvocationHandler<?, ?> handler, final Object[] args) throws Throwable {
+  public Object invoke(DomInvocationHandler<?, ?> handler, Object[] args) throws Throwable {
     Set<XmlTag> set = new HashSet<>();
-    for (final CollectionChildDescriptionImpl qname : myQnames) {
+    for (CollectionChildDescriptionImpl qname : myQnames) {
       set.addAll(qname.getTagsGetter().apply(handler));
     }
 
-    final XmlTag tag = handler.ensureTagExists();
+    XmlTag tag = handler.ensureTagExists();
     int index = args != null && args.length == 1 ? (Integer)args[0] : Integer.MAX_VALUE;
 
     XmlTag lastTag = null;
     int i = 0;
-    final XmlTag[] tags = tag.getSubTags();
-    for (final XmlTag subTag : tags) {
+    XmlTag[] tags = tag.getSubTags();
+    for (XmlTag subTag : tags) {
       if (i == index) break;
       if (set.contains(subTag)) {
         lastTag = subTag;
         i++;
       }
     }
-    final DomManagerImpl manager = handler.getManager();
-    final boolean b = manager.setChanging(true);
+    DomManagerImpl manager = handler.getManager();
+    boolean b = manager.setChanging(true);
     try {
-      final EvaluatedXmlName evaluatedXmlName = handler.createEvaluatedXmlName(myMainDescription.getXmlName());
-      final XmlTag emptyTag = handler.createChildTag(evaluatedXmlName);
-      final XmlTag newTag;
+      EvaluatedXmlName evaluatedXmlName = handler.createEvaluatedXmlName(myMainDescription.getXmlName());
+      XmlTag emptyTag = handler.createChildTag(evaluatedXmlName);
+      XmlTag newTag;
       if (lastTag == null) {
         if (tags.length == 0) {
           newTag = (XmlTag)tag.add(emptyTag);

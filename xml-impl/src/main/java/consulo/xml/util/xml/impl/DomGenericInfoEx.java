@@ -36,20 +36,20 @@ public abstract class DomGenericInfoEx implements DomGenericInfo {
   public abstract boolean checkInitialized();
 
   @Nullable
-  public abstract Invocation createInvocation(final JavaMethod method);
+  public abstract Invocation createInvocation(JavaMethod method);
 
   public abstract List<AttributeChildDescriptionImpl> getAttributeChildrenDescriptions();
 
   @Nullable
-  public final AbstractDomChildrenDescription findChildrenDescription(DomInvocationHandler handler, final String localName, String namespace,
+  public final AbstractDomChildrenDescription findChildrenDescription(DomInvocationHandler handler, String localName, String namespace,
                                                                boolean attribute,
-                                                               final String qName) {
-    for (final AbstractDomChildrenDescription description : getChildrenDescriptions()) {
+                                                               String qName) {
+    for (AbstractDomChildrenDescription description : getChildrenDescriptions()) {
       if (description instanceof DomChildDescriptionImpl && description instanceof AttributeChildDescriptionImpl == attribute) {
-        final XmlName xmlName = ((DomChildDescriptionImpl)description).getXmlName();
+        XmlName xmlName = ((DomChildDescriptionImpl)description).getXmlName();
         if (attribute && StringUtil.isEmpty(namespace) && xmlName.getLocalName().equals(localName)) return description;
 
-        final EvaluatedXmlName evaluatedXmlName = handler.createEvaluatedXmlName(xmlName);
+        EvaluatedXmlName evaluatedXmlName = handler.createEvaluatedXmlName(xmlName);
         if (DomImplUtil.isNameSuitable(evaluatedXmlName, localName, qName, namespace, handler.getFile())) {
           return description;
         }

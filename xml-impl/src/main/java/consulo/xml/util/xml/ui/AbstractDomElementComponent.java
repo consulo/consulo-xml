@@ -27,7 +27,7 @@ import java.awt.*;
 public abstract class AbstractDomElementComponent<T extends DomElement> extends CompositeCommittable implements CommittablePanel {
   protected T myDomElement;
 
-  protected AbstractDomElementComponent(final T domElement) {
+  protected AbstractDomElementComponent(T domElement) {
     myDomElement = domElement;
   }
 

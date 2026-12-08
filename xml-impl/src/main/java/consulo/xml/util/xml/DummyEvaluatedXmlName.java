@@ -28,11 +28,11 @@ public class DummyEvaluatedXmlName implements EvaluatedXmlName {
   private final XmlName myXmlName;
   private final String myNamespace;
 
-  public DummyEvaluatedXmlName(final String localName, final String namespace) {
+  public DummyEvaluatedXmlName(String localName, String namespace) {
     this(new XmlName(localName), namespace);
   }
 
-  public DummyEvaluatedXmlName(final XmlName xmlName, final String namespace) {
+  public DummyEvaluatedXmlName(XmlName xmlName, String namespace) {
     myXmlName = xmlName;
     myNamespace = namespace;
   }
@@ -41,7 +41,7 @@ public class DummyEvaluatedXmlName implements EvaluatedXmlName {
     return myXmlName;
   }
 
-  public EvaluatedXmlName evaluateChildName(final XmlName name) {
+  public EvaluatedXmlName evaluateChildName(XmlName name) {
     String namespaceKey = name.getNamespaceKey();
     if (namespaceKey == null) {
       return new DummyEvaluatedXmlName(name.getLocalName(), myNamespace);
@@ -49,19 +49,19 @@ public class DummyEvaluatedXmlName implements EvaluatedXmlName {
     return EvaluatedXmlNameImpl.createEvaluatedXmlName(name, namespaceKey, false);
   }
 
-  public boolean isNamespaceAllowed(final String namespace, final XmlFile file, boolean qualified) {
+  public boolean isNamespaceAllowed(String namespace, XmlFile file, boolean qualified) {
     return namespace.equals(myNamespace);
   }
 
-  public String getNamespace(final XmlElement parentElement, final XmlFile file) {
+  public String getNamespace(XmlElement parentElement, XmlFile file) {
     return myNamespace;
   }
 
-  public boolean equals(final Object o) {
+  public boolean equals(Object o) {
     if (this == o) return true;
     if (o == null || getClass() != o.getClass()) return false;
 
-    final DummyEvaluatedXmlName that = (DummyEvaluatedXmlName)o;
+    DummyEvaluatedXmlName that = (DummyEvaluatedXmlName)o;
 
     if (myNamespace != null ? !myNamespace.equals(that.myNamespace) : that.myNamespace != null) return false;
     if (myXmlName != null ? !myXmlName.equals(that.myXmlName) : that.myXmlName != null) return false;

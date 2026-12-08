@@ -51,13 +51,13 @@ public class TagPanel extends AbstractInjectionPanel<AbstractTagInjection>
 
 	public static ComboBoxModel createNamespaceUriModel(Project project)
 	{
-		final List<String> data = project.getUserData(URI_MODEL);
+		List<String> data = project.getUserData(URI_MODEL);
 		if(data != null)
 		{
 			return new DefaultComboBoxModel(data.toArray());
 		}
 
-		final List<String> urls = new ArrayList<String>(Arrays.asList(ExternalResourceManager.getInstance().getResourceUrls(null, true)));
+		List<String> urls = new ArrayList<String>(Arrays.asList(ExternalResourceManager.getInstance().getResourceUrls(null, true)));
 		Collections.sort(urls);
 
 //		final JspSupportProxy jspSupport = JspSupportProxy.getInstance();
@@ -104,7 +104,7 @@ public class TagPanel extends AbstractInjectionPanel<AbstractTagInjection>
 	{
 		myLocalName.setText(getOrigInjection().getTagName());
 		myNamespace.getEditor().setItem(getOrigInjection().getTagNamespace());
-		final boolean isXmlTag = getOrigInjection() instanceof XmlTagInjection;
+		boolean isXmlTag = getOrigInjection() instanceof XmlTagInjection;
 		myApplyRecursivelyCheckBox.setVisible(isXmlTag);
 		if(isXmlTag)
 		{
@@ -125,7 +125,7 @@ public class TagPanel extends AbstractInjectionPanel<AbstractTagInjection>
 
 	private String getNamespace()
 	{
-		final String s = (String) myNamespace.getEditor().getItem();
+		String s = (String) myNamespace.getEditor().getItem();
 		return s != null ? s : "";
 	}
 

@@ -65,14 +65,14 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
         String value = myDescriptorTag.getAttributeValue("name");
 
         if (context instanceof XmlElement) {
-            final String namespace = getNamespaceByContext(context);
-            final XmlTag tag = PsiTreeUtil.getParentOfType(context, XmlTag.class, false);
+            String namespace = getNamespaceByContext(context);
+            XmlTag tag = PsiTreeUtil.getParentOfType(context, XmlTag.class, false);
 
             if (tag != null) {
-                final String namespacePrefix = tag.getPrefixByNamespace(namespace);
+                String namespacePrefix = tag.getPrefixByNamespace(namespace);
 
                 if (namespacePrefix != null && namespacePrefix.length() > 0) {
-                    final XmlTag rootTag = ((XmlFile)myDescriptorTag.getContainingFile()).getRootTag();
+                    XmlTag rootTag = ((XmlFile)myDescriptorTag.getContainingFile()).getRootTag();
                     String elementFormDefault;
 
                     if (rootTag != null && (NONQUALIFIED_ATTR_VALUE.equals(
@@ -119,7 +119,7 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
         if (getNSDescriptor() == null || myDescriptorTag == null) {
             return XmlUtil.EMPTY_URI;
         }
-        final String namespacePrefix = XmlUtil.findPrefixByQualifiedName(name);
+        String namespacePrefix = XmlUtil.findPrefixByQualifiedName(name);
         return namespacePrefix.isEmpty() ? getDefaultNamespace() : myDescriptorTag.getNamespaceByPrefix(namespacePrefix);
     }
 
@@ -139,13 +139,13 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
     private XmlNSDescriptor getNSDescriptor(XmlElement context) {
         XmlNSDescriptor nsDescriptor = getNSDescriptor();
         if (context instanceof XmlTag && nsDescriptor instanceof XmlNSDescriptorImpl) {
-            final String defaultNamespace = ((XmlNSDescriptorImpl)nsDescriptor).getDefaultNamespace();
+            String defaultNamespace = ((XmlNSDescriptorImpl)nsDescriptor).getDefaultNamespace();
             if (XmlUtil.XML_SCHEMA_URI.equals(defaultNamespace)) {
                 return nsDescriptor; // do not check for overriden for efficiency
             }
 
-            final XmlTag tag = (XmlTag)context;
-            final String tagNs = tag.getNamespace();
+            XmlTag tag = (XmlTag)context;
+            String tagNs = tag.getNamespace();
             if (tagNs.equals(defaultNamespace)) {
                 XmlNSDescriptor previousDescriptor = nsDescriptor;
                 nsDescriptor = tag.getNSDescriptor(tagNs, true);
@@ -162,11 +162,11 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
     public XmlNSDescriptor getNSDescriptor() {
         XmlNSDescriptor nsDescriptor = NSDescriptor;
         if (nsDescriptor == null || !NSDescriptor.getDeclaration().isValid()) {
-            final XmlFile file = XmlUtil.getContainingFile(getDeclaration());
+            XmlFile file = XmlUtil.getContainingFile(getDeclaration());
             if (file == null) {
                 return null;
             }
-            final XmlDocument document = file.getDocument();
+            XmlDocument document = file.getDocument();
             if (document == null) {
                 return null;
             }
@@ -190,7 +190,7 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
 
     @Nullable
     public TypeDescriptor getType(XmlElement context) {
-        final XmlNSDescriptor nsDescriptor = getNSDescriptor(context);
+        XmlNSDescriptor nsDescriptor = getNSDescriptor(context);
         if (!(nsDescriptor instanceof XmlNSTypeDescriptorProvider)) {
             return null;
         }
@@ -199,11 +199,11 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
         if (type == null) {
             String substAttr = myDescriptorTag.getAttributeValue("substitutionGroup");
             if (substAttr != null) {
-                final String namespacePrefix = XmlUtil.findPrefixByQualifiedName(substAttr);
-                final String namespace =
+                String namespacePrefix = XmlUtil.findPrefixByQualifiedName(substAttr);
+                String namespace =
                     namespacePrefix.isEmpty() ? getDefaultNamespace() : myDescriptorTag.getNamespaceByPrefix(namespacePrefix);
-                final String local = XmlUtil.findLocalNameByQualifiedName(substAttr);
-                final XmlElementDescriptorImpl originalElement =
+                String local = XmlUtil.findLocalNameByQualifiedName(substAttr);
+                XmlElementDescriptorImpl originalElement =
                     (XmlElementDescriptorImpl)((XmlNSDescriptorImpl)getNSDescriptor()).getElementDescriptor(local, namespace);
                 if (originalElement != null && originalElement != this) {
                     type = originalElement.getType(context);
@@ -216,7 +216,7 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
     @Override
     public XmlElementDescriptor[] getElementsDescriptors(XmlTag context) {
         if (context != null) {
-            final XmlElementDescriptor parentDescriptorByType = XmlUtil.findXmlDescriptorByType(context);
+            XmlElementDescriptor parentDescriptorByType = XmlUtil.findXmlDescriptorByType(context);
             if (parentDescriptorByType != null && !parentDescriptorByType.equals(this)) {
                 return parentDescriptorByType.getElementsDescriptors(context);
             }
@@ -224,10 +224,10 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
 
         XmlElementDescriptor[] elementsDescriptors = getElementsDescriptorsImpl(context);
 
-        final TypeDescriptor type = getType(context);
+        TypeDescriptor type = getType(context);
 
         if (type instanceof ComplexTypeDescriptorImpl) {
-            final ComplexTypeDescriptorImpl descriptor = (ComplexTypeDescriptorImpl)type;
+            ComplexTypeDescriptorImpl descriptor = (ComplexTypeDescriptorImpl)type;
             PsiFile containingFile = context != null ? context.getContainingFile() : null;
 
             if (context != null && !containingFile.isPhysical()) {
@@ -242,7 +242,7 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
                 context
             ) && (!contextNs.equals(getNamespace()) || descriptor
                 .hasAnyInContentModel()) && containingFile instanceof XmlFile) { // JSXmlLiteralExpressionImpl, being an xml element itself, may be contained in non-XML file
-                final XmlNSDescriptor nsDescriptor = getNSDescriptor();
+                XmlNSDescriptor nsDescriptor = getNSDescriptor();
 
                 if (nsDescriptor != null) {
                     elementsDescriptors = ArrayUtil.mergeArrays(
@@ -291,7 +291,7 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
     }
 
     @Override
-    public XmlAttributeDescriptor[] getAttributesDescriptors(final XmlTag context) {
+    public XmlAttributeDescriptor[] getAttributesDescriptors(XmlTag context) {
 
         TypeDescriptor type = getType(context);
 
@@ -300,7 +300,7 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
             XmlAttributeDescriptor[] attributeDescriptors = typeDescriptor.getAttributes(context);
 
             if (context != null) {
-                final String contextNs = context.getNamespace();
+                String contextNs = context.getNamespace();
 
                 boolean seenXmlNs = false;
                 for (String ns : context.knownNamespaces()) {
@@ -325,14 +325,14 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
      * <xsd:anyAttribute> directive processed here
      */
     private static XmlAttributeDescriptor[] updateAttributeDescriptorsFromAny(
-        final XmlTag context,
-        final ComplexTypeDescriptorImpl typeDescriptor,
+        XmlTag context,
+        ComplexTypeDescriptorImpl typeDescriptor,
         XmlAttributeDescriptor[] attributeDescriptors,
-        final String ns
+        String ns
     ) {
         if (typeDescriptor.canContainAttribute(ns, null) != ComplexTypeDescriptorImpl.CanContainAttributeType.CanNotContain) {
             // anyAttribute found
-            final XmlNSDescriptor descriptor = context.getNSDescriptor(ns, true);
+            XmlNSDescriptor descriptor = context.getNSDescriptor(ns, true);
 
             if (descriptor instanceof XmlNSDescriptorImpl) {
                 XmlAttributeDescriptor[] rootDescriptors = ((XmlNSDescriptorImpl)descriptor).getRootAttributeDescriptors(context);
@@ -343,26 +343,26 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
     }
 
     @Override
-    public XmlAttributeDescriptor getAttributeDescriptor(String attributeName, final XmlTag context) {
+    public XmlAttributeDescriptor getAttributeDescriptor(String attributeName, XmlTag context) {
         return getAttributeDescriptorImpl(attributeName, context);
     }
 
     @Nullable
-    private XmlAttributeDescriptor getAttributeDescriptorImpl(final String attributeName, XmlTag context) {
-        final String localName = XmlUtil.findLocalNameByQualifiedName(attributeName);
-        final String namespacePrefix = XmlUtil.findPrefixByQualifiedName(attributeName);
-        final String namespace = namespacePrefix.isEmpty() ? getDefaultNamespace() : context.getNamespaceByPrefix(namespacePrefix);
+    private XmlAttributeDescriptor getAttributeDescriptorImpl(String attributeName, XmlTag context) {
+        String localName = XmlUtil.findLocalNameByQualifiedName(attributeName);
+        String namespacePrefix = XmlUtil.findPrefixByQualifiedName(attributeName);
+        String namespace = namespacePrefix.isEmpty() ? getDefaultNamespace() : context.getNamespaceByPrefix(namespacePrefix);
 
         XmlAttributeDescriptor attribute = getAttribute(localName, namespace, context, attributeName);
 
         if (attribute instanceof AnyXmlAttributeDescriptor anyXmlAttributeDescriptor) {
-            final ComplexTypeDescriptorImpl.CanContainAttributeType containAttributeType =
+            ComplexTypeDescriptorImpl.CanContainAttributeType containAttributeType =
                 anyXmlAttributeDescriptor.getCanContainAttributeType();
             if (containAttributeType != ComplexTypeDescriptorImpl.CanContainAttributeType.CanContainAny && !namespace.isEmpty()) {
-                final XmlNSDescriptor candidateNSDescriptor = context.getNSDescriptor(namespace, true);
+                XmlNSDescriptor candidateNSDescriptor = context.getNSDescriptor(namespace, true);
 
                 if (candidateNSDescriptor instanceof XmlNSDescriptorImpl nsDescriptor) {
-                    final XmlAttributeDescriptor xmlAttributeDescriptor = nsDescriptor.getAttribute(localName, namespace, context);
+                    XmlAttributeDescriptor xmlAttributeDescriptor = nsDescriptor.getAttribute(localName, namespace, context);
                     if (xmlAttributeDescriptor != null) {
                         return xmlAttributeDescriptor;
                     }
@@ -397,7 +397,7 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
 
         TypeDescriptor type = getType(context);
         if (type instanceof ComplexTypeDescriptorImpl descriptor) {
-            final ComplexTypeDescriptorImpl.CanContainAttributeType containAttributeType = descriptor.canContainAttribute(namespace, qName);
+            ComplexTypeDescriptorImpl.CanContainAttributeType containAttributeType = descriptor.canContainAttribute(namespace, qName);
 
             if (containAttributeType != ComplexTypeDescriptorImpl.CanContainAttributeType.CanNotContain) {
                 return new AnyXmlAttributeDescriptor(attributeName, containAttributeType);
@@ -419,25 +419,25 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
     }
 
     @Nullable
-    public XmlElementDescriptor getElementDescriptor(final String name) {
-        final String localName = XmlUtil.findLocalNameByQualifiedName(name);
-        final String namespacePrefix = XmlUtil.findPrefixByQualifiedName(name);
-        final String namespace = namespacePrefix.isEmpty() ? getDefaultNamespace() : myDescriptorTag.getNamespaceByPrefix(namespacePrefix);
+    public XmlElementDescriptor getElementDescriptor(String name) {
+        String localName = XmlUtil.findLocalNameByQualifiedName(name);
+        String namespacePrefix = XmlUtil.findPrefixByQualifiedName(name);
+        String namespace = namespacePrefix.isEmpty() ? getDefaultNamespace() : myDescriptorTag.getNamespaceByPrefix(namespacePrefix);
         return getElementDescriptor(localName, namespace, null, name);
     }
 
     @Nullable
     protected XmlElementDescriptor getElementDescriptor(
-        final String localName,
-        final String namespace,
+        String localName,
+        String namespace,
         XmlElement context,
         String fullName
     ) {
         XmlElementDescriptor[] elements = getElementsDescriptorsImpl(context);
 
         for (XmlElementDescriptor element1 : elements) {
-            final XmlElementDescriptorImpl element = (XmlElementDescriptorImpl)element1;
-            final String namespaceByContext = element.getNamespaceByContext(context);
+            XmlElementDescriptorImpl element = (XmlElementDescriptorImpl)element1;
+            String namespaceByContext = element.getNamespaceByContext(context);
 
             if (element.getName().equals(localName)) {
                 if (namespace == null || namespace.equals(namespaceByContext)
@@ -446,7 +446,7 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
                     return element;
                 }
                 else {
-                    final XmlNSDescriptor descriptor =
+                    XmlNSDescriptor descriptor =
                         context instanceof XmlTag ? ((XmlTag)context).getNSDescriptor(namespace, true) : null;
 
                     // schema's targetNamespace could be different from file systemId used as NS
@@ -474,19 +474,19 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
 
     @Override
     public XmlElementDescriptor getElementDescriptor(XmlTag element, XmlTag contextTag) {
-        final XmlElement context = (XmlElement)element.getParent();
+        XmlElement context = (XmlElement)element.getParent();
 
         XmlElementDescriptor elementDescriptor =
             getElementDescriptor(element.getLocalName(), element.getNamespace(), context, element.getName());
 
         if (elementDescriptor == null || element.getAttributeValue("xsi:type") != null) {
-            final XmlElementDescriptor xmlDescriptorByType = XmlUtil.findXmlDescriptorByType(element);
+            XmlElementDescriptor xmlDescriptorByType = XmlUtil.findXmlDescriptorByType(element);
 
             if (xmlDescriptorByType != null) {
                 elementDescriptor = xmlDescriptorByType;
             }
             else if (context instanceof XmlTag tag && tag.getAttributeValue("xsi:type") != null && askParentDescriptorViaXsi()) {
-                final XmlElementDescriptor parentXmlDescriptorByType = XmlUtil.findXmlDescriptorByType(tag);
+                XmlElementDescriptor parentXmlDescriptorByType = XmlUtil.findXmlDescriptorByType(tag);
                 if (parentXmlDescriptorByType != null) {
                     elementDescriptor = parentXmlDescriptorByType.getElementDescriptor(element, contextTag);
                 }
@@ -516,7 +516,7 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
 
     @Override
     public String getDefaultName() {
-        final PsiFile psiFile = myDescriptorTag.getContainingFile();
+        PsiFile psiFile = myDescriptorTag.getContainingFile();
         XmlTag rootTag = psiFile instanceof XmlFile xmlFile ? xmlFile.getRootTag() : null;
 
         if (rootTag != null && QUALIFIED_ATTR_VALUE.equals(rootTag.getAttributeValue(ELEMENT_FORM_DEFAULT))) {
@@ -530,7 +530,7 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
         return isAbstractDeclaration(myDescriptorTag);
     }
 
-    public static Boolean isAbstractDeclaration(final XmlTag descriptorTag) {
+    public static Boolean isAbstractDeclaration(XmlTag descriptorTag) {
         return Boolean.valueOf(descriptorTag.getAttributeValue("abstract"));
     }
 
@@ -539,7 +539,7 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
         NamedObjectDescriptor.setName(myDescriptorTag, name);
     }
 
-    public void setValidator(final Validator<XmlTag> validator) {
+    public void setValidator(Validator<XmlTag> validator) {
         myValidator = validator;
     }
 
@@ -564,11 +564,11 @@ public class XmlElementDescriptorImpl extends XsdEnumerationDescriptor<XmlTag>
     }
 
     @Override
-    public boolean allowElementsFromNamespace(final String namespace, final XmlTag context) {
-        final TypeDescriptor type = getType(context);
+    public boolean allowElementsFromNamespace(String namespace, XmlTag context) {
+        TypeDescriptor type = getType(context);
 
         if (type instanceof ComplexTypeDescriptorImpl) {
-            final ComplexTypeDescriptorImpl typeDescriptor = (ComplexTypeDescriptorImpl)type;
+            ComplexTypeDescriptorImpl typeDescriptor = (ComplexTypeDescriptorImpl)type;
             return typeDescriptor.canContainTag("a", namespace, context) || typeDescriptor.getNsDescriptor()
                 .hasSubstitutions() || XmlUtil.nsFromTemplateFramework(namespace);
         }

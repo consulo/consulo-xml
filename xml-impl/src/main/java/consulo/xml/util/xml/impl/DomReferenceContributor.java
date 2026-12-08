@@ -29,7 +29,7 @@ import consulo.xml.language.psi.pattern.XmlPatterns;
 @ExtensionImpl
 public class DomReferenceContributor extends PsiReferenceContributor
 {
-	public void registerReferenceProviders(final PsiReferenceRegistrar registrar)
+	public void registerReferenceProviders(PsiReferenceRegistrar registrar)
 	{
 		GenericValueReferenceProvider provider = new GenericValueReferenceProvider();
 

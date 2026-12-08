@@ -49,8 +49,8 @@ public class XmlTagRenameHandler implements RenameHandler, TitledHandler {
     private static final Logger LOG = Logger.getInstance(XmlTagRenameHandler.class);
 
     @Override
-    public boolean isAvailableOnDataContext(final DataContext dataContext) {
-        final PsiElement element = getElement(dataContext);
+    public boolean isAvailableOnDataContext(DataContext dataContext) {
+        PsiElement element = getElement(dataContext);
         if (element == null || PsiElementRenameHandler.isVetoed(element)) {
             return false;
         }
@@ -73,7 +73,7 @@ public class XmlTagRenameHandler implements RenameHandler, TitledHandler {
     }
 
     @Override
-    public boolean isRenaming(final DataContext dataContext) {
+    public boolean isRenaming(DataContext dataContext) {
         return isAvailableOnDataContext(dataContext);
     }
 
@@ -82,12 +82,12 @@ public class XmlTagRenameHandler implements RenameHandler, TitledHandler {
         return LocalizeValue.localizeTODO("Rename XML tag");
     }
 
-    private static boolean isInplaceRenameAvailable(final Editor editor) {
+    private static boolean isInplaceRenameAvailable(Editor editor) {
         return editor.getSettings().isVariableInplaceRenameEnabled();
     }
 
-    private static boolean isDeclarationOutOfProjectOrAbsent(final Project project, final DataContext context) {
-        final PsiElement[] elements = BaseRefactoringAction.getPsiElementArray(context);
+    private static boolean isDeclarationOutOfProjectOrAbsent(Project project, DataContext context) {
+        PsiElement[] elements = BaseRefactoringAction.getPsiElementArray(context);
         return elements.length == 0 || elements.length == 1 && shouldBeRenamedInplace(project, elements);
     }
 
@@ -106,19 +106,19 @@ public class XmlTagRenameHandler implements RenameHandler, TitledHandler {
     }
 
     @Nullable
-    private static PsiElement getElement(@Nullable final DataContext context) {
+    private static PsiElement getElement(@Nullable DataContext context) {
         if (context != null) {
-            final Editor editor = getEditor(context);
+            Editor editor = getEditor(context);
             if (editor != null) {
-                final int offset = editor.getCaretModel().getOffset();
-                final PsiFile file = context.getData(LangDataKeys.PSI_FILE);
+                int offset = editor.getCaretModel().getOffset();
+                PsiFile file = context.getData(LangDataKeys.PSI_FILE);
                 if (file instanceof XmlFile) {
                     return file.getViewProvider().findElementAt(offset);
                 }
                 if (file != null) {
-                    final Language language = PsiUtilCore.getLanguageAtOffset(file, offset);
+                    Language language = PsiUtilCore.getLanguageAtOffset(file, offset);
                     if (language != file.getLanguage()) {
-                        final PsiFile psiAtOffset = file.getViewProvider().getPsi(language);
+                        PsiFile psiAtOffset = file.getViewProvider().getPsi(language);
                         if (psiAtOffset instanceof XmlFile) {
                             return psiAtOffset.findElementAt(offset);
                         }
@@ -130,7 +130,7 @@ public class XmlTagRenameHandler implements RenameHandler, TitledHandler {
         return null;
     }
 
-    private void invoke(@Nullable final Editor editor, final PsiElement element, @Nullable final DataContext context) {
+    private void invoke(@Nullable Editor editor, PsiElement element, @Nullable DataContext context) {
         if (!isRenaming(context)) {
             return;
         }
@@ -146,19 +146,19 @@ public class XmlTagRenameHandler implements RenameHandler, TitledHandler {
     }
 
     @Override
-    public void invoke(final Project project, final Editor editor, final PsiFile file, @Nullable final DataContext dataContext) {
+    public void invoke(Project project, Editor editor, PsiFile file, @Nullable DataContext dataContext) {
         if (!isRenaming(dataContext)) {
             return;
         }
 
-        final PsiElement element = getElement(dataContext);
+        PsiElement element = getElement(dataContext);
         assert element != null;
 
         invoke(editor, element, dataContext);
     }
 
     @Override
-    public void invoke(final Project project, final PsiElement[] elements, @Nullable final DataContext dataContext) {
+    public void invoke(Project project, PsiElement[] elements, @Nullable DataContext dataContext) {
         PsiElement element = elements.length == 1 ? elements[0] : null;
         if (element == null) {
             element = getElement(dataContext);

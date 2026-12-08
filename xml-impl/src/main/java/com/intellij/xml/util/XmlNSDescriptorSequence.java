@@ -39,7 +39,7 @@ public class XmlNSDescriptorSequence implements XmlNSDescriptor {
     }
 
     public XmlNSDescriptorSequence(XmlNSDescriptor[] descriptors) {
-        for (final XmlNSDescriptor descriptor : descriptors) {
+        for (XmlNSDescriptor descriptor : descriptors) {
             add(descriptor);
         }
     }
@@ -51,7 +51,7 @@ public class XmlNSDescriptorSequence implements XmlNSDescriptor {
     @Override
     public XmlElementDescriptor getElementDescriptor(XmlTag tag) {
         for (XmlNSDescriptor descriptor : sequence) {
-            final XmlElementDescriptor elementDescriptor = descriptor.getElementDescriptor(tag);
+            XmlElementDescriptor elementDescriptor = descriptor.getElementDescriptor(tag);
             if (elementDescriptor != null) {
                 return elementDescriptor;
             }
@@ -60,8 +60,8 @@ public class XmlNSDescriptorSequence implements XmlNSDescriptor {
     }
 
     @Override
-    public XmlElementDescriptor[] getRootElementsDescriptors(@Nullable final XmlDocument document) {
-        final List<XmlElementDescriptor> descriptors = new ArrayList<>();
+    public XmlElementDescriptor[] getRootElementsDescriptors(@Nullable XmlDocument document) {
+        List<XmlElementDescriptor> descriptors = new ArrayList<>();
         for (XmlNSDescriptor descriptor : sequence) {
             ContainerUtil.addAll(descriptors, descriptor.getRootElementsDescriptors(document));
         }
@@ -72,7 +72,7 @@ public class XmlNSDescriptorSequence implements XmlNSDescriptor {
     @Override
     public XmlFile getDescriptorFile() {
         for (XmlNSDescriptor descriptor : sequence) {
-            final XmlFile file = descriptor.getDescriptorFile();
+            XmlFile file = descriptor.getDescriptorFile();
             if (file != null) {
                 return file;
             }
@@ -87,7 +87,7 @@ public class XmlNSDescriptorSequence implements XmlNSDescriptor {
     @Override
     public PsiElement getDeclaration() {
         for (XmlNSDescriptor descriptor : sequence) {
-            final PsiElement declaration = descriptor.getDeclaration();
+            PsiElement declaration = descriptor.getDeclaration();
             if (declaration != null) {
                 return declaration;
             }
@@ -98,7 +98,7 @@ public class XmlNSDescriptorSequence implements XmlNSDescriptor {
     @Override
     public String getName(PsiElement context) {
         for (XmlNSDescriptor descriptor : sequence) {
-            final String name = descriptor.getName(context);
+            String name = descriptor.getName(context);
             if (name != null) {
                 return name;
             }
@@ -109,7 +109,7 @@ public class XmlNSDescriptorSequence implements XmlNSDescriptor {
     @Override
     public String getName() {
         for (XmlNSDescriptor descriptor : sequence) {
-            final String name = descriptor.getName();
+            String name = descriptor.getName();
             if (name != null) {
                 return name;
             }
@@ -126,7 +126,7 @@ public class XmlNSDescriptorSequence implements XmlNSDescriptor {
 
     @Override
     public Object[] getDependences() {
-        final List<Object> ret = new ArrayList<>();
+        List<Object> ret = new ArrayList<>();
         for (XmlNSDescriptor descriptor : sequence) {
             ContainerUtil.addAll(ret, descriptor.getDependences());
         }

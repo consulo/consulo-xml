@@ -42,7 +42,7 @@ public class ErrorableTableCellRenderer<T extends DomElement> extends DefaultTab
   private final T myCellValueDomElement;
   private final DomElement myRoot;
 
-  public ErrorableTableCellRenderer(@Nullable final T cellValueDomElement, final TableCellRenderer renderer, final DomElement rowDomElement) {
+  public ErrorableTableCellRenderer(@Nullable T cellValueDomElement, TableCellRenderer renderer, DomElement rowDomElement) {
     myCellValueDomElement = cellValueDomElement;
     myRenderer = renderer;
     myRowDomElement = rowDomElement;
@@ -51,18 +51,18 @@ public class ErrorableTableCellRenderer<T extends DomElement> extends DefaultTab
   }
 
   public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-    final Component component = myRenderer.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+    Component component = myRenderer.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
     if (!myRoot.isValid()) {
       return component;
     }
 
-    final DomElementAnnotationsManager annotationsManager = DomElementAnnotationsManager.getInstance(myRowDomElement.getManager().getProject());
-    final DomElementsProblemsHolder holder = annotationsManager.getCachedProblemHolder(myRoot);
-    final List<DomElementProblemDescriptor> errorProblems = holder.getProblems(myCellValueDomElement);
-    final List<DomElementProblemDescriptor> warningProblems = new ArrayList<DomElementProblemDescriptor>(holder.getProblems(myCellValueDomElement, true, HighlightSeverity.WARNING));
+    DomElementAnnotationsManager annotationsManager = DomElementAnnotationsManager.getInstance(myRowDomElement.getManager().getProject());
+    DomElementsProblemsHolder holder = annotationsManager.getCachedProblemHolder(myRoot);
+    List<DomElementProblemDescriptor> errorProblems = holder.getProblems(myCellValueDomElement);
+    List<DomElementProblemDescriptor> warningProblems = new ArrayList<DomElementProblemDescriptor>(holder.getProblems(myCellValueDomElement, true, HighlightSeverity.WARNING));
     warningProblems.removeAll(errorProblems);
 
-    final boolean hasErrors = errorProblems.size() > 0;
+    boolean hasErrors = errorProblems.size() > 0;
     if (hasErrors) {
       component.setForeground(JBColor.RED);
       if (component instanceof JComponent) {
@@ -85,24 +85,24 @@ public class ErrorableTableCellRenderer<T extends DomElement> extends DefaultTab
       if(isSelected) component.setForeground(JBColor.foreground());
     }
 
-    final List<DomElementProblemDescriptor> errorDescriptors =
+    List<DomElementProblemDescriptor> errorDescriptors =
       annotationsManager.getCachedProblemHolder(myRowDomElement).getProblems(myRowDomElement, true, true);
 
     if (table.getModel().getColumnCount() - 1 == column) {
       if (errorDescriptors.size() > 0) {
-        final JPanel wrapper = new JPanel(new BorderLayout());
+        JPanel wrapper = new JPanel(new BorderLayout());
         wrapper.add(component, BorderLayout.CENTER);
 
         wrapper.setBackground(component.getBackground());
 
-        final JLabel errorLabel = new JBLabel(getErrorIcon());
+        JLabel errorLabel = new JBLabel(getErrorIcon());
 
         wrapper.setToolTipText(TooltipUtils.getTooltipText(errorDescriptors));
 
         wrapper.add(errorLabel, BorderLayout.EAST);
 
         if (component instanceof JComponent) {
-          final JComponent jComponent = (JComponent)component;
+          JComponent jComponent = (JComponent)component;
           wrapper.setBorder(jComponent.getBorder());
           jComponent.setBorder(BorderFactory.createEmptyBorder());
           jComponent.setToolTipText(TooltipUtils.getTooltipText(errorDescriptors));

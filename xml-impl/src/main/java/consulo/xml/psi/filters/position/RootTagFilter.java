@@ -33,7 +33,7 @@ public class RootTagFilter extends PositionElementFilter {
   public RootTagFilter(){}
   public boolean isAcceptable(Object element, PsiElement scope){
     if (!(element instanceof XmlDocument)) return false;
-    final XmlTag rootTag = ((XmlDocument)element).getRootTag();
+    XmlTag rootTag = ((XmlDocument)element).getRootTag();
     if(rootTag == null) return false;
 
     return getFilter().isAcceptable(rootTag, (PsiElement)element);

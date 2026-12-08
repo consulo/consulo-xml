@@ -39,7 +39,7 @@ public class CustomDomChildrenDescriptionImpl extends AbstractDomChildDescriptio
   @Nullable
   private final JavaMethod myGetter;
   public static final Function<DomInvocationHandler,List<XmlTag>> CUSTOM_TAGS_GETTER = new Function<DomInvocationHandler, List<XmlTag>>() {
-    public List<XmlTag> apply(final DomInvocationHandler handler) {
+    public List<XmlTag> apply(DomInvocationHandler handler) {
       return DomImplUtil.getCustomSubTags(handler, handler.getXmlTag().getSubTags(), handler.getFile());
     }
   };
@@ -48,7 +48,7 @@ public class CustomDomChildrenDescriptionImpl extends AbstractDomChildDescriptio
   private final AttributeDescriptor myAttributeDescriptor;
 
 
-  public CustomDomChildrenDescriptionImpl(final JavaMethod getter) {
+  public CustomDomChildrenDescriptionImpl(JavaMethod getter) {
     this(getter, DomReflectionUtil.extractCollectionElementType(getter.getGenericReturnType()),
          TagNameDescriptor.EMPTY, TagNameDescriptor.EMPTY);
   }
@@ -57,9 +57,9 @@ public class CustomDomChildrenDescriptionImpl extends AbstractDomChildDescriptio
     this(null, custom.getType(), custom.getTagNameDescriptor(), custom.getAttributesDescriptor());
   }
 
-  private CustomDomChildrenDescriptionImpl(@Nullable final JavaMethod getter, Type type,
-                                          @Nullable TagNameDescriptor descriptor,
-                                          @Nullable AttributeDescriptor attributesDescriptor) {
+  private CustomDomChildrenDescriptionImpl(@Nullable JavaMethod getter, Type type,
+                                           @Nullable TagNameDescriptor descriptor,
+                                           @Nullable AttributeDescriptor attributesDescriptor) {
     super(type);
     myGetter = getter;
     myTagNameDescriptor = descriptor;
@@ -71,30 +71,30 @@ public class CustomDomChildrenDescriptionImpl extends AbstractDomChildDescriptio
     return myGetter;
   }
 
-  public List<? extends DomElement> getValues(final DomInvocationHandler parent) {
+  public List<? extends DomElement> getValues(DomInvocationHandler parent) {
     if (!parent.getGenericInfo().checkInitialized()) {
       return Collections.emptyList();
     }
     return parent.getCollectionChildren(this, CUSTOM_TAGS_GETTER);
   }
 
-  public List<? extends DomElement> getValues(final DomElement parent) {
-    final DomInvocationHandler handler = DomManagerImpl.getDomInvocationHandler(parent);
+  public List<? extends DomElement> getValues(DomElement parent) {
+    DomInvocationHandler handler = DomManagerImpl.getDomInvocationHandler(parent);
     if (handler != null) return getValues(handler);
 
     assert myGetter != null;
     return (List<? extends DomElement>)myGetter.invoke(parent, ArrayUtil.EMPTY_OBJECT_ARRAY);
   }
 
-  public int compareTo(final AbstractDomChildDescriptionImpl o) {
+  public int compareTo(AbstractDomChildDescriptionImpl o) {
     return equals(o) ? 0 : -1;
   }
 
-  public List<XmlTag> getSubTags(final DomInvocationHandler handler, final XmlTag[] subTags, final XmlFile file) {
+  public List<XmlTag> getSubTags(DomInvocationHandler handler, XmlTag[] subTags, XmlFile file) {
     return DomImplUtil.getCustomSubTags(handler, subTags, file);
   }
 
-  public EvaluatedXmlName createEvaluatedXmlName(final DomInvocationHandler parent, final XmlTag childTag) {
+  public EvaluatedXmlName createEvaluatedXmlName(DomInvocationHandler parent, XmlTag childTag) {
     return new DummyEvaluatedXmlName(childTag.getLocalName(), childTag.getNamespace());
   }
 

@@ -44,7 +44,7 @@ public class RngDocumentationProvider implements DocumentationProvider, Language
 			}
 			if(comment instanceof PsiComment)
 			{
-				final StringBuilder sb = new StringBuilder();
+				StringBuilder sb = new StringBuilder();
 				do
 				{
 					sb.insert(0, EscapeUtil.unescapeText(comment).replaceAll("\n?##?", "") + "<br>");

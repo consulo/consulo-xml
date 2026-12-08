@@ -37,5 +37,5 @@ public abstract class DomExtender<T extends DomElement>
 	 * @param t         DOM element where new children may be added to
 	 * @param registrar a place to register your own DOM children descriptions
 	 */
-	public abstract void registerExtensions(T t, final DomExtensionsRegistrar registrar);
+	public abstract void registerExtensions(T t, DomExtensionsRegistrar registrar);
 }

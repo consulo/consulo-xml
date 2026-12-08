@@ -37,13 +37,13 @@ public abstract class DeclarationParsing extends AbstractParsing {
     }
 
     if (LA_GRAMMAR_CONTENT.contains(currentToken())) {
-      final PsiBuilder.Marker marker = myBuilder.mark();
+      PsiBuilder.Marker marker = myBuilder.mark();
       parseGrammarContents();
       marker.done(RncElementTypes.GRAMMAR_PATTERN);
     } else if (currentToken() == KEYWORD_GRAMMAR) {
       parsePattern();
     } else {
-      final PsiBuilder.Marker marker = myBuilder.mark();
+      PsiBuilder.Marker marker = myBuilder.mark();
       while (!myBuilder.eof()) {
         if (!parsePattern()) {
           break;
@@ -68,7 +68,7 @@ public abstract class DeclarationParsing extends AbstractParsing {
   }
 
   private void parseGrammarContent(boolean allowInclude) {
-    final IElementType t = currentToken();
+    IElementType t = currentToken();
     if (t == KEYWORD_START) {
       parseStart();
     } else if (t == KEYWORD_DIV) {
@@ -84,7 +84,7 @@ public abstract class DeclarationParsing extends AbstractParsing {
   }
 
   private void parseDefine() {
-    final PsiBuilder.Marker marker = begin();
+    PsiBuilder.Marker marker = begin();
     match(ASSIGN_METHOD, "'=', '|=' or '&=' expected");
     if (!parsePattern()) {
       error("Pattern expected");
@@ -93,7 +93,7 @@ public abstract class DeclarationParsing extends AbstractParsing {
   }
 
   private void parseInclude() {
-    final PsiBuilder.Marker marker = begin();
+    PsiBuilder.Marker marker = begin();
 
     parseAnyUriLiteral();
 
@@ -118,13 +118,13 @@ public abstract class DeclarationParsing extends AbstractParsing {
   }
 
   private void parseDiv() {
-    final PsiBuilder.Marker marker = begin();
+    PsiBuilder.Marker marker = begin();
     parseBracedGrammarContents();
     marker.done(RncElementTypes.DIV);
   }
 
   private void parseStart() {
-    final PsiBuilder.Marker marker = begin();
+    PsiBuilder.Marker marker = begin();
     match(ASSIGN_METHOD, "'=', '|=' or '&=' expected");
     if (!parsePattern()) {
       error("Pattern expected");
@@ -139,7 +139,7 @@ public abstract class DeclarationParsing extends AbstractParsing {
   }
 
   protected void parseDecl(PsiBuilder builder) {
-    final IElementType t = builder.getTokenType();
+    IElementType t = builder.getTokenType();
     if (t == KEYWORD_NAMESPACE) {
       parseNamespaceDecl(false);
     } else if (t == KEYWORD_DEFAULT) {
@@ -150,7 +150,7 @@ public abstract class DeclarationParsing extends AbstractParsing {
   }
 
   private void parseDataTypesDecl() {
-    final PsiBuilder.Marker marker = begin();
+    PsiBuilder.Marker marker = begin();
     match(IDENTIFIER_OR_KEYWORD, "Identifier expected");
     match(EQ, "'=' expected");
     parseNsUriLiteral();
@@ -158,7 +158,7 @@ public abstract class DeclarationParsing extends AbstractParsing {
   }
 
   private void parseNamespaceDecl(boolean isDefault) {
-    final PsiBuilder.Marker marker = begin();
+    PsiBuilder.Marker marker = begin();
     if (isDefault) {
       match(KEYWORD_NAMESPACE, "'namespace' expected");
       matches(IDENTIFIER_OR_KEYWORD);

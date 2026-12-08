@@ -85,10 +85,10 @@ public class XmlAttributeImpl extends XmlElementImpl implements XmlAttribute, Hi
 
   @Override
   public void setValue(String valueText) throws IncorrectOperationException {
-    final ASTNode value = XmlChildRole.ATTRIBUTE_VALUE_FINDER.findChild(this);
-    final PomModel model = PomManager.getModel(getProject());
-    final XmlAttribute attribute = XmlElementFactory.getInstance(getProject()).createXmlAttribute("a", valueText);
-    final ASTNode newValue = XmlChildRole.ATTRIBUTE_VALUE_FINDER.findChild((ASTNode) attribute);
+    ASTNode value = XmlChildRole.ATTRIBUTE_VALUE_FINDER.findChild(this);
+    PomModel model = PomManager.getModel(getProject());
+    XmlAttribute attribute = XmlElementFactory.getInstance(getProject()).createXmlAttribute("a", valueText);
+    ASTNode newValue = XmlChildRole.ATTRIBUTE_VALUE_FINDER.findChild((ASTNode) attribute);
 
     if (value != null) {
       if (newValue != null) {
@@ -110,8 +110,8 @@ public class XmlAttributeImpl extends XmlElementImpl implements XmlAttribute, Hi
 
   @Override
   public String getNamespace() {
-    final String name = getName();
-    final String prefixByQualifiedName = XmlUtil.findPrefixByQualifiedName(name);
+    String name = getName();
+    String prefixByQualifiedName = XmlUtil.findPrefixByQualifiedName(name);
     // The namespace name for an unprefixed attribute name always has no value. Namespace recommendation section 6.2, third paragraph
     if (prefixByQualifiedName.isEmpty()) {
       return XmlUtil.EMPTY_URI;
@@ -126,7 +126,7 @@ public class XmlAttributeImpl extends XmlElementImpl implements XmlAttribute, Hi
 
   @Override
   public XmlTag getParent() {
-    final PsiElement parentTag = super.getParent();
+    PsiElement parentTag = super.getParent();
     return parentTag instanceof XmlTag ? (XmlTag) parentTag : null; // Invalid elements might belong to DummyHolder instead.
   }
 
@@ -146,7 +146,7 @@ public class XmlAttributeImpl extends XmlElementImpl implements XmlAttribute, Hi
 
   @Override
   public String getValue() {
-    final XmlAttributeValue valueElement = getValueElement();
+    XmlAttributeValue valueElement = getValueElement();
     return valueElement != null ? valueElement.getValue() : null;
   }
 
@@ -179,11 +179,11 @@ public class XmlAttributeImpl extends XmlElementImpl implements XmlAttribute, Hi
       valueTextRange = new TextRange(child.getTextLength(), valueTextRange.getEndOffset());
       child = child.getTreeNext();
     }
-    final IntList gapsStarts = IntLists.newArrayList();
-    final IntList gapsShifts = IntLists.newArrayList();
+    IntList gapsStarts = IntLists.newArrayList();
+    IntList gapsShifts = IntLists.newArrayList();
     StringBuilder buffer = new StringBuilder(getTextLength());
     while (child != null) {
-      final int start = buffer.length();
+      int start = buffer.length();
       IElementType elementType = child.getElementType();
       if (elementType == XmlTokenType.XML_ATTRIBUTE_VALUE_END_DELIMITER) {
         valueTextRange = new TextRange(valueTextRange.getStartOffset(), child.getTextRange().getStartOffset() - value.getTextRange().getStartOffset());
@@ -229,9 +229,9 @@ public class XmlAttributeImpl extends XmlElementImpl implements XmlAttribute, Hi
       return physicalIndex;
     }
 
-    final int bsResult = Arrays.binarySearch(myGapPhysicalStarts, physicalIndex);
+    int bsResult = Arrays.binarySearch(myGapPhysicalStarts, physicalIndex);
 
-    final int gapIndex;
+    int gapIndex;
     if (bsResult > 0) {
       gapIndex = bsResult;
     } else if (bsResult < -1) {
@@ -243,7 +243,7 @@ public class XmlAttributeImpl extends XmlElementImpl implements XmlAttribute, Hi
     if (gapIndex < 0) {
       return physicalIndex;
     }
-    final int shift = myGapPhysicalStarts[gapIndex] - myGapDisplayStarts[gapIndex];
+    int shift = myGapPhysicalStarts[gapIndex] - myGapDisplayStarts[gapIndex];
     return Math.max(myGapDisplayStarts[gapIndex], physicalIndex - shift);
   }
 
@@ -257,8 +257,8 @@ public class XmlAttributeImpl extends XmlElementImpl implements XmlAttribute, Hi
       return displayIndex;
     }
 
-    final int bsResult = Arrays.binarySearch(myGapDisplayStarts, displayIndex);
-    final int gapIndex;
+    int bsResult = Arrays.binarySearch(myGapDisplayStarts, displayIndex);
+    int gapIndex;
 
     if (bsResult > 0) {
       gapIndex = bsResult - 1;
@@ -271,7 +271,7 @@ public class XmlAttributeImpl extends XmlElementImpl implements XmlAttribute, Hi
     if (gapIndex < 0) {
       return displayIndex;
     }
-    final int shift = myGapPhysicalStarts[gapIndex] - myGapDisplayStarts[gapIndex];
+    int shift = myGapPhysicalStarts[gapIndex] - myGapDisplayStarts[gapIndex];
     return displayIndex + shift;
   }
 
@@ -298,22 +298,22 @@ public class XmlAttributeImpl extends XmlElementImpl implements XmlAttribute, Hi
 
   @Override
   public boolean isNamespaceDeclaration() {
-    final String name = getName();
+    String name = getName();
     return name.startsWith("xmlns:") || name.equals("xmlns");
   }
 
   @Override
-  public PsiElement setName(final String nameText) throws consulo.language.util.IncorrectOperationException {
-    final ASTNode name = XmlChildRole.ATTRIBUTE_NAME_FINDER.findChild(this);
-    final XmlAttribute attribute = XmlElementFactory.getInstance(getProject()).createXmlAttribute(nameText, "");
-    final ASTNode newName = XmlChildRole.ATTRIBUTE_NAME_FINDER.findChild((ASTNode) attribute);
+  public PsiElement setName(String nameText) throws consulo.language.util.IncorrectOperationException {
+    ASTNode name = XmlChildRole.ATTRIBUTE_NAME_FINDER.findChild(this);
+    XmlAttribute attribute = XmlElementFactory.getInstance(getProject()).createXmlAttribute(nameText, "");
+    ASTNode newName = XmlChildRole.ATTRIBUTE_NAME_FINDER.findChild((ASTNode) attribute);
     CodeEditUtil.replaceChild(XmlAttributeImpl.this, name, newName);
     return this;
   }
 
   @Override
   public PsiReference getReference() {
-    final PsiReference[] refs = getReferences(PsiReferenceService.Hints.NO_HINTS);
+    PsiReference[] refs = getReferences(PsiReferenceService.Hints.NO_HINTS);
     if (refs.length > 0) {
       return refs[0];
     }
@@ -344,16 +344,16 @@ public class XmlAttributeImpl extends XmlElementImpl implements XmlAttribute, Hi
       }
     }
 
-    final PsiReference[] referencesFromProviders = ReferenceProvidersRegistry.getReferencesFromProviders(this);
+    PsiReference[] referencesFromProviders = ReferenceProvidersRegistry.getReferencesFromProviders(this);
     PsiReference[] refs;
     if (isNamespaceDeclaration()) {
       refs = new PsiReference[referencesFromProviders.length + 1];
-      final String localName = getLocalName();
-      final String prefix = XmlUtil.findPrefixByQualifiedName(getName());
-      final TextRange range = prefix.isEmpty() ? TextRange.from(getName().length(), 0) : TextRange.from(prefix.length() + 1, localName.length());
+      String localName = getLocalName();
+      String prefix = XmlUtil.findPrefixByQualifiedName(getName());
+      TextRange range = prefix.isEmpty() ? TextRange.from(getName().length(), 0) : TextRange.from(prefix.length() + 1, localName.length());
       refs[0] = new SchemaPrefixReference(this, range, localName, null);
     } else {
-      final String prefix = getNamespacePrefix();
+      String prefix = getNamespacePrefix();
       if (!prefix.isEmpty() && !getLocalName().isEmpty()) {
         refs = new PsiReference[referencesFromProviders.length + 2];
         refs[0] = new SchemaPrefixReference(this, TextRange.from(0, prefix.length()), prefix, null);
@@ -370,21 +370,21 @@ public class XmlAttributeImpl extends XmlElementImpl implements XmlAttribute, Hi
   @Override
   @Nullable
   public XmlAttributeDescriptor getDescriptor() {
-    final PsiElement parentElement = getParent();
+    PsiElement parentElement = getParent();
     if (parentElement instanceof XmlDecl) {
       return null;
     }
-    final XmlTag tag = (XmlTag) parentElement;
-    final XmlElementDescriptor descr = tag.getDescriptor();
+    XmlTag tag = (XmlTag) parentElement;
+    XmlElementDescriptor descr = tag.getDescriptor();
     if (descr == null) {
       return null;
     }
-    final XmlAttributeDescriptor attributeDescr = descr.getAttributeDescriptor(this);
+    XmlAttributeDescriptor attributeDescr = descr.getAttributeDescriptor(this);
     return attributeDescr == null ? descr.getAttributeDescriptor(getName(), tag) : attributeDescr;
   }
 
   public String getRealLocalName() {
-    final String name = getLocalName();
+    String name = getLocalName();
     return name.endsWith(DUMMY_IDENTIFIER_TRIMMED) ? name.substring(0, name.length() - DUMMY_IDENTIFIER_TRIMMED.length()) : name;
   }
 }

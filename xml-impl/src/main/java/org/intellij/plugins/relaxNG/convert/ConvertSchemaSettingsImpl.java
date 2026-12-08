@@ -77,7 +77,7 @@ public class ConvertSchemaSettingsImpl implements ConvertSchemaSettings {
     myProject = project;
     myInputType = inputType;
     
-    final FileType type;
+    FileType type;
     switch (inputType) {
       case RNG:
         myOutputRng.setVisible(false);
@@ -108,8 +108,8 @@ public class ConvertSchemaSettingsImpl implements ConvertSchemaSettings {
         type = null;
     }
 
-    final Charset[] charsets = CharsetToolkit.getAvailableCharsets();
-    final List<String> suggestions = new ArrayList<>(charsets.length);
+    Charset[] charsets = CharsetToolkit.getAvailableCharsets();
+    List<String> suggestions = new ArrayList<>(charsets.length);
     for (Charset charset : charsets) {
       if (charset.canEncode()) {
         String name = charset.name();
@@ -118,25 +118,25 @@ public class ConvertSchemaSettingsImpl implements ConvertSchemaSettings {
     }
 
     myEncoding.setModel(new DefaultComboBoxModel(suggestions.toArray()));
-    final Charset charset = EncodingProjectManager.getInstance(project).getDefaultCharset();
+    Charset charset = EncodingProjectManager.getInstance(project).getDefaultCharset();
     myEncoding.setSelectedItem(charset.name());
 
-    final CodeStyleSettings styleSettings = CodeStyleSettingsManager.getSettings(project);
-    final int indent = styleSettings.getIndentSize(type);
+    CodeStyleSettings styleSettings = CodeStyleSettingsManager.getSettings(project);
+    int indent = styleSettings.getIndentSize(type);
     myIndent.setText(String.valueOf(indent));
 
     myLineLength.setText(String.valueOf(styleSettings.getDefaultRightMargin()));
-    final SchemaType outputType = getOutputType();
+    SchemaType outputType = getOutputType();
     myLineLength.setEnabled(outputType == SchemaType.DTD || outputType == SchemaType.RNC);
 
-    final FileChooserDescriptor descriptor = FileChooserDescriptorFactory.createSingleFileOrFolderDescriptor();
-    final Module module = ProjectRootManager.getInstance(project).getFileIndex().getModuleForFile(firstFile);
+    FileChooserDescriptor descriptor = FileChooserDescriptorFactory.createSingleFileOrFolderDescriptor();
+    Module module = ProjectRootManager.getInstance(project).getFileIndex().getModuleForFile(firstFile);
     descriptor.putUserData(LangDataKeys.MODULE_CONTEXT, module);
 
     myOutputDestination.addBrowseFolderListener("Schema Conversion Destination",
             "Please select the destination the generated file(s) should be placed at", project, descriptor);
 
-    final JTextField tf = myOutputDestination.getTextField();
+    JTextField tf = myOutputDestination.getTextField();
     tf.getDocument().addDocumentListener(new DocumentAdapter() {
       @Override
       protected void textChanged(DocumentEvent e) {
@@ -145,11 +145,11 @@ public class ConvertSchemaSettingsImpl implements ConvertSchemaSettings {
     });
     tf.setText(firstFile.getParent().getPath().replace('/', File.separatorChar));
 
-    final ItemListener listener = new ItemListener() {
+    ItemListener listener = new ItemListener() {
       @Override
       public void itemStateChanged(ItemEvent e) {
         if (e.getStateChange() == ItemEvent.SELECTED) {
-          final SchemaType type = getOutputType();
+          SchemaType type = getOutputType();
           myPropertyChangeSupport.firePropertyChange(OUTPUT_TYPE, null, type);
           myLineLength.setEnabled(type == SchemaType.DTD || type == SchemaType.RNC);
         }
@@ -217,9 +217,9 @@ public class ConvertSchemaSettingsImpl implements ConvertSchemaSettings {
   }
 
   private static void setParams(Map<String, ?> map, List<String> inputParams) {
-    final Set<String> set = map.keySet();
+    Set<String> set = map.keySet();
     for (String s : set) {
-      final Object value = map.get(s);
+      Object value = map.get(s);
       if (value == Boolean.TRUE) {
         inputParams.add(s);
       } else if (value == Boolean.FALSE) {
@@ -243,7 +243,7 @@ public class ConvertSchemaSettingsImpl implements ConvertSchemaSettings {
   }
 
   public void showAdvancedSettings() {
-    final AdvancedOptionsDialog dialog = new AdvancedOptionsDialog(myProject, myInputType, getOutputType());
+    AdvancedOptionsDialog dialog = new AdvancedOptionsDialog(myProject, myInputType, getOutputType());
     dialog.setOptions(myInputOptions, myOutputOptions);
 
     if (dialog.showAndGet()) {

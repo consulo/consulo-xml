@@ -31,7 +31,7 @@ public class DomDeclarationSearcher extends AbstractDomDeclarationSearcher {
 
   @Nullable
   protected DomTargetImpl createDomTarget(DomElement parent, DomElement nameElement) {
-    final NameValue nameValue = nameElement.getAnnotation(NameValue.class);
+    NameValue nameValue = nameElement.getAnnotation(NameValue.class);
     if (nameValue != null && nameValue.referencable()) {
       return DomTargetImpl.getTarget(parent);
     }

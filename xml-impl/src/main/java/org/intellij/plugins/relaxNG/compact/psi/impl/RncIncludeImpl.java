@@ -36,7 +36,7 @@ public class RncIncludeImpl extends RncFileReferenceImpl implements RncInclude {
 
   @Override
   public boolean processDeclarations(PsiScopeProcessor processor, ResolveState substitutor, PsiElement lastParent, PsiElement place) {
-    final PsiElement[] children = getChildren();
+    PsiElement[] children = getChildren();
     for (PsiElement child : children) {
       if (!processor.execute(child, substitutor)) {
         return false;

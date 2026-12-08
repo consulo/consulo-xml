@@ -33,11 +33,11 @@ public abstract class XmlFormattingPolicy {
   protected final FormattingDocumentModel myDocumentModel;
   private boolean myProcessJavaTree = true;
 
-  protected XmlFormattingPolicy(final FormattingDocumentModel documentModel) {
+  protected XmlFormattingPolicy(FormattingDocumentModel documentModel) {
     myDocumentModel = documentModel;
   }
 
-  public void copyFrom(final XmlFormattingPolicy xmlFormattingPolicy) {
+  public void copyFrom(XmlFormattingPolicy xmlFormattingPolicy) {
     myProcessJsp = xmlFormattingPolicy.myProcessJsp;
     myRootToBlockMap.putAll(xmlFormattingPolicy.myRootToBlockMap);
     myProcessJavaTree = xmlFormattingPolicy.processJavaTree(); 
@@ -50,12 +50,12 @@ public abstract class XmlFormattingPolicy {
     return myRootToBlockMap.get(root);
   }
 
-  private Block createBlockFor(final Pair<PsiElement,Language> root) {
-    final FormattingModelBuilder builder = FormattingModelBuilder.forContext(root.getSecond(), root.getFirst());
+  private Block createBlockFor(Pair<PsiElement,Language> root) {
+    FormattingModelBuilder builder = FormattingModelBuilder.forContext(root.getSecond(), root.getFirst());
     if (builder != null) {
-      final Block result = builder.createModel(FormattingContext.create(root.getFirst(), getSettings())).getRootBlock();
+      Block result = builder.createModel(FormattingContext.create(root.getFirst(), getSettings())).getRootBlock();
       if (result instanceof XmlBlock) {
-        final XmlFormattingPolicy policy = getPolicy((XmlBlock)result);
+        XmlFormattingPolicy policy = getPolicy((XmlBlock)result);
         policy.setRootModels(myRootToBlockMap);
         policy.doNotProcessJsp();
       }
@@ -65,7 +65,7 @@ public abstract class XmlFormattingPolicy {
     }
   }
 
-  protected XmlFormattingPolicy getPolicy(final XmlBlock result) {
+  protected XmlFormattingPolicy getPolicy(XmlBlock result) {
     return result.getPolicy();
   }
 
@@ -73,13 +73,13 @@ public abstract class XmlFormattingPolicy {
     myProcessJsp = false;
   }
 
-  private void setRootModels(final Map<Pair<PsiElement, Language>, Block> rootToBlockMap) {
+  private void setRootModels(Map<Pair<PsiElement, Language>, Block> rootToBlockMap) {
     myRootToBlockMap = rootToBlockMap;
   }
 
   public abstract WrapType getWrappingTypeForTagEnd(XmlTag xmlTag);
 
-  public abstract WrapType getWrappingTypeForTagBegin(final XmlTag tag);
+  public abstract WrapType getWrappingTypeForTagBegin(XmlTag tag);
 
   public abstract boolean insertLineBreakBeforeTag(XmlTag xmlTag);
 
@@ -95,7 +95,7 @@ public abstract class XmlFormattingPolicy {
 
   public abstract boolean isTextElement(XmlTag tag);
 
-  public abstract int getTextWrap(final XmlTag tag);
+  public abstract int getTextWrap(XmlTag tag);
 
   public abstract int getAttributesWrap();
 
@@ -127,7 +127,7 @@ public abstract class XmlFormattingPolicy {
 
   public abstract boolean addSpaceIntoEmptyTag();
 
-  public void setRootBlock(final ASTNode node, final Block rootBlock) {
+  public void setRootBlock(ASTNode node, Block rootBlock) {
     myRootToBlockMap.put(new Pair<PsiElement, Language>(node.getPsi(), node.getPsi().getLanguage()), rootBlock);
   }
 

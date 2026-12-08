@@ -60,8 +60,8 @@ public class DomPatterns {
 
   public static XmlElementPattern.Capture withDom(final ElementPattern<? extends DomElement> pattern) {
     return new XmlElementPattern.Capture().with(new PatternCondition<XmlElement>("tagWithDom") {
-      public boolean accepts(final XmlElement xmlElement, final ProcessingContext context) {
-        final DomManager manager = DomManager.getDomManager(xmlElement.getProject());
+      public boolean accepts(XmlElement xmlElement, ProcessingContext context) {
+        DomManager manager = DomManager.getDomManager(xmlElement.getProject());
         if (xmlElement instanceof XmlAttribute) {
           return pattern.getCondition().accepts(manager.getDomElement((XmlAttribute)xmlElement), context);
         }
@@ -78,14 +78,14 @@ public class DomPatterns {
     return XmlPatterns.xmlTag().withLocalName(tagName).and(withDom(domPattern));
   }
 
-  public static PsiElementPattern.Capture<PomTargetPsiElement> domTargetElement(final ElementPattern<? extends DomElement> pattern) {
+  public static PsiElementPattern.Capture<PomTargetPsiElement> domTargetElement(ElementPattern<? extends DomElement> pattern) {
     return PlatformPatterns.pomElement(withDomTarget(pattern));
   }
 
   public static ElementPattern<DomTarget> withDomTarget(final ElementPattern<? extends DomElement> pattern) {
     return new ObjectPattern.Capture<DomTarget>(DomTarget.class).with(new PatternCondition<DomTarget>("withDomTarget") {
       @Override
-      public boolean accepts(final DomTarget target, final ProcessingContext context) {
+      public boolean accepts(DomTarget target, ProcessingContext context) {
         return pattern.accepts(target.getDomElement(), context);
       }
     });

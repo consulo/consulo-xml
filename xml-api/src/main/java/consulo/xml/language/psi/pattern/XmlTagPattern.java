@@ -40,14 +40,14 @@ public class XmlTagPattern<Self extends XmlTagPattern<Self>> extends XmlNamedEle
 		super(new InitialPatternCondition<XmlTag>(XmlTag.class)
 		{
 			@Override
-			public boolean accepts(@Nullable final Object o, final ProcessingContext context)
+			public boolean accepts(@Nullable Object o, ProcessingContext context)
 			{
 				return o instanceof XmlTag;
 			}
 		});
 	}
 
-	protected XmlTagPattern(final InitialPatternCondition<XmlTag> condition)
+	protected XmlTagPattern(InitialPatternCondition<XmlTag> condition)
 	{
 		super(condition);
 	}
@@ -69,7 +69,7 @@ public class XmlTagPattern<Self extends XmlTagPattern<Self>> extends XmlNamedEle
 		return with(new PatternCondition<XmlTag>("withAttributeValue")
 		{
 			@Override
-			public boolean accepts(final XmlTag xmlTag, final ProcessingContext context)
+			public boolean accepts(XmlTag xmlTag, ProcessingContext context)
 			{
 				return Comparing.equal(xmlTag.getAttributeValue(attributeName), attributeValue);
 			}
@@ -81,7 +81,7 @@ public class XmlTagPattern<Self extends XmlTagPattern<Self>> extends XmlNamedEle
 		return with(new PatternCondition<XmlTag>("withAnyAttribute")
 		{
 			@Override
-			public boolean accepts(final XmlTag xmlTag, final ProcessingContext context)
+			public boolean accepts(XmlTag xmlTag, ProcessingContext context)
 			{
 				for(String attributeName : attributeNames)
 				{
@@ -100,7 +100,7 @@ public class XmlTagPattern<Self extends XmlTagPattern<Self>> extends XmlNamedEle
 		return with(new PatternCondition<XmlTag>("withDescriptor")
 		{
 			@Override
-			public boolean accepts(final XmlTag xmlTag, final ProcessingContext context)
+			public boolean accepts(XmlTag xmlTag, ProcessingContext context)
 			{
 				return metaDataPattern.accepts(xmlTag.getDescriptor());
 			}
@@ -112,15 +112,15 @@ public class XmlTagPattern<Self extends XmlTagPattern<Self>> extends XmlNamedEle
 		return with(new PatternCondition<XmlTag>("isFirstSubtag")
 		{
 			@Override
-			public boolean accepts(final XmlTag xmlTag, final ProcessingContext context)
+			public boolean accepts(XmlTag xmlTag, ProcessingContext context)
 			{
-				final XmlTag parent = xmlTag.getParentTag();
+				XmlTag parent = xmlTag.getParentTag();
 				return parent != null && pattern.accepts(parent, context) && parent.getSubTags()[0] == xmlTag;
 			}
 		});
 	}
 
-	public Self withFirstSubTag(final ElementPattern<? extends XmlTag> pattern)
+	public Self withFirstSubTag(ElementPattern<? extends XmlTag> pattern)
 	{
 		return withSubTags(StandardPatterns.<XmlTag>collection().first(pattern));
 	}
@@ -130,14 +130,14 @@ public class XmlTagPattern<Self extends XmlTagPattern<Self>> extends XmlNamedEle
 		return with(new PatternCondition<XmlTag>("withSubTags")
 		{
 			@Override
-			public boolean accepts(final XmlTag xmlTag, final ProcessingContext context)
+			public boolean accepts(XmlTag xmlTag, ProcessingContext context)
 			{
 				return pattern.accepts(Arrays.asList(xmlTag.getSubTags()), context);
 			}
 		});
 	}
 
-	public Self withoutAttributeValue(final String attributeName, final String attributeValue)
+	public Self withoutAttributeValue(String attributeName, String attributeValue)
 	{
 		return and(StandardPatterns.not(withAttributeValue(attributeName, attributeValue)));
 	}

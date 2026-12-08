@@ -54,7 +54,7 @@ public class DomFileDescription<T> {
     private final TypeChooserManager myTypeChooserManager = new TypeChooserManager();
     private final Map<String, Function<XmlTag, List<String>>> myNamespacePolicies = ContainerUtil.newConcurrentMap();
 
-    public DomFileDescription(final Class<T> rootElementClass, final String rootTagName, final String... allPossibleRootTagNamespaces) {
+    public DomFileDescription(Class<T> rootElementClass, String rootTagName, String... allPossibleRootTagNamespaces) {
         myRootElementClass = rootElementClass;
         myRootTagName = rootTagName;
         myAllPossibleRootTagNamespaces = allPossibleRootTagNamespaces;
@@ -83,7 +83,7 @@ public class DomFileDescription<T> {
      * @param namespaces   XML namespace or DTD public or system id value for the given namespaceKey
      * @see Namespace
      */
-    public final void registerNamespacePolicy(String namespaceKey, final String... namespaces) {
+    public final void registerNamespacePolicy(String namespaceKey, String... namespaces) {
         registerNamespacePolicy(namespaceKey, new DomStaticNamespaces(Arrays.asList(namespaces)));
     }
 
@@ -92,15 +92,15 @@ public class DomFileDescription<T> {
      */
     @SuppressWarnings({"MethodMayBeStatic"})
     public List<String> getAllowedNamespaces(String namespaceKey, XmlFile file) {
-        final Function<XmlTag, List<String>> function = myNamespacePolicies.get(namespaceKey);
+        Function<XmlTag, List<String>> function = myNamespacePolicies.get(namespaceKey);
         if (function instanceof DomStaticNamespaces namespaces) {
             return namespaces.namespaces();
         }
 
         if (function != null) {
-            final XmlDocument document = file.getDocument();
+            XmlDocument document = file.getDocument();
             if (document != null) {
-                final XmlTag tag = document.getRootTag();
+                XmlTag tag = document.getRootTag();
                 if (tag != null) {
                     return function.apply(tag);
                 }
@@ -121,7 +121,7 @@ public class DomFileDescription<T> {
         return myRootTagName.hashCode();
     }
 
-    protected final void registerTypeChooser(final Type aClass, final TypeChooser typeChooser) {
+    protected final void registerTypeChooser(Type aClass, TypeChooser typeChooser) {
         myTypeChooserManager.registerTypeChooser(aClass, typeChooser);
     }
 
@@ -167,9 +167,9 @@ public class DomFileDescription<T> {
     }
 
     public boolean isMyFile(XmlFile file) {
-        final Namespace namespace = DomReflectionUtil.findAnnotationDFS(myRootElementClass, Namespace.class);
+        Namespace namespace = DomReflectionUtil.findAnnotationDFS(myRootElementClass, Namespace.class);
         if (namespace != null) {
-            final String key = namespace.value();
+            String key = namespace.value();
             Set<String> allNs = new HashSet<>(getAllowedNamespaces(key, file));
             if (allNs.isEmpty()) {
                 return false;
@@ -203,7 +203,7 @@ public class DomFileDescription<T> {
      * @return element, whose all children will be searched for declaration
      */
     public DomElement getResolveScope(GenericDomValue<?> reference) {
-        final DomElement annotation = getScopeFromAnnotation(reference);
+        DomElement annotation = getScopeFromAnnotation(reference);
         if (annotation != null) {
             return annotation;
         }
@@ -217,7 +217,7 @@ public class DomFileDescription<T> {
      * ParentScopeProvider}).
      */
     public DomElement getIdentityScope(DomElement element) {
-        final DomElement annotation = getScopeFromAnnotation(element);
+        DomElement annotation = getScopeFromAnnotation(element);
         if (annotation != null) {
             return annotation;
         }
@@ -226,8 +226,8 @@ public class DomFileDescription<T> {
     }
 
     @Nullable
-    protected final DomElement getScopeFromAnnotation(final DomElement element) {
-        final Scope scope = element.getAnnotation(Scope.class);
+    protected final DomElement getScopeFromAnnotation(DomElement element) {
+        Scope scope = element.getAnnotation(Scope.class);
         if (scope != null) {
             return myScopeProviders.computeIfAbsent(scope.value(), aClass ->
             {

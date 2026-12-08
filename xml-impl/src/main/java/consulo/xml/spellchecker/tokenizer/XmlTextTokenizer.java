@@ -36,7 +36,7 @@ public class XmlTextTokenizer extends Tokenizer<XmlText> {
   }
 
   private static void processChildren(PsiElement element, TokenConsumer consumer) {
-    final PsiElement[] children = element.getChildren();
+    PsiElement[] children = element.getChildren();
     for (PsiElement child : children) {
       IElementType elementType = child.getNode().getElementType();
       if (elementType == XmlTokenType.XML_DATA_CHARACTERS) {

@@ -55,10 +55,10 @@ public class XmlDoctypeImpl extends XmlElementImpl implements XmlDoctype
 	@Override
 	public void clearCaches()
 	{
-		final XmlDocument doc = getContainingDocument();
+		XmlDocument doc = getContainingDocument();
 		if(doc != null)
 		{
-			final XmlTag rootTag = doc.getRootTag();
+			XmlTag rootTag = doc.getRootTag();
 			if(rootTag instanceof TreeElement)
 			{
 				((TreeElement) rootTag).clearCaches();
@@ -110,7 +110,7 @@ public class XmlDoctypeImpl extends XmlElementImpl implements XmlDoctype
 	@Nullable
 	public String getDtdUri()
 	{
-		final PsiElement dtdUrlElement = getDtdUrlElement();
+		PsiElement dtdUrlElement = getDtdUrlElement();
 		if(dtdUrlElement == null || dtdUrlElement.getTextLength() == 0)
 		{
 			return null;
@@ -225,7 +225,7 @@ public class XmlDoctypeImpl extends XmlElementImpl implements XmlDoctype
 		return getSomeId(XmlChildRole.XML_DOCTYPE_SYSTEM);
 	}
 
-	private String getSomeId(final int role)
+	private String getSomeId(int role)
 	{
 		PsiElement docTypeSystem = findChildByRoleAsPsiElement(role);
 
@@ -280,7 +280,7 @@ public class XmlDoctypeImpl extends XmlElementImpl implements XmlDoctype
 	@Override
 	public PsiReference[] getReferences()
 	{
-		final PsiElement dtdUrlElement = getDtdUrlElement();
+		PsiElement dtdUrlElement = getDtdUrlElement();
 
 		PsiReference uriRef = null;
 		if(dtdUrlElement != null)
@@ -288,7 +288,7 @@ public class XmlDoctypeImpl extends XmlElementImpl implements XmlDoctype
 			uriRef = createUrlReference(dtdUrlElement);
 		}
 
-		final PsiReference[] refs = ReferenceProvidersRegistry.getReferencesFromProviders(this);
+		PsiReference[] refs = ReferenceProvidersRegistry.getReferencesFromProviders(this);
 
 		return uriRef == null ? refs : ArrayUtil.mergeArrays(new PsiReference[]{uriRef}, refs);
 	}

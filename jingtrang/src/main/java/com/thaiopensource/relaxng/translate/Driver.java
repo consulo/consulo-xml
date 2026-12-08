@@ -90,7 +90,7 @@ public class Driver {
         if (inputType.length() > 0)
           inputType = inputType.substring(1);
       }
-      final InputFormat inputFormat = Formats.createInputFormat(inputType);
+      InputFormat inputFormat = Formats.createInputFormat(inputType);
       if (inputFormat == null) {
         error(localizer.message("unrecognized_input_type", inputType));
         return 2;
@@ -101,7 +101,7 @@ public class Driver {
         if (outputType.length() > 0)
           outputType = outputType.substring(1);
       }
-      final OutputFormat outputFormat = Formats.createOutputFormat(outputType);
+      OutputFormat outputFormat = Formats.createOutputFormat(outputType);
       if (outputFormat == null) {
         error(localizer.message("unrecognized_output_type", outputType));
         return 2;

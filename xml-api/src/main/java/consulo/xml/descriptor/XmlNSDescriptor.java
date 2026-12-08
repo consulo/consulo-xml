@@ -30,7 +30,7 @@ public interface XmlNSDescriptor extends PsiMetaData {
     @Nullable
     XmlElementDescriptor getElementDescriptor(XmlTag tag);
 
-    XmlElementDescriptor[] getRootElementsDescriptors(@Nullable final XmlDocument document);
+    XmlElementDescriptor[] getRootElementsDescriptors(@Nullable XmlDocument document);
 
     @Nullable
     XmlFile getDescriptorFile();

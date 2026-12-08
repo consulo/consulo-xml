@@ -66,8 +66,8 @@ public abstract class DomElementsInspection<T extends DomElement, State> extends
   public void checkFileElement(DomFileElement<T> domFileElement, final DomElementAnnotationHolder holder, State state) {
     final DomHighlightingHelper helper =
       DomElementAnnotationsManager.getInstance(domFileElement.getManager().getProject()).getHighlightingHelper();
-    final Consumer<DomElement> consumer = new Consumer<>() {
-      public void accept(final DomElement element) {
+    Consumer<DomElement> consumer = new Consumer<>() {
+      public void accept(DomElement element) {
         checkChildren(element, this);
         checkDomElement(element, holder, helper, state);
       }
@@ -76,11 +76,11 @@ public abstract class DomElementsInspection<T extends DomElement, State> extends
   }
 
   @SuppressWarnings({"MethodMayBeStatic"})
-  protected void checkChildren(final DomElement element, Consumer<DomElement> visitor) {
-    final XmlElement xmlElement = element.getXmlElement();
+  protected void checkChildren(DomElement element, Consumer<DomElement> visitor) {
+    XmlElement xmlElement = element.getXmlElement();
     if (xmlElement instanceof XmlTag) {
-      for (final DomElement child : DomUtil.getDefinedChildren(element, true, true)) {
-        final XmlElement element1 = child.getXmlElement();
+      for (DomElement child : DomUtil.getDefinedChildren(element, true, true)) {
+        XmlElement element1 = child.getXmlElement();
         if (element1 == null) {
           LOG.error("child=" + child + " of class " + child.getClass() + "; parent=" + element);
         }
@@ -89,9 +89,9 @@ public abstract class DomElementsInspection<T extends DomElement, State> extends
         }
       }
 
-      for (final AbstractDomChildrenDescription description : element.getGenericInfo().getChildrenDescriptions()) {
+      for (AbstractDomChildrenDescription description : element.getGenericInfo().getChildrenDescriptions()) {
         if (description.getAnnotation(Required.class) != null) {
-          for (final DomElement child : description.getValues(element)) {
+          for (DomElement child : description.getValues(element)) {
             if (!DomUtil.hasXml(child)) {
               visitor.accept(child);
             }
@@ -120,7 +120,7 @@ public abstract class DomElementsInspection<T extends DomElement, State> extends
         addDescriptors(checkFile(file, holder.getManager(), isOnTheFly, inspectionState));
       }
 
-      private void addDescriptors(final ProblemDescriptor[] descriptors) {
+      private void addDescriptors(ProblemDescriptor[] descriptors) {
         if (descriptors != null) {
           for (ProblemDescriptor descriptor : descriptors) {
             holder.registerProblem(Objects.requireNonNull(descriptor));
@@ -145,7 +145,7 @@ public abstract class DomElementsInspection<T extends DomElement, State> extends
   public ProblemDescriptor[] checkFile(PsiFile file, InspectionManager manager, boolean isOnTheFly, State state) {
     if (file instanceof XmlFile && file.isPhysical()) {
       for (Class<? extends T> domClass : myDomClasses) {
-        final DomFileElement<? extends T> fileElement = DomManager.getDomManager(file.getProject()).getFileElement((XmlFile)file, domClass);
+        DomFileElement<? extends T> fileElement = DomManager.getDomManager(file.getProject()).getFileElement((XmlFile)file, domClass);
         if (fileElement != null) {
           return checkDomFile((DomFileElement<T>)fileElement, manager, isOnTheFly, state);
         }
@@ -166,13 +166,13 @@ public abstract class DomElementsInspection<T extends DomElement, State> extends
    * not intended to be overridden or called by implementors
    */
   @Nullable
-  protected ProblemDescriptor[] checkDomFile(final DomFileElement<T> domFileElement,
-                                             final InspectionManager manager,
-                                             final boolean isOnTheFly,
+  protected ProblemDescriptor[] checkDomFile(DomFileElement<T> domFileElement,
+                                             InspectionManager manager,
+                                             boolean isOnTheFly,
                                              State state) {
-    final DomElementAnnotationsManager annotationsManager = DomElementAnnotationsManager.getInstance(manager.getProject());
+    DomElementAnnotationsManager annotationsManager = DomElementAnnotationsManager.getInstance(manager.getProject());
 
-    final List<DomElementProblemDescriptor> list = annotationsManager.checkFileElement(domFileElement, this, isOnTheFly, state);
+    List<DomElementProblemDescriptor> list = annotationsManager.checkFileElement(domFileElement, this, isOnTheFly, state);
     if (list.isEmpty()) return ProblemDescriptor.EMPTY_ARRAY;
 
     List<ProblemDescriptor> problems =

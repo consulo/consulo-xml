@@ -63,7 +63,7 @@ class ChildElementFinder extends RecursionSaveWalker {
   }
 
   static List<DElementPattern> find(int targetDepth, DPattern p) {
-    final ChildElementFinder finder = new ChildElementFinder(targetDepth);
+    ChildElementFinder finder = new ChildElementFinder(targetDepth);
     finder.doAccept(p);
     return finder.myRoots;
   }

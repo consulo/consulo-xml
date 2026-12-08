@@ -50,7 +50,7 @@ public class DynamicGenericInfo extends DomGenericInfoEx {
   private volatile ChildrenDescriptionsHolder<CollectionChildDescriptionImpl> myCollections;
   private volatile List<CustomDomChildrenDescriptionImpl> myCustomChildren;
 
-  public DynamicGenericInfo(final DomInvocationHandler handler, final StaticGenericInfo staticGenericInfo) {
+  public DynamicGenericInfo(DomInvocationHandler handler, StaticGenericInfo staticGenericInfo) {
     myInvocationHandler = handler;
     myStaticGenericInfo = staticGenericInfo;
 
@@ -59,7 +59,7 @@ public class DynamicGenericInfo extends DomGenericInfoEx {
     myCollections = staticGenericInfo.getCollections();
   }
 
-  public Invocation createInvocation(final JavaMethod method) {
+  public Invocation createInvocation(JavaMethod method) {
     return myStaticGenericInfo.createInvocation(method);
   }
 
@@ -91,12 +91,12 @@ public class DynamicGenericInfo extends DomGenericInfoEx {
   private void applyExtensions(DomExtensionsRegistrarImpl registrar) {
     XmlFile file = myInvocationHandler.getFile();
 
-    final List<DomExtensionImpl> fixeds = registrar.getFixeds();
-    final List<DomExtensionImpl> collections = registrar.getCollections();
-    final List<DomExtensionImpl> attributes = registrar.getAttributes();
+    List<DomExtensionImpl> fixeds = registrar.getFixeds();
+    List<DomExtensionImpl> collections = registrar.getCollections();
+    List<DomExtensionImpl> attributes = registrar.getAttributes();
     if (!attributes.isEmpty()) {
       ChildrenDescriptionsHolder<AttributeChildDescriptionImpl> newAttributes = new ChildrenDescriptionsHolder<AttributeChildDescriptionImpl>(myStaticGenericInfo.getAttributes());
-      for (final DomExtensionImpl extension : attributes) {
+      for (DomExtensionImpl extension : attributes) {
         newAttributes.addDescription(extension.addAnnotations(new AttributeChildDescriptionImpl(extension.getXmlName(), extension.getType())));
       }
       myAttributes = internChildrenHolder(file, newAttributes);
@@ -104,7 +104,7 @@ public class DynamicGenericInfo extends DomGenericInfoEx {
 
     if (!fixeds.isEmpty()) {
       ChildrenDescriptionsHolder<FixedChildDescriptionImpl> newFixeds = new ChildrenDescriptionsHolder<FixedChildDescriptionImpl>(myStaticGenericInfo.getFixed());
-      for (final DomExtensionImpl extension : fixeds) {
+      for (DomExtensionImpl extension : fixeds) {
         //noinspection unchecked
         newFixeds.addDescription(extension.addAnnotations(new FixedChildDescriptionImpl(extension.getXmlName(), extension.getType(), extension.getCount(), ArrayUtil.EMPTY_COLLECTION_ARRAY)));
       }
@@ -112,7 +112,7 @@ public class DynamicGenericInfo extends DomGenericInfoEx {
     }
     if (!collections.isEmpty()) {
       ChildrenDescriptionsHolder<CollectionChildDescriptionImpl> newCollections = new ChildrenDescriptionsHolder<CollectionChildDescriptionImpl>(myStaticGenericInfo.getCollections());
-      for (final DomExtensionImpl extension : collections) {
+      for (DomExtensionImpl extension : collections) {
         newCollections.addDescription(extension.addAnnotations(new CollectionChildDescriptionImpl(extension.getXmlName(), extension.getType(),
             Collections.<JavaMethod>emptyList()
         )));
@@ -120,7 +120,7 @@ public class DynamicGenericInfo extends DomGenericInfoEx {
       myCollections = internChildrenHolder(file, newCollections);
     }
 
-    final List<DomExtensionImpl> customs = registrar.getCustoms();
+    List<DomExtensionImpl> customs = registrar.getCustoms();
     myCustomChildren = customs.isEmpty() ? null : ContainerUtil.map(customs, extension -> new CustomDomChildrenDescriptionImpl(extension));
   }
 
@@ -142,16 +142,16 @@ public class DynamicGenericInfo extends DomGenericInfoEx {
 
   @Nullable
   private DomExtensionsRegistrarImpl runDomExtenders() {
-    final DomExtensionsRegistrarImpl registrar = new DomExtensionsRegistrarImpl();
-    final DomElement domElement = myInvocationHandler.getProxy();
-    final Project project = myInvocationHandler.getManager().getProject();
+    DomExtensionsRegistrarImpl registrar = new DomExtensionsRegistrarImpl();
+    DomElement domElement = myInvocationHandler.getProxy();
+    Project project = myInvocationHandler.getManager().getProject();
     project.getApplication().getExtensionPoint(DomExtender.class).forEachExtensionSafe(extender -> register(extender, domElement, registrar));
 
-    final AbstractDomChildDescriptionImpl description = myInvocationHandler.getChildDescription();
+    AbstractDomChildDescriptionImpl description = myInvocationHandler.getChildDescription();
     if (description != null) {
-      final List<DomExtender> extenders = description.getUserData(DomExtensionImpl.DOM_EXTENDER_KEY);
+      List<DomExtender> extenders = description.getUserData(DomExtensionImpl.DOM_EXTENDER_KEY);
       if (extenders != null) {
-        for (final DomExtender extender : extenders) {
+        for (DomExtender extender : extenders) {
           register(extender, domElement, registrar);
         }
       }
@@ -188,7 +188,7 @@ public class DynamicGenericInfo extends DomGenericInfoEx {
 
   public List<AbstractDomChildDescriptionImpl> getChildrenDescriptions() {
     checkInitialized();
-    final ArrayList<AbstractDomChildDescriptionImpl> list = new ArrayList<AbstractDomChildDescriptionImpl>();
+    ArrayList<AbstractDomChildDescriptionImpl> list = new ArrayList<AbstractDomChildDescriptionImpl>();
     myAttributes.dumpDescriptions(list);
     myFixeds.dumpDescriptions(list);
     myCollections.dumpDescriptions(list);
@@ -257,7 +257,7 @@ public class DynamicGenericInfo extends DomGenericInfoEx {
     })) {
       return false;
     }
-    for (final AttributeChildDescriptionImpl description : getAttributeChildrenDescriptions()) {
+    for (AttributeChildDescriptionImpl description : getAttributeChildrenDescriptions()) {
       if (!visited.contains(description) && !processor.process(description)) {
         return false;
       }

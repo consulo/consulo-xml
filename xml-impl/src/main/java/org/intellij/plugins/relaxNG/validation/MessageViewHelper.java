@@ -81,19 +81,19 @@ public class MessageViewHelper {
     openMessageViewImpl();
   }
 
-  public synchronized void processError(final SAXParseException ex, final boolean warning) {
+  public synchronized void processError(SAXParseException ex, boolean warning) {
     if (myErrors.size() == 0 && myErrorsView == null) {
       myErrorsView = Application.get().getInstance(NewErrorTreeViewPanelFactory.class).createPanel(myProject, null, true, true, null);
       myErrorsView.setProcessController(myProcessController);
       openMessageViewImpl();
     }
-    final String error = ex.getLineNumber() + "|" + ex.getColumnNumber() + "|" + ex.getSystemId() + "|" + ex.getLocalizedMessage();
+    String error = ex.getLineNumber() + "|" + ex.getColumnNumber() + "|" + ex.getSystemId() + "|" + ex.getLocalizedMessage();
     if (!myErrors.add(error)) {
       return;
     }
 
     VirtualFile file = null;
-    final String systemId = ex.getSystemId();
+    String systemId = ex.getSystemId();
     if (systemId != null) {
       try {
         file = VirtualFileUtil.findFileByURL(new URL(systemId));
@@ -103,7 +103,7 @@ public class MessageViewHelper {
       }
     }
 
-    final VirtualFile file1 = file;
+    VirtualFile file1 = file;
     ApplicationManager.getApplication().invokeLater(
       () -> myErrorsView.addMessage(
         warning ? MessageCategory.WARNING : MessageCategory.ERROR,
@@ -211,7 +211,7 @@ public class MessageViewHelper {
     private final MessageView myMessageView;
     private final Key<NewErrorTreeViewPanel> myKey;
 
-    MyContentDisposer(final Content content, final MessageView messageView, Key<NewErrorTreeViewPanel> key) {
+    MyContentDisposer(Content content, MessageView messageView, Key<NewErrorTreeViewPanel> key) {
       myContent = content;
       myMessageView = messageView;
       myKey = key;
@@ -219,7 +219,7 @@ public class MessageViewHelper {
 
     @Override
     public void contentRemoved(ContentManagerEvent event) {
-      final Content eventContent = event.getContent();
+      Content eventContent = event.getContent();
       if (!eventContent.equals(myContent)) {
         return;
       }

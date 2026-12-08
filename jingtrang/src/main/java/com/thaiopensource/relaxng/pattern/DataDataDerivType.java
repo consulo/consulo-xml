@@ -18,7 +18,7 @@ class DataDataDerivType extends DataDerivType {
   PatternMemo dataDeriv(ValidatorPatternBuilder builder, Pattern p, String str, ValidationContext vc,
                         List<DataDerivFailure> fail) {
     boolean isValid;
-    final Datatype dt = dp.getDatatype();
+    Datatype dt = dp.getDatatype();
     DataDerivFailure ddf = null;
     if (fail != null) {
       try {

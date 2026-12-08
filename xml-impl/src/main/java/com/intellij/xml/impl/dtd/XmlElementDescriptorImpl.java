@@ -235,7 +235,7 @@ public class XmlElementDescriptorImpl extends BaseXmlElementDescriptorImpl imple
     }
 
     private static XmlAttlistDecl[] doCollectAttlistDeclarations(XmlElement xmlElement) {
-        final List<XmlAttlistDecl> result = new ArrayList<>();
+        List<XmlAttlistDecl> result = new ArrayList<>();
         XmlUtil.processXmlElements(
             xmlElement,
             new FilterElementProcessor(new ClassFilter(XmlAttlistDecl.class), result),

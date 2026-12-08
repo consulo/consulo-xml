@@ -37,8 +37,8 @@ public class XmlTagManipulator extends AbstractElementManipulator<XmlTag>
 	@Override
 	public XmlTag handleContentChange(XmlTag tag, TextRange range, String newContent) throws IncorrectOperationException
 	{
-		final StringBuilder replacement = new StringBuilder(tag.getValue().getText());
-		final int valueOffset = tag.getValue().getTextRange().getStartOffset() - tag.getTextOffset();
+		StringBuilder replacement = new StringBuilder(tag.getValue().getText());
+		int valueOffset = tag.getValue().getTextRange().getStartOffset() - tag.getTextOffset();
 
 		replacement.replace(range.getStartOffset() - valueOffset, range.getEndOffset() - valueOffset, newContent);
 		tag.getValue().setEscapedText(replacement.toString());
@@ -46,7 +46,7 @@ public class XmlTagManipulator extends AbstractElementManipulator<XmlTag>
 	}
 
 	@Override
-	public TextRange getRangeInElement(final XmlTag tag)
+	public TextRange getRangeInElement(XmlTag tag)
 	{
 		if(tag.getSubTags().length > 0)
 		{
@@ -54,8 +54,8 @@ public class XmlTagManipulator extends AbstractElementManipulator<XmlTag>
 			return TextRange.EMPTY_RANGE;
 		}
 
-		final XmlTagValue value = tag.getValue();
-		final XmlText[] texts = value.getTextElements();
+		XmlTagValue value = tag.getValue();
+		XmlText[] texts = value.getTextElements();
 		switch(texts.length)
 		{
 			case 0:
@@ -78,27 +78,27 @@ public class XmlTagManipulator extends AbstractElementManipulator<XmlTag>
 		return XmlTag.class;
 	}
 
-	private static TextRange getValueRange(final XmlText xmlText)
+	private static TextRange getValueRange(XmlText xmlText)
 	{
-		final int offset = xmlText.getStartOffsetInParent();
-		final String value = xmlText.getValue();
-		final String trimmed = value.trim();
-		final int i = value.indexOf(trimmed);
-		final int start = xmlText.displayToPhysical(i) + offset;
+		int offset = xmlText.getStartOffsetInParent();
+		String value = xmlText.getValue();
+		String trimmed = value.trim();
+		int i = value.indexOf(trimmed);
+		int start = xmlText.displayToPhysical(i) + offset;
 		return trimmed.isEmpty() ? new TextRange(start, start) : new TextRange(start, xmlText.displayToPhysical(i + trimmed.length() - 1) + offset + 1);
 	}
 
-	public static TextRange[] getValueRanges(final XmlTag tag)
+	public static TextRange[] getValueRanges(XmlTag tag)
 	{
-		final XmlTagValue value = tag.getValue();
-		final XmlText[] texts = value.getTextElements();
+		XmlTagValue value = tag.getValue();
+		XmlText[] texts = value.getTextElements();
 		if(texts.length == 0)
 		{
 			return new TextRange[]{value.getTextRange().shiftRight(-tag.getTextOffset())};
 		}
 		else
 		{
-			final TextRange[] ranges = new TextRange[texts.length];
+			TextRange[] ranges = new TextRange[texts.length];
 			for(int i = 0; i < texts.length; i++)
 			{
 				ranges[i] = getValueRange(texts[i]);

@@ -118,13 +118,13 @@ class AttributeFinder extends RecursionSaveWalker {
   }
 
   public static Map<DAttributePattern, Pair<? extends Map<String, String>, Boolean>> find(QName qname, DPattern... patterns) {
-    final AttributeFinder finder = new AttributeFinder(qname);
+    AttributeFinder finder = new AttributeFinder(qname);
     finder.doAccept(patterns);
     return finder.myAttributes;
   }
 
   public static Map<DAttributePattern, Pair<? extends Map<String, String>, Boolean>> find(DPattern... patterns) {
-    final AttributeFinder finder = new AttributeFinder();
+    AttributeFinder finder = new AttributeFinder();
     finder.doAccept(patterns);
     return finder.myAttributes;
   }

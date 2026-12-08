@@ -51,7 +51,7 @@ public class XHTMLParserDefinition extends XMLParserDefinition
 	@Override
 	public SpaceRequirements spaceExistanceTypeBetweenTokens(ASTNode left, ASTNode right)
 	{
-		final Lexer lexer = createLexer(LanguageVersionUtil.findDefaultVersion(XHTMLLanguage.INSTANCE));
+		Lexer lexer = createLexer(LanguageVersionUtil.findDefaultVersion(XHTMLLanguage.INSTANCE));
 		return canStickTokensTogetherByLexerInXml(left, right, lexer, 0);
 	}
 

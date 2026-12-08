@@ -31,14 +31,14 @@ import consulo.util.xml.fastReader.NanoXmlUtil;
  */
 public class XsdTagNameBuilder extends NanoXmlUtil.IXMLBuilderAdapter {
     @Nullable
-    public static Collection<String> computeTagNames(final InputStream is) {
+    public static Collection<String> computeTagNames(InputStream is) {
         return computeTagNames(new InputStreamReader(is));
     }
 
     @Nullable
-    public static Collection<String> computeTagNames(final Reader reader) {
+    public static Collection<String> computeTagNames(Reader reader) {
         try {
-            final XsdTagNameBuilder builder = new XsdTagNameBuilder();
+            XsdTagNameBuilder builder = new XsdTagNameBuilder();
             NanoXmlUtil.parse(reader, builder);
             return builder.myTagNames;
         }
@@ -58,18 +58,18 @@ public class XsdTagNameBuilder extends NanoXmlUtil.IXMLBuilderAdapter {
     private boolean myElementStarted;
 
     public void startElement(
-        final String name,
-        final String nsPrefix,
-        final String nsURI,
-        final String systemID,
-        final int lineNr
+        String name,
+        String nsPrefix,
+        String nsURI,
+        String systemID,
+        int lineNr
     )
         throws Exception {
 
         myElementStarted = nsPrefix != null && nsURI.equals("http://www.w3.org/2001/XMLSchema") && name.equals("element");
     }
 
-    public void addAttribute(final String key, final String nsPrefix, final String nsURI, final String value, final String type)
+    public void addAttribute(String key, String nsPrefix, String nsURI, String value, String type)
         throws Exception {
         if (myElementStarted && key.equals("name")) {
             myTagNames.add(value);

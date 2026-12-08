@@ -51,7 +51,7 @@ public class XmlEnumeratedValueReferenceProvider<T extends PsiElement> extends P
         if (XmlHighlightVisitor.skipValidation(element) || !XmlUtil.isSimpleValue(unquotedValue, element)) {
             return PsiReference.EMPTY_ARRAY;
         }
-        @SuppressWarnings("unchecked") final Object descriptor = getDescriptor((T)element);
+        @SuppressWarnings("unchecked") Object descriptor = getDescriptor((T)element);
         if (descriptor instanceof XmlEnumerationDescriptor enumerationDescriptor) {
             XmlElement xmlElement = (XmlElement)element;
             if (enumerationDescriptor.isFixed() || enumerationDescriptor.isEnumerated(xmlElement)) {

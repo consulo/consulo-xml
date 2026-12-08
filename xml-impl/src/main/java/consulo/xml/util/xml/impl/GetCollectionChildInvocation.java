@@ -6,11 +6,11 @@ package consulo.xml.util.xml.impl;
 public class GetCollectionChildInvocation implements Invocation {
   private final CollectionChildDescriptionImpl myDescription;
 
-  public GetCollectionChildInvocation(final CollectionChildDescriptionImpl qname) {
+  public GetCollectionChildInvocation(CollectionChildDescriptionImpl qname) {
     myDescription = qname;
   }
 
-  public Object invoke(final DomInvocationHandler<?, ?> handler, final Object[] args) throws Throwable {
+  public Object invoke(DomInvocationHandler<?, ?> handler, Object[] args) throws Throwable {
     return handler.getCollectionChildren(myDescription, myDescription.getTagsGetter());
   }
 

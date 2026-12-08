@@ -39,9 +39,9 @@ public class URIReferenceProvider extends PsiReferenceProvider {
   public static final ElementFilter ELEMENT_FILTER = new ElementFilter() {
     @Override
     public boolean isAcceptable(Object element, PsiElement context) {
-      final PsiElement parent = context.getParent();
+      PsiElement parent = context.getParent();
       if (parent instanceof XmlAttribute) {
-        final XmlAttribute attribute = ((XmlAttribute) parent);
+        XmlAttribute attribute = ((XmlAttribute) parent);
         return attribute.isNamespaceDeclaration();
       }
       return false;
@@ -55,21 +55,21 @@ public class URIReferenceProvider extends PsiReferenceProvider {
   private static final String NAMESPACE_ATTR_NAME = "namespace";
 
   @Override
-  public PsiReference[] getReferencesByElement(PsiElement element, final ProcessingContext context) {
-    final String text = element.getText();
+  public PsiReference[] getReferencesByElement(PsiElement element, ProcessingContext context) {
+    String text = element.getText();
     String s = StringUtil.unquoteString(text);
-    final PsiElement parent = element.getParent();
+    PsiElement parent = element.getParent();
 
     if (parent instanceof XmlAttribute && XmlUtil.SCHEMA_LOCATION_ATT.equals(((XmlAttribute) parent).getLocalName()) && XmlUtil.XML_SCHEMA_INSTANCE_URI.equals(((XmlAttribute) parent).getNamespace
         ())) {
-      final List<PsiReference> refs = new ArrayList<>(2);
-      final StringTokenizer tokenizer = new StringTokenizer(s);
+      List<PsiReference> refs = new ArrayList<>(2);
+      StringTokenizer tokenizer = new StringTokenizer(s);
 
       while (tokenizer.hasMoreElements()) {
-        final String namespace = tokenizer.nextToken();
+        String namespace = tokenizer.nextToken();
         int offset = text.indexOf(namespace);
         TextRange range = new TextRange(offset, offset + namespace.length());
-        final URLReference urlReference = new URLReference(element, range, true) {
+        URLReference urlReference = new URLReference(element, range, true) {
           @Override
           public boolean isSchemaLocation() {
             return true;

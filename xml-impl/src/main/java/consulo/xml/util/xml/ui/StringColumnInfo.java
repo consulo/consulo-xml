@@ -21,11 +21,11 @@ import consulo.xml.dom.DomElement;
  * @author peter
  */
 public class StringColumnInfo<T extends DomElement> extends DomColumnInfo<T, String> {
-  public StringColumnInfo(final String name) {
+  public StringColumnInfo(String name) {
     super(name);
   }
 
-  public String valueOf(final T object) {
+  public String valueOf(T object) {
     return object.getPresentation().getTypeName();
   }
 }

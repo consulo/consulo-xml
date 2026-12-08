@@ -31,11 +31,11 @@ public abstract class HtmlUnknownElementInspection extends HtmlLocalInspectionTo
                                                        String message,
                                                        ProblemsHolder holder,
                                                        LocalQuickFix... quickfixes) {
-    final ASTNode node = attribute.getNode();
+    ASTNode node = attribute.getNode();
     assert node != null;
-    final ASTNode nameNode = XmlChildRole.ATTRIBUTE_NAME_FINDER.findChild(node);
+    ASTNode nameNode = XmlChildRole.ATTRIBUTE_NAME_FINDER.findChild(node);
     if (nameNode != null) {
-      final PsiElement nameElement = nameNode.getPsi();
+      PsiElement nameElement = nameNode.getPsi();
       if (nameElement.getTextLength() > 0) {
         holder.registerProblem(nameElement, message, ProblemHighlightType.GENERIC_ERROR_OR_WARNING, quickfixes);
       }

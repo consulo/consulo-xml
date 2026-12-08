@@ -38,7 +38,7 @@ public class TextStartFilter extends XmlTextFilter{
 
   public boolean isAcceptable(Object element, PsiElement context){
     if(element != null) {
-      for (final String value : myValue) {
+      for (String value : myValue) {
         if (value == null) {
           return true;
         }

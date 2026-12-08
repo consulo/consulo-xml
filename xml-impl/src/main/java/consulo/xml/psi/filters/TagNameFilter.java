@@ -40,7 +40,7 @@ public class TagNameFilter extends PlainTextFilter
 	}
 
 	@Override
-	protected String getTextByElement(final Object element)
+	protected String getTextByElement(Object element)
 	{
 		if(element instanceof XmlTag)
 		{

@@ -15,7 +15,7 @@ import consulo.xml.lexer.XmlLexer;
  */
 @ExtensionImpl
 public class DTDIdIndexer extends LexerBasedIdIndexer {
-  public Lexer createLexer(final OccurrenceConsumer consumer) {
+  public Lexer createLexer(OccurrenceConsumer consumer) {
     return createIndexingLexer(consumer);
   }
 

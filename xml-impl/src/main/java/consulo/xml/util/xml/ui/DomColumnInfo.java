@@ -30,12 +30,12 @@ public abstract class DomColumnInfo<T, Aspect> extends ColumnInfo<T, Aspect> {
     this(name, new DefaultTableCellRenderer());
   }
 
-  public DomColumnInfo(String name, final TableCellRenderer renderer) {
+  public DomColumnInfo(String name, TableCellRenderer renderer) {
     super(name);
     myRenderer = renderer;
   }
 
-  public boolean isCellEditable(final T o) {
+  public boolean isCellEditable(T o) {
     return getEditor(o) != null;
   }
 

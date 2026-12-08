@@ -49,13 +49,13 @@ public class RelaxedHtmlFromSchemaElementDescriptor extends XmlElementDescriptor
     }
 
     @Override
-    public XmlElementDescriptor[] getElementsDescriptors(final XmlTag context) {
+    public XmlElementDescriptor[] getElementsDescriptors(XmlTag context) {
         return ArrayUtil.mergeArrays(super.getElementsDescriptors(context), HtmlUtil.getCustomTagDescriptors(context));
     }
 
-    public static XmlElementDescriptor getRelaxedDescriptor(XmlElementDescriptor base, final XmlTag childTag) {
-        final String namespace = childTag.getNamespace();
-        final XmlExtension extension = XmlExtension.getExtensionByElement(childTag);
+    public static XmlElementDescriptor getRelaxedDescriptor(XmlElementDescriptor base, XmlTag childTag) {
+        String namespace = childTag.getNamespace();
+        XmlExtension extension = XmlExtension.getExtensionByElement(childTag);
         if (!XmlUtil.XHTML_URI.equals(namespace)
 			&& (base.getContentType() != CONTENT_TYPE_EMPTY || (extension != null && extension.isCustomTagAllowed(childTag)) // allow custom
             // tag
@@ -66,11 +66,11 @@ public class RelaxedHtmlFromSchemaElementDescriptor extends XmlElementDescriptor
     }
 
     @Override
-    public XmlAttributeDescriptor[] getAttributesDescriptors(final XmlTag context) {
+    public XmlAttributeDescriptor[] getAttributesDescriptors(XmlTag context) {
         return addAttrDescriptorsForFacelets(context, super.getAttributesDescriptors(context));
     }
 
-    public static XmlAttributeDescriptor[] addAttrDescriptorsForFacelets(final XmlTag context, XmlAttributeDescriptor[] descriptors) {
+    public static XmlAttributeDescriptor[] addAttrDescriptorsForFacelets(XmlTag context, XmlAttributeDescriptor[] descriptors) {
         if (context == null) {
             return descriptors;
         }
@@ -87,8 +87,8 @@ public class RelaxedHtmlFromSchemaElementDescriptor extends XmlElementDescriptor
     }
 
     @Override
-    public XmlAttributeDescriptor getAttributeDescriptor(String attributeName, final XmlTag context) {
-        final XmlAttributeDescriptor descriptor = super.getAttributeDescriptor(attributeName.toLowerCase(), context);
+    public XmlAttributeDescriptor getAttributeDescriptor(String attributeName, XmlTag context) {
+        XmlAttributeDescriptor descriptor = super.getAttributeDescriptor(attributeName.toLowerCase(), context);
         if (descriptor != null) {
             return descriptor;
         }
@@ -97,12 +97,12 @@ public class RelaxedHtmlFromSchemaElementDescriptor extends XmlElementDescriptor
     }
 
     @Nullable
-    public static XmlAttributeDescriptor getAttributeDescriptorFromFacelets(final String attributeName, final XmlTag context) {
+    public static XmlAttributeDescriptor getAttributeDescriptorFromFacelets(String attributeName, XmlTag context) {
         if (context == null) {
             return null;
         }
         for (XmlAttributeDescriptorsProvider provider : XmlAttributeDescriptorsProvider.EP_NAME.getExtensionList()) {
-            final XmlAttributeDescriptor descriptor = provider.getAttributeDescriptor(attributeName, context);
+            XmlAttributeDescriptor descriptor = provider.getAttributeDescriptor(attributeName, context);
             if (descriptor != null) {
                 return descriptor;
             }
@@ -111,7 +111,7 @@ public class RelaxedHtmlFromSchemaElementDescriptor extends XmlElementDescriptor
     }
 
     @Override
-    public boolean allowElementsFromNamespace(final String namespace, final XmlTag context) {
+    public boolean allowElementsFromNamespace(String namespace, XmlTag context) {
         return true;
     }
 }

@@ -63,14 +63,14 @@ public abstract class BasicDomElementsInspection<T extends DomElement, State> ex
    */
   @Override
   protected void checkDomElement(DomElement element, DomElementAnnotationHolder holder, DomHighlightingHelper helper, State state) {
-    final int oldSize = holder.getSize();
+    int oldSize = holder.getSize();
     if (element instanceof GenericDomValue) {
-      final GenericDomValue genericDomValue = (GenericDomValue) element;
+      GenericDomValue genericDomValue = (GenericDomValue) element;
       if (shouldCheckResolveProblems(genericDomValue)) {
         helper.checkResolveProblems(genericDomValue, holder);
       }
     }
-    for (final Class<? extends T> aClass : getDomClasses()) {
+    for (Class<? extends T> aClass : getDomClasses()) {
       helper.runAnnotators(element, holder, aClass);
     }
     if (oldSize != holder.getSize()) return;

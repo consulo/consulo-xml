@@ -26,7 +26,7 @@ public class FixedChildDescriptionImpl extends DomChildDescriptionImpl implement
   private final Collection<JavaMethod>[] myGetterMethods;
   private final int myCount;
 
-  public FixedChildDescriptionImpl(final XmlName tagName, final Type type, final int count, final Collection<JavaMethod>[] getterMethods) {
+  public FixedChildDescriptionImpl(XmlName tagName, Type type, int count, Collection<JavaMethod>[] getterMethods) {
     super(tagName, type);
     assert getterMethods.length == count || getterMethods == ArrayUtil.EMPTY_COLLECTION_ARRAY;
     myCount = count;
@@ -36,19 +36,19 @@ public class FixedChildDescriptionImpl extends DomChildDescriptionImpl implement
   public JavaMethod getGetterMethod(int index) {
     if (myGetterMethods.length == 0) return null;
 
-    final Collection<JavaMethod> methods = myGetterMethods[index];
+    Collection<JavaMethod> methods = myGetterMethods[index];
     return methods == null || methods.isEmpty() ? null : methods.iterator().next();
   }
 
   @Nullable
   public <T extends Annotation> T getAnnotation(int index, Class<? extends T> annotationClass) {
-    final JavaMethod method = getGetterMethod(index);
+    JavaMethod method = getGetterMethod(index);
     if (method != null) {
-      final T annotation = method.getAnnotation(annotationClass);
+      T annotation = method.getAnnotation(annotationClass);
       if (annotation != null) return annotation;
     }
 
-    final Type elemType = getType();
+    Type elemType = getType();
     if (elemType instanceof AnnotatedElement) {
       T annotation = ((AnnotatedElement)elemType).getAnnotation(annotationClass);
       if (annotation != null) return annotation;
@@ -61,9 +61,9 @@ public class FixedChildDescriptionImpl extends DomChildDescriptionImpl implement
     return myCount;
   }
 
-  public List<? extends DomElement> getValues(final DomElement element) {
-    final List<DomElement> result = new SmartList<DomElement>();
-    final DomInvocationHandler handler = DomManagerImpl.getDomInvocationHandler(element);
+  public List<? extends DomElement> getValues(DomElement element) {
+    List<DomElement> result = new SmartList<DomElement>();
+    DomInvocationHandler handler = DomManagerImpl.getDomInvocationHandler(element);
     if (handler != null) {
       for (int i = 0; i < myCount; i++) {
         result.add(handler.getFixedChild(Pair.create(this, i)).getProxy());
@@ -88,12 +88,12 @@ public class FixedChildDescriptionImpl extends DomChildDescriptionImpl implement
     return getAnnotation(0, annotationClass);
   }
 
-  public boolean equals(final Object o) {
+  public boolean equals(Object o) {
     if (this == o) return true;
     if (o == null || getClass() != o.getClass()) return false;
     if (!super.equals(o)) return false;
 
-    final FixedChildDescriptionImpl that = (FixedChildDescriptionImpl)o;
+    FixedChildDescriptionImpl that = (FixedChildDescriptionImpl)o;
 
     if (myCount != that.myCount) return false;
     if (!Arrays.equals(myGetterMethods, that.myGetterMethods)) return false;

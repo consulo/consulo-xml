@@ -26,7 +26,7 @@ import java.lang.reflect.InvocationTargetException;
 public class DomStringWrapper extends DomWrapper<String>{
   private final GenericDomValue myDomElement;
 
-  public DomStringWrapper(final GenericDomValue domElement) {
+  public DomStringWrapper(GenericDomValue domElement) {
     myDomElement = domElement;
   }
 
@@ -38,7 +38,7 @@ public class DomStringWrapper extends DomWrapper<String>{
     return myDomElement;
   }
 
-  public void setValue(final String value) throws IllegalAccessException, InvocationTargetException {
+  public void setValue(String value) throws IllegalAccessException, InvocationTargetException {
     myDomElement.setStringValue(value);
   }
 

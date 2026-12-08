@@ -32,15 +32,15 @@ public class XmlTextManipulator extends AbstractElementManipulator<XmlText>
 {
 	public XmlText handleContentChange(XmlText text, TextRange range, String newContent) throws IncorrectOperationException
 	{
-		final String newValue;
-		final String value = text.getValue();
+		String newValue;
+		String value = text.getValue();
 		if(range.equals(getRangeInElement(text)))
 		{
 			newValue = newContent;
 		}
 		else
 		{
-			final StringBuilder replacement = new StringBuilder(value);
+			StringBuilder replacement = new StringBuilder(value);
 			replacement.replace(
 					range.getStartOffset(),
 					range.getEndOffset(),
@@ -63,7 +63,7 @@ public class XmlTextManipulator extends AbstractElementManipulator<XmlText>
 		return text;
 	}
 
-	public TextRange getRangeInElement(final XmlText text)
+	public TextRange getRangeInElement(XmlText text)
 	{
 		return getValueRange(text);
 	}
@@ -74,11 +74,11 @@ public class XmlTextManipulator extends AbstractElementManipulator<XmlText>
 		return XmlText.class;
 	}
 
-	private static TextRange getValueRange(final XmlText xmlText)
+	private static TextRange getValueRange(XmlText xmlText)
 	{
-		final String value = xmlText.getValue();
-		final int i = value.indexOf(value);
-		final int start = xmlText.displayToPhysical(i);
+		String value = xmlText.getValue();
+		int i = value.indexOf(value);
+		int start = xmlText.displayToPhysical(i);
 		return value.length() == 0 ? new TextRange(start, start) : new TextRange(start, xmlText.displayToPhysical(i + value.length() - 1) + 1);
 	}
 }

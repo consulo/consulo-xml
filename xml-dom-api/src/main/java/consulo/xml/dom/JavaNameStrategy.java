@@ -34,7 +34,7 @@ public class JavaNameStrategy extends DomNameStrategy {
     return StringUtil.decapitalize(propertyName);
   }
 
-  public final String splitIntoWords(final String tagName) {
+  public final String splitIntoWords(String tagName) {
     return StringUtil.join(Arrays.asList(NameUtil.nameToWords(tagName)), DECAPITALIZE_FUNCTION, " ");
   }
 }

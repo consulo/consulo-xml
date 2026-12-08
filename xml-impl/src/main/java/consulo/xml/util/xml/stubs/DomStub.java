@@ -66,20 +66,20 @@ public abstract class DomStub extends ObjectStubBase<DomStub>
 		return myNamespace == null ? null : myNamespace.getString();
 	}
 
-	public List<DomStub> getChildrenByName(final CharSequence name, @Nullable final String nsKey)
+	public List<DomStub> getChildrenByName(CharSequence name, @Nullable String nsKey)
 	{
-		final List<DomStub> stubs = getChildrenStubs();
+		List<DomStub> stubs = getChildrenStubs();
 		if(stubs.isEmpty())
 		{
 			return Collections.emptyList();
 		}
 
-		final String s = nsKey == null ? "" : nsKey;
-		final List<DomStub> result = new SmartList<DomStub>();
+		String s = nsKey == null ? "" : nsKey;
+		List<DomStub> result = new SmartList<DomStub>();
 		//noinspection ForLoopReplaceableByForEach
 		for(int i = 0, size = stubs.size(); i < size; i++)
 		{
-			final DomStub stub = stubs.get(i);
+			DomStub stub = stubs.get(i);
 			if(XmlUtil.getLocalName(stub.getName()).equals(name) && Comparing.equal(s, stub.getNamespaceKey()))
 			{
 				result.add(stub);
@@ -89,9 +89,9 @@ public abstract class DomStub extends ObjectStubBase<DomStub>
 	}
 
 	@Nullable
-	public AttributeStub getAttributeStub(final XmlName name)
+	public AttributeStub getAttributeStub(XmlName name)
 	{
-		final List<DomStub> stubs = getChildrenStubs();
+		List<DomStub> stubs = getChildrenStubs();
 		if(stubs.isEmpty())
 		{
 			return null;
@@ -100,7 +100,7 @@ public abstract class DomStub extends ObjectStubBase<DomStub>
 		//noinspection ForLoopReplaceableByForEach
 		for(int i = 0, size = stubs.size(); i < size; i++)
 		{
-			final DomStub stub = stubs.get(i);
+			DomStub stub = stubs.get(i);
 			if(stub instanceof AttributeStub && stub.getName().equals(name.getLocalName()))
 			{
 				return (AttributeStub) stub;

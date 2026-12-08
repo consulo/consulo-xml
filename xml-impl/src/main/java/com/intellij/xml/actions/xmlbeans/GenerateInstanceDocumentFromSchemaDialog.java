@@ -153,7 +153,7 @@ public class GenerateInstanceDocumentFromSchemaDialog extends DialogWrapper {
     private void updateFile() {
         String uri = generateFromUrl.getText();
         boolean hasPrevious = (previousUri != null && previousUri.equals(uri));
-        final PsiFile psifile = findFile(uri);
+        PsiFile psifile = findFile(uri);
         List<String> myRootValues;
 
         if (psifile == null) {
@@ -161,7 +161,7 @@ public class GenerateInstanceDocumentFromSchemaDialog extends DialogWrapper {
             return;
         }
 
-        final XmlTag rootTag = getRootTag(psifile);
+        XmlTag rootTag = getRootTag(psifile);
 
         if (rootTag == null) {
             configureComboBox(rootElementChooser, Collections.<String>emptyList());
@@ -200,7 +200,7 @@ public class GenerateInstanceDocumentFromSchemaDialog extends DialogWrapper {
 
     @Nullable
     private PsiFile findFile(String uri) {
-        final VirtualFile file = uri != null
+        VirtualFile file = uri != null
             ? VirtualFileUtil.findRelativeFile(ExternalResourceManager.getInstance().getResourceLocation(uri), null) : null;
         return file != null ? PsiManager.getInstance(myProject).findFile(file) : null;
     }
@@ -221,11 +221,11 @@ public class GenerateInstanceDocumentFromSchemaDialog extends DialogWrapper {
             return XmlLocalize.schema2InstanceNoValidRootElementNameValidationError().get();
         }
 
-        final PsiFile psiFile = findFile(getUrl().getText());
+        PsiFile psiFile = findFile(getUrl().getText());
         if (psiFile instanceof XmlFile) {
-            final XmlTag tag = getRootTag(psiFile);
+            XmlTag tag = getRootTag(psiFile);
             if (tag != null) {
-                final XmlElementDescriptor descriptor = Xsd2InstanceUtils.getDescriptor(tag, rootElementName);
+                XmlElementDescriptor descriptor = Xsd2InstanceUtils.getDescriptor(tag, rootElementName);
 
                 if (descriptor == null) {
                     return XmlLocalize.schema2InstanceNoValidRootElementNameValidationError().get();
@@ -233,7 +233,7 @@ public class GenerateInstanceDocumentFromSchemaDialog extends DialogWrapper {
             }
         }
 
-        final String fileName = getOutputFileName();
+        String fileName = getOutputFileName();
         if (fileName == null || fileName.length() == 0) {
             return XmlLocalize.schema2InstanceOutputFileNameIsEmptyValidationProblem().get();
         }

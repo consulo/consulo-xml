@@ -27,12 +27,12 @@ public class XmlTagInjection extends AbstractTagInjection {
     setTagName("<none>");
   }
 
-  public boolean isApplicable(final XmlTag context) {
+  public boolean isApplicable(XmlTag context) {
     return matches(context) && matchXPath(context);
   }
 
   public String getDisplayName() {
-    final String name = getTagName();
+    String name = getTagName();
     return name.length() > 0 ? name : "*";
   }
 
@@ -51,10 +51,10 @@ public class XmlTagInjection extends AbstractTagInjection {
     setInjectionPlaces(new InjectionPlace(getCompiler().createElementPattern(getPatternString(this), getDisplayName()), true));
   }
 
-  public static String getPatternString(final AbstractTagInjection injection) {
-    final String name = injection.getTagName();
-    final String namespace = injection.getTagNamespace();
-    final StringBuilder result = new StringBuilder("xmlTag()");
+  public static String getPatternString(AbstractTagInjection injection) {
+    String name = injection.getTagName();
+    String namespace = injection.getTagNamespace();
+    StringBuilder result = new StringBuilder("xmlTag()");
     if (StringUtil.isNotEmpty(name)) InjectorUtils.appendStringPattern(result, ".withLocalName(", name, ")");
     if (StringUtil.isNotEmpty(namespace)) InjectorUtils.appendStringPattern(result, ".withNamespace(", namespace, ")");
     return result.toString();

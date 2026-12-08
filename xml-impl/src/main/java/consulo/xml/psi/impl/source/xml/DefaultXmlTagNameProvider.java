@@ -57,7 +57,7 @@ public class DefaultXmlTagNameProvider implements XmlTagNameProvider
 	@Override
 	public void addTagNameVariants(List<LookupElement> elements, XmlTag tag, String prefix)
 	{
-		final List<String> namespaces;
+		List<String> namespaces;
 		if(prefix.isEmpty())
 		{
 			namespaces = new ArrayList<>(Arrays.asList(tag.knownNamespaces()));
@@ -78,7 +78,7 @@ public class DefaultXmlTagNameProvider implements XmlTagNameProvider
 			return;
 		}
 
-		final Set<String> visited = new HashSet<>();
+		Set<String> visited = new HashSet<>();
 		for(int i = 0; i < variants.size(); i++)
 		{
 			XmlElementDescriptor descriptor = variants.get(i);
@@ -98,7 +98,7 @@ public class DefaultXmlTagNameProvider implements XmlTagNameProvider
 				LOG.error(descriptor + " contains invalid declaration: " + declaration);
 			}
 			LookupElementBuilder lookupElement = declaration == null ? LookupElementBuilder.create(qname) : LookupElementBuilder.create(declaration, qname);
-			final int separator = qname.indexOf(':');
+			int separator = qname.indexOf(':');
 			if(separator > 0)
 			{
 				lookupElement = lookupElement.withLookupString(qname.substring(separator + 1));
@@ -135,12 +135,12 @@ public class DefaultXmlTagNameProvider implements XmlTagNameProvider
 				AutoPopupController.getInstance(context.getProject()).scheduleAutoPopup(context.getEditor());
 			}
 		}));
-		final FileBasedIndex fbi = FileBasedIndex.getInstance();
+		FileBasedIndex fbi = FileBasedIndex.getInstance();
 		Collection<String> result = new ArrayList<>();
 		Processor<String> processor = Processors.cancelableCollectProcessor(result);
 		fbi.processAllKeys(XmlNamespaceIndex.NAME, processor, tag.getProject());
 
-		final GlobalSearchScope scope = new EverythingGlobalScope();
+		GlobalSearchScope scope = new EverythingGlobalScope();
 		for(final String ns : result)
 		{
 			if(ns.startsWith("file://"))
@@ -150,7 +150,7 @@ public class DefaultXmlTagNameProvider implements XmlTagNameProvider
 			fbi.processValues(XmlNamespaceIndex.NAME, ns, null, new FileBasedIndex.ValueProcessor<XsdNamespaceBuilder>()
 			{
 				@Override
-				public boolean process(final VirtualFile file, XsdNamespaceBuilder value)
+				public boolean process(VirtualFile file, XsdNamespaceBuilder value)
 				{
 					List<String> tags = value.getRootTags();
 					for(String s : tags)
@@ -160,10 +160,10 @@ public class DefaultXmlTagNameProvider implements XmlTagNameProvider
 							@Override
 							public void handleInsert(InsertionContext context, LookupElement item)
 							{
-								final Editor editor = context.getEditor();
-								final Document document = context.getDocument();
-								final int caretOffset = editor.getCaretModel().getOffset();
-								final RangeMarker caretMarker = document.createRangeMarker(caretOffset, caretOffset);
+								Editor editor = context.getEditor();
+								Document document = context.getDocument();
+								int caretOffset = editor.getCaretModel().getOffset();
+								RangeMarker caretMarker = document.createRangeMarker(caretOffset, caretOffset);
 								caretMarker.setGreedyToRight(true);
 
 								XmlFile psiFile = (XmlFile) context.getFile();

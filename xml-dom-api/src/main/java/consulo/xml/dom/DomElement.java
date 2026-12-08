@@ -79,7 +79,7 @@ public interface DomElement extends AnnotatedElement, UserDataHolder
   @Nullable
   String getXmlElementNamespaceKey();
 
-  void accept(final DomElementVisitor visitor);
+  void accept(DomElementVisitor visitor);
 
   void acceptChildren(DomElementVisitor visitor);
 
@@ -113,7 +113,7 @@ public interface DomElement extends AnnotatedElement, UserDataHolder
 
   void copyFrom(DomElement other);
 
-  <T extends DomElement> T createMockCopy(final boolean physical);
+  <T extends DomElement> T createMockCopy(boolean physical);
 
   /**
    * @return stable element (see {@link DomManager#createStableValue(java.util.function.Supplier)}}),

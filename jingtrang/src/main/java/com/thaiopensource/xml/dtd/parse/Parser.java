@@ -309,7 +309,7 @@ class Parser extends Token {
     valueBuf.clear();
     Token t = new Token();
     int start = currentTokenStart + 1;
-    final int end = bufStart - 1;
+    int end = bufStart - 1;
     try {
       for (;;) {
 	int tok;
@@ -338,7 +338,7 @@ class Parser extends Token {
   }
 
   private void parseEntityValue(ReplacementTextBuffer value) throws IOException {
-    final Token t = new Token();
+    Token t = new Token();
     for (;;) {
       int tok;
       for (;;) {

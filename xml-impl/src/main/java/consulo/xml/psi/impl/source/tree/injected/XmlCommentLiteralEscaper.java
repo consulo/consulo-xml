@@ -31,13 +31,13 @@ public class XmlCommentLiteralEscaper extends LiteralTextEscaper<XmlCommentImpl>
     super(host);
   }
 
-  public boolean decode(final TextRange rangeInsideHost, final StringBuilder outChars) {
+  public boolean decode(TextRange rangeInsideHost, StringBuilder outChars) {
     ProperTextRange.assertProperRange(rangeInsideHost);
     outChars.append(myHost.getText(), rangeInsideHost.getStartOffset(), rangeInsideHost.getEndOffset());
     return true;
   }
 
-  public int getOffsetInHost(final int offsetInDecoded, final TextRange rangeInsideHost) {
+  public int getOffsetInHost(int offsetInDecoded, TextRange rangeInsideHost) {
     int offset = offsetInDecoded + rangeInsideHost.getStartOffset();
     if (offset < rangeInsideHost.getStartOffset()) offset = rangeInsideHost.getStartOffset();
     if (offset > rangeInsideHost.getEndOffset()) offset = rangeInsideHost.getEndOffset();
@@ -45,7 +45,7 @@ public class XmlCommentLiteralEscaper extends LiteralTextEscaper<XmlCommentImpl>
   }
 
   public boolean isOneLine() {
-    final Commenter commenter = Commenter.forLanguage(myHost.getLanguage());
+    Commenter commenter = Commenter.forLanguage(myHost.getLanguage());
     if (commenter instanceof CodeDocumentationAwareCommenter) {
       return myHost.getTokenType() == ((CodeDocumentationAwareCommenter) commenter).getLineCommentTokenType();
     }

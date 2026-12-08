@@ -40,7 +40,7 @@ public interface ModelMerger {
 
   abstract class InvocationStrategy<T> {
     public abstract boolean accepts(Method method);
-    public abstract Object invokeMethod(JavaMethod method, final T proxy, final Object[] args, List<T> implementations) throws IllegalAccessException,
+    public abstract Object invokeMethod(JavaMethod method, T proxy, Object[] args, List<T> implementations) throws IllegalAccessException,
                                                                                                         InvocationTargetException;
   }
 

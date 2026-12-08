@@ -35,7 +35,7 @@ public abstract class XmlQuickFixFactory {
 
   public abstract LocalQuickFixAndIntentionActionOnPsiElement insertRequiredAttributeFix(XmlTag tag, String attrName, String... values);
 
-  public abstract LocalQuickFix createNSDeclarationIntentionFix(final PsiElement element, String namespacePrefix, @Nullable final XmlToken token);
+  public abstract LocalQuickFix createNSDeclarationIntentionFix(PsiElement element, String namespacePrefix, @Nullable XmlToken token);
 
   public abstract LocalQuickFixAndIntentionActionOnPsiElement addAttributeValueFix(XmlAttribute attribute);
 }

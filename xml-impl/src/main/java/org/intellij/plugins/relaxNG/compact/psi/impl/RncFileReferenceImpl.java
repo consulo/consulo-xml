@@ -45,11 +45,11 @@ abstract class RncFileReferenceImpl extends RncElementImpl implements RncFileRef
   @Override
   @SuppressWarnings({ "SSBasedInspection" })
   public PsiReference[] getReferences() {
-    final ASTNode literal = getNode().findChildByType(RncTokenTypes.LITERAL);
+    ASTNode literal = getNode().findChildByType(RncTokenTypes.LITERAL);
     if (literal == null) return PsiReference.EMPTY_ARRAY;
 
-    final String s = literal.getText();
-    final FileReferenceSet set =
+    String s = literal.getText();
+    FileReferenceSet set =
             new FileReferenceSet(s.substring(1, s.length() - 1), this,
                     getReferenceRange().getStartOffset(),
                     null, true, false);
@@ -59,9 +59,9 @@ abstract class RncFileReferenceImpl extends RncElementImpl implements RncFileRef
 
   @Override
   public RncFile getReferencedFile() {
-    final String href = getFileReference();
+    String href = getFileReference();
     if (href != null) {
-      final PsiFile file = XmlUtil.findRelativeFile(href, getContainingFile());
+      PsiFile file = XmlUtil.findRelativeFile(href, getContainingFile());
       if (file instanceof RncFile) {
         return (RncFile)file;
       }
@@ -72,24 +72,24 @@ abstract class RncFileReferenceImpl extends RncElementImpl implements RncFileRef
   @Override
   @Nullable
   public String getFileReference() {
-    final ASTNode element = getNode().findChildByType(RncTokenTypes.LITERAL);
+    ASTNode element = getNode().findChildByType(RncTokenTypes.LITERAL);
     if (element == null) return null;
-    final String s = EscapeUtil.unescapeText(element);
+    String s = EscapeUtil.unescapeText(element);
     return s.substring(1, s.length() - 1);
   }
 
   @Override
   public TextRange getReferenceRange() {
-    final ASTNode literal = getNode().findChildByType(RncTokenTypes.LITERAL);
+    ASTNode literal = getNode().findChildByType(RncTokenTypes.LITERAL);
     if (literal == null) return TextRange.from(0, 0);
-    final int startInElement = literal.getStartOffset() - getTextOffset() + 1;
+    int startInElement = literal.getStartOffset() - getTextOffset() + 1;
     return TextRange.from(startInElement, literal.getTextLength() - 2);
   }
 
   @Override
   public boolean processDeclarations(PsiScopeProcessor processor, ResolveState substitutor, PsiElement lastParent, PsiElement place) {
-    final FollowFileHint hint = processor.getHint(FollowFileHint.KEY);
-    final RncFile file = getReferencedFile();
+    FollowFileHint hint = processor.getHint(FollowFileHint.KEY);
+    RncFile file = getReferencedFile();
     if (file != null && hint != null && hint.doFollow(file)) {
       file.processDeclarations(processor, substitutor, lastParent, place);
     }

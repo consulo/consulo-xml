@@ -48,9 +48,9 @@ public abstract class AbstractDomChildrenDescriptor implements XmlElementDescrip
             xmlElementDescriptors.add(new DomElementXmlDescriptor(childrenDescription, myManager));
         }
 
-        final List<? extends CustomDomChildrenDescription> customs = domElement.getGenericInfo().getCustomNameChildrenDescription();
+        List<? extends CustomDomChildrenDescription> customs = domElement.getGenericInfo().getCustomNameChildrenDescription();
 
-        for (final CustomDomChildrenDescription custom : customs) {
+        for (CustomDomChildrenDescription custom : customs) {
             final CustomDomChildrenDescription.TagNameDescriptor tagNameDescriptor = custom.getTagNameDescriptor();
             if (tagNameDescriptor == null) {
                 continue;
@@ -60,9 +60,9 @@ public abstract class AbstractDomChildrenDescriptor implements XmlElementDescrip
                 AbstractDomChildrenDescriptor descriptor = new AbstractDomChildrenDescriptor(myManager) {
                     @Override
                     public String getDefaultName() {
-                        final String ns = xmlTag != null ? name.getNamespace(xmlTag, (XmlFile)xmlTag.getContainingFile()) : null;
+                        String ns = xmlTag != null ? name.getNamespace(xmlTag, (XmlFile)xmlTag.getContainingFile()) : null;
                         if (ns != null) {
-                            final String prefix = xmlTag.getPrefixByNamespace(ns);
+                            String prefix = xmlTag.getPrefixByNamespace(ns);
                             if (prefix != null) {
                                 return prefix + ":" + name.getXmlName().getLocalName();
                             }
@@ -73,7 +73,7 @@ public abstract class AbstractDomChildrenDescriptor implements XmlElementDescrip
                     @Override
                     @Nullable
                     public PsiElement getDeclaration() {
-                        final PomTarget target = tagNameDescriptor.findDeclaration(domElement, name);
+                        PomTarget target = tagNameDescriptor.findDeclaration(domElement, name);
                         return target == null ? null : PomService.convertToPsi(context.getProject(), target);
                     }
                 };
@@ -105,7 +105,7 @@ public abstract class AbstractDomChildrenDescriptor implements XmlElementDescrip
             return null;
         }
 
-        final DomElement parent = domElement.getParent();
+        DomElement parent = domElement.getParent();
         if (parent == null) {
             return new DomElementXmlDescriptor(domElement);
         }
@@ -122,7 +122,7 @@ public abstract class AbstractDomChildrenDescriptor implements XmlElementDescrip
                 @Override
                 @Nullable
                 public PsiElement getDeclaration() {
-                    final PomTarget target = customDomChildrenDescription.getTagNameDescriptor().findDeclaration(finalDomElement);
+                    PomTarget target = customDomChildrenDescription.getTagNameDescriptor().findDeclaration(finalDomElement);
                     if (target == description) {
                         return childTag;
                     }
@@ -137,7 +137,7 @@ public abstract class AbstractDomChildrenDescriptor implements XmlElementDescrip
         return new DomElementXmlDescriptor((DomChildrenDescription)description, myManager);
     }
 
-    public XmlAttributeDescriptor[] getAttributesDescriptors(final @Nullable XmlTag context) {
+    public XmlAttributeDescriptor[] getAttributesDescriptors(@Nullable XmlTag context) {
         if (context == null) {
             return XmlAttributeDescriptor.EMPTY;
         }
@@ -147,7 +147,7 @@ public abstract class AbstractDomChildrenDescriptor implements XmlElementDescrip
             return XmlAttributeDescriptor.EMPTY;
         }
 
-        final List<? extends DomAttributeChildDescription> descriptions = domElement.getGenericInfo().getAttributeChildrenDescriptions();
+        List<? extends DomAttributeChildDescription> descriptions = domElement.getGenericInfo().getAttributeChildrenDescriptions();
         List<XmlAttributeDescriptor> descriptors = new ArrayList<>();
 
         for (DomAttributeChildDescription description : descriptions) {
@@ -167,7 +167,7 @@ public abstract class AbstractDomChildrenDescriptor implements XmlElementDescrip
     }
 
     @Nullable
-    public XmlAttributeDescriptor getAttributeDescriptor(final String attributeName, final @Nullable XmlTag context) {
+    public XmlAttributeDescriptor getAttributeDescriptor(String attributeName, @Nullable XmlTag context) {
         DomElement domElement = myManager.getDomElement(context);
         if (domElement == null) {
             return null;
@@ -182,18 +182,18 @@ public abstract class AbstractDomChildrenDescriptor implements XmlElementDescrip
     }
 
     @Nullable
-    public XmlAttributeDescriptor getAttributeDescriptor(final XmlAttribute attribute) {
+    public XmlAttributeDescriptor getAttributeDescriptor(XmlAttribute attribute) {
         return getAttributeDescriptor(attribute.getName(), attribute.getParent());
     }
 
     public XmlNSDescriptor getNSDescriptor() {
         return new XmlNSDescriptor() {
             @Nullable
-            public XmlElementDescriptor getElementDescriptor(final XmlTag tag) {
+            public XmlElementDescriptor getElementDescriptor(XmlTag tag) {
                 throw new UnsupportedOperationException("Method getElementDescriptor not implemented in " + getClass());
             }
 
-            public XmlElementDescriptor[] getRootElementsDescriptors(@Nullable final XmlDocument document) {
+            public XmlElementDescriptor[] getRootElementsDescriptors(@Nullable XmlDocument document) {
                 throw new UnsupportedOperationException("Method getRootElementsDescriptors not implemented in " + getClass());
             }
 
@@ -211,7 +211,7 @@ public abstract class AbstractDomChildrenDescriptor implements XmlElementDescrip
                 throw new UnsupportedOperationException("Method getDeclaration not implemented in " + getClass());
             }
 
-            public String getName(final PsiElement context) {
+            public String getName(PsiElement context) {
                 throw new UnsupportedOperationException("Method getName not implemented in " + getClass());
             }
 
@@ -219,7 +219,7 @@ public abstract class AbstractDomChildrenDescriptor implements XmlElementDescrip
                 throw new UnsupportedOperationException("Method getName not implemented in " + getClass());
             }
 
-            public void init(final PsiElement element) {
+            public void init(PsiElement element) {
                 throw new UnsupportedOperationException("Method init not implemented in " + getClass());
             }
 
@@ -238,7 +238,7 @@ public abstract class AbstractDomChildrenDescriptor implements XmlElementDescrip
         return null;
     }
 
-    public void init(final PsiElement element) {
+    public void init(PsiElement element) {
         throw new UnsupportedOperationException("Method init not implemented in " + getClass());
     }
 

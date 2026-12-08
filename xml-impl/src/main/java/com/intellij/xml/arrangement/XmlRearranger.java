@@ -90,14 +90,14 @@ public class XmlRearranger implements Rearranger<XmlElementArrangementEntry>, Ar
         PsiElement element,
         ArrangementSettings settings
     ) {
-        final XmlArrangementParseInfo newEntryInfo = new XmlArrangementParseInfo();
+        XmlArrangementParseInfo newEntryInfo = new XmlArrangementParseInfo();
         element.accept(new XmlArrangementVisitor(newEntryInfo, Collections.singleton(element.getTextRange())));
 
         if (newEntryInfo.getEntries().size() != 1) {
             return null;
         }
-        final XmlElementArrangementEntry entry = newEntryInfo.getEntries().get(0);
-        final XmlArrangementParseInfo existingEntriesInfo = new XmlArrangementParseInfo();
+        XmlElementArrangementEntry entry = newEntryInfo.getEntries().get(0);
+        XmlArrangementParseInfo existingEntriesInfo = new XmlArrangementParseInfo();
         root.accept(new XmlArrangementVisitor(existingEntriesInfo, ranges));
         return Pair.create(entry, existingEntriesInfo.getEntries());
     }
@@ -109,7 +109,7 @@ public class XmlRearranger implements Rearranger<XmlElementArrangementEntry>, Ar
         Collection<TextRange> ranges,
         ArrangementSettings settings
     ) {
-        final XmlArrangementParseInfo parseInfo = new XmlArrangementParseInfo();
+        XmlArrangementParseInfo parseInfo = new XmlArrangementParseInfo();
         root.accept(new XmlArrangementVisitor(parseInfo, ranges));
         return parseInfo.getEntries();
     }

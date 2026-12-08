@@ -60,7 +60,7 @@ public class DomModelImpl<T extends DomElement> implements DomModel<T> {
 
   public T getMergedModel() {
     if (myMergedModel == null) {
-      final DomManager domManager = DomManager.getDomManager(myProject);
+      DomManager domManager = DomManager.getDomManager(myProject);
       return domManager.createModelMerger().mergeModels(myClass, ContainerUtil.mapNotNull(myConfigFiles, xmlFile -> {
         DomFileElement<T> fileElement = domManager.getFileElement(xmlFile, myClass);
         return fileElement == null ? null : fileElement.getRootElement();

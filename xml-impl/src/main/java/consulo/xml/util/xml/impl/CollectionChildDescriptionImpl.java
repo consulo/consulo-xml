@@ -29,7 +29,7 @@ import java.util.function.Function;
 public class CollectionChildDescriptionImpl extends DomChildDescriptionImpl implements DomCollectionChildDescription, AbstractCollectionChildDescription {
   private final Collection<JavaMethod> myGetterMethods;
   private final Function<DomInvocationHandler, List<XmlTag>> myTagsGetter = new Function<DomInvocationHandler, List<XmlTag>>() {
-    public List<XmlTag> apply(final DomInvocationHandler handler) {
+    public List<XmlTag> apply(DomInvocationHandler handler) {
       XmlTag tag = handler.getXmlTag();
       if (tag == null) {
         return Collections.emptyList();
@@ -38,7 +38,7 @@ public class CollectionChildDescriptionImpl extends DomChildDescriptionImpl impl
     }
   };
 
-  public CollectionChildDescriptionImpl(final XmlName tagName, final Type type, final Collection<JavaMethod> getterMethods) {
+  public CollectionChildDescriptionImpl(XmlName tagName, Type type, Collection<JavaMethod> getterMethods) {
     super(tagName, type);
     myGetterMethods = getterMethods;
   }
@@ -57,9 +57,9 @@ public class CollectionChildDescriptionImpl extends DomChildDescriptionImpl impl
     return addChild(element, getType(), Integer.MAX_VALUE);
   }
 
-  private DomElement addChild(final DomElement element, final Type type, final int index) {
+  private DomElement addChild(DomElement element, Type type, int index) {
     try {
-      final DomInvocationHandler handler = DomManagerImpl.getDomInvocationHandler(element);
+      DomInvocationHandler handler = DomManagerImpl.getDomInvocationHandler(element);
       assert handler != null;
       return handler.addCollectionChild(this, type, index);
     }
@@ -82,21 +82,21 @@ public class CollectionChildDescriptionImpl extends DomChildDescriptionImpl impl
 
   @Nullable
   public final JavaMethod getGetterMethod() {
-    final Collection<JavaMethod> methods = myGetterMethods;
+    Collection<JavaMethod> methods = myGetterMethods;
     return methods.isEmpty() ? null : methods.iterator().next();
   }
 
-  public List<? extends DomElement> getValues(final DomElement element) {
-    final DomInvocationHandler handler = DomManagerImpl.getDomInvocationHandler(element);
+  public List<? extends DomElement> getValues(DomElement element) {
+    DomInvocationHandler handler = DomManagerImpl.getDomInvocationHandler(element);
     if (handler != null) {
       return handler.getCollectionChildren(this, myTagsGetter);
     }
-    final JavaMethod getterMethod = getGetterMethod();
+    JavaMethod getterMethod = getGetterMethod();
     if (getterMethod == null) {
-      final Collection<DomElement> collection = ModelMergerUtil.getFilteredImplementations(element);
+      Collection<DomElement> collection = ModelMergerUtil.getFilteredImplementations(element);
       return ContainerUtil.concat(collection, new Function<DomElement, Collection<? extends DomElement>>() {
-        public Collection<? extends DomElement> apply(final DomElement domElement) {
-          final DomInvocationHandler handler = DomManagerImpl.getDomInvocationHandler(domElement);
+        public Collection<? extends DomElement> apply(DomElement domElement) {
+          DomInvocationHandler handler = DomManagerImpl.getDomInvocationHandler(domElement);
           assert handler != null : domElement;
           return handler.getCollectionChildren(CollectionChildDescriptionImpl.this, myTagsGetter);
         }
@@ -112,21 +112,21 @@ public class CollectionChildDescriptionImpl extends DomChildDescriptionImpl impl
 
   @Nullable
   public <T extends Annotation> T getAnnotation(Class<T> annotationClass) {
-    final JavaMethod method = getGetterMethod();
+    JavaMethod method = getGetterMethod();
     if (method != null) {
-      final T annotation = method.getAnnotation(annotationClass);
+      T annotation = method.getAnnotation(annotationClass);
       if (annotation != null) return annotation;
     }
 
-    final Type elemType = getType();
+    Type elemType = getType();
     return elemType instanceof AnnotatedElement ? ((AnnotatedElement)elemType).getAnnotation(annotationClass) : super.getAnnotation(annotationClass);
   }
 
-  public List<XmlTag> getSubTags(final DomInvocationHandler handler, final XmlTag[] subTags, final XmlFile file) {
+  public List<XmlTag> getSubTags(DomInvocationHandler handler, XmlTag[] subTags, XmlFile file) {
     return DomImplUtil.findSubTags(subTags, handler.createEvaluatedXmlName(getXmlName()), file);
   }
 
-  public EvaluatedXmlName createEvaluatedXmlName(final DomInvocationHandler parent, final XmlTag childTag) {
+  public EvaluatedXmlName createEvaluatedXmlName(DomInvocationHandler parent, XmlTag childTag) {
     return parent.createEvaluatedXmlName(getXmlName());
   }
 }

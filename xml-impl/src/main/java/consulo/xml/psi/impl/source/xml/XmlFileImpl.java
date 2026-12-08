@@ -63,7 +63,7 @@ public class XmlFileImpl extends PsiFileImpl implements XmlFile {
 
   @Override
   public boolean processElements(PsiElementProcessor processor, PsiElement place) {
-    final XmlDocument document = getDocument();
+    XmlDocument document = getDocument();
     return document == null || document.processElements(processor, place);
   }
 

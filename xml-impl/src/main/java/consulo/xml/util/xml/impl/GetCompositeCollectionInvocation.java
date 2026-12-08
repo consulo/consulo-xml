@@ -27,22 +27,22 @@ import java.util.*;
 class GetCompositeCollectionInvocation implements Invocation {
   private final Set<CollectionChildDescriptionImpl> myQnames;
 
-  public GetCompositeCollectionInvocation(final Set<CollectionChildDescriptionImpl> qnames) {
+  public GetCompositeCollectionInvocation(Set<CollectionChildDescriptionImpl> qnames) {
     myQnames = qnames;
   }
 
-  public Object invoke(final DomInvocationHandler<?, ?> handler, final Object[] args) throws Throwable {
+  public Object invoke(DomInvocationHandler<?, ?> handler, Object[] args) throws Throwable {
     Map<XmlTag,DomElement> map = new HashMap<XmlTag, DomElement>();
-    for (final CollectionChildDescriptionImpl qname : myQnames) {
+    for (CollectionChildDescriptionImpl qname : myQnames) {
       for (DomElement element : handler.getCollectionChildren(qname, qname.getTagsGetter())) {
         map.put(element.getXmlTag(), element);
       }
     }
-    final XmlTag tag = handler.getXmlTag();
+    XmlTag tag = handler.getXmlTag();
     if (tag == null) return Collections.emptyList();
 
-    final List<DomElement> list = new ArrayList<DomElement>();
-    for (final XmlTag subTag : tag.getSubTags()) {
+    List<DomElement> list = new ArrayList<DomElement>();
+    for (XmlTag subTag : tag.getSubTags()) {
       ContainerUtil.addIfNotNull(list, map.get(subTag));
     }
     return list;

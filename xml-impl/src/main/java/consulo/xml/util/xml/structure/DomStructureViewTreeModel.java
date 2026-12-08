@@ -46,7 +46,7 @@ public class DomStructureViewTreeModel extends XmlStructureViewTreeModel impleme
 
 	public DomStructureViewTreeModel(
 			XmlFile file,
-			final DomElementNavigationProvider navigationProvider,
+			DomElementNavigationProvider navigationProvider,
 			Function<DomElement, DomService.StructureViewMode> descriptor,
 			@Nullable Editor editor)
 	{
@@ -59,7 +59,7 @@ public class DomStructureViewTreeModel extends XmlStructureViewTreeModel impleme
 	public StructureViewTreeElement getRoot()
 	{
 		XmlFile myFile = getPsiFile();
-		final DomFileElement<DomElement> fileElement = DomManager.getDomManager(myFile.getProject()).getFileElement(myFile, DomElement.class);
+		DomFileElement<DomElement> fileElement = DomManager.getDomManager(myFile.getProject()).getFileElement(myFile, DomElement.class);
 		return fileElement == null ? new XmlFileTreeElement(myFile) : new DomStructureTreeElement(fileElement.getRootElement().createStableCopy(),
 				myDescriptor, myNavigationProvider);
 	}

@@ -44,18 +44,18 @@ public class ComplexTypeDescriptorImpl implements ComplexTypeDescriptor {
     private static final FieldCache<XmlElementDescriptor[], ComplexTypeDescriptorImpl, Object, XmlElement> myElementDescriptorsCache =
         new FieldCache<>() {
 
-            protected XmlElementDescriptor[] compute(final ComplexTypeDescriptorImpl complexTypeDescriptor, final XmlElement p) {
+            protected XmlElementDescriptor[] compute(ComplexTypeDescriptorImpl complexTypeDescriptor, XmlElement p) {
                 return complexTypeDescriptor.doCollectElements(p);
             }
 
-            protected XmlElementDescriptor[] getValue(final ComplexTypeDescriptorImpl complexTypeDescriptor, final Object p) {
+            protected XmlElementDescriptor[] getValue(ComplexTypeDescriptorImpl complexTypeDescriptor, Object p) {
                 return complexTypeDescriptor.myElementDescriptors;
             }
 
             protected void putValue(
-                final XmlElementDescriptor[] xmlElementDescriptors,
-                final ComplexTypeDescriptorImpl complexTypeDescriptor,
-                final Object p
+                XmlElementDescriptor[] xmlElementDescriptors,
+                ComplexTypeDescriptorImpl complexTypeDescriptor,
+                Object p
             ) {
                 complexTypeDescriptor.myElementDescriptors = xmlElementDescriptors;
             }
@@ -63,18 +63,18 @@ public class ComplexTypeDescriptorImpl implements ComplexTypeDescriptor {
 
     private static final FieldCache<XmlAttributeDescriptor[], ComplexTypeDescriptorImpl, Object, XmlElement> myAttributeDescriptorsCache =
         new FieldCache<>() {
-            protected final XmlAttributeDescriptor[] compute(final ComplexTypeDescriptorImpl complexTypeDescriptor, XmlElement p) {
+            protected final XmlAttributeDescriptor[] compute(ComplexTypeDescriptorImpl complexTypeDescriptor, XmlElement p) {
                 return complexTypeDescriptor.doCollectAttributes(p);
             }
 
-            protected final XmlAttributeDescriptor[] getValue(final ComplexTypeDescriptorImpl complexTypeDescriptor, Object o) {
+            protected final XmlAttributeDescriptor[] getValue(ComplexTypeDescriptorImpl complexTypeDescriptor, Object o) {
                 return complexTypeDescriptor.myAttributeDescriptors;
             }
 
             protected final void putValue(
-                final XmlAttributeDescriptor[] xmlAttributeDescriptors,
-                final ComplexTypeDescriptorImpl complexTypeDescriptor,
-                final Object p
+                XmlAttributeDescriptor[] xmlAttributeDescriptors,
+                ComplexTypeDescriptorImpl complexTypeDescriptor,
+                Object p
             ) {
                 complexTypeDescriptor.myAttributeDescriptors = xmlAttributeDescriptors;
             }
@@ -134,7 +134,7 @@ public class ComplexTypeDescriptorImpl implements ComplexTypeDescriptor {
 
     // Read-only calculation
     private XmlElementDescriptor[] doCollectElements(@Nullable XmlElement context) {
-        final Map<String, XmlElementDescriptor> map = new LinkedHashMap<>(5);
+        Map<String, XmlElementDescriptor> map = new LinkedHashMap<>(5);
         createProcessor(map).startProcessing(myTag);
         addSubstitutionGroups(map, myDocumentDescriptor, new HashSet<>());
         filterAbstractElements(map);
@@ -165,10 +165,10 @@ public class ComplexTypeDescriptorImpl implements ComplexTypeDescriptor {
     ) {
         mainLoop:
         while (true) {
-            for (final XmlElementDescriptor xmlElementDescriptor : result.values()) {
+            for (XmlElementDescriptor xmlElementDescriptor : result.values()) {
                 XmlElementDescriptorImpl descriptor = (XmlElementDescriptorImpl)xmlElementDescriptor;
 
-                final XmlElementDescriptor[] substitutes = nsDescriptor.getSubstitutes(descriptor.getName(), descriptor.getNamespace());
+                XmlElementDescriptor[] substitutes = nsDescriptor.getSubstitutes(descriptor.getName(), descriptor.getNamespace());
                 boolean toContinue = false;
 
                 for (XmlElementDescriptor substitute : substitutes) {
@@ -217,7 +217,7 @@ public class ComplexTypeDescriptorImpl implements ComplexTypeDescriptor {
     }
 
     // Read-only calculation
-    private XmlAttributeDescriptor[] doCollectAttributes(@Nullable final XmlElement context) {
+    private XmlAttributeDescriptor[] doCollectAttributes(@Nullable XmlElement context) {
         final List<XmlAttributeDescriptor> result = new ArrayList<>();
 
         XmlSchemaTagsProcessor processor = new XmlSchemaTagsProcessor(myDocumentDescriptor, "element") {
@@ -375,11 +375,11 @@ public class ComplexTypeDescriptorImpl implements ComplexTypeDescriptor {
             }
         }
         else if (XmlNSDescriptorImpl.equalsToSchemaName(tag, ELEMENT_TAG_NAME)) {
-            final XmlAttribute ref = tag.getAttribute(REF_ATTR_NAME);
+            XmlAttribute ref = tag.getAttribute(REF_ATTR_NAME);
             XmlTag descriptorTag = tag;
 
             if (ref != null) {
-                final PsiElement psiElement =
+                PsiElement psiElement =
                     SchemaReferencesProvider.createTypeOrElementOrAttributeReference(ref.getValueElement()).resolve();
                 if (psiElement instanceof XmlTag) {
                     descriptorTag = (XmlTag)psiElement;
@@ -391,14 +391,14 @@ public class ComplexTypeDescriptorImpl implements ComplexTypeDescriptor {
                 if (_nsDescriptor == null && context instanceof XmlTag) {
                     _nsDescriptor = ((XmlTag)context).getNSDescriptor(namespace, true);
                 }
-                final XmlNSDescriptorImpl nsDescriptor =
+                XmlNSDescriptorImpl nsDescriptor =
                     _nsDescriptor instanceof XmlNSDescriptorImpl ? (XmlNSDescriptorImpl)_nsDescriptor : null;
-                final XmlElementDescriptor descriptor =
+                XmlElementDescriptor descriptor =
                     nsDescriptor != null ? nsDescriptor.getElementDescriptor(localName, namespace) : null;
-                final String name = descriptorTag.getAttributeValue(NAME_ATTR_NAME);
+                String name = descriptorTag.getAttributeValue(NAME_ATTR_NAME);
 
                 if (descriptor != null && name != null) {
-                    final String substitutionValue = ((XmlTag)descriptor.getDeclaration()).getAttributeValue("substitutionGroup");
+                    String substitutionValue = ((XmlTag)descriptor.getDeclaration()).getAttributeValue("substitutionGroup");
 
                     if (substitutionValue != null && name.equals(XmlUtil.findLocalNameByQualifiedName(substitutionValue))) {
                         return true; // could be more parent-child relation complex!!!
@@ -466,7 +466,7 @@ public class ComplexTypeDescriptorImpl implements ComplexTypeDescriptor {
                     if (dependencies != null) {
                         dependencies.add(groupTag.getContainingFile());
                     }
-                    final CanContainAttributeType containAttributeType =
+                    CanContainAttributeType containAttributeType =
                         _canContainAttribute(namespace, groupTag, qName, visited, dependencies);
                     if (containAttributeType != CanContainAttributeType.CanNotContain) {
                         return containAttributeType;
@@ -492,7 +492,7 @@ public class ComplexTypeDescriptorImpl implements ComplexTypeDescriptor {
                         dependencies.add(complexTypeDescriptor.getDeclaration().getContainingFile());
                     }
 
-                    final CanContainAttributeType containAttributeType = complexTypeDescriptor._canContainAttribute(
+                    CanContainAttributeType containAttributeType = complexTypeDescriptor._canContainAttribute(
                         namespace,
                         complexTypeDescriptor.getDeclaration(),
                         qName,
@@ -506,9 +506,9 @@ public class ComplexTypeDescriptorImpl implements ComplexTypeDescriptor {
             }
         }
 
-        final XmlTag[] subTags = tag.getSubTags();
+        XmlTag[] subTags = tag.getSubTags();
         for (XmlTag subTag : subTags) {
-            final CanContainAttributeType containAttributeType = _canContainAttribute(namespace, subTag, qName, visited, dependencies);
+            CanContainAttributeType containAttributeType = _canContainAttribute(namespace, subTag, qName, visited, dependencies);
             if (containAttributeType != CanContainAttributeType.CanNotContain) {
                 return containAttributeType;
             }

@@ -30,7 +30,7 @@ import consulo.virtualFileSystem.fileType.FileTypeConsumer;
 @ExtensionImpl
 public class XmlFileTypeFactory extends FileTypeFactory {
     @Override
-    public void createFileTypes(final FileTypeConsumer consumer) {
+    public void createFileTypes(FileTypeConsumer consumer) {
         consumer.consume(HtmlFileType.INSTANCE, "html;htm;sht;shtm;shtml");
         consumer.consume(XHtmlFileType.INSTANCE, "xhtml");
         consumer.consume(DTDFileType.INSTANCE, "dtd;ent;mod;elt");

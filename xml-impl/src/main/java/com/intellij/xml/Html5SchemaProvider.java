@@ -47,10 +47,10 @@ public abstract class Html5SchemaProvider {
         }
         ourInitialized = true;
 
-        final List<Html5SchemaProvider> providers = EP_NAME.getExtensionList();
-        final URL htmlSchemaLocationURL;
-        final URL xhtmlSchemaLocationURL;
-        final URL dtdCharsLocationURL;
+        List<Html5SchemaProvider> providers = EP_NAME.getExtensionList();
+        URL htmlSchemaLocationURL;
+        URL xhtmlSchemaLocationURL;
+        URL dtdCharsLocationURL;
 
         if (providers.size() > 1) {
             LOG.error("More than one HTML5 schema providers found: " + providers);

@@ -62,13 +62,13 @@ public class XmlTokenImpl extends LeafPsiElement implements XmlToken, Navigatabl
   }
 
   public PsiReference[] getReferences() {
-    final IElementType elementType = getElementType();
+    IElementType elementType = getElementType();
 
     if (elementType == XmlTokenType.XML_DATA_CHARACTERS ||
         elementType == XmlTokenType.XML_CHAR_ENTITY_REF) {
       return ReferenceProvidersRegistry.getReferencesFromProviders(this, XmlToken.class);
     } else if (elementType == XmlTokenType.XML_NAME && getParent() instanceof PsiErrorElement) {
-      final PsiElement element = getPrevSibling();
+      PsiElement element = getPrevSibling();
       
       if (element instanceof XmlToken && ((XmlToken)element).getTokenType() == XmlTokenType.XML_END_TAG_START) {
         return new PsiReference[] {TagNameReference.createTagNameReference(this, getNode(), false)};

@@ -59,7 +59,7 @@ public class HtmlLanguageLevelForm {
         myHtml5RadioButton = radioGroup.newButton(LocalizeValue.localizeTODO("HTML 5"), HtmlOption.HTML5);
         myOtherRadioButton = radioGroup.newButton(LocalizeValue.localizeTODO("Other doctype:"), HtmlOption.OTHER);
 
-        final String[] urls = ExternalResourceManager.getInstance().getResourceUrls(null, true);
+        String[] urls = ExternalResourceManager.getInstance().getResourceUrls(null, true);
         myDoctypeTextBox = TextBoxWithHistory.create();
         myDoctypeTextBox.setHistory(List.of(urls));
         myDoctypeTextBox.setVisibleLength(48);
@@ -93,7 +93,7 @@ public class HtmlLanguageLevelForm {
     }
 
     @RequiredUIAccess
-    public void resetFromDoctype(final String doctype) {
+    public void resetFromDoctype(String doctype) {
         if (doctype == null || doctype.isEmpty() || doctype.equals(XmlUtil.XHTML4_SCHEMA_LOCATION)) {
             myHtml4RadioButton.setValue(true);
             myDoctypeTextBox.setEnabled(false);

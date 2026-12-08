@@ -47,8 +47,8 @@ public class DefaultDomAnnotator implements Annotator {
     return null;
   }
 
-  public <T extends DomElement, State> void runInspection(@Nullable final DomElementsInspection<T, State> inspection,
-                                                          final DomFileElement<T> fileElement,
+  public <T extends DomElement, State> void runInspection(@Nullable DomElementsInspection<T, State> inspection,
+                                                          DomFileElement<T> fileElement,
                                                           List<Annotation> toFill,
                                                           State state) {
     if (inspection == null) return;
@@ -57,35 +57,35 @@ public class DefaultDomAnnotator implements Annotator {
                                                                                             .isInspectionCompleted(inspection))
       return;
 
-    final DomElementAnnotationHolderImpl annotationHolder = new DomElementAnnotationHolderImpl(true);
+    DomElementAnnotationHolderImpl annotationHolder = new DomElementAnnotationHolderImpl(true);
     inspection.checkFileElement(fileElement, annotationHolder, state);
     annotationsManager.appendProblems(fileElement, annotationHolder, inspection.getClass());
-    for (final DomElementProblemDescriptor descriptor : annotationHolder) {
+    for (DomElementProblemDescriptor descriptor : annotationHolder) {
       toFill.addAll(descriptor.getAnnotations());
     }
     toFill.addAll(annotationHolder.getAnnotations());
   }
 
-  protected DomElementAnnotationsManagerImpl getAnnotationsManager(final DomElement element) {
+  protected DomElementAnnotationsManagerImpl getAnnotationsManager(DomElement element) {
     return (DomElementAnnotationsManagerImpl)DomElementAnnotationsManager.getInstance(element.getManager().getProject());
   }
 
 
-  public void annotate(final PsiElement psiElement, AnnotationHolder holder) {
-    final List<Annotation> list = (List<Annotation>)holder;
+  public void annotate(PsiElement psiElement, AnnotationHolder holder) {
+    List<Annotation> list = (List<Annotation>)holder;
 
-    final DomManagerImpl domManager = DomManagerImpl.getDomManager(psiElement.getProject());
-    final DomFileDescription description = domManager.getDomFileDescription(psiElement);
+    DomManagerImpl domManager = DomManagerImpl.getDomManager(psiElement.getProject());
+    DomFileDescription description = domManager.getDomFileDescription(psiElement);
     if (description != null) {
-      final DomElement domElement = getDomElement(psiElement, domManager);
+      DomElement domElement = getDomElement(psiElement, domManager);
       if (domElement != null) {
         runInspection(domElement, list);
       }
     }
   }
 
-  public final void runInspection(final DomElement domElement, final List<Annotation> list) {
-    final DomFileElement root = DomUtil.getFileElement(domElement);
+  public final void runInspection(DomElement domElement, List<Annotation> list) {
+    DomFileElement root = DomUtil.getFileElement(domElement);
     runInspection(getAnnotationsManager(domElement).getMockInspection(root), root, list, ObjectUtil.NULL);
   }
 }

@@ -17,7 +17,7 @@ public class DomStructureViewBuilder extends TreeBasedStructureViewBuilder
 	private final Function<DomElement, DomService.StructureViewMode> myDescriptor;
 	private final XmlFile myFile;
 
-	public DomStructureViewBuilder(final XmlFile file, final Function<DomElement, DomService.StructureViewMode> descriptor)
+	public DomStructureViewBuilder(XmlFile file, Function<DomElement, DomService.StructureViewMode> descriptor)
 	{
 		myFile = file;
 		myDescriptor = descriptor;

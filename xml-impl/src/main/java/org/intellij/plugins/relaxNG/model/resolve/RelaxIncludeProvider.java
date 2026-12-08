@@ -32,7 +32,7 @@ public class RelaxIncludeProvider extends FileIncludeProvider {
 
   @Override
   public boolean acceptFile(VirtualFile file) {
-    final FileType type = file.getFileType();
+    FileType type = file.getFileType();
     return type == XmlFileType.INSTANCE || type == RncFileType.getInstance();
   }
 
@@ -61,7 +61,7 @@ public class RelaxIncludeProvider extends FileIncludeProvider {
 
         @Override
         public void visitInclude(RncInclude include) {
-          final String path = include.getFileReference();
+          String path = include.getFileReference();
           if (path != null) {
             infos.add(new FileIncludeInfo(path));
           }

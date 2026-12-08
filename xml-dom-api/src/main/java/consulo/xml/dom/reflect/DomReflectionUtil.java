@@ -37,7 +37,7 @@ public class DomReflectionUtil {
   private DomReflectionUtil() {
   }
 
-  public static <T extends Annotation> T findAnnotationDFS(final Class<?> rawType, final Class<T> annotationType) {
+  public static <T extends Annotation> T findAnnotationDFS(Class<?> rawType, Class<T> annotationType) {
     T annotation = rawType.getAnnotation(annotationType);
     if (annotation != null) return annotation;
 
@@ -50,16 +50,16 @@ public class DomReflectionUtil {
     return null;
   }
 
-  public static boolean canHaveIsPropertyGetterPrefix(final Type type) {
+  public static boolean canHaveIsPropertyGetterPrefix(Type type) {
     return boolean.class.equals(type) || Boolean.class.equals(type)
            || Boolean.class.equals(DomUtil.getGenericValueParameter(type));
   }
 
-  public static JavaMethod[] getGetterMethods(final String[] path, final Class<? extends DomElement> startClass) {
-    final JavaMethod[] methods = new JavaMethod[path.length];
+  public static JavaMethod[] getGetterMethods(String[] path, Class<? extends DomElement> startClass) {
+    JavaMethod[] methods = new JavaMethod[path.length];
     Class aClass = startClass;
     for (int i = 0; i < path.length; i++) {
-      final JavaMethod getter = findGetter(aClass, path[i]);
+      JavaMethod getter = findGetter(aClass, path[i]);
       assert getter != null : "Couldn't find getter for property " + path[i] + " in class " + aClass;
       methods[i] = getter;
       aClass = getter.getReturnType();
@@ -72,18 +72,18 @@ public class DomReflectionUtil {
 
   @Nullable
   public static JavaMethod findGetter(Class aClass, String propertyName) {
-    final String capitalized = StringUtil.capitalize(propertyName);
+    String capitalized = StringUtil.capitalize(propertyName);
     Method method = ReflectionUtil.getMethod(aClass, "get" + capitalized);
     if (method != null) return JavaMethod.getMethod(aClass, method);
 
     method = ReflectionUtil.getMethod(aClass, "is" + capitalized);
     if (method == null) return null;
 
-    final JavaMethod javaMethod = JavaMethod.getMethod(aClass, method);
+    JavaMethod javaMethod = JavaMethod.getMethod(aClass, method);
     return canHaveIsPropertyGetterPrefix(javaMethod.getGenericReturnType()) ? javaMethod : null;
   }
 
-  public static Object invokeMethod(final Method method, final Object object, final Object... args) {
+  public static Object invokeMethod(Method method, Object object, Object... args) {
     try {
       return method.invoke(object, args);
     }
@@ -94,7 +94,7 @@ public class DomReflectionUtil {
       throw new RuntimeException(e);
     }
     catch (InvocationTargetException e) {
-      final Throwable cause = e.getCause();
+      Throwable cause = e.getCause();
       if (cause instanceof ProcessCanceledException) {
         throw (ProcessCanceledException)cause;
       }
@@ -118,15 +118,15 @@ public class DomReflectionUtil {
   public static Type extractCollectionElementType(Type returnType) {
     if (returnType instanceof ParameterizedType) {
       ParameterizedType parameterizedType = (ParameterizedType)returnType;
-      final Type rawType = parameterizedType.getRawType();
+      Type rawType = parameterizedType.getRawType();
       if (rawType instanceof Class) {
-        final Class<?> rawClass = (Class<?>)rawType;
+        Class<?> rawClass = (Class<?>)rawType;
         if (List.class.equals(rawClass) || Collection.class.equals(rawClass)) {
-          final Type[] arguments = ReflectionUtil.getActualTypeArguments(parameterizedType);
+          Type[] arguments = ReflectionUtil.getActualTypeArguments(parameterizedType);
           if (arguments.length == 1) {
-            final Type argument = arguments[0];
+            Type argument = arguments[0];
             if (argument instanceof WildcardType) {
-              final Type[] upperBounds = ((WildcardType)argument).getUpperBounds();
+              Type[] upperBounds = ((WildcardType)argument).getUpperBounds();
               if (upperBounds.length == 1) {
                 return upperBounds[0];
               }

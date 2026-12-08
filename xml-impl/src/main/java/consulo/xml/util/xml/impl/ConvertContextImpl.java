@@ -11,7 +11,7 @@ import consulo.module.Module;
 public class ConvertContextImpl extends AbstractConvertContext {
   private final DomInvocationHandler myHandler;
 
-  public ConvertContextImpl(final DomInvocationHandler handler) {
+  public ConvertContextImpl(DomInvocationHandler handler) {
     myHandler = handler;
   }
 
@@ -28,7 +28,7 @@ public class ConvertContextImpl extends AbstractConvertContext {
   }
 
   public Module getModule() {
-    final DomElement domElement = getInvocationElement();
+    DomElement domElement = getInvocationElement();
     if (domElement.getManager().isMockElement(domElement)) {
       return getInvocationElement().getModule();
     }

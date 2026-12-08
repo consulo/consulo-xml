@@ -45,11 +45,11 @@ public class GenericValueReferenceProvider extends PsiReferenceProvider
 
 	private final static Logger LOG = Logger.getInstance("#GenericValueReferenceProvider");
 
-	public final PsiReference[] getReferencesByElement(PsiElement psiElement, final ProcessingContext context)
+	public final PsiReference[] getReferencesByElement(PsiElement psiElement, ProcessingContext context)
 	{
-		final DomManager domManager = DomManager.getDomManager(psiElement.getProject());
+		DomManager domManager = DomManager.getDomManager(psiElement.getProject());
 
-		final DomElement domElement;
+		DomElement domElement;
 		if(psiElement instanceof XmlTag)
 		{
 			domElement = domManager.getDomElement((XmlTag) psiElement);
@@ -88,10 +88,10 @@ public class GenericValueReferenceProvider extends PsiReferenceProvider
 			}
 		}
 
-		final GenericDomValue domValue = (GenericDomValue) domElement;
+		GenericDomValue domValue = (GenericDomValue) domElement;
 
-		final Referencing referencing = domValue.getAnnotation(Referencing.class);
-		final Object converter;
+		Referencing referencing = domValue.getAnnotation(Referencing.class);
+		Object converter;
 		if(referencing == null)
 		{
 			converter = WrappingConverter.getDeepestConverter(domValue.getConverter(), domValue);
@@ -115,18 +115,18 @@ public class GenericValueReferenceProvider extends PsiReferenceProvider
 		return references;
 	}
 
-	private static ConvertContext createConvertContext(final PsiElement psiElement, final GenericDomValue domValue)
+	private static ConvertContext createConvertContext(PsiElement psiElement, GenericDomValue domValue)
 	{
 		return ConvertContextFactory.createConvertContext(domValue);
 	}
 
 	@Nullable
-	private static DomInvocationHandler getInvocationHandler(final GenericDomValue domValue)
+	private static DomInvocationHandler getInvocationHandler(GenericDomValue domValue)
 	{
 		return DomManagerImpl.getDomInvocationHandler(domValue);
 	}
 
-	private PsiReference[] createReferences(final GenericDomValue domValue, final XmlElement psiElement, final Object converter)
+	private PsiReference[] createReferences(GenericDomValue domValue, XmlElement psiElement, Object converter)
 	{
 		ConvertContext context = createConvertContext(psiElement, domValue);
 
@@ -148,7 +148,7 @@ public class GenericValueReferenceProvider extends PsiReferenceProvider
 	{
 		if(converter instanceof CustomReferenceConverter)
 		{
-			final PsiReference[] references =
+			PsiReference[] references =
 					((CustomReferenceConverter) converter).createReferences(domValue, psiElement, context);
 
 			if(references.length == 0 && converter instanceof ResolvingConverter)
@@ -169,9 +169,9 @@ public class GenericValueReferenceProvider extends PsiReferenceProvider
 			return new PsiReference[]{new GenericDomValueReference(domValue)};
 		}
 
-		final DomInvocationHandler invocationHandler = getInvocationHandler(domValue);
+		DomInvocationHandler invocationHandler = getInvocationHandler(domValue);
 		assert invocationHandler != null;
-		final Class clazz = DomUtil.getGenericValueParameter(invocationHandler.getDomElementType());
+		Class clazz = DomUtil.getGenericValueParameter(invocationHandler.getDomElementType());
 		if(clazz == null)
 		{
 			return PsiReference.EMPTY_ARRAY;

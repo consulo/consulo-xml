@@ -45,8 +45,8 @@ public abstract class CachedSimpleDomModelFactory<T extends DomElement, M extend
        protected CachedValueProvider.Result<M> computeValue(XmlFile file) {
          file = (XmlFile)file.getOriginalFile();
 
-         final Scope scope = getModelScope(file);
-         final M model = computeModel(file, scope);
+         Scope scope = getModelScope(file);
+         M model = computeModel(file, scope);
          return new CachedValueProvider.Result<M>(model, computeDependencies(model, scope));
       }
     };

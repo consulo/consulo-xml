@@ -39,14 +39,14 @@ public class StaticGenericInfo extends DomGenericInfoEx {
   private boolean myInitialized;
   private CustomDomChildrenDescriptionImpl myCustomDescription;
 
-  public StaticGenericInfo(final Type type) {
+  public StaticGenericInfo(Type type) {
     myClass = ReflectionUtil.getRawType(type);
   }
 
   public final synchronized boolean buildMethodMaps() {
     if (!myInitialized) {
-      final StaticGenericInfoBuilder builder = new StaticGenericInfoBuilder(myClass);
-      final JavaMethod customChildrenGetter = builder.getCustomChildrenGetter();
+      StaticGenericInfoBuilder builder = new StaticGenericInfoBuilder(myClass);
+      JavaMethod customChildrenGetter = builder.getCustomChildrenGetter();
       if (customChildrenGetter != null) {
         myCustomDescription = new CustomDomChildrenDescriptionImpl(customChildrenGetter);
       }
@@ -55,7 +55,7 @@ public class StaticGenericInfo extends DomGenericInfoEx {
       myAttributes.addDescriptions(myAttributeChildrenMethods.values());
 
       myFixedChildrenMethods = builder.getFixedGetters();
-      for (final Pair<FixedChildDescriptionImpl, Integer> pair : myFixedChildrenMethods.values()) {
+      for (Pair<FixedChildDescriptionImpl, Integer> pair : myFixedChildrenMethods.values()) {
         myFixed.addDescription(pair.first);
       }
 
@@ -63,8 +63,8 @@ public class StaticGenericInfo extends DomGenericInfoEx {
       myCollections.addDescriptions(myCollectionChildrenGetterMethods.values());
 
 
-      for (final CollectionChildDescriptionImpl description : myCollectionChildrenGetterMethods.values()) {
-        final XmlName name = description.getXmlName();
+      for (CollectionChildDescriptionImpl description : myCollectionChildrenGetterMethods.values()) {
+        XmlName name = description.getXmlName();
         addAdders(description, builder.collectionAdders.get(name));
         addAdders(description, builder.collectionIndexAdders.get(name));
         addAdders(description, builder.collectionIndexClassAdders.get(name));
@@ -72,18 +72,18 @@ public class StaticGenericInfo extends DomGenericInfoEx {
         addAdders(description, builder.collectionClassAdders.get(name));
       }
 
-      final Function<String, CollectionChildDescriptionImpl> mapper = new Function<>() {
-        public CollectionChildDescriptionImpl apply(final String xmlName) {
+      Function<String, CollectionChildDescriptionImpl> mapper = new Function<>() {
+        public CollectionChildDescriptionImpl apply(String xmlName) {
           return ObjectUtil.assertNotNull(myCollections.findDescription(xmlName));
         }
       };
-      final Map<JavaMethodSignature, String[]> getters = builder.getCompositeCollectionGetters();
-      for (final JavaMethodSignature signature : getters.keySet()) {
+      Map<JavaMethodSignature, String[]> getters = builder.getCompositeCollectionGetters();
+      for (JavaMethodSignature signature : getters.keySet()) {
         myCompositeChildrenMethods.put(signature, ContainerUtil.map2Set(getters.get(signature), mapper));
       }
-      final Map<JavaMethodSignature, Pair<String, String[]>> adders = builder.getCompositeCollectionAdders();
-      for (final JavaMethodSignature signature : adders.keySet()) {
-        final Pair<String, String[]> pair = adders.get(signature);
+      Map<JavaMethodSignature, Pair<String, String[]>> adders = builder.getCompositeCollectionAdders();
+      for (JavaMethodSignature signature : adders.keySet()) {
+        Pair<String, String[]> pair = adders.get(signature);
         myCompositeCollectionAdditionMethods.put(signature, Pair.create(myCollections.findDescription(pair.first), ContainerUtil.map2Set(pair.second, mapper)));
       }
       myNameValueGetter = builder.getNameValueGetter();
@@ -93,9 +93,9 @@ public class StaticGenericInfo extends DomGenericInfoEx {
     return true;
   }
 
-  private void addAdders(final CollectionChildDescriptionImpl description, final Collection<JavaMethod> methods) {
+  private void addAdders(CollectionChildDescriptionImpl description, Collection<JavaMethod> methods) {
     if (methods != null) {
-      for (final JavaMethod method : methods) {
+      for (JavaMethod method : methods) {
         myCollectionChildrenAdditionMethods.put(method.getSignature(), description);
       }
     }
@@ -105,11 +105,11 @@ public class StaticGenericInfo extends DomGenericInfoEx {
     return buildMethodMaps();
   }
 
-  public final Invocation createInvocation(final JavaMethod method) {
+  public final Invocation createInvocation(JavaMethod method) {
     buildMethodMaps();
 
-    final JavaMethodSignature signature = method.getSignature();
-    final PropertyAccessor accessor = method.getAnnotation(PropertyAccessor.class);
+    JavaMethodSignature signature = method.getSignature();
+    PropertyAccessor accessor = method.getAnnotation(PropertyAccessor.class);
     if (accessor != null) {
       return new PropertyAccessorInvocation(DomReflectionUtil.getGetterMethods(accessor.value(), myClass));
     }
@@ -122,7 +122,7 @@ public class StaticGenericInfo extends DomGenericInfoEx {
       return new GetFixedChildInvocation(myFixedChildrenMethods.get(signature));
     }
 
-    final Set<CollectionChildDescriptionImpl> qnames = myCompositeChildrenMethods.get(signature);
+    Set<CollectionChildDescriptionImpl> qnames = myCompositeChildrenMethods.get(signature);
     if (qnames != null) {
       return new GetCompositeCollectionInvocation(qnames);
     }
@@ -130,13 +130,13 @@ public class StaticGenericInfo extends DomGenericInfoEx {
     if (myCustomDescription != null && method.equals(myCustomDescription.getGetterMethod())) {
       return new Invocation() {
         @Nullable
-        public Object invoke(final DomInvocationHandler<?, ?> handler, final Object[] args) throws Throwable {
+        public Object invoke(DomInvocationHandler<?, ?> handler, Object[] args) throws Throwable {
           return myCustomDescription.getValues(handler);
         }
       };
     }
 
-    final Pair<CollectionChildDescriptionImpl, Set<CollectionChildDescriptionImpl>> pair = myCompositeCollectionAdditionMethods.get(signature);
+    Pair<CollectionChildDescriptionImpl, Set<CollectionChildDescriptionImpl>> pair = myCompositeCollectionAdditionMethods.get(signature);
     if (pair != null) {
       return new AddToCompositeCollectionInvocation(pair.first, pair.second, method.getGenericReturnType());
     }
@@ -154,8 +154,8 @@ public class StaticGenericInfo extends DomGenericInfoEx {
     return null;
   }
 
-  private static Function<Object[], Type> getTypeGetter(final JavaMethod method) {
-    final Class<?>[] parameterTypes = method.getParameterTypes();
+  private static Function<Object[], Type> getTypeGetter(JavaMethod method) {
+    Class<?>[] parameterTypes = method.getParameterTypes();
     if (parameterTypes.length >= 1 && parameterTypes[0].equals(Class.class)) {
       return s -> (Type) s[0];
     }
@@ -168,8 +168,8 @@ public class StaticGenericInfo extends DomGenericInfoEx {
   }
 
 
-  private static Function<Object[], Integer> getIndexGetter(final JavaMethod method) {
-    final Class<?>[] parameterTypes = method.getParameterTypes();
+  private static Function<Object[], Integer> getIndexGetter(JavaMethod method) {
+    Class<?>[] parameterTypes = method.getParameterTypes();
     if (parameterTypes.length >= 1 && parameterTypes[0].equals(int.class)) {
       return s -> (Integer) s[0];
     }
@@ -222,7 +222,7 @@ public class StaticGenericInfo extends DomGenericInfoEx {
 
   public List<AbstractDomChildDescriptionImpl> getChildrenDescriptions() {
     buildMethodMaps();
-    final ArrayList<AbstractDomChildDescriptionImpl> list = new ArrayList<AbstractDomChildDescriptionImpl>();
+    ArrayList<AbstractDomChildDescriptionImpl> list = new ArrayList<AbstractDomChildDescriptionImpl>();
     myAttributes.dumpDescriptions(list);
     myFixed.dumpDescriptions(list);
     myCollections.dumpDescriptions(list);
@@ -257,37 +257,37 @@ public class StaticGenericInfo extends DomGenericInfoEx {
   }
 
   @Nullable
-  public DomFixedChildDescription getFixedChildDescription(final String tagName) {
+  public DomFixedChildDescription getFixedChildDescription(String tagName) {
     buildMethodMaps();
     return myFixed.findDescription(tagName);
   }
 
   @Nullable
-  public DomFixedChildDescription getFixedChildDescription(final String tagName, final String namespaceKey) {
+  public DomFixedChildDescription getFixedChildDescription(String tagName, String namespaceKey) {
     buildMethodMaps();
     return myFixed.getDescription(tagName, namespaceKey);
   }
 
   @Nullable
-  public DomCollectionChildDescription getCollectionChildDescription(final String tagName) {
+  public DomCollectionChildDescription getCollectionChildDescription(String tagName) {
     buildMethodMaps();
     return myCollections.findDescription(tagName);
   }
 
   @Nullable
-  public DomCollectionChildDescription getCollectionChildDescription(final String tagName, final String namespaceKey) {
+  public DomCollectionChildDescription getCollectionChildDescription(String tagName, String namespaceKey) {
     buildMethodMaps();
     return myCollections.getDescription(tagName, namespaceKey);
   }
 
   @Nullable
-  public DomAttributeChildDescription getAttributeChildDescription(final String attributeName) {
+  public DomAttributeChildDescription getAttributeChildDescription(String attributeName) {
     buildMethodMaps();
     return myAttributes.findDescription(attributeName);
   }
 
   @Nullable
-  public DomAttributeChildDescription getAttributeChildDescription(final String attributeName, final String namespaceKey) {
+  public DomAttributeChildDescription getAttributeChildDescription(String attributeName, String namespaceKey) {
     buildMethodMaps();
     return myAttributes.getDescription(attributeName, namespaceKey);
   }

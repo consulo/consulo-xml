@@ -237,7 +237,7 @@ public class ExternalResourceConfigurable extends BaseConfigurable implements Pr
         Collections.sort(myPairs);
 
         myIgnoredUrls = new ArrayList<>();
-        final String[] ignoredResources = manager.getIgnoredResources();
+        String[] ignoredResources = manager.getIgnoredResources();
         ContainerUtil.addAll(myIgnoredUrls, ignoredResources);
 
         Collections.sort(myIgnoredUrls);
@@ -325,15 +325,15 @@ public class ExternalResourceConfigurable extends BaseConfigurable implements Pr
     private static class PathRenderer extends DefaultTableCellRenderer {
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-            final Component rendererComponent = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+            Component rendererComponent = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
             if (value != null) {
                 String loc = value.toString().replace('\\', '/');
-                final int jarDelimIndex = loc.indexOf(ArchiveFileSystem.ARCHIVE_SEPARATOR);
+                int jarDelimIndex = loc.indexOf(ArchiveFileSystem.ARCHIVE_SEPARATOR);
                 VirtualFile path = null;
 
                 if (jarDelimIndex != -1) {
-                    final String protocol = VirtualFileManager.extractProtocol(loc);
-                    final VirtualFileSystem fileSystem = VirtualFileManager.getInstance().getFileSystem(protocol);
+                    String protocol = VirtualFileManager.extractProtocol(loc);
+                    VirtualFileSystem fileSystem = VirtualFileManager.getInstance().getFileSystem(protocol);
 
                     if (fileSystem instanceof ArchiveFileSystem) {
                         path = fileSystem.findFileByPath(loc);

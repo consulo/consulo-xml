@@ -38,10 +38,10 @@ public abstract class DomUIControl<T extends DomElement> implements CommittableP
 
   public abstract void navigate(DomElement element);
 
-  public void addDependency(final DomUIControl control) {
+  public void addDependency(DomUIControl control) {
     control.addCommitListener(new CommitAdapter() {
       @Override
-      public void afterCommit(final DomUIControl control) {
+      public void afterCommit(DomUIControl control) {
         reset();
       }
     });

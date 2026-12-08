@@ -33,13 +33,13 @@ public class CompositeCommittable implements Committable, Highlightable {
   }
 
   public void commit() {
-    for (final Committable committable : myComponents) {
+    for (Committable committable : myComponents) {
       committable.commit();
     }
   }
 
   public void reset() {
-    for (final Committable committable : myComponents) {
+    for (Committable committable : myComponents) {
       committable.reset();
     }
   }
@@ -52,7 +52,7 @@ public class CompositeCommittable implements Committable, Highlightable {
   }
 
   public void updateHighlighting() {
-    for (final Committable component : myComponents) {
+    for (Committable component : myComponents) {
       CommittableUtil.updateHighlighting(component);
     }
   }

@@ -58,7 +58,7 @@ public class XmlElementDeclImpl extends XmlElementImpl implements XmlElementDecl
   }
 
   public int getTextOffset() {
-    final XmlElement name = getNameElement();
+    XmlElement name = getNameElement();
     return name != null ? name.getTextOffset() : super.getTextOffset();
   }
 
@@ -87,7 +87,7 @@ public class XmlElementDeclImpl extends XmlElementImpl implements XmlElementDecl
   public PsiElement getOriginalElement() {
     if (isPhysical()) return super.getOriginalElement();
 
-    final PsiNamedElement element = XmlUtil.findRealNamedElement(this);
+    PsiNamedElement element = XmlUtil.findRealNamedElement(this);
 
     if (element != null) {
       return element;
@@ -125,7 +125,7 @@ public class XmlElementDeclImpl extends XmlElementImpl implements XmlElementDecl
   }
 
   @Override
-  public boolean isEquivalentTo(final PsiElement another) {
+  public boolean isEquivalentTo(PsiElement another) {
     if (!(another instanceof XmlElementDecl)) return false;
     PsiElement element1 = this;
     PsiElement element2 = another;

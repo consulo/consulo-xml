@@ -58,15 +58,15 @@ public class StaticGenericInfoBuilder {
   private JavaMethod myNameValueGetter;
   private JavaMethod myCustomChildrenGetter;
 
-  public StaticGenericInfoBuilder(final Class aClass) {
+  public StaticGenericInfoBuilder(Class aClass) {
     myClass = aClass;
 
-    final Set<JavaMethod> methods = new HashSet<JavaMethod>();
+    Set<JavaMethod> methods = new HashSet<JavaMethod>();
     InvocationCache invocationCache = DomApplicationComponent.getInstance().getInvocationCache(myClass);
-    for (final Method method : ReflectionUtil.getClassPublicMethods(myClass)) {
+    for (Method method : ReflectionUtil.getClassPublicMethods(myClass)) {
       methods.add(invocationCache.getInternedMethod(method));
     }
-    for (final JavaMethod method : methods) {
+    for (JavaMethod method : methods) {
       if (DomImplUtil.isGetter(method) && method.getAnnotation(NameValue.class) != null) {
         myNameValueGetter = method;
         break;
@@ -74,10 +74,10 @@ public class StaticGenericInfoBuilder {
     }
 
     {
-      final Class implClass = DomApplicationComponent.getInstance().getImplementation(myClass);
+      Class implClass = DomApplicationComponent.getInstance().getImplementation(myClass);
       if (implClass != null) {
         for (Method method : ReflectionUtil.getClassPublicMethods(implClass)) {
-          final int modifiers = method.getModifiers();
+          int modifiers = method.getModifiers();
           if (!Modifier.isAbstract(modifiers) &&
               !Modifier.isVolatile(modifiers) &&
               new JavaMethodSignature(method).findMethod(myClass) != null) {
@@ -88,32 +88,32 @@ public class StaticGenericInfoBuilder {
     }
 
     for (Iterator<JavaMethod> iterator = methods.iterator(); iterator.hasNext();) {
-      final JavaMethod method = iterator.next();
+      JavaMethod method = iterator.next();
       if (isCoreMethod(method) || DomImplUtil.isTagValueSetter(method) || method.getAnnotation(PropertyAccessor.class) != null) {
         iterator.remove();
       }
     }
 
     for (Iterator<JavaMethod> iterator = methods.iterator(); iterator.hasNext();) {
-      final JavaMethod method = iterator.next();
+      JavaMethod method = iterator.next();
       if (DomImplUtil.isGetter(method) && processGetterMethod(method)) {
         iterator.remove();
       }
     }
 
     for (Iterator<JavaMethod> iterator = methods.iterator(); iterator.hasNext();) {
-      final JavaMethod method = iterator.next();
-      final SubTagsList subTagsList = method.getAnnotation(SubTagsList.class);
+      JavaMethod method = iterator.next();
+      SubTagsList subTagsList = method.getAnnotation(SubTagsList.class);
       if (subTagsList != null && method.getName().startsWith("add")) {
-        final String localName = subTagsList.tagName();
+        String localName = subTagsList.tagName();
         assert StringUtil.isNotEmpty(localName);
-        final String[] set = subTagsList.value();
+        String[] set = subTagsList.value();
         assert Arrays.asList(set).contains(localName);
         myCompositeCollectionAdders.put(method.getSignature(), Pair.create(localName, set));
         iterator.remove();
       }
       else if (isAddMethod(method)) {
-        final XmlName xmlName = extractTagName(method, "add");
+        XmlName xmlName = extractTagName(method, "add");
         if (myCollectionGetters.containsKey(xmlName)) {
           MultiValuesMap<XmlName, JavaMethod> adders = getAddersMap(method);
           if (adders != null) {
@@ -139,8 +139,8 @@ public class StaticGenericInfoBuilder {
   }
 
   @Nullable
-  private MultiValuesMap<XmlName, JavaMethod> getAddersMap(final JavaMethod method) {
-    final Class<?>[] parameterTypes = method.getParameterTypes();
+  private MultiValuesMap<XmlName, JavaMethod> getAddersMap(JavaMethod method) {
+    Class<?>[] parameterTypes = method.getParameterTypes();
     switch (parameterTypes.length) {
       case 0:
         return collectionAdders;
@@ -155,19 +155,19 @@ public class StaticGenericInfoBuilder {
     return null;
   }
 
-  private static boolean isIndexClassAdder(final Class<?> first, final Class<?> second) {
+  private static boolean isIndexClassAdder(Class<?> first, Class<?> second) {
     return isInt(first) && second.equals(Class.class);
   }
 
-  private static boolean isInt(final Class<?> aClass) {
+  private static boolean isInt(Class<?> aClass) {
     return aClass.equals(int.class) || aClass.equals(Integer.class);
   }
 
   private boolean isAddMethod(JavaMethod method) {
-    final XmlName tagName = extractTagName(method, "add");
+    XmlName tagName = extractTagName(method, "add");
     if (tagName == null) return false;
 
-    final Type type = myCollectionChildrenTypes.get(tagName);
+    Type type = myCollectionChildrenTypes.get(tagName);
     if (type == null || !ReflectionUtil.getRawType(type).isAssignableFrom(method.getReturnType())) return false;
 
     return ADDER_PARAMETER_TYPES.containsAll(Arrays.asList(method.getParameterTypes()));
@@ -175,61 +175,61 @@ public class StaticGenericInfoBuilder {
 
   @Nullable
   private XmlName extractTagName(JavaMethod method, String prefix) {
-    final String name = method.getName();
+    String name = method.getName();
     if (!name.startsWith(prefix)) return null;
 
-    final SubTagList subTagAnnotation = method.getAnnotation(SubTagList.class);
+    SubTagList subTagAnnotation = method.getAnnotation(SubTagList.class);
     if (subTagAnnotation != null && !StringUtil.isEmpty(subTagAnnotation.value())) {
       return DomImplUtil.createXmlName(subTagAnnotation.value(), method);
     }
 
-    final String tagName = getNameStrategy(false).convertName(name.substring(prefix.length()));
+    String tagName = getNameStrategy(false).convertName(name.substring(prefix.length()));
     return StringUtil.isEmpty(tagName) ? null : DomImplUtil.createXmlName(tagName, method);
   }
 
-  private static boolean isDomElement(final Type type) {
+  private static boolean isDomElement(Type type) {
     return type != null && DomElement.class.isAssignableFrom(ReflectionUtil.getRawType(type));
   }
 
-  private boolean processGetterMethod(final JavaMethod method) {
+  private boolean processGetterMethod(JavaMethod method) {
     if (DomImplUtil.isTagValueGetter(method)) {
       myValueElement = true;
       return true;
     }
 
-    final Class returnType = method.getReturnType();
-    final boolean isAttributeValueMethod = GenericAttributeValue.class.isAssignableFrom(returnType);
-    final JavaMethodSignature signature = method.getSignature();
-    final Attribute annotation = method.getAnnotation(Attribute.class);
-    final boolean isAttributeMethod = annotation != null || isAttributeValueMethod;
+    Class returnType = method.getReturnType();
+    boolean isAttributeValueMethod = GenericAttributeValue.class.isAssignableFrom(returnType);
+    JavaMethodSignature signature = method.getSignature();
+    Attribute annotation = method.getAnnotation(Attribute.class);
+    boolean isAttributeMethod = annotation != null || isAttributeValueMethod;
     if (annotation != null) {
       assert
         isAttributeValueMethod || GenericAttributeValue.class.isAssignableFrom(returnType) :
         method + " should return GenericAttributeValue";
     }
     if (isAttributeMethod) {
-      final String s = annotation == null ? null : annotation.value();
+      String s = annotation == null ? null : annotation.value();
       String attributeName = StringUtil.isEmpty(s) ? getNameFromMethod(method, true) : s;
       assert attributeName != null && StringUtil.isNotEmpty(attributeName) : "Can't guess attribute name from method name: " + method.getName();
-      final XmlName attrName = DomImplUtil.createXmlName(attributeName, method);
+      XmlName attrName = DomImplUtil.createXmlName(attributeName, method);
       myAttributes.put(signature, new AttributeChildDescriptionImpl(attrName, method));
       return true;
     }
 
     if (isDomElement(returnType)) {
-      final String qname = getSubTagName(method);
+      String qname = getSubTagName(method);
       if (qname != null) {
-        final XmlName xmlName = DomImplUtil.createXmlName(qname, method);
+        XmlName xmlName = DomImplUtil.createXmlName(qname, method);
         Type collectionType = myCollectionChildrenTypes.get(xmlName);
         if (collectionType != null) {
           LOG.error("Collection (" + collectionType + ") and fixed children cannot intersect: " + qname + " for " + myClass);
         }
         int index = 0;
-        final SubTag subTagAnnotation = method.getAnnotation(SubTag.class);
+        SubTag subTagAnnotation = method.getAnnotation(SubTag.class);
         if (subTagAnnotation != null && subTagAnnotation.index() != 0) {
           index = subTagAnnotation.index();
         }
-        final IntObjectMap<Collection<JavaMethod>> map = myFixedChildrenGetters.get(xmlName);
+        IntObjectMap<Collection<JavaMethod>> map = myFixedChildrenGetters.get(xmlName);
         Collection<JavaMethod> methods = map.get(index);
         if (methods == null) {
           map.put(index, methods = new ArrayList<>());
@@ -239,21 +239,21 @@ public class StaticGenericInfoBuilder {
       }
     }
 
-    final Type type = DomReflectionUtil.extractCollectionElementType(method.getGenericReturnType());
+    Type type = DomReflectionUtil.extractCollectionElementType(method.getGenericReturnType());
     if (isDomElement(type)) {
-      final CustomChildren customChildren = method.getAnnotation(CustomChildren.class);
+      CustomChildren customChildren = method.getAnnotation(CustomChildren.class);
       if (customChildren != null) {
         myCustomChildrenGetter = method;
         return true;
       }
 
-      final SubTagsList subTagsList = method.getAnnotation(SubTagsList.class);
+      SubTagsList subTagsList = method.getAnnotation(SubTagsList.class);
       if (subTagsList != null) {
         myCompositeCollectionGetters.put(signature, subTagsList.value());
         return true;
       }
 
-      final String qname = getSubTagNameForCollection(method);
+      String qname = getSubTagNameForCollection(method);
       if (qname != null) {
         XmlName xmlName = DomImplUtil.createXmlName(qname, type, method);
         assert !myFixedChildrenGetters.containsKey(xmlName) : "Collection and fixed children cannot intersect: " + qname;
@@ -266,16 +266,16 @@ public class StaticGenericInfoBuilder {
     return false;
   }
 
-  private static boolean isCoreMethod(final JavaMethod method) {
+  private static boolean isCoreMethod(JavaMethod method) {
     if (method.getSignature().findMethod(DomElement.class) != null) return true;
 
-    final Class<?> aClass = method.getDeclaringClass();
+    Class<?> aClass = method.getDeclaringClass();
     return aClass.equals(GenericAttributeValue.class) || aClass.equals(GenericDomValue.class) && "getConverter".equals(method.getName());
   }
 
   @Nullable
-  private String getSubTagName(final JavaMethod method) {
-    final SubTag subTagAnnotation = method.getAnnotation(SubTag.class);
+  private String getSubTagName(JavaMethod method) {
+    SubTag subTagAnnotation = method.getAnnotation(SubTag.class);
     if (subTagAnnotation == null || StringUtil.isEmpty(subTagAnnotation.value())) {
       return getNameFromMethod(method, false);
     }
@@ -283,12 +283,12 @@ public class StaticGenericInfoBuilder {
   }
 
   @Nullable
-  private String getSubTagNameForCollection(final JavaMethod method) {
-    final SubTagList subTagList = method.getAnnotation(SubTagList.class);
+  private String getSubTagNameForCollection(JavaMethod method) {
+    SubTagList subTagList = method.getAnnotation(SubTagList.class);
     if (subTagList == null || StringUtil.isEmpty(subTagList.value())) {
-      final String propertyName = getPropertyName(method);
+      String propertyName = getPropertyName(method);
       if (propertyName != null) {
-        final String singular = StringUtil.unpluralize(propertyName);
+        String singular = StringUtil.unpluralize(propertyName);
         assert singular != null : "Can't unpluralize: " + propertyName;
         return getNameStrategy(false).convertName(singular);
       }
@@ -300,8 +300,8 @@ public class StaticGenericInfoBuilder {
   }
 
   @Nullable
-  private String getNameFromMethod(final JavaMethod method, boolean isAttribute) {
-    final String propertyName = getPropertyName(method);
+  private String getNameFromMethod(JavaMethod method, boolean isAttribute) {
+    String propertyName = getPropertyName(method);
     return propertyName == null ? null : getNameStrategy(isAttribute).convertName(propertyName);
   }
 
@@ -311,7 +311,7 @@ public class StaticGenericInfoBuilder {
   }
 
   private DomNameStrategy getNameStrategy(boolean isAttribute) {
-    final DomNameStrategy strategy = DomImplUtil.getDomNameStrategy(ReflectionUtil.getRawType(myClass), isAttribute);
+    DomNameStrategy strategy = DomImplUtil.getDomNameStrategy(ReflectionUtil.getRawType(myClass), isAttribute);
     return strategy != null ? strategy : DomNameStrategy.HYPHEN_STRATEGY;
   }
 
@@ -324,24 +324,24 @@ public class StaticGenericInfoBuilder {
   }
 
   final Map<JavaMethodSignature, Pair<FixedChildDescriptionImpl, Integer>> getFixedGetters() {
-    final Map<JavaMethodSignature, Pair<FixedChildDescriptionImpl, Integer>> map = new HashMap<JavaMethodSignature, Pair<FixedChildDescriptionImpl, Integer>>();
-    final Set<XmlName> names = myFixedChildrenGetters.keySet();
-    for (final XmlName name : names) {
-      final IntObjectMap<Collection<JavaMethod>> map1 = myFixedChildrenGetters.get(name);
+    Map<JavaMethodSignature, Pair<FixedChildDescriptionImpl, Integer>> map = new HashMap<JavaMethodSignature, Pair<FixedChildDescriptionImpl, Integer>>();
+    Set<XmlName> names = myFixedChildrenGetters.keySet();
+    for (XmlName name : names) {
+      IntObjectMap<Collection<JavaMethod>> map1 = myFixedChildrenGetters.get(name);
       int max = 0;
-      final int[] ints = map1.keys();
-      for (final int i : ints) {
+      int[] ints = map1.keys();
+      for (int i : ints) {
         max = Math.max(max, i);
       }
       int count = max + 1;
-      final Collection<JavaMethod>[] getters = new Collection[count];
-      for (final int i : ints) {
+      Collection<JavaMethod>[] getters = new Collection[count];
+      for (int i : ints) {
         getters[i] = map1.get(i);
       }
-      final FixedChildDescriptionImpl description = new FixedChildDescriptionImpl(name, map1.get(0).iterator().next().getGenericReturnType(), count, getters);
+      FixedChildDescriptionImpl description = new FixedChildDescriptionImpl(name, map1.get(0).iterator().next().getGenericReturnType(), count, getters);
       for (int i = 0; i < getters.length; i++) {
-        final Collection<JavaMethod> collection = getters[i];
-        for (final JavaMethod method : collection) {
+        Collection<JavaMethod> collection = getters[i];
+        for (JavaMethod method : collection) {
           map.put(method.getSignature(), Pair.create(description, i));
         }
       }
@@ -350,16 +350,16 @@ public class StaticGenericInfoBuilder {
   }
 
   final Map<JavaMethodSignature, CollectionChildDescriptionImpl> getCollectionGetters() {
-    final Map<JavaMethodSignature, CollectionChildDescriptionImpl> getters = new HashMap<JavaMethodSignature, CollectionChildDescriptionImpl>();
-    for (final XmlName xmlName : myCollectionGetters.keySet()) {
-      final Collection<JavaMethod> collGetters = myCollectionGetters.get(xmlName);
-      final JavaMethod method = collGetters.iterator().next();
+    Map<JavaMethodSignature, CollectionChildDescriptionImpl> getters = new HashMap<JavaMethodSignature, CollectionChildDescriptionImpl>();
+    for (XmlName xmlName : myCollectionGetters.keySet()) {
+      Collection<JavaMethod> collGetters = myCollectionGetters.get(xmlName);
+      JavaMethod method = collGetters.iterator().next();
 
 
-      final CollectionChildDescriptionImpl description = new CollectionChildDescriptionImpl(xmlName, DomReflectionUtil.extractCollectionElementType(method.getGenericReturnType()),
+      CollectionChildDescriptionImpl description = new CollectionChildDescriptionImpl(xmlName, DomReflectionUtil.extractCollectionElementType(method.getGenericReturnType()),
                                                                                             collGetters
       );
-      for (final JavaMethod getter : collGetters) {
+      for (JavaMethod getter : collGetters) {
         getters.put(getter.getSignature(), description);
       }
     }

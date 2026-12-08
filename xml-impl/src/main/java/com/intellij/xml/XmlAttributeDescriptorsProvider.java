@@ -30,8 +30,8 @@ import org.jspecify.annotations.Nullable;
 public interface XmlAttributeDescriptorsProvider {
     ExtensionPointName<XmlAttributeDescriptorsProvider> EP_NAME = ExtensionPointName.create(XmlAttributeDescriptorsProvider.class);
 
-    XmlAttributeDescriptor[] getAttributeDescriptors(final XmlTag context);
+    XmlAttributeDescriptor[] getAttributeDescriptors(XmlTag context);
 
     @Nullable
-    XmlAttributeDescriptor getAttributeDescriptor(final String attributeName, final XmlTag context);
+    XmlAttributeDescriptor getAttributeDescriptor(String attributeName, XmlTag context);
 }

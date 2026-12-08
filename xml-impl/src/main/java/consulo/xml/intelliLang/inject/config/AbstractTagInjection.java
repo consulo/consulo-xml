@@ -69,7 +69,7 @@ public class AbstractTagInjection extends BaseInjection {
   }
 
   @Override
-  public boolean acceptsPsiElement(final PsiElement element) {
+  public boolean acceptsPsiElement(PsiElement element) {
     return super.acceptsPsiElement(element) &&
            (!(element instanceof XmlElement) || matchXPath((XmlElement)element));
   }
@@ -95,7 +95,7 @@ public class AbstractTagInjection extends BaseInjection {
     myXPathCondition = condition != null ? condition : "";
     if (StringUtil.isNotEmpty(myXPathCondition)) {
       try {
-        final XPathSupportProvider xPathSupport = XPathSupportProvider.findProvider();
+        XPathSupportProvider xPathSupport = XPathSupportProvider.findProvider();
         if (xPathSupport != null) {
           myCompiledXPathCondition = xPathSupport.createXPath(myXPathCondition);
         }
@@ -135,7 +135,7 @@ public class AbstractTagInjection extends BaseInjection {
   public AbstractTagInjection copyFrom(BaseInjection o) {
     super.copyFrom(o);
     if (o instanceof AbstractTagInjection) {
-      final AbstractTagInjection other = (AbstractTagInjection)o;
+      AbstractTagInjection other = (AbstractTagInjection)o;
       myTagName = other.myTagName;
       myTagNamespace = other.myTagNamespace;
       setXPathCondition(other.getXPathCondition());
@@ -174,7 +174,7 @@ public class AbstractTagInjection extends BaseInjection {
     if (o == null || getClass() != o.getClass()) return false;
     if (!super.equals(o)) return false;
 
-    final AbstractTagInjection that = (AbstractTagInjection)o;
+    AbstractTagInjection that = (AbstractTagInjection)o;
 
     if (!myTagName.equals(that.myTagName)) return false;
     if (!myTagNamespace.equals(that.myTagNamespace)) return false;
@@ -195,7 +195,7 @@ public class AbstractTagInjection extends BaseInjection {
   }
 
   protected boolean matchXPath(XmlElement context) {
-    final XPath condition = getCompiledXPathCondition();
+    XPath condition = getCompiledXPathCondition();
     if (condition != null) {
       try {
         return condition.booleanValueOf(context);
@@ -213,7 +213,7 @@ public class AbstractTagInjection extends BaseInjection {
     return myApplyToSubTagTexts;
   }
 
-  public void setApplyToSubTagTexts(final boolean applyToSubTagTexts) {
+  public void setApplyToSubTagTexts(boolean applyToSubTagTexts) {
     myApplyToSubTagTexts = applyToSubTagTexts;
   }
 

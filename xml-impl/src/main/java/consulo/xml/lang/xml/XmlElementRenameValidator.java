@@ -48,7 +48,7 @@ public class XmlElementRenameValidator implements RenameInputValidator {
     );
   }
 
-  public boolean isInputValid(final String newName, final PsiElement element, final ProcessingContext context) {
+  public boolean isInputValid(String newName, PsiElement element, ProcessingContext context) {
     return newName.trim().matches("([\\d\\w\\_\\.\\-]+:)?[\\d\\w\\_\\.\\-]+");
   }
 }

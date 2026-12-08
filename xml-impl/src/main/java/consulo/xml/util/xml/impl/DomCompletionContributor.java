@@ -47,7 +47,7 @@ public class DomCompletionContributor extends CompletionContributor
 
 	@RequiredReadAction
 	@Override
-	public void fillCompletionVariants(final CompletionParameters parameters, final CompletionResultSet result)
+	public void fillCompletionVariants(CompletionParameters parameters, CompletionResultSet result)
 	{
 		if(parameters.getCompletionType() != CompletionType.BASIC)
 		{
@@ -60,9 +60,9 @@ public class DomCompletionContributor extends CompletionContributor
 		}
 	}
 
-	private boolean domKnowsBetter(final CompletionParameters parameters, final CompletionResultSet result)
+	private boolean domKnowsBetter(CompletionParameters parameters, CompletionResultSet result)
 	{
-		final XmlAttributeValue element = PsiTreeUtil.getParentOfType(parameters.getPosition(), XmlAttributeValue.class);
+		XmlAttributeValue element = PsiTreeUtil.getParentOfType(parameters.getPosition(), XmlAttributeValue.class);
 		if(element == null)
 		{
 			return false;
@@ -72,13 +72,13 @@ public class DomCompletionContributor extends CompletionContributor
 		{
 			return false;
 		}
-		final PsiElement parent = element.getParent();
+		PsiElement parent = element.getParent();
 		if(parent instanceof XmlAttribute)
 		{
 			XmlAttributeDescriptor descriptor = ((XmlAttribute) parent).getDescriptor();
 			if(descriptor != null && descriptor.getDefaultValue() != null)
 			{
-				final PsiReference[] references = myProvider.getReferencesByElement(element, new ProcessingContext());
+				PsiReference[] references = myProvider.getReferencesByElement(element, new ProcessingContext());
 				if(references.length > 0)
 				{
 					return XmlCompletionReferences.completeReference(parameters, result);
@@ -88,11 +88,11 @@ public class DomCompletionContributor extends CompletionContributor
 		return false;
 	}
 
-	public static boolean isSchemaEnumerated(final PsiElement element)
+	public static boolean isSchemaEnumerated(PsiElement element)
 	{
 		if(element instanceof XmlTag)
 		{
-			final XmlTag simpleContent = XmlUtil.getSchemaSimpleContent((XmlTag) element);
+			XmlTag simpleContent = XmlUtil.getSchemaSimpleContent((XmlTag) element);
 			if(simpleContent != null && XmlUtil.collectEnumerationValues(simpleContent, new HashSet<String>()))
 			{
 				return true;
@@ -100,10 +100,10 @@ public class DomCompletionContributor extends CompletionContributor
 		}
 		if(element instanceof XmlAttributeValue)
 		{
-			final PsiElement parent = element.getParent();
+			PsiElement parent = element.getParent();
 			if(parent instanceof XmlAttribute)
 			{
-				final XmlAttributeDescriptor descriptor = ((XmlAttribute) parent).getDescriptor();
+				XmlAttributeDescriptor descriptor = ((XmlAttribute) parent).getDescriptor();
 				if(descriptor != null && descriptor.isEnumerated())
 				{
 					return true;

@@ -45,11 +45,11 @@ public class HtmlCompletionContributor extends CompletionContributor {
             CompletionType.BASIC,
             psiElement().inside(XmlPatterns.xmlAttributeValue()),
             (parameters, context, result) -> {
-                final PsiElement position = parameters.getPosition();
+                PsiElement position = parameters.getPosition();
                 if (!hasHtmlAttributesCompletion(position)) {
                     return;
                 }
-                final XmlAttributeValue attributeValue = PsiTreeUtil.getParentOfType(position, XmlAttributeValue.class, false);
+                XmlAttributeValue attributeValue = PsiTreeUtil.getParentOfType(position, XmlAttributeValue.class, false);
                 if (attributeValue != null && attributeValue.getParent() instanceof XmlAttribute attribute) {
                     for (String element : addSpecificCompletions(attribute)) {
                         result.addElement(LookupElementBuilder.create(element));
@@ -67,9 +67,9 @@ public class HtmlCompletionContributor extends CompletionContributor {
         return xmlTag != null && xmlTag.getLanguage() == XHTMLLanguage.INSTANCE;
     }
 
-    public static String[] addSpecificCompletions(final XmlAttribute attribute) {
+    public static String[] addSpecificCompletions(XmlAttribute attribute) {
         String name = attribute.getName();
-        final XmlTag tag = attribute.getParent();
+        XmlTag tag = attribute.getParent();
         if (tag == null) {
             return ArrayUtil.EMPTY_STRING_ARRAY;
         }
@@ -80,7 +80,7 @@ public class HtmlCompletionContributor extends CompletionContributor {
             tagName = tagName.toLowerCase();
         }
 
-        final String namespace = tag.getNamespace();
+        String namespace = tag.getNamespace();
         if (XmlUtil.XHTML_URI.equals(namespace) || XmlUtil.HTML_URI.equals(namespace)) {
 
             if ("target".equals(name)) {

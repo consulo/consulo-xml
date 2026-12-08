@@ -13,7 +13,7 @@ import org.xml.sax.SAXException;
 import java.io.IOException;
 
 public class DtdOutputFormat implements OutputFormat {
-  public void output(SchemaCollection sc, final OutputDirectory od, String[] params, String inputFormat, ErrorHandler eh)
+  public void output(SchemaCollection sc, OutputDirectory od, String[] params, String inputFormat, ErrorHandler eh)
           throws SAXException, IOException, OutputFailedException, InvalidParamsException {
     new OutputDirectoryParamProcessor(od).process(params, eh);
     Simplifier.simplify(sc);

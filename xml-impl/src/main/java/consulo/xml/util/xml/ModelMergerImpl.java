@@ -36,7 +36,7 @@ public class ModelMergerImpl implements ModelMerger
 		List<Pair<InvocationStrategy, Class>> result = new ArrayList<Pair<InvocationStrategy, Class>>();
 		for(int i = myInvocationStrategies.size() - 1; i >= 0; i--)
 		{
-			final Pair<InvocationStrategy, Class> pair = myInvocationStrategies.get(i);
+			Pair<InvocationStrategy, Class> pair = myInvocationStrategies.get(i);
 			if(pair.first.accepts(method))
 			{
 				result.add(pair);
@@ -49,15 +49,15 @@ public class ModelMergerImpl implements ModelMerger
 	{
 		addInvocationStrategy(Object.class, new InvocationStrategy<Object>()
 		{
-			public boolean accepts(final Method method)
+			public boolean accepts(Method method)
 			{
 				return true;
 			}
 
-			public Object invokeMethod(final JavaMethod javaMethod, final Object proxy, final Object[] args, final List<Object> implementations)
+			public Object invokeMethod(JavaMethod javaMethod, Object proxy, Object[] args, List<Object> implementations)
 					throws IllegalAccessException, InvocationTargetException
 			{
-				final Method method = javaMethod.getMethod();
+				Method method = javaMethod.getMethod();
 				List<Object> results = getMergedImplementations(method, args, method.getReturnType(), implementations, isIntersectionMethod(javaMethod));
 				return results.isEmpty() ? null : results.get(0);
 			}
@@ -65,16 +65,16 @@ public class ModelMergerImpl implements ModelMerger
 
 		addInvocationStrategy(Object.class, new InvocationStrategy<Object>()
 		{
-			public boolean accepts(final Method method)
+			public boolean accepts(Method method)
 			{
 				return Collection.class.isAssignableFrom(method.getReturnType());
 			}
 
-			public Object invokeMethod(final JavaMethod method, final Object proxy, final Object[] args, final List<Object> implementations)
+			public Object invokeMethod(JavaMethod method, Object proxy, Object[] args, List<Object> implementations)
 					throws IllegalAccessException, InvocationTargetException
 			{
 
-				final Type type = DomReflectionUtil.extractCollectionElementType(method.getGenericReturnType());
+				Type type = DomReflectionUtil.extractCollectionElementType(method.getGenericReturnType());
 				assert type != null : "No generic return type in method " + method;
 				return getMergedImplementations(method.getMethod(), args, ReflectionUtil.getRawType(type), implementations, isIntersectionMethod(method));
 			}
@@ -83,12 +83,12 @@ public class ModelMergerImpl implements ModelMerger
 
 		addInvocationStrategy(Object.class, new InvocationStrategy<Object>()
 		{
-			public boolean accepts(final Method method)
+			public boolean accepts(Method method)
 			{
 				return Object.class.equals(method.getDeclaringClass());
 			}
 
-			public Object invokeMethod(final JavaMethod method, final Object proxy, final Object[] args, final List<Object> implementations)
+			public Object invokeMethod(JavaMethod method, Object proxy, Object[] args, List<Object> implementations)
 			{
 				String methodName = method.getName();
 				if("toString".equals(methodName))
@@ -108,7 +108,7 @@ public class ModelMergerImpl implements ModelMerger
 				}
 				if("equals".equals(methodName))
 				{
-					final Object arg = args[0];
+					Object arg = args[0];
 					return arg != null && arg instanceof MergedObject && implementations.equals(((MergedObject) arg).getImplementations());
 
 				}
@@ -118,15 +118,15 @@ public class ModelMergerImpl implements ModelMerger
 
 		addInvocationStrategy(Object.class, new InvocationStrategy<Object>()
 		{
-			public boolean accepts(final Method method)
+			public boolean accepts(Method method)
 			{
 				return "isValid".equals(method.getName());
 			}
 
-			public Object invokeMethod(final JavaMethod method, final Object proxy, final Object[] args, final List<Object> implementations)
+			public Object invokeMethod(JavaMethod method, Object proxy, Object[] args, List<Object> implementations)
 					throws IllegalAccessException, InvocationTargetException
 			{
-				for(final Object implementation : implementations)
+				for(Object implementation : implementations)
 				{
 					if(!((Boolean) method.invoke(implementation, args)))
 					{
@@ -139,15 +139,15 @@ public class ModelMergerImpl implements ModelMerger
 
 		addInvocationStrategy(Object.class, new InvocationStrategy<Object>()
 		{
-			public boolean accepts(final Method method)
+			public boolean accepts(Method method)
 			{
 				return void.class.equals(method.getReturnType());
 			}
 
-			public Object invokeMethod(final JavaMethod method, final Object proxy, final Object[] args, final List<Object> implementations)
+			public Object invokeMethod(JavaMethod method, Object proxy, Object[] args, List<Object> implementations)
 					throws IllegalAccessException, InvocationTargetException
 			{
-				for(final Object t : implementations)
+				for(Object t : implementations)
 				{
 					method.invoke(t, args);
 				}
@@ -157,12 +157,12 @@ public class ModelMergerImpl implements ModelMerger
 
 		addInvocationStrategy(Object.class, new InvocationStrategy<Object>()
 		{
-			public boolean accepts(final Method method)
+			public boolean accepts(Method method)
 			{
 				return MERGED_OBJECT_CLASS.equals(method.getDeclaringClass());
 			}
 
-			public Object invokeMethod(final JavaMethod method, final Object proxy, final Object[] args, final List<Object> implementations)
+			public Object invokeMethod(JavaMethod method, Object proxy, Object[] args, List<Object> implementations)
 					throws IllegalAccessException, InvocationTargetException
 			{
 				assert "getImplementations".equals(method.getName());
@@ -172,15 +172,15 @@ public class ModelMergerImpl implements ModelMerger
 
 		addInvocationStrategy(DomElement.class, new InvocationStrategy<DomElement>()
 		{
-			public boolean accepts(final Method method)
+			public boolean accepts(Method method)
 			{
 				return DomInvocationHandler.ACCEPT_METHOD.equals(method);
 			}
 
-			public Object invokeMethod(final JavaMethod method, final DomElement proxy, final Object[] args, final List<DomElement> implementations)
+			public Object invokeMethod(JavaMethod method, DomElement proxy, Object[] args, List<DomElement> implementations)
 					throws IllegalAccessException, InvocationTargetException
 			{
-				final DomElementVisitor visitor = (DomElementVisitor) args[0];
+				DomElementVisitor visitor = (DomElementVisitor) args[0];
 				((DomManagerImpl) implementations.get(0).getManager()).getApplicationComponent().getVisitorDescription(visitor.getClass()).acceptElement(visitor, proxy);
 				return null;
 			}
@@ -188,18 +188,18 @@ public class ModelMergerImpl implements ModelMerger
 
 		addInvocationStrategy(DomElement.class, new InvocationStrategy<DomElement>()
 		{
-			public boolean accepts(final Method method)
+			public boolean accepts(Method method)
 			{
 				return DomInvocationHandler.ACCEPT_CHILDREN_METHOD.equals(method);
 			}
 
-			public Object invokeMethod(final JavaMethod method, final DomElement proxy, final Object[] args, final List<DomElement> implementations)
+			public Object invokeMethod(JavaMethod method, DomElement proxy, Object[] args, List<DomElement> implementations)
 					throws IllegalAccessException, InvocationTargetException
 			{
-				final DomElementVisitor visitor = (DomElementVisitor) args[0];
-				for(final AbstractDomChildrenDescription description : implementations.get(0).getGenericInfo().getChildrenDescriptions())
+				DomElementVisitor visitor = (DomElementVisitor) args[0];
+				for(AbstractDomChildrenDescription description : implementations.get(0).getGenericInfo().getChildrenDescriptions())
 				{
-					for(final DomElement value : description.getValues(proxy))
+					for(DomElement value : description.getValues(proxy))
 					{
 						value.accept(visitor);
 					}
@@ -210,7 +210,7 @@ public class ModelMergerImpl implements ModelMerger
 
 	}
 
-	private boolean isIntersectionMethod(final JavaMethod javaMethod)
+	private boolean isIntersectionMethod(JavaMethod javaMethod)
 	{
 		return javaMethod.getMethod().getAnnotation(Intersect.class) != null;
 	}
@@ -226,7 +226,7 @@ public class ModelMergerImpl implements ModelMerger
 		myMergingStrategyClasses.add(aClass);
 	}
 
-	public <T> T mergeModels(final Class<T> aClass, final T... implementations)
+	public <T> T mergeModels(Class<T> aClass, T... implementations)
 	{
 	/*final Object o = myMergedMap.get(aClass).get(implementations);
 	if (o != null) {
@@ -236,11 +236,11 @@ public class ModelMergerImpl implements ModelMerger
 		{
 			return implementations[0];
 		}
-		final MergingInvocationHandler<T> handler = new MergingInvocationHandler<T>(aClass, Arrays.asList(implementations));
+		MergingInvocationHandler<T> handler = new MergingInvocationHandler<T>(aClass, Arrays.asList(implementations));
 		return _mergeModels(aClass, handler, implementations);
 	}
 
-	public <T> T mergeModels(final Class<T> aClass, final Collection<? extends T> implementations)
+	public <T> T mergeModels(Class<T> aClass, Collection<? extends T> implementations)
 	{
 		return (T) mergeModels((Class) aClass, implementations.toArray());
 	}
@@ -248,25 +248,25 @@ public class ModelMergerImpl implements ModelMerger
 
 	@SafeVarargs
 	@SuppressWarnings("unchecked")
-	private final <T> T _mergeModels(final Class<? super T> aClass, final MergingInvocationHandler<T> handler, final T... implementations)
+	private final <T> T _mergeModels(Class<? super T> aClass, MergingInvocationHandler<T> handler, T... implementations)
 	{
-		final Set<Class> commonClasses = getCommonClasses(new HashSet<>(), implementations);
+		Set<Class> commonClasses = getCommonClasses(new HashSet<>(), implementations);
 		commonClasses.add(MERGED_OBJECT_CLASS);
 		commonClasses.add(aClass);
 		commonClasses.add(InvocationHandlerOwner.class);
-		final T t = (T) AdvancedProxyBuilder.create(Object.class).withInvocationHandler(handler).withInterfaces(commonClasses.toArray(new Class[commonClasses.size()])).build();
+		T t = (T) AdvancedProxyBuilder.create(Object.class).withInvocationHandler(handler).withInterfaces(commonClasses.toArray(new Class[commonClasses.size()])).build();
 		//myMergedMap.get(aClass).put(implementations, t);
 		return t;
 	}
 
-	private static <T extends Collection<Class>> T getCommonClasses(final T result, final Object... implementations)
+	private static <T extends Collection<Class>> T getCommonClasses(T result, Object... implementations)
 	{
 		if(implementations.length > 0)
 		{
 			DomUtil.getAllInterfaces(implementations[0].getClass(), result);
 			for(int i = 1; i < implementations.length; i++)
 			{
-				final ArrayList<Class> list1 = new ArrayList<Class>();
+				ArrayList<Class> list1 = new ArrayList<Class>();
 				DomUtil.getAllInterfaces(implementations[i].getClass(), list1);
 				result.retainAll(list1);
 			}
@@ -282,10 +282,10 @@ public class ModelMergerImpl implements ModelMerger
 		private final Class<? super T> myClass;
 		private List<T> myImplementations;
 
-		public MergingInvocationHandler(final Class<T> aClass, final List<T> implementations)
+		public MergingInvocationHandler(Class<T> aClass, List<T> implementations)
 		{
 			this(aClass);
-			for(final T implementation : implementations)
+			for(T implementation : implementations)
 			{
 				if(implementation instanceof StableElement)
 				{
@@ -295,14 +295,14 @@ public class ModelMergerImpl implements ModelMerger
 			myImplementations = implementations;
 		}
 
-		public MergingInvocationHandler(final Class<T> aClass)
+		public MergingInvocationHandler(Class<T> aClass)
 		{
 			myClass = aClass;
 		}
 
-		private InvocationStrategy findStrategy(final Object proxy, final Method method)
+		private InvocationStrategy findStrategy(Object proxy, Method method)
 		{
-			for(final Pair<InvocationStrategy, Class> pair : myAcceptsCache.get(method))
+			for(Pair<InvocationStrategy, Class> pair : myAcceptsCache.get(method))
 			{
 				if(Object.class.equals(pair.second) || pair.second.isInstance(proxy))
 				{
@@ -312,7 +312,7 @@ public class ModelMergerImpl implements ModelMerger
 			throw new AssertionError("impossible");
 		}
 
-		public Object invoke(Object proxy, final Method method, final Object[] args) throws Throwable
+		public Object invoke(Object proxy, Method method, Object[] args) throws Throwable
 		{
 			try
 			{
@@ -329,7 +329,7 @@ public class ModelMergerImpl implements ModelMerger
 			}
 		}
 
-		private JavaMethod getJavaMethod(final Method method)
+		private JavaMethod getJavaMethod(Method method)
 		{
 			if(ReflectionUtil.isAssignable(MERGED_OBJECT_CLASS, method.getDeclaringClass()))
 			{
@@ -344,12 +344,12 @@ public class ModelMergerImpl implements ModelMerger
 	}
 
 	@Nullable
-	private static Object getPrimaryKey(Object implementation, final boolean singleValuedInvocation)
+	private static Object getPrimaryKey(Object implementation, boolean singleValuedInvocation)
 	{
-		final Method method = getPrimaryKeyMethod(implementation.getClass());
+		Method method = getPrimaryKeyMethod(implementation.getClass());
 		if(method != null)
 		{
-			final Object o = DomReflectionUtil.invokeMethod(method, implementation);
+			Object o = DomReflectionUtil.invokeMethod(method, implementation);
 			return ReflectionUtil.isAssignable(GenericValue.class, method.getReturnType()) ? ((GenericValue) o).getValue() : o;
 		}
 		else
@@ -366,7 +366,7 @@ public class ModelMergerImpl implements ModelMerger
 	}
 
 	@Nullable
-	private static Method getPrimaryKeyMethod(final Class<? extends Object> aClass)
+	private static Method getPrimaryKeyMethod(Class<? extends Object> aClass)
 	{
 		Method method = ourPrimaryKeyMethods.get(aClass);
 		if(method == null)
@@ -376,7 +376,7 @@ public class ModelMergerImpl implements ModelMerger
 				return null;
 			}
 
-			for(final Method method1 : aClass.getMethods())
+			for(Method method1 : aClass.getMethods())
 			{
 				if((method = findPrimaryKeyAnnotatedMethod(method1, aClass)) != null)
 				{
@@ -389,37 +389,37 @@ public class ModelMergerImpl implements ModelMerger
 	}
 
 	@Nullable
-	private static Method findPrimaryKeyAnnotatedMethod(final Method method, final Class aClass)
+	private static Method findPrimaryKeyAnnotatedMethod(Method method, Class aClass)
 	{
 		return method.getReturnType() != void.class && method.getParameterTypes().length == 0 ? new JavaMethodSignature(method)
 				.findAnnotatedMethod(PrimaryKey.class, aClass) : null;
 	}
 
-	private List<Object> getMergedImplementations(final Method method,
-												  final Object[] args,
-												  final Class returnType,
-												  final List<Object> implementations,
-												  final boolean intersect) throws IllegalAccessException, InvocationTargetException
+	private List<Object> getMergedImplementations(Method method,
+                                                  Object[] args,
+                                                  Class returnType,
+                                                  List<Object> implementations,
+                                                  boolean intersect) throws IllegalAccessException, InvocationTargetException
 	{
 
-		final List<Object> results = new ArrayList<Object>();
+		List<Object> results = new ArrayList<Object>();
 
 		if(returnType.isInterface())
 		{
-			final List<Object> orderedPrimaryKeys = new SmartList<Object>();
-			final Map<Object, List<Set<Object>>> map = FactoryMap.create(key ->
+			List<Object> orderedPrimaryKeys = new SmartList<Object>();
+			Map<Object, List<Set<Object>>> map = FactoryMap.create(key ->
 			{
 				orderedPrimaryKeys.add(key);
 				return new SmartList<Set<Object>>();
 			});
-			final Map<Object, int[]> counts = FactoryMap.create(k -> new int[implementations.size()]);
+			Map<Object, int[]> counts = FactoryMap.create(k -> new int[implementations.size()]);
 			for(int i = 0; i < implementations.size(); i++)
 			{
 				Object t = implementations.get(i);
-				final Object o = method.invoke(t, args);
+				Object o = method.invoke(t, args);
 				if(o instanceof Collection)
 				{
-					for(final Object o1 : (Collection) o)
+					for(Object o1 : (Collection) o)
 					{
 						addToMaps(o1, counts, map, i, results, false, intersect);
 					}
@@ -431,9 +431,9 @@ public class ModelMergerImpl implements ModelMerger
 
 			}
 
-			for(final Object primaryKey : orderedPrimaryKeys)
+			for(Object primaryKey : orderedPrimaryKeys)
 			{
-				for(final Set<Object> objects : map.get(primaryKey))
+				for(Set<Object> objects : map.get(primaryKey))
 				{
 					results.add(mergeImplementations(returnType, new ArrayList<Object>(objects)));
 				}
@@ -442,9 +442,9 @@ public class ModelMergerImpl implements ModelMerger
 		else
 		{
 			HashSet<Object> map = new HashSet<Object>();
-			for(final Object t : implementations)
+			for(Object t : implementations)
 			{
-				final Object o = method.invoke(t, args);
+				Object o = method.invoke(t, args);
 				if(o instanceof Collection)
 				{
 					map.addAll((Collection<Object>) o);
@@ -460,13 +460,13 @@ public class ModelMergerImpl implements ModelMerger
 		return results;
 	}
 
-	protected final Object mergeImplementations(final Class returnType, final List<Object> implementations)
+	protected final Object mergeImplementations(Class returnType, List<Object> implementations)
 	{
 		for(int i = myMergingStrategies.size() - 1; i >= 0; i--)
 		{
 			if(ReflectionUtil.isAssignable(myMergingStrategyClasses.get(i), returnType))
 			{
-				final Object o = myMergingStrategies.get(i).mergeChildren(returnType, implementations);
+				Object o = myMergingStrategies.get(i).mergeChildren(returnType, implementations);
 				if(o != null)
 				{
 					return o;
@@ -480,19 +480,19 @@ public class ModelMergerImpl implements ModelMerger
 		return mergeModels(returnType, implementations);
 	}
 
-	private boolean addToMaps(final Object o,
-							  final Map<Object, int[]> counts,
-							  final Map<Object, List<Set<Object>>> map,
-							  final int index,
-							  final List<Object> results,
-							  final boolean singleValuedInvocation,
-							  final boolean intersect) throws IllegalAccessException, InvocationTargetException
+	private boolean addToMaps(Object o,
+                              Map<Object, int[]> counts,
+                              Map<Object, List<Set<Object>>> map,
+                              int index,
+                              List<Object> results,
+                              boolean singleValuedInvocation,
+                              boolean intersect) throws IllegalAccessException, InvocationTargetException
 	{
-		final Object primaryKey = getPrimaryKey(o, singleValuedInvocation);
+		Object primaryKey = getPrimaryKey(o, singleValuedInvocation);
 		if(primaryKey != null || singleValuedInvocation)
 		{
-			final List<Set<Object>> list = map.get(primaryKey);
-			final int[] indices = counts.get(primaryKey);
+			List<Set<Object>> list = map.get(primaryKey);
+			int[] indices = counts.get(primaryKey);
 			int objIndex = intersect ? indices[index] : indices[index]++;
 			if(list.size() <= objIndex)
 			{

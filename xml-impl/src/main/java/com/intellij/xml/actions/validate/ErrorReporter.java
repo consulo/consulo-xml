@@ -69,7 +69,7 @@ public abstract class ErrorReporter {
         return false;
     }
 
-    public boolean isUniqueProblem(final SAXParseException e) {
+    public boolean isUniqueProblem(SAXParseException e) {
         String error = myHandler.buildMessageString(e);
         if (ourErrorsSet.contains(error)) return false;
         ourErrorsSet.add(error);

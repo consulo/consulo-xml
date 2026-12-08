@@ -50,7 +50,7 @@ public class XmlFilterLexer extends BaseFilterLexer {
   }
 
   public void advance() {
-    final IElementType tokenType = myDelegate.getTokenType();
+    IElementType tokenType = myDelegate.getTokenType();
 
     if (tokenType == XmlElementType.XML_COMMENT_CHARACTERS) {
       scanWordsInToken(UsageSearchContext.IN_COMMENTS, false, false);

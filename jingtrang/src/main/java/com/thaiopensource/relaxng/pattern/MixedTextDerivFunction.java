@@ -11,9 +11,9 @@ class MixedTextDerivFunction extends EndAttributesFunction {
   }
 
   public Pattern caseGroup(GroupPattern p) {
-    final Pattern p1 = p.getOperand1();
-    final Pattern p2 = p.getOperand2();
-    final Pattern q1 = memoApply(p1);
+    Pattern p1 = p.getOperand1();
+    Pattern p2 = p.getOperand2();
+    Pattern q1 = memoApply(p1);
     Pattern tem = (q1 == p1) ? p : getPatternBuilder().makeGroup(q1, p2);
     if (!p1.isNullable())
       return tem;
@@ -21,12 +21,12 @@ class MixedTextDerivFunction extends EndAttributesFunction {
   }
 
   public Pattern caseInterleave(InterleavePattern p) {
-    final Pattern p1 = p.getOperand1();
-    final Pattern p2 = p.getOperand2();
-    final Pattern q1 = memoApply(p1);
-    final Pattern q2 = memoApply(p2);
-    final Pattern i1 = (q1 == p1) ? p : getPatternBuilder().makeInterleave(q1, p2);
-    final Pattern i2 = (q2 == p2) ? p : getPatternBuilder().makeInterleave(p1, q2);
+    Pattern p1 = p.getOperand1();
+    Pattern p2 = p.getOperand2();
+    Pattern q1 = memoApply(p1);
+    Pattern q2 = memoApply(p2);
+    Pattern i1 = (q1 == p1) ? p : getPatternBuilder().makeInterleave(q1, p2);
+    Pattern i2 = (q2 == p2) ? p : getPatternBuilder().makeInterleave(p1, q2);
     return getPatternBuilder().makeChoice(i1, i2);
   }
 

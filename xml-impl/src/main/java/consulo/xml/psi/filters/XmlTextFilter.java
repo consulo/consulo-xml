@@ -59,11 +59,11 @@ public class XmlTextFilter implements ElementFilter {
 
   public boolean isAcceptable(Object element, PsiElement context){
     if(element != null) {
-      for (final String value : myValue) {
+      for (String value : myValue) {
         if (value == null) {
           return true;
         }
-        final String elementText = getTextByElement(element);
+        String elementText = getTextByElement(element);
         if (myCaseInsensitiveFlag) {
           if (value.equalsIgnoreCase(elementText)) return true;
         }

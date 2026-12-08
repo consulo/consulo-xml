@@ -34,11 +34,11 @@ import java.util.List;
 public class DomTableView extends AbstractTableView<DomElement> {
     private final List<UiDataProvider> myCustomDataProviders = new SmartList<>();
 
-    public DomTableView(final Project project) {
+    public DomTableView(Project project) {
         super(project);
     }
 
-    public DomTableView(final Project project, final String emptyPaneText, final String helpID) {
+    public DomTableView(Project project, String emptyPaneText, String helpID) {
         super(project, emptyPaneText, helpID);
     }
 
@@ -55,7 +55,7 @@ public class DomTableView extends AbstractTableView<DomElement> {
     }
 
     @Deprecated
-    protected final void installPopup(final DefaultActionGroup group) {
+    protected final void installPopup(DefaultActionGroup group) {
         installPopup(ActionPlaces.J2EE_ATTRIBUTES_VIEW_POPUP, group);
     }
 
@@ -63,7 +63,7 @@ public class DomTableView extends AbstractTableView<DomElement> {
     protected void wrapValueSetting(final DomElement domElement, final Runnable valueSetter) {
         if (domElement.isValid()) {
             new WriteCommandAction(getProject(), DomUtil.getFile(domElement)) {
-                protected void run(final Result result) throws Throwable {
+                protected void run(Result result) throws Throwable {
                     valueSetter.run();
                 }
             }.execute();

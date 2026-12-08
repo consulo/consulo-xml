@@ -60,19 +60,19 @@ public class HtmlConditionalCommentInjector implements MultiHostInjector {
     if (!(host instanceof XmlComment)) {
       return null;
     }
-    final ASTNode comment = host.getNode();
+    ASTNode comment = host.getNode();
     if (comment == null) {
       return null;
     }
-    final ASTNode conditionalStart = comment.findChildByType(TokenSet.create(XmlTokenType.XML_CONDITIONAL_COMMENT_START_END));
+    ASTNode conditionalStart = comment.findChildByType(TokenSet.create(XmlTokenType.XML_CONDITIONAL_COMMENT_START_END));
     if (conditionalStart == null) {
       return null;
     }
-    final ASTNode conditionalEnd = comment.findChildByType(TokenSet.create(XmlTokenType.XML_CONDITIONAL_COMMENT_END_START));
+    ASTNode conditionalEnd = comment.findChildByType(TokenSet.create(XmlTokenType.XML_CONDITIONAL_COMMENT_END_START));
     if (conditionalEnd == null) {
       return null;
     }
-    final ASTNode endOfEnd = comment.findChildByType(TokenSet.create(XmlTokenType.XML_CONDITIONAL_COMMENT_END));
+    ASTNode endOfEnd = comment.findChildByType(TokenSet.create(XmlTokenType.XML_CONDITIONAL_COMMENT_END));
     return endOfEnd == null ? null : new Pair<ASTNode, ASTNode>(conditionalStart, conditionalEnd);
   }
 
@@ -82,13 +82,13 @@ public class HtmlConditionalCommentInjector implements MultiHostInjector {
   }
 
   @Override
-  public void injectLanguages(final MultiHostRegistrar registrar, final PsiElement host) {
+  public void injectLanguages(MultiHostRegistrar registrar, PsiElement host) {
     Pair<ASTNode, ASTNode> pair = parseConditionalCommentBoundaries(host);
     if (pair == null) {
       return;
     }
-    final TextRange textRange = host.getTextRange();
-    final int startOffset = textRange.getStartOffset();
+    TextRange textRange = host.getTextRange();
+    int startOffset = textRange.getStartOffset();
     Language language = host.getParent().getLanguage();
     ASTNode conditionalStart = pair.first;
     ASTNode conditionalEnd = pair.second;

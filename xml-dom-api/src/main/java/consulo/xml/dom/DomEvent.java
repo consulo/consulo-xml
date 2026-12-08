@@ -25,7 +25,7 @@ public class DomEvent {
   private final DomElement myElement;
   private final boolean myDefined;
 
-  public DomEvent(final DomElement element, boolean defined) {
+  public DomEvent(DomElement element, boolean defined) {
     myDefined = defined;
     myElement = DomUtil.getFileElement(element);
   }

@@ -41,8 +41,8 @@ public class DomNamespaceKeyIndex extends StringStubIndexExtension<PsiFile> {
     return ourInstance;
   }
 
-  public boolean hasStubElementsWithNamespaceKey(final DomFileElement domFileElement, final String namespaceKey) {
-    final VirtualFile file = domFileElement.getFile().getVirtualFile();
+  public boolean hasStubElementsWithNamespaceKey(DomFileElement domFileElement, String namespaceKey) {
+    VirtualFile file = domFileElement.getFile().getVirtualFile();
     if (!(file instanceof VirtualFileWithId)) {
       return false;
     }

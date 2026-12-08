@@ -64,7 +64,7 @@ public class XmlFoldingSettings implements XmlCodeFoldingSettings, PersistentSta
     }
 
     @Override
-    public void loadState(final XmlFoldingSettings state) {
+    public void loadState(XmlFoldingSettings state) {
         XmlSerializerUtil.copyBean(state, this);
     }
 }

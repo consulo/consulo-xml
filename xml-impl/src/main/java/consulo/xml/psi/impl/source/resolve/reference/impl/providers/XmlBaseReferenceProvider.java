@@ -43,7 +43,7 @@ public class XmlBaseReferenceProvider extends PsiReferenceProvider
 	}
 
 	@Override
-	public PsiReference[] getReferencesByElement(final PsiElement element, ProcessingContext context)
+	public PsiReference[] getReferencesByElement(PsiElement element, ProcessingContext context)
 	{
 		PsiReference reference = URIReferenceProvider.getUrlReference(element, ElementManipulators.getValueText(element));
 		if(reference != null)

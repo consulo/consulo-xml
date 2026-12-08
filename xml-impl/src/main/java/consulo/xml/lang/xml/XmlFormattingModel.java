@@ -41,9 +41,9 @@ public class XmlFormattingModel extends PsiBasedFormattingModel {
 
   private final Project myProject;
 
-  public XmlFormattingModel(final PsiFile file,
-                            final Block rootBlock,
-                            final FormattingDocumentModel documentModel) {
+  public XmlFormattingModel(PsiFile file,
+                            Block rootBlock,
+                            FormattingDocumentModel documentModel) {
     super(file, rootBlock, documentModel);
     myProject = file.getProject();
   }
@@ -56,8 +56,8 @@ public class XmlFormattingModel extends PsiBasedFormattingModel {
   }
 
 
-  private TextRange shiftIndentInsideWithPsi(final TextRange textRange, final int shift) {
-    final int offset = textRange.getStartOffset();
+  private TextRange shiftIndentInsideWithPsi(TextRange textRange, int shift) {
+    int offset = textRange.getStartOffset();
 
     ASTNode leafElement = findElementAt(offset);
     while (leafElement != null && !leafElement.getTextRange().equals(textRange)) {
@@ -67,7 +67,7 @@ public class XmlFormattingModel extends PsiBasedFormattingModel {
     return textRange;
   }
 
-  protected String replaceWithPsiInLeaf(final TextRange textRange, String whiteSpace, ASTNode leafElement) {
+  protected String replaceWithPsiInLeaf(TextRange textRange, String whiteSpace, ASTNode leafElement) {
     if (!myCanModifyAllWhiteSpaces) {
       if (leafElement.getElementType() == TokenType.WHITE_SPACE) return null;
       LOG.assertTrue(leafElement.getPsi().isValid());
@@ -76,10 +76,10 @@ public class XmlFormattingModel extends PsiBasedFormattingModel {
       if (prevNode != null) {
         IElementType type = prevNode.getElementType();
         if (type == TokenType.WHITE_SPACE) {
-          final String text = prevNode.getText();
+          String text = prevNode.getText();
 
-          final String cdataStartMarker = "<![CDATA[";
-          final int cdataPos = text.indexOf(cdataStartMarker);
+          String cdataStartMarker = "<![CDATA[";
+          int cdataPos = text.indexOf(cdataStartMarker);
           if (cdataPos != -1 && whiteSpace.indexOf(cdataStartMarker) == -1) {
             whiteSpace = mergeWsWithCdataMarker(whiteSpace, text, cdataPos);
             if (whiteSpace == null) return null;
@@ -89,13 +89,13 @@ public class XmlFormattingModel extends PsiBasedFormattingModel {
           type = prevNode != null ? prevNode.getElementType() : null;
         }
 
-        final String cdataEndMarker = "]]>";
+        String cdataEndMarker = "]]>";
         if (type == XmlElementType.XML_CDATA_END && whiteSpace.indexOf(cdataEndMarker) == -1) {
-          final ASTNode at = findElementAt(prevNode.getStartOffset());
+          ASTNode at = findElementAt(prevNode.getStartOffset());
 
           if (at != null && at.getPsi() instanceof PsiWhiteSpace) {
-            final String s = at.getText();
-            final int cdataEndPos = s.indexOf(cdataEndMarker);
+            String s = at.getText();
+            int cdataEndPos = s.indexOf(cdataEndMarker);
             whiteSpace = mergeWsWithCdataMarker(whiteSpace, s, cdataEndPos);
             leafElement = at;
           } else {
@@ -110,11 +110,11 @@ public class XmlFormattingModel extends PsiBasedFormattingModel {
   }
 
   @Nullable
-  private static String mergeWsWithCdataMarker(String whiteSpace, final String s, final int cdataPos) {
-    final int firstCrInGeneratedWs = whiteSpace.indexOf('\n');
-    final int secondCrInGeneratedWs = firstCrInGeneratedWs != -1 ? whiteSpace.indexOf('\n', firstCrInGeneratedWs + 1) : -1;
-    final int firstCrInPreviousWs = s.indexOf('\n');
-    final int secondCrInPreviousWs = firstCrInPreviousWs != -1 ? s.indexOf('\n', firstCrInPreviousWs + 1) : -1;
+  private static String mergeWsWithCdataMarker(String whiteSpace, String s, int cdataPos) {
+    int firstCrInGeneratedWs = whiteSpace.indexOf('\n');
+    int secondCrInGeneratedWs = firstCrInGeneratedWs != -1 ? whiteSpace.indexOf('\n', firstCrInGeneratedWs + 1) : -1;
+    int firstCrInPreviousWs = s.indexOf('\n');
+    int secondCrInPreviousWs = firstCrInPreviousWs != -1 ? s.indexOf('\n', firstCrInPreviousWs + 1) : -1;
 
     boolean knowHowToModifyCData = false;
 

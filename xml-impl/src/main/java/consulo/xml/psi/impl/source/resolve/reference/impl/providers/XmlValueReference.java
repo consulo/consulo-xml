@@ -48,8 +48,8 @@ public abstract class XmlValueReference implements PsiReference {
     return myRange.substring(myTag.getText());
   }
 
-  protected void replaceContent(final String str) throws IncorrectOperationException {
-    final ElementManipulator<XmlTag> manipulator = ElementManipulators.getManipulator(myTag);
+  protected void replaceContent(String str) throws IncorrectOperationException {
+    ElementManipulator<XmlTag> manipulator = ElementManipulators.getManipulator(myTag);
     manipulator.handleContentChange(myTag, myRange, str);
     myRange = manipulator.getRangeInElement(myTag);
   }

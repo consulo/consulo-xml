@@ -81,18 +81,18 @@ public class ValidateXmlActionHandler implements ValidateXmlHandler {
                         return file;
                     }
                 }
-                final String path = myXmlResourceResolver.getPathByPublicId(systemId);
+                String path = myXmlResourceResolver.getPathByPublicId(systemId);
                 if (path != null) {
                     return UriUtil.findRelativeFile(path, null);
                 }
-                final PsiFile file = myXmlResourceResolver.resolve(null, systemId);
+                PsiFile file = myXmlResourceResolver.resolve(null, systemId);
                 if (file != null) {
                     return file.getVirtualFile();
                 }
             }
             return myFile.getVirtualFile();
         }
-        final String path = myXmlResourceResolver.getPathByPublicId(publicId);
+        String path = myXmlResourceResolver.getPathByPublicId(publicId);
         if (path != null) {
             return UriUtil.findRelativeFile(path, null);
         }
@@ -107,7 +107,7 @@ public class ValidateXmlActionHandler implements ValidateXmlHandler {
 
     public String buildMessageString(SAXParseException ex) {
         String msg = "(" + ex.getLineNumber() + ":" + ex.getColumnNumber() + ") " + ex.getMessage();
-        final VirtualFile file = getProblemFile(ex);
+        VirtualFile file = getProblemFile(ex);
 
         if (file != null && !file.equals(myFile.getVirtualFile())) {
             msg = file.getName() + ":" + msg;
@@ -183,7 +183,7 @@ public class ValidateXmlActionHandler implements ValidateXmlHandler {
 
                 @Override
                 public InputSource resolveEntity(String publicId, String systemId) {
-                    final PsiFile psiFile = myXmlResourceResolver.resolve(null, systemId);
+                    PsiFile psiFile = myXmlResourceResolver.resolve(null, systemId);
                     if (psiFile == null) {
                         return null;
                     }
@@ -201,9 +201,9 @@ public class ValidateXmlActionHandler implements ValidateXmlHandler {
                 }
             });
 
-            final String[] resourcePaths = myXmlResourceResolver.getResourcePaths();
+            String[] resourcePaths = myXmlResourceResolver.getResourcePaths();
             if (resourcePaths.length > 0) { // if caches are used
-                final VirtualFile[] files = new VirtualFile[resourcePaths.length];
+                VirtualFile[] files = new VirtualFile[resourcePaths.length];
                 for (int i = 0; i < resourcePaths.length; ++i) {
                     files[i] = UriUtil.findRelativeFile(resourcePaths[i], null);
                 }
@@ -300,7 +300,7 @@ public class ValidateXmlActionHandler implements ValidateXmlHandler {
     }
 
     public static XMLGrammarPool getGrammarPool(XmlFile file, boolean forceChecking) {
-        final XMLGrammarPool previousGrammarPool = getGrammarPool(file);
+        XMLGrammarPool previousGrammarPool = getGrammarPool(file);
         XMLGrammarPool grammarPool = null;
 
         // check if the pool is valid
@@ -322,8 +322,8 @@ public class ValidateXmlActionHandler implements ValidateXmlHandler {
     }
 
     public static boolean isValidationDependentFilesOutOfDate(XmlFile myFile) {
-        final VirtualFile[] files = myFile.getUserData(DEPENDENT_FILES_KEY);
-        final Long grammarPoolTimeStamp = myFile.getUserData(GRAMMAR_POOL_TIME_STAMP_KEY);
+        VirtualFile[] files = myFile.getUserData(DEPENDENT_FILES_KEY);
+        Long grammarPoolTimeStamp = myFile.getUserData(GRAMMAR_POOL_TIME_STAMP_KEY);
         String[] ns = myFile.getUserData(KNOWN_NAMESPACES_KEY);
 
         if (!Arrays.equals(ns, getNamespaces(myFile))) {
@@ -370,14 +370,14 @@ public class ValidateXmlActionHandler implements ValidateXmlHandler {
         return ContainerUtil.mapNotNull(rootTag.getAttributes(), attribute -> attribute.getValue(), ArrayUtil.EMPTY_STRING_ARRAY);
     }
 
-    private static long calculateTimeStamp(final VirtualFile[] files, Project myProject) {
+    private static long calculateTimeStamp(VirtualFile[] files, Project myProject) {
         long timestamp = 0;
 
         for (VirtualFile file : files) {
             if (file == null || !file.isValid()) {
                 break;
             }
-            final PsiFile psifile = PsiManager.getInstance(myProject).findFile(file);
+            PsiFile psifile = PsiManager.getInstance(myProject).findFile(file);
 
             if (psifile != null && psifile.isValid()) {
                 timestamp += psifile.getViewProvider().getModificationStamp();

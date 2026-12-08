@@ -35,7 +35,7 @@ public class XmlCodeStyleSettingsProvider extends CodeStyleSettingsProvider {
     public Configurable createSettingsPage(CodeStyleSettings settings, CodeStyleSettings originalSettings) {
         return new CodeStyleAbstractConfigurable(settings, originalSettings, ApplicationLocalize.titleXml()) {
             @Override
-            protected CodeStyleAbstractPanel createPanel(final CodeStyleSettings settings) {
+            protected CodeStyleAbstractPanel createPanel(CodeStyleSettings settings) {
                 return new XmlCodeStyleMainPanel(getCurrentSettings(), settings);
             }
 

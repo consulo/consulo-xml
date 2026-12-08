@@ -48,22 +48,22 @@ public class XmlBlock extends AbstractXmlBlock {
 
   private static final Logger LOG = Logger.getInstance(XmlBlock.class);
 
-  public XmlBlock(final ASTNode node,
-                    final Wrap wrap,
-                    final Alignment alignment,
-                    final XmlFormattingPolicy policy,
-                    final Indent indent,
-                    final TextRange textRange) {
+  public XmlBlock(ASTNode node,
+                  Wrap wrap,
+                  Alignment alignment,
+                  XmlFormattingPolicy policy,
+                  Indent indent,
+                  TextRange textRange) {
     this(node, wrap, alignment, policy, indent, textRange, false);
   }
 
-  public XmlBlock(final ASTNode node,
-                  final Wrap wrap,
-                  final Alignment alignment,
-                  final XmlFormattingPolicy policy,
-                  final Indent indent,
-                  final TextRange textRange,
-                  final boolean preserveSpace) {
+  public XmlBlock(ASTNode node,
+                  Wrap wrap,
+                  Alignment alignment,
+                  XmlFormattingPolicy policy,
+                  Indent indent,
+                  TextRange textRange,
+                  boolean preserveSpace) {
     super(node, wrap, alignment, policy, preserveSpace);
     myIndent = indent;
     myTextRange = textRange;
@@ -99,7 +99,7 @@ public class XmlBlock extends AbstractXmlBlock {
 
     if (myNode.getFirstChildNode() != null) {
       boolean keepWhitespaces = shouldKeepWhitespaces();
-      final ArrayList<Block> result = new ArrayList<Block>(5);
+      ArrayList<Block> result = new ArrayList<Block>(5);
       ASTNode child = myNode.getFirstChildNode();
       while (child != null) {
         if (child.getTextLength() > 0) {
@@ -130,8 +130,8 @@ public class XmlBlock extends AbstractXmlBlock {
         return true;
       }
       else {
-        final ASTNode treeParent = myNode.getTreeParent();
-        final XmlTag tag = getTag(treeParent);
+        ASTNode treeParent = myNode.getTreeParent();
+        XmlTag tag = getTag(treeParent);
         if (tag != null) {
           if (myXmlFormattingPolicy.keepWhiteSpacesInsideTag(tag)) {
             return true;
@@ -144,7 +144,7 @@ public class XmlBlock extends AbstractXmlBlock {
 
 
   private List<Block> splitAttribute(ASTNode node, XmlFormattingPolicy formattingPolicy) {
-    final ArrayList<Block> result = new ArrayList<Block>(3);
+    ArrayList<Block> result = new ArrayList<Block>(3);
     ASTNode child = node.getFirstChildNode();
     while (child != null) {
       if (child.getElementType() == XmlElementType.XML_ATTRIBUTE_VALUE_START_DELIMITER ||
@@ -201,7 +201,7 @@ public class XmlBlock extends AbstractXmlBlock {
 
   protected List<Block> splitComment() {
     if (myNode.getElementType() != XmlElementType.XML_COMMENT) return EMPTY;
-    final ArrayList<Block> result = new ArrayList<Block>(3);
+    ArrayList<Block> result = new ArrayList<Block>(3);
     ASTNode child = myNode.getFirstChildNode();
     boolean hasOuterLangElements = false;
     while (child != null) {
@@ -245,11 +245,11 @@ public class XmlBlock extends AbstractXmlBlock {
       return null;
     }
 
-    final IElementType elementType = myNode.getElementType();
-    final ASTNode node1 = ((AbstractBlock)child1).getNode();
-    final IElementType type1 = node1.getElementType();
-    final ASTNode node2 = ((AbstractBlock)child2).getNode();
-    final IElementType type2 = node2.getElementType();
+    IElementType elementType = myNode.getElementType();
+    ASTNode node1 = ((AbstractBlock)child1).getNode();
+    IElementType type1 = node1.getElementType();
+    ASTNode node2 = ((AbstractBlock)child2).getNode();
+    IElementType type2 = node2.getElementType();
 
     if ((isXmlTag(node2) || type2 == XmlElementType.XML_END_TAG_START || type2 == XmlElementType.XML_TEXT) && myXmlFormattingPolicy
       .getShouldKeepWhiteSpaces()) {
@@ -275,7 +275,7 @@ public class XmlBlock extends AbstractXmlBlock {
     return createDefaultSpace(false, false);
   }
 
-  private Spacing getSpacesInsideAttribute(final IElementType type1, final IElementType type2) {
+  private Spacing getSpacesInsideAttribute(IElementType type1, IElementType type2) {
     if (type1 == XmlElementType.XML_EQ || type2 == XmlElementType.XML_EQ) {
       int spaces = myXmlFormattingPolicy.getShouldAddSpaceAroundEqualityInAttribute() ? 1 : 0;
       return Spacing
@@ -286,7 +286,7 @@ public class XmlBlock extends AbstractXmlBlock {
     }
   }
 
-  private Spacing getSpacesInsideText(final IElementType type1, final IElementType type2) {
+  private Spacing getSpacesInsideText(IElementType type1, IElementType type2) {
     if (type1 == XmlElementType.XML_DATA_CHARACTERS && type2 == XmlElementType.XML_DATA_CHARACTERS) {
       return Spacing
         .createSpacing(1, 1, 0, myXmlFormattingPolicy.getShouldKeepLineBreaksInText(), myXmlFormattingPolicy.getKeepBlankLines());
@@ -318,7 +318,7 @@ public class XmlBlock extends AbstractXmlBlock {
   }
 
   @Override
-  public ChildAttributes getChildAttributes(final int newChildIndex) {
+  public ChildAttributes getChildAttributes(int newChildIndex) {
     if (myNode.getPsi() instanceof PsiFile) {
       return new ChildAttributes(Indent.getNoneIndent(), null);
     }

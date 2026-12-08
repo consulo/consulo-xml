@@ -35,7 +35,7 @@ public class XmlAttributeValuePattern extends XmlElementPattern<XmlAttributeValu
 	static final XmlAttributeValuePattern XML_ATTRIBUTE_VALUE_PATTERN = new XmlAttributeValuePattern(new InitialPatternCondition<XmlAttributeValue>(XmlAttributeValue.class)
 	{
 		@Override
-		public boolean accepts(@Nullable final Object o, final ProcessingContext context)
+		public boolean accepts(@Nullable Object o, ProcessingContext context)
 		{
 			return o instanceof XmlAttributeValue;
 		}
@@ -61,12 +61,12 @@ public class XmlAttributeValuePattern extends XmlElementPattern<XmlAttributeValu
 		return with(new PsiNamePatternCondition<XmlAttributeValue>("withLocalName", namePattern)
 		{
 			@Override
-			public String getPropertyValue(final Object o)
+			public String getPropertyValue(Object o)
 			{
 				if(o instanceof XmlAttributeValue)
 				{
-					final XmlAttributeValue value = (XmlAttributeValue) o;
-					final PsiElement parent = value.getParent();
+					XmlAttributeValue value = (XmlAttributeValue) o;
+					PsiElement parent = value.getParent();
 					if(parent instanceof XmlAttribute)
 					{
 						return ((XmlAttribute) parent).getLocalName();
@@ -101,11 +101,11 @@ public class XmlAttributeValuePattern extends XmlElementPattern<XmlAttributeValu
 		return with(new PsiNamePatternCondition<XmlAttributeValue>("withNamespace", namePattern)
 		{
 			@Override
-			public String getPropertyValue(final Object o)
+			public String getPropertyValue(Object o)
 			{
 				if(o instanceof XmlAttributeValue)
 				{
-					final PsiElement parent = ((XmlAttributeValue) o).getParent();
+					PsiElement parent = ((XmlAttributeValue) o).getParent();
 					if(parent instanceof XmlAttribute)
 					{
 						return ((XmlAttribute) parent).getNamespace();

@@ -35,20 +35,20 @@ public abstract class DefaultXmlPsiPolicy implements XmlPsiPolicy {
   private static final Logger LOG = Logger.getInstance(DefaultXmlPsiPolicy.class);
 
   public ASTNode encodeXmlTextContents(String displayText, PsiElement text) {
-    final PsiFile containingFile = text.getContainingFile();
+    PsiFile containingFile = text.getContainingFile();
     CharTable charTable = SharedImplUtil.findCharTableByTree(text.getNode());
-    final FileElement dummyParent = DummyHolderFactory.createHolder(text.getManager(), null, charTable).getTreeElement();
-    final XmlTag rootTag =
+    FileElement dummyParent = DummyHolderFactory.createHolder(text.getManager(), null, charTable).getTreeElement();
+    XmlTag rootTag =
       ((XmlFile)PsiFileFactory.getInstance(containingFile.getProject())
         .createFileFromText("a.xml", "<a>" + displayText + "</a>")).getRootTag();
 
     assert rootTag != null;
-    final XmlTagChild[] tagChildren = rootTag.getValue().getChildren();
+    XmlTagChild[] tagChildren = rootTag.getValue().getChildren();
 
-    final XmlTagChild child = tagChildren.length > 0 ? tagChildren[0]:null;
+    XmlTagChild child = tagChildren.length > 0 ? tagChildren[0]:null;
     LOG.assertTrue(child != null, "Child is null for tag: " + rootTag.getText());
 
-    final TreeElement element = (TreeElement)child.getNode();
+    TreeElement element = (TreeElement)child.getNode();
     ((TreeElement)tagChildren[tagChildren.length - 1].getNode().getTreeNext()).rawRemoveUpToLast();
     dummyParent.rawAddChildren(element);
     TreeUtil.clearCaches(dummyParent);

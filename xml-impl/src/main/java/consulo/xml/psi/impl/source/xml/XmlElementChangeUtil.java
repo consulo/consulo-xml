@@ -32,7 +32,7 @@ import consulo.xml.language.psi.XmlTokenType;
 public class XmlElementChangeUtil {
   private XmlElementChangeUtil() {}
 
-  static void doNameReplacement(final PsiNamedElement xmlElementDecl, XmlElement nameElement, final String name) throws
+  static void doNameReplacement(PsiNamedElement xmlElementDecl, XmlElement nameElement, String name) throws
                                                                                                                  IncorrectOperationException {
     if (xmlElementDecl.isWritable() && isInProjectContent(xmlElementDecl.getProject(), xmlElementDecl.getContainingFile().getVirtualFile())) {
 

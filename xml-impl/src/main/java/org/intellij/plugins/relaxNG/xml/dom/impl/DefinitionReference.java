@@ -64,12 +64,12 @@ public class DefinitionReference extends PsiReferenceBase.Poly<XmlAttributeValue
 
   @Override
   public ResolveResult[] multiResolve(boolean incompleteCode) {
-    final RngGrammar scope = getScope();
+    RngGrammar scope = getScope();
     if (scope == null) {
       return ResolveResult.EMPTY_ARRAY;
     }
 
-    final Set<Define> set = DefinitionResolver.resolve(scope, myValue.getValue());
+    Set<Define> set = DefinitionResolver.resolve(scope, myValue.getValue());
     if (set == null || set.size() == 0) return ResolveResult.EMPTY_ARRAY;
 
     return ContainerUtil.map2Array(set, ResolveResult.class, this);
@@ -89,29 +89,29 @@ public class DefinitionReference extends PsiReferenceBase.Poly<XmlAttributeValue
 
   @Override
   public ResolveResult apply(Define define) {
-    final XmlElement xmlElement = (XmlElement)define.getPsiElement();
+    XmlElement xmlElement = (XmlElement)define.getPsiElement();
     assert xmlElement != null;
     return new PsiElementResolveResult(xmlElement);
   }
 
   @Override
   public Object[] getVariants() {
-    final RngGrammar scope = getScope();
+    RngGrammar scope = getScope();
     if (scope == null) {
       return ResolveResult.EMPTY_ARRAY;
     }
 
-    final Map<String, Set<Define>> map = DefinitionResolver.getAllVariants(scope);
+    Map<String, Set<Define>> map = DefinitionResolver.getAllVariants(scope);
     if (map == null || map.size() == 0) return ArrayUtil.EMPTY_OBJECT_ARRAY;
 
     return ContainerUtil.mapNotNull(map.values(), defines -> {
-      final Define define = defines.iterator().next();
+      Define define = defines.iterator().next();
       if (defines.size() == 0) {
         return null;
       } else {
-        final PsiElement element = define.getPsiElement();
+        PsiElement element = define.getPsiElement();
         if (element != null) {
-          final PsiPresentableMetaData data = (PsiPresentableMetaData)((PsiMetaOwner)element).getMetaData();
+          PsiPresentableMetaData data = (PsiPresentableMetaData)((PsiMetaOwner)element).getMetaData();
           if (data != null) {
             return LookupValueFactory.createLookupValue(data.getName(), data.getIcon());
           } else {
@@ -126,9 +126,9 @@ public class DefinitionReference extends PsiReferenceBase.Poly<XmlAttributeValue
 
   @Override
   public LocalQuickFix[] getQuickFixes() {
-    final XmlTag tag = PsiTreeUtil.getParentOfType(getElement(), XmlTag.class);
+    XmlTag tag = PsiTreeUtil.getParentOfType(getElement(), XmlTag.class);
     assert tag != null;
-    final RngGrammar scope = myValue.getParentOfType(RngGrammar.class, true);
+    RngGrammar scope = myValue.getParentOfType(RngGrammar.class, true);
     if (scope != null) {
       return new LocalQuickFix[]{ new CreatePatternFix(this) };
     }

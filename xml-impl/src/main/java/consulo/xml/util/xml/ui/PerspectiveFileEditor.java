@@ -67,7 +67,7 @@ abstract public class PerspectiveFileEditor extends UserDataHolderBase implement
         }
     };
 
-    protected PerspectiveFileEditor(final Project project, final VirtualFile file) {
+    protected PerspectiveFileEditor(Project project, VirtualFile file) {
         myProject = project;
         myUndoHelper = new UndoHelper(project, this);
         myFile = file;
@@ -91,8 +91,8 @@ abstract public class PerspectiveFileEditor extends UserDataHolderBase implement
                     }
                 });
 
-                final FileEditor oldEditor = event.getOldEditor();
-                final FileEditor newEditor = event.getNewEditor();
+                FileEditor oldEditor = event.getOldEditor();
+                FileEditor newEditor = event.getNewEditor();
                 if (oldEditor == null || newEditor == null) {
                     return;
                 }
@@ -108,7 +108,7 @@ abstract public class PerspectiveFileEditor extends UserDataHolderBase implement
                 }
                 else if (PerspectiveFileEditor.this.equals(newEditor)) {
                     if (oldEditor instanceof TextEditor) {
-                        final DomElement element = getSelectedDomElementFromTextEditor((TextEditor) oldEditor);
+                        DomElement element = getSelectedDomElementFromTextEditor((TextEditor) oldEditor);
                         if (element != null) {
                             ensureInitialized();
                             setSelectedDomElement(element);
@@ -124,9 +124,9 @@ abstract public class PerspectiveFileEditor extends UserDataHolderBase implement
 
         myUndoHelper.startListeningDocuments();
 
-        final PsiFile psiFile = getPsiFile();
+        PsiFile psiFile = getPsiFile();
         if (psiFile != null) {
-            final Document document = PsiDocumentManager.getInstance(getProject()).getDocument(psiFile);
+            Document document = PsiDocumentManager.getInstance(getProject()).getDocument(psiFile);
             if (document != null) {
                 addWatchedDocument(document);
             }
@@ -138,52 +138,52 @@ abstract public class PerspectiveFileEditor extends UserDataHolderBase implement
 
     abstract protected void setSelectedDomElement(DomElement domElement);
 
-    public final void addWatchedElement(final DomElement domElement) {
+    public final void addWatchedElement(DomElement domElement) {
         addWatchedDocument(getDocumentManager().getDocument(DomUtil.getFile(domElement)));
     }
 
-    public final void removeWatchedElement(final DomElement domElement) {
+    public final void removeWatchedElement(DomElement domElement) {
         removeWatchedDocument(getDocumentManager().getDocument(DomUtil.getFile(domElement)));
     }
 
-    public final void addWatchedDocument(final Document document) {
+    public final void addWatchedDocument(Document document) {
         myUndoHelper.addWatchedDocument(document);
     }
 
-    public final void removeWatchedDocument(final Document document) {
+    public final void removeWatchedDocument(Document document) {
         myUndoHelper.removeWatchedDocument(document);
     }
 
     @Nullable
-    protected DomElement getSelectedDomElementFromTextEditor(final TextEditor textEditor) {
-        final PsiFile psiFile = getPsiFile();
+    protected DomElement getSelectedDomElementFromTextEditor(TextEditor textEditor) {
+        PsiFile psiFile = getPsiFile();
         if (psiFile == null) {
             return null;
         }
-        final PsiElement psiElement = psiFile.findElementAt(textEditor.getEditor().getCaretModel().getOffset());
+        PsiElement psiElement = psiFile.findElementAt(textEditor.getEditor().getCaretModel().getOffset());
 
         if (psiElement == null) {
             return null;
         }
 
-        final XmlTag xmlTag = PsiTreeUtil.getParentOfType(psiElement, XmlTag.class);
+        XmlTag xmlTag = PsiTreeUtil.getParentOfType(psiElement, XmlTag.class);
 
         return DomManager.getDomManager(myProject).getDomElement(xmlTag);
     }
 
-    public void setSelectionInTextEditor(final TextEditor textEditor, final DomElement element) {
+    public void setSelectionInTextEditor(TextEditor textEditor, DomElement element) {
         if (element != null && element.isValid()) {
-            final XmlTag tag = element.getXmlTag();
+            XmlTag tag = element.getXmlTag();
             if (tag == null) {
                 return;
             }
 
-            final PsiFile file = tag.getContainingFile();
+            PsiFile file = tag.getContainingFile();
             if (file == null) {
                 return;
             }
 
-            final Document document = getDocumentManager().getDocument(file);
+            Document document = getDocumentManager().getDocument(file);
             if (document == null || !document.equals(textEditor.getEditor().getDocument())) {
                 return;
             }
@@ -245,7 +245,7 @@ abstract public class PerspectiveFileEditor extends UserDataHolderBase implement
         reset();
     }
 
-    protected final void setShowing(final boolean b) {
+    protected final void setShowing(boolean b) {
         myUndoHelper.setShowing(b);
     }
 
@@ -280,7 +280,7 @@ abstract public class PerspectiveFileEditor extends UserDataHolderBase implement
             }
 
             @Override
-            public int compareTo(@Nonnull final FileEditorLocation fileEditorLocation) {
+            public int compareTo(@Nonnull FileEditorLocation fileEditorLocation) {
                 return 0;
             }
         };

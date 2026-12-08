@@ -64,7 +64,7 @@ public class XmlEntityRefImpl extends XmlElementImpl implements XmlEntityRef
 		return resolveEntity(this, text, targetFile);
 	}
 
-	public static XmlEntityDecl resolveEntity(final XmlElement element, final String text, PsiFile targetFile)
+	public static XmlEntityDecl resolveEntity(XmlElement element, String text, PsiFile targetFile)
 	{
 		if(targetFile instanceof XmlFile)
 		{
@@ -75,20 +75,20 @@ public class XmlEntityRefImpl extends XmlElementImpl implements XmlEntityRef
 			}
 		}
 
-		final String entityName = text.substring(1, text.length() - 1);
+		String entityName = text.substring(1, text.length() - 1);
 
-		final PsiElement targetElement = targetFile != null ? targetFile : element;
+		PsiElement targetElement = targetFile != null ? targetFile : element;
 		CachedValue<XmlEntityDecl> value;
 		synchronized(XmlEntityCache.LOCK)
 		{
 			Map<String, CachedValue<XmlEntityDecl>> map = XmlEntityCache.getCachingMap(targetElement);
 
 			value = map.get(entityName);
-			final PsiFile containingFile = element.getContainingFile();
+			PsiFile containingFile = element.getContainingFile();
 
 			if(value == null)
 			{
-				final PsiManager manager = element.getManager();
+				PsiManager manager = element.getManager();
 				if(manager == null)
 				{
 					return doResolveEntity(targetElement, entityName, containingFile).getValue();
@@ -122,7 +122,7 @@ public class XmlEntityRefImpl extends XmlElementImpl implements XmlEntityRef
 						if(element instanceof XmlDoctype)
 						{
 							XmlDoctype xmlDoctype = (XmlDoctype) element;
-							final String dtdUri = getDtdForEntity(xmlDoctype);
+							String dtdUri = getDtdForEntity(xmlDoctype);
 							if(dtdUri != null)
 							{
 								XmlFile file = XmlUtil.getContainingFile(element);
@@ -130,7 +130,7 @@ public class XmlEntityRefImpl extends XmlElementImpl implements XmlEntityRef
 								{
 									return true;
 								}
-								final XmlFile xmlFile = XmlUtil.findNamespace(file, dtdUri);
+								XmlFile xmlFile = XmlUtil.findNamespace(file, dtdUri);
 								if(xmlFile != null)
 								{
 									if(xmlFile != targetElement)
@@ -143,7 +143,7 @@ public class XmlEntityRefImpl extends XmlElementImpl implements XmlEntityRef
 									}
 								}
 							}
-							final XmlMarkupDecl markupDecl = xmlDoctype.getMarkupDecl();
+							XmlMarkupDecl markupDecl = xmlDoctype.getMarkupDecl();
 							if(markupDecl != null)
 							{
 								if(!XmlUtil.processXmlElements(markupDecl, this, true))
@@ -155,7 +155,7 @@ public class XmlEntityRefImpl extends XmlElementImpl implements XmlEntityRef
 						else if(element instanceof XmlEntityDecl)
 						{
 							XmlEntityDecl entityDecl = (XmlEntityDecl) element;
-							final String declName = entityDecl.getName();
+							String declName = entityDecl.getName();
 							if(StringUtil.equals(declName, entityName))
 							{
 								result[0] = entityDecl;
@@ -182,7 +182,7 @@ public class XmlEntityRefImpl extends XmlElementImpl implements XmlEntityRef
 						targetElement instanceof XmlFile && deps.size() == 1 && ((XmlFile) targetElement).getFileType() != DTDFileType.INSTANCE)
 				{
 					XmlDocument document = ((XmlFile) targetElement).getDocument();
-					final XmlTag rootTag = document != null ? document.getRootTag() : null;
+					XmlTag rootTag = document != null ? document.getRootTag() : null;
 					XmlFile descriptorFile = null;
 
 					if(HtmlUtil.isHtml5Document(document))
@@ -191,12 +191,12 @@ public class XmlEntityRefImpl extends XmlElementImpl implements XmlEntityRef
 					}
 					else if(rootTag != null && document.getUserData(DISABLE_ENTITY_EXPAND) == null)
 					{
-						final XmlElementDescriptor descriptor = rootTag.getDescriptor();
+						XmlElementDescriptor descriptor = rootTag.getDescriptor();
 
 						if(descriptor != null && !(descriptor instanceof AnyXmlElementDescriptor))
 						{
 							PsiElement element = descriptor.getDeclaration();
-							final PsiFile containingFile = element != null ? element.getContainingFile() : null;
+							PsiFile containingFile = element != null ? element.getContainingFile() : null;
 							descriptorFile = containingFile instanceof XmlFile ? (XmlFile) containingFile : null;
 						}
 					}
@@ -220,7 +220,7 @@ public class XmlEntityRefImpl extends XmlElementImpl implements XmlEntityRef
 	@Override
 	public XmlTag getParentTag()
 	{
-		final XmlElement parent = (XmlElement) getParent();
+		XmlElement parent = (XmlElement) getParent();
 		if(parent instanceof XmlTag)
 		{
 			return (XmlTag) parent;
@@ -242,7 +242,7 @@ public class XmlEntityRefImpl extends XmlElementImpl implements XmlEntityRef
 	@Override
 	public XmlTagChild getPrevSiblingInTag()
 	{
-		final PsiElement prevSibling = getPrevSibling();
+		PsiElement prevSibling = getPrevSibling();
 		if(prevSibling instanceof XmlTagChild)
 		{
 			return (XmlTagChild) prevSibling;

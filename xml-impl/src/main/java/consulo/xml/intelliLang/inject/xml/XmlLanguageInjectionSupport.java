@@ -62,16 +62,16 @@ import java.util.function.Supplier;
 public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSupport {
     public static final String XML_SUPPORT_ID = "xml";
 
-    private static boolean isMine(final PsiLanguageInjectionHost host) {
+    private static boolean isMine(PsiLanguageInjectionHost host) {
         if (host instanceof XmlAttributeValue) {
-            final PsiElement p = host.getParent();
+            PsiElement p = host.getParent();
             if (p instanceof XmlAttribute attr) {
-                final String s = attr.getName();
+                String s = attr.getName();
                 return !(s.equals("xmlns") || s.startsWith("xmlns:"));
             }
         }
         else if (host instanceof XmlText text) {
-            final XmlTag tag = text.getParentTag();
+            XmlTag tag = text.getParentTag();
             return tag != null/* && tag.getValue().getTextElements().length == 1 && tag.getSubTags().length == 0*/;
         }
         return false;
@@ -104,7 +104,7 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
 
     @Override
     @RequiredUIAccess
-    public boolean addInjectionInPlace(Language language, final PsiLanguageInjectionHost psiElement) {
+    public boolean addInjectionInPlace(Language language, PsiLanguageInjectionHost psiElement) {
         if (!isMine(psiElement)) {
             return false;
         }
@@ -120,22 +120,22 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
 
     @Override
     @RequiredUIAccess
-    public boolean removeInjectionInPlace(final PsiLanguageInjectionHost host) {
+    public boolean removeInjectionInPlace(PsiLanguageInjectionHost host) {
         return removeInjection(host);
     }
 
     @Override
     @RequiredUIAccess
     public boolean removeInjection(PsiElement host) {
-        final Project project = host.getProject();
-        final Configuration configuration = Configuration.getProjectInstance(project);
-        final List<BaseInjection> injections = collectInjections(host, configuration);
+        Project project = host.getProject();
+        Configuration configuration = Configuration.getProjectInstance(project);
+        List<BaseInjection> injections = collectInjections(host, configuration);
         if (injections.isEmpty()) {
             return false;
         }
-        final List<BaseInjection> newInjections = new ArrayList<>();
+        List<BaseInjection> newInjections = new ArrayList<>();
         for (BaseInjection injection : injections) {
-            final BaseInjection newInjection = injection.copy();
+            BaseInjection newInjection = injection.copy();
             newInjection.setPlaceEnabled(null, false);
             if (InjectorUtils.canBeRemoved(newInjection)) {
                 continue;
@@ -148,19 +148,19 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
 
     @Override
     @RequiredUIAccess
-    public boolean editInjectionInPlace(final PsiLanguageInjectionHost host) {
+    public boolean editInjectionInPlace(PsiLanguageInjectionHost host) {
         if (!isMine(host)) {
             return false;
         }
-        final Project project = host.getProject();
-        final Configuration configuration = Configuration.getProjectInstance(project);
-        final List<BaseInjection> injections = collectInjections(host, configuration);
+        Project project = host.getProject();
+        Configuration configuration = Configuration.getProjectInstance(project);
+        List<BaseInjection> injections = collectInjections(host, configuration);
         if (injections.isEmpty()) {
             return false;
         }
-        final BaseInjection originalInjection = injections.get(0);
-        final BaseInjection xmlInjection = createFrom(originalInjection);
-        final BaseInjection newInjection =
+        BaseInjection originalInjection = injections.get(0);
+        BaseInjection xmlInjection = createFrom(originalInjection);
+        BaseInjection newInjection =
             xmlInjection == null ? showDefaultInjectionUI(project, originalInjection.copy()) : showInjectionUI(project, xmlInjection);
         if (newInjection != null) {
             configuration.replaceInjectionsWithUndo(
@@ -173,9 +173,9 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
 
     @Nullable
     @RequiredUIAccess
-    private static BaseInjection showInjectionUI(final Project project, final BaseInjection xmlInjection) {
-        final DialogBuilder builder = new DialogBuilder(project);
-        final AbstractInjectionPanel panel;
+    private static BaseInjection showInjectionUI(Project project, BaseInjection xmlInjection) {
+        DialogBuilder builder = new DialogBuilder(project);
+        AbstractInjectionPanel panel;
         if (xmlInjection instanceof XmlTagInjection tagInjection) {
             panel = new XmlTagPanel(tagInjection, project);
             builder.setHelpId("reference.settings.injection.language.injection.settings.xml.tag");
@@ -203,16 +203,16 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
     }
 
     @Nullable
-    private static BaseInjection createFrom(final BaseInjection injection) {
+    private static BaseInjection createFrom(BaseInjection injection) {
         if (injection.getInjectionPlaces().length == 0 || injection.getInjectionPlaces().length > 1) {
             return null;
         }
 
         AbstractTagInjection result;
-        final InjectionPlace place = injection.getInjectionPlaces()[0];
-        final ElementPattern<PsiElement> rootPattern = place.getElementPattern();
-        final ElementPatternCondition<PsiElement> rootCondition = rootPattern.getCondition();
-        final Class<PsiElement> elementClass = rootCondition.getInitialCondition().getAcceptedClass();
+        InjectionPlace place = injection.getInjectionPlaces()[0];
+        ElementPattern<PsiElement> rootPattern = place.getElementPattern();
+        ElementPatternCondition<PsiElement> rootCondition = rootPattern.getCondition();
+        Class<PsiElement> elementClass = rootCondition.getInitialCondition().getAcceptedClass();
         if (XmlAttribute.class.equals(elementClass)) {
             result = new XmlAttributeInjection().copyFrom(injection);
         }
@@ -224,7 +224,7 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
         }
         result.setInjectionPlaces(InjectionPlace.EMPTY_ARRAY);
         for (PatternCondition<? super PsiElement> condition : rootCondition.getConditions()) {
-            final String value = extractValue(condition);
+            String value = extractValue(condition);
             if ("withLocalName".equals(condition.getDebugMethodName())) {
                 if (value == null) {
                     return null;
@@ -250,12 +250,12 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
             else if (result instanceof XmlAttributeInjection
                 && "inside".equals(condition.getDebugMethodName())
                 && condition instanceof PatternConditionPlus patternConditionPlus) {
-                final ElementPattern<?> insidePattern = patternConditionPlus.getValuePattern();
+                ElementPattern<?> insidePattern = patternConditionPlus.getValuePattern();
                 if (!XmlTag.class.equals(insidePattern.getCondition().getInitialCondition().getAcceptedClass())) {
                     return null;
                 }
                 for (PatternCondition<?> insideCondition : insidePattern.getCondition().getConditions()) {
-                    final String tagValue = extractValue(insideCondition);
+                    String tagValue = extractValue(insideCondition);
                     if (tagValue == null) {
                         return null;
                     }
@@ -280,8 +280,8 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
         if (!(condition instanceof PatternConditionPlus patternConditionPlus)) {
             return null;
         }
-        final ElementPattern valuePattern = patternConditionPlus.getValuePattern();
-        final ElementPatternCondition<?> rootCondition = valuePattern.getCondition();
+        ElementPattern valuePattern = patternConditionPlus.getValuePattern();
+        ElementPatternCondition<?> rootCondition = valuePattern.getCondition();
         if (!String.class.equals(rootCondition.getInitialCondition().getAcceptedClass())) {
             return null;
         }
@@ -291,7 +291,7 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
         if (!(rootCondition.getConditions().get(0) instanceof ValuePatternCondition<?> valuePatternCondition)) {
             return null;
         }
-        final Collection<?> values = valuePatternCondition.getValues();
+        Collection<?> values = valuePatternCondition.getValues();
         if (values.size() == 1) {
             return values.iterator().next() instanceof String strValue ? strValue : null;
         }
@@ -308,7 +308,7 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
     }
 
     @Override
-    public BaseInjection createInjection(final Element element) {
+    public BaseInjection createInjection(Element element) {
         if (element.getName().equals(XmlAttributeInjection.class.getSimpleName())) {
             return new XmlAttributeInjection();
         }
@@ -319,15 +319,15 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
     }
 
     @Override
-    public Configurable[] createSettings(final Project project, final Configuration configuration) {
+    public Configurable[] createSettings(Project project, Configuration configuration) {
         return new Configurable[0];
     }
 
     @RequiredUIAccess
-    private static boolean doInjectInXmlText(final XmlText host, final String languageId) {
-        final XmlTag tag = host.getParentTag();
+    private static boolean doInjectInXmlText(XmlText host, String languageId) {
+        XmlTag tag = host.getParentTag();
         if (tag != null) {
-            final XmlTagInjection injection = new XmlTagInjection();
+            XmlTagInjection injection = new XmlTagInjection();
             injection.setInjectedLanguageId(languageId);
             injection.setTagName(tag.getLocalName());
             injection.setTagNamespace(tag.getNamespace());
@@ -339,11 +339,11 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
     }
 
     @RequiredUIAccess
-    private static void doEditInjection(final Project project, final XmlTagInjection template) {
-        final Configuration configuration = InjectorUtils.getEditableInstance(project);
-        final AbstractTagInjection originalInjection = (AbstractTagInjection) configuration.findExistingInjection(template);
+    private static void doEditInjection(Project project, XmlTagInjection template) {
+        Configuration configuration = InjectorUtils.getEditableInstance(project);
+        AbstractTagInjection originalInjection = (AbstractTagInjection) configuration.findExistingInjection(template);
 
-        final XmlTagInjection newInjection = originalInjection == null ? template : new XmlTagInjection().copyFrom(originalInjection);
+        XmlTagInjection newInjection = originalInjection == null ? template : new XmlTagInjection().copyFrom(originalInjection);
 
         ShowSettingsUtil.getInstance().editConfigurable(project, new XmlTagInjectionConfigurable(newInjection, null, project)).whenComplete((_, _) -> {
             configuration.replaceInjectionsWithUndo(
@@ -354,11 +354,11 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
     }
 
     @RequiredUIAccess
-    private static boolean doInjectInAttributeValue(final XmlAttributeValue host, final String languageId) {
-        final XmlAttribute attribute = PsiTreeUtil.getParentOfType(host, XmlAttribute.class, true);
-        final XmlTag tag = attribute == null ? null : attribute.getParent();
+    private static boolean doInjectInAttributeValue(XmlAttributeValue host, String languageId) {
+        XmlAttribute attribute = PsiTreeUtil.getParentOfType(host, XmlAttribute.class, true);
+        XmlTag tag = attribute == null ? null : attribute.getParent();
         if (tag != null) {
-            final XmlAttributeInjection injection = new XmlAttributeInjection();
+            XmlAttributeInjection injection = new XmlAttributeInjection();
             injection.setInjectedLanguageId(languageId);
             injection.setAttributeName(attribute.getLocalName());
             injection.setAttributeNamespace(attribute.getNamespace());
@@ -372,10 +372,10 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
     }
 
     @RequiredUIAccess
-    private static void doEditInjection(final Project project, final XmlAttributeInjection template) {
-        final Configuration configuration = InjectorUtils.getEditableInstance(project);
-        final BaseInjection originalInjection = configuration.findExistingInjection(template);
-        final BaseInjection newInjection = originalInjection == null ? template : originalInjection.copy();
+    private static void doEditInjection(Project project, XmlAttributeInjection template) {
+        Configuration configuration = InjectorUtils.getEditableInstance(project);
+        BaseInjection originalInjection = configuration.findExistingInjection(template);
+        BaseInjection newInjection = originalInjection == null ? template : originalInjection.copy();
 
         ShowSettingsUtil.getInstance().editConfigurable(project, new XmlAttributeInjectionConfigurable((XmlAttributeInjection) newInjection, null, project)).whenComplete((_, _) -> {
             configuration.replaceInjectionsWithUndo(
@@ -385,9 +385,9 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
         });
     }
 
-    private static List<BaseInjection> collectInjections(final PsiElement host, final Configuration configuration) {
-        final List<BaseInjection> result = new ArrayList<>();
-        final PsiElement element = host instanceof XmlText text ? text.getParentTag() :
+    private static List<BaseInjection> collectInjections(PsiElement host, Configuration configuration) {
+        List<BaseInjection> result = new ArrayList<>();
+        PsiElement element = host instanceof XmlText text ? text.getParentTag() :
             host instanceof XmlAttributeValue ? host.getParent() : host;
         for (BaseInjection injection : configuration.getInjections(XML_SUPPORT_ID)) {
             if (injection.acceptsPsiElement(element)) {
@@ -403,8 +403,8 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
             new AnAction("XML Tag Injection", null, PlatformIconGroup.nodesTag()) {
                 @Override
                 @RequiredUIAccess
-                public void actionPerformed(final AnActionEvent e) {
-                    final BaseInjection newInjection = showInjectionUI(project, new XmlTagInjection());
+                public void actionPerformed(AnActionEvent e) {
+                    BaseInjection newInjection = showInjectionUI(project, new XmlTagInjection());
                     if (newInjection != null) {
                         consumer.accept(newInjection);
                     }
@@ -413,8 +413,8 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
             new AnAction("XML Attribute Injection", null, PlatformIconGroup.nodesAnnotationtype()) {
                 @Override
                 @RequiredUIAccess
-                public void actionPerformed(final AnActionEvent e) {
-                    final BaseInjection injection = showInjectionUI(project, new XmlAttributeInjection());
+                public void actionPerformed(AnActionEvent e) {
+                    BaseInjection injection = showInjectionUI(project, new XmlAttributeInjection());
                     if (injection != null) {
                         consumer.accept(injection);
                     }
@@ -428,11 +428,11 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
         return new AnAction() {
             @Override
             @RequiredUIAccess
-            public void actionPerformed(final AnActionEvent e) {
-                final BaseInjection originalInjection = producer.get();
-                final BaseInjection injection = createFrom(originalInjection);
+            public void actionPerformed(AnActionEvent e) {
+                BaseInjection originalInjection = producer.get();
+                BaseInjection injection = createFrom(originalInjection);
                 if (injection != null) {
-                    final BaseInjection newInjection = showInjectionUI(project, injection);
+                    BaseInjection newInjection = showInjectionUI(project, injection);
                     if (newInjection != null) {
                         originalInjection.copyFrom(newInjection);
                     }

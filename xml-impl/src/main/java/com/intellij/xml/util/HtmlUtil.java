@@ -291,7 +291,7 @@ public class HtmlUtil {
 
     static {
         for (HTMLControls.Control control : HTMLControls.getControls()) {
-            final String tagName = control.name.toLowerCase(Locale.US);
+            String tagName = control.name.toLowerCase(Locale.US);
             if (control.endTag == HTMLControls.TagState.FORBIDDEN) {
                 EMPTY_TAGS_MAP.add(tagName);
             }
@@ -309,8 +309,8 @@ public class HtmlUtil {
     }
 
     public static boolean isSingleHtmlTag(XmlTag tag, boolean lowerCase) {
-        final XmlExtension extension = XmlExtension.getExtensionByElement(tag);
-        final String name = tag.getName();
+        XmlExtension extension = XmlExtension.getExtensionByElement(tag);
+        String name = tag.getName();
         boolean result = EMPTY_TAGS_MAP.contains(!lowerCase || tag.isCaseSensitive()
             ? name : StringUtil.toLowerCase(name));
         return result && (extension == null || !extension.isSingleTagException(tag));
@@ -328,8 +328,8 @@ public class HtmlUtil {
         return OPTIONAL_END_TAGS_MAP.contains(tagName);
     }
 
-    public static boolean canTerminate(final String childTagName, final String tagName) {
-        final Set<String> closingTags = AUTO_CLOSE_BY_MAP.get(tagName);
+    public static boolean canTerminate(String childTagName, String tagName) {
+        Set<String> closingTags = AUTO_CLOSE_BY_MAP.get(tagName);
         return closingTags != null && closingTags.contains(childTagName);
     }
 
@@ -354,9 +354,9 @@ public class HtmlUtil {
     }
 
     public static void addHtmlSpecificCompletions(
-        final XmlElementDescriptor descriptor,
-        final XmlTag element,
-        final List<XmlElementDescriptor> variants
+        XmlElementDescriptor descriptor,
+        XmlTag element,
+        List<XmlElementDescriptor> variants
     ) {
         // add html block completions for tags with optional ends!
         String name = descriptor.getName(element);
@@ -370,10 +370,10 @@ public class HtmlUtil {
             }
 
             if (parent instanceof HtmlTag) {
-                final XmlElementDescriptor parentDescriptor = ((HtmlTag)parent).getDescriptor();
+                XmlElementDescriptor parentDescriptor = ((HtmlTag)parent).getDescriptor();
 
                 if (parentDescriptor != descriptor && parentDescriptor != null) {
-                    for (final XmlElementDescriptor elementsDescriptor : parentDescriptor.getElementsDescriptors((XmlTag)parent)) {
+                    for (XmlElementDescriptor elementsDescriptor : parentDescriptor.getElementsDescriptors((XmlTag)parent)) {
                         if (isHtmlBlockTag(elementsDescriptor.getName())) {
                             variants.add(elementsDescriptor);
                         }
@@ -381,7 +381,7 @@ public class HtmlUtil {
                 }
             }
             else if (parent instanceof HtmlDocumentImpl) {
-                final XmlNSDescriptor nsDescriptor = descriptor.getNSDescriptor();
+                XmlNSDescriptor nsDescriptor = descriptor.getNSDescriptor();
                 for (XmlElementDescriptor elementDescriptor : nsDescriptor.getRootElementsDescriptors((XmlDocument)parent)) {
                     if (isHtmlBlockTag(elementDescriptor.getName()) && !variants.contains(elementDescriptor)) {
                         variants.add(elementDescriptor);
@@ -402,7 +402,7 @@ public class HtmlUtil {
 
     public static boolean isBooleanAttribute(XmlAttributeDescriptor descriptor, @Nullable PsiElement context) {
         if (descriptor instanceof HtmlAttributeDescriptorImpl && descriptor.isEnumerated()) {
-            final String[] values = descriptor.getEnumeratedValues();
+            String[] values = descriptor.getEnumeratedValues();
             if (values == null) {
                 return false;
             }
@@ -418,7 +418,7 @@ public class HtmlUtil {
     }
 
     public static boolean isCustomBooleanAttribute(String attributeName, PsiElement context) {
-        final Set<String> entitiesString = getEntitiesString(context, XmlEntitiesInspection.BOOLEAN_ATTRIBUTE_SHORT_NAME);
+        Set<String> entitiesString = getEntitiesString(context, XmlEntitiesInspection.BOOLEAN_ATTRIBUTE_SHORT_NAME);
         for (String token : entitiesString) {
             if (attributeName.equalsIgnoreCase(token)) {
                 return true;
@@ -477,7 +477,7 @@ public class HtmlUtil {
         }
         PsiFile containingFile = context.getContainingFile().getOriginalFile();
 
-        final InspectionProfile profile = InspectionProjectProfileManager.getInstance(context.getProject()).getInspectionProfile();
+        InspectionProfile profile = InspectionProjectProfileManager.getInstance(context.getProject()).getInspectionProfile();
         BaseXmlEntitiesInspectionState state = profile.getToolState(inspectionName, containingFile);
         if (state != null) {
             return Set.of(state.getEntities());
@@ -486,9 +486,9 @@ public class HtmlUtil {
     }
 
     public static XmlAttributeDescriptor[] appendHtmlSpecificAttributeCompletions(
-        final XmlTag declarationTag,
+        XmlTag declarationTag,
         XmlAttributeDescriptor[] descriptors,
-        final XmlAttribute context
+        XmlAttribute context
     ) {
         if (declarationTag instanceof HtmlTag) {
             descriptors = ArrayUtil.mergeArrays(descriptors, getCustomAttributeDescriptors(context));
@@ -536,11 +536,11 @@ public class HtmlUtil {
             return false;
         }
 
-        final PsiFile htmlFile = doc.getContainingFile();
+        PsiFile htmlFile = doc.getContainingFile();
 
-        final String htmlFileFullName;
+        String htmlFileFullName;
         if (htmlFile != null) {
-            final VirtualFile vFile = htmlFile.getVirtualFile();
+            VirtualFile vFile = htmlFile.getVirtualFile();
             if (vFile != null) {
                 htmlFileFullName = vFile.getPath();
             }
@@ -558,8 +558,8 @@ public class HtmlUtil {
                 .equals(ExternalResourceManagerEx.getInstanceEx().getDefaultHtmlDoctype(doc.getProject()));
         }
 
-        final boolean html5Doctype = isHtml5Doctype(doctype);
-        final String doctypeDescription = "text: " + doctype.getText() +
+        boolean html5Doctype = isHtml5Doctype(doctype);
+        String doctypeDescription = "text: " + doctype.getText() +
             ", dtdUri: " + doctype.getDtdUri() +
             ", publicId: " + doctype.getPublicId() +
             ", markupDecl: " + doctype.getMarkupDecl();
@@ -611,18 +611,18 @@ public class HtmlUtil {
 
     @Nullable
     public static String getHrefBase(XmlFile file) {
-        final XmlTag root = file.getRootTag();
-        final XmlTag head = root != null ? root.findFirstSubTag("head") : null;
-        final XmlTag base = head != null ? head.findFirstSubTag("base") : null;
+        XmlTag root = file.getRootTag();
+        XmlTag head = root != null ? root.findFirstSubTag("head") : null;
+        XmlTag base = head != null ? head.findFirstSubTag("base") : null;
         return base != null ? base.getAttributeValue("href") : null;
     }
 
     public static boolean isOwnHtmlAttribute(XmlAttributeDescriptor descriptor) {
         // common html attributes are defined mostly in common.rnc, core-scripting.rnc, etc
         // while own tag attributes are defined in meta.rnc
-        final PsiElement declaration = descriptor.getDeclaration();
-        final PsiFile file = declaration != null ? declaration.getContainingFile() : null;
-        final String name = file != null ? file.getName() : null;
+        PsiElement declaration = descriptor.getDeclaration();
+        PsiFile file = declaration != null ? declaration.getContainingFile() : null;
+        String name = file != null ? file.getName() : null;
         return "meta.rnc".equals(name);
     }
 
@@ -683,17 +683,17 @@ public class HtmlUtil {
         if (element == null) {
             return false;
         }
-        final PsiFile containingFile = element.getContainingFile();
+        PsiFile containingFile = element.getContainingFile();
         if (containingFile != null) {
-            final XmlTag tag = PsiTreeUtil.getParentOfType(element, XmlTag.class, false);
+            XmlTag tag = PsiTreeUtil.getParentOfType(element, XmlTag.class, false);
             if (tag instanceof HtmlTag) {
                 return true;
             }
-            final XmlDocument document = PsiTreeUtil.getParentOfType(element, XmlDocument.class, false);
+            XmlDocument document = PsiTreeUtil.getParentOfType(element, XmlDocument.class, false);
             if (document instanceof HtmlDocumentImpl) {
                 return true;
             }
-            final FileViewProvider provider = containingFile.getViewProvider();
+            FileViewProvider provider = containingFile.getViewProvider();
             Language language;
             if (provider instanceof TemplateLanguageFileViewProvider) {
                 language = ((TemplateLanguageFileViewProvider)provider).getTemplateDataLanguage();
@@ -730,7 +730,7 @@ public class HtmlUtil {
         }
 
         @Override
-        public boolean allowElementsFromNamespace(final String namespace, final XmlTag context) {
+        public boolean allowElementsFromNamespace(String namespace, XmlTag context) {
             return true;
         }
     }
@@ -742,7 +742,7 @@ public class HtmlUtil {
     }
 
     @Contract("!null -> !null")
-    public static String getTagPresentation(final @Nullable XmlTag tag) {
+    public static String getTagPresentation(@Nullable XmlTag tag) {
         if (tag == null) {
             return null;
         }

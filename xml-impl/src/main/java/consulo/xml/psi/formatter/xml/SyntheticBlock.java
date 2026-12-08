@@ -31,7 +31,7 @@ public class SyntheticBlock extends AbstractSyntheticBlock implements Block {
   private final List<Block> mySubBlocks;
   private final Indent myChildIndent;
 
-  public SyntheticBlock(final List<Block> subBlocks, final Block parent, final Indent indent, XmlFormattingPolicy policy, final Indent childIndent) {
+  public SyntheticBlock(List<Block> subBlocks, Block parent, Indent indent, XmlFormattingPolicy policy, Indent childIndent) {
     super(subBlocks, parent, policy, indent);
     mySubBlocks = subBlocks;
     myChildIndent = childIndent;
@@ -52,11 +52,11 @@ public class SyntheticBlock extends AbstractSyntheticBlock implements Block {
     if (!(child1 instanceof AbstractXmlBlock) || !(child2 instanceof AbstractXmlBlock)) {
       return null;
     }
-    final ASTNode node1 = ((AbstractBlock)child1).getNode();
-    final ASTNode node2 = ((AbstractBlock)child2).getNode();
+    ASTNode node1 = ((AbstractBlock)child1).getNode();
+    ASTNode node2 = ((AbstractBlock)child2).getNode();
 
-    final IElementType type1 = node1.getElementType();
-    final IElementType type2 = node2.getElementType();
+    IElementType type1 = node1.getElementType();
+    IElementType type2 = node2.getElementType();
 
     boolean firstIsText = isTextFragment(node1);
     boolean secondIsText = isTextFragment(node2);
@@ -103,7 +103,7 @@ public class SyntheticBlock extends AbstractSyntheticBlock implements Block {
     }
 
     if (isXmlTagName(type1, type2)){
-      final int spaces = shouldAddSpaceAroundTagName(node1, node2) ? 1 : 0;
+      int spaces = shouldAddSpaceAroundTagName(node1, node2) ? 1 : 0;
       return Spacing.createSpacing(spaces, spaces, 0, myXmlFormattingPolicy.getShouldKeepLineBreaks(), myXmlFormattingPolicy.getKeepBlankLines());
     }
 
@@ -111,7 +111,7 @@ public class SyntheticBlock extends AbstractSyntheticBlock implements Block {
       int minLineFeeds = 0;
 
       if (type1 == XmlTokenType.XML_NAME) {
-        final PsiElement psi2 = node2.getPsi();
+        PsiElement psi2 = node2.getPsi();
         minLineFeeds = psi2 instanceof XmlAttribute &&
                        myXmlFormattingPolicy.insertLineBreakBeforeFirstAttribute((XmlAttribute)psi2)
                        ? 1 : 0;
@@ -138,7 +138,7 @@ public class SyntheticBlock extends AbstractSyntheticBlock implements Block {
       }
     }
 
-    final boolean saveSpacesBetweenTagAndText =
+    boolean saveSpacesBetweenTagAndText =
       myXmlFormattingPolicy.shouldSaveSpacesBetweenTagAndText() && child1.getTextRange().getEndOffset() < child2.getTextRange().getStartOffset();
 
     if (firstIsTag && secondIsText) {     //<tag/>-text
@@ -166,20 +166,20 @@ public class SyntheticBlock extends AbstractSyntheticBlock implements Block {
     return Spacing.createSpacing(0, Integer.MAX_VALUE, 0, myXmlFormattingPolicy.getShouldKeepLineBreaksInText(), myXmlFormattingPolicy.getKeepBlankLines());
   }
 
-  private boolean isEntityRef(final ASTNode node) {
+  private boolean isEntityRef(ASTNode node) {
     return node.getElementType() == XmlElementType.XML_ENTITY_REF;
   }
 
-  private boolean shouldAddSpaceAroundTagName(final ASTNode node1, final ASTNode node2) {
+  private boolean shouldAddSpaceAroundTagName(ASTNode node1, ASTNode node2) {
     if (node1.getElementType() == XmlElementType.XML_START_TAG_START && node1.textContains('%')) return true;
     if (node2.getElementType() == XmlElementType.XML_EMPTY_ELEMENT_END && node2.textContains('%')) return true;
     return myXmlFormattingPolicy.getShouldAddSpaceAroundTagName();
   }
 
-  private boolean isSpaceInText(final boolean firstIsTag,
-                                final boolean secondIsTag,
-                                final boolean firstIsText,
-                                final boolean secondIsText) {
+  private boolean isSpaceInText(boolean firstIsTag,
+                                boolean secondIsTag,
+                                boolean firstIsText,
+                                boolean secondIsText) {
     return
       (firstIsText && secondIsText)
       || (firstIsTag && secondIsTag)
@@ -191,20 +191,20 @@ public class SyntheticBlock extends AbstractSyntheticBlock implements Block {
     return (myXmlFormattingPolicy.keepWhiteSpacesInsideTag( getTag()) || myXmlFormattingPolicy.getShouldKeepWhiteSpaces());
   }
 
-  protected boolean isTextFragment(final ASTNode node) {
-    final ASTNode parent = node.getTreeParent();
+  protected boolean isTextFragment(ASTNode node) {
+    ASTNode parent = node.getTreeParent();
     return parent != null && parent.getElementType() == XmlElementType.XML_TEXT
            || node.getElementType() == XmlElementType.XML_DATA_CHARACTERS
            
       ;
   }
 
-  public ChildAttributes getChildAttributes(final int newChildIndex) {
+  public ChildAttributes getChildAttributes(int newChildIndex) {
     if (isOuterLanguageBlock()) return ChildAttributes.DELEGATE_TO_NEXT_CHILD;
-    final List<Block> subBlocks = getSubBlocks();
-    final int prevBlockIndex = newChildIndex - 1;
+    List<Block> subBlocks = getSubBlocks();
+    int prevBlockIndex = newChildIndex - 1;
     if (prevBlockIndex >= 0 && prevBlockIndex < subBlocks.size()) {
-      final Block prevBlock = subBlocks.get(newChildIndex - 1);
+      Block prevBlock = subBlocks.get(newChildIndex - 1);
       if (isAttributeBlock(prevBlock)) {
         return new ChildAttributes(myChildIndent, prevBlock.getAlignment());
       }
@@ -212,7 +212,7 @@ public class SyntheticBlock extends AbstractSyntheticBlock implements Block {
     return new ChildAttributes(myChildIndent, null);
   }
 
-  private boolean isAttributeBlock(final Block block) {
+  private boolean isAttributeBlock(Block block) {
     if (block instanceof XmlBlock) {
       return ((XmlBlock)block).getNode().getElementType() == XmlElementType.XML_ATTRIBUTE;
     }

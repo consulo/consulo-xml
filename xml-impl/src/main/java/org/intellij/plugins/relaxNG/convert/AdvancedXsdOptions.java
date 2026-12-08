@@ -43,7 +43,7 @@ public class AdvancedXsdOptions implements AdvancedOptions {
 
   @Override
   public Map<String, ?> getOptions() {
-    final Map<String, Object> strings = new HashMap<>();
+    Map<String, Object> strings = new HashMap<>();
     if (myDisableAbstractElements.isSelected()) {
       strings.put(DISABLE_ABSTRACT_ELEMENTS, Boolean.TRUE);
     }
@@ -55,11 +55,11 @@ public class AdvancedXsdOptions implements AdvancedOptions {
   @Override
   public void setOptions(Map<String, ?> inputOptions) {
     myDisableAbstractElements.setSelected(inputOptions.get(DISABLE_ABSTRACT_ELEMENTS) == Boolean.TRUE);
-    final Object o = inputOptions.get(ANY_PROCESS_CONTENTS);
+    Object o = inputOptions.get(ANY_PROCESS_CONTENTS);
     if (o != null) {
       myAnyProcessContents.setSelectedItem(o);
     }
-    final Object o2 = inputOptions.get(ANY_ATTRIBUTE_PROCESS_CONTENTS);
+    Object o2 = inputOptions.get(ANY_ATTRIBUTE_PROCESS_CONTENTS);
     if (o2 != null) {
       myAnyAttributeProcessContents.setSelectedItem(o2);
     }

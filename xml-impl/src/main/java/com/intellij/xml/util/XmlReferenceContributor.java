@@ -42,9 +42,9 @@ import static consulo.xml.language.psi.pattern.XmlPatterns.*;
 @ExtensionImpl
 public class XmlReferenceContributor extends PsiReferenceContributor {
     @Override
-    public void registerReferenceProviders(final PsiReferenceRegistrar registrar) {
+    public void registerReferenceProviders(PsiReferenceRegistrar registrar) {
 
-        final IdReferenceProvider idReferenceProvider = new IdReferenceProvider();
+        IdReferenceProvider idReferenceProvider = new IdReferenceProvider();
 
         XmlUtil.registerXmlAttributeValueReferenceProvider(
             registrar,
@@ -55,7 +55,7 @@ public class XmlReferenceContributor extends PsiReferenceContributor {
             PsiReferenceRegistrar.DEFAULT_PRIORITY
         );
 
-        final DtdReferencesProvider dtdReferencesProvider = new DtdReferencesProvider();
+        DtdReferencesProvider dtdReferencesProvider = new DtdReferencesProvider();
         //registerReferenceProvider(null, XmlEntityDecl.class,dtdReferencesProvider);
         registrar.registerReferenceProvider(PlatformPatterns.psiElement(XmlEntityRef.class), dtdReferencesProvider);
         registrar.registerReferenceProvider(PlatformPatterns.psiElement(XmlDoctype.class), dtdReferencesProvider);
@@ -99,7 +99,7 @@ public class XmlReferenceContributor extends PsiReferenceContributor {
             new MicrodataReferenceProvider()
         );
 
-        final SchemaReferencesProvider schemaReferencesProvider = new SchemaReferencesProvider();
+        SchemaReferencesProvider schemaReferencesProvider = new SchemaReferencesProvider();
 
         XmlUtil.registerXmlAttributeValueReferenceProvider(
             registrar,

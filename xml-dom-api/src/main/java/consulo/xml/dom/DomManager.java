@@ -99,14 +99,14 @@ public abstract class DomManager extends CompositeModificationTracker implements
 	 * @return DOM element for the given tag. If DOM isn't initialized for the containing file, it will be initialized
 	 */
 	@Nullable
-	public abstract DomElement getDomElement(@Nullable final XmlTag element);
+	public abstract DomElement getDomElement(@Nullable XmlTag element);
 
 	/**
 	 * @param element attribute
 	 * @return DOM element for the given XML attribute. If DOM isn't initialized for the containing file, it will be initialized
 	 */
 	@Nullable
-	public abstract GenericAttributeValue getDomElement(final XmlAttribute element);
+	public abstract GenericAttributeValue getDomElement(XmlAttribute element);
 
 	/**
 	 * @param aClass   Desired DOM element class
@@ -115,7 +115,7 @@ public abstract class DomManager extends CompositeModificationTracker implements
 	 * @return DOM element which doesn't have any real file under itself. A mock file is created for it. See
 	 * {@link PsiFileFactory#createFileFromText(String, FileType, CharSequence, long, boolean, boolean)}
 	 */
-	public abstract <T extends DomElement> T createMockElement(Class<T> aClass, final Module module, final boolean physical);
+	public abstract <T extends DomElement> T createMockElement(Class<T> aClass, Module module, boolean physical);
 
 	/**
 	 * @param element DOM element
@@ -133,7 +133,7 @@ public abstract class DomManager extends CompositeModificationTracker implements
 	 */
 	public abstract <T extends DomElement> T createStableValue(Supplier<T> provider);
 
-	public abstract <T> T createStableValue(final Supplier<T> provider, final Condition<T> validator);
+	public abstract <T> T createStableValue(Supplier<T> provider, Condition<T> validator);
 
 	/**
 	 * @return {@link ConverterManager} instance
@@ -169,9 +169,9 @@ public abstract class DomManager extends CompositeModificationTracker implements
 	public abstract AbstractDomChildrenDescription findChildrenDescription(XmlTag templateChildTag, DomElement parent);
 
 	@Nullable
-	public final DomFileDescription<?> getDomFileDescription(final XmlFile xmlFile)
+	public final DomFileDescription<?> getDomFileDescription(XmlFile xmlFile)
 	{
-		final DomFileElement<DomElement> element = getFileElement(xmlFile);
+		DomFileElement<DomElement> element = getFileElement(xmlFile);
 		return element != null ? element.getFileDescription() : null;
 	}
 }

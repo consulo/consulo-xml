@@ -162,7 +162,7 @@ public class XmlDocumentImpl extends XmlElementImpl implements XmlDocument {
   }
 
   @Override
-  public XmlNSDescriptor getDefaultNSDescriptor(final String namespace, final boolean strict) {
+  public XmlNSDescriptor getDefaultNSDescriptor(String namespace, boolean strict) {
     long curExtResourcesModCount = ExternalResourceManagerEx.getInstanceEx().getModificationCount(getProject());
     if (myExtResourcesModCount != curExtResourcesModCount) {
       myDefaultDescriptorsCacheNotStrict.clear();
@@ -170,7 +170,7 @@ public class XmlDocumentImpl extends XmlElementImpl implements XmlDocument {
       myExtResourcesModCount = curExtResourcesModCount;
     }
 
-    final ConcurrentMap<String, CachedValue<XmlNSDescriptor>> defaultDescriptorsCache;
+    ConcurrentMap<String, CachedValue<XmlNSDescriptor>> defaultDescriptorsCache;
     if (strict) {
       defaultDescriptorsCache = myDefaultDescriptorsCacheStrict;
     } else {
@@ -181,7 +181,7 @@ public class XmlDocumentImpl extends XmlElementImpl implements XmlDocument {
     if (cachedValue == null) {
       defaultDescriptorsCache.put(namespace, cachedValue = CachedValuesManager.getManager(getProject()).createCachedValue(() ->
       {
-        final XmlNSDescriptor defaultNSDescriptorInner = getDefaultNSDescriptorInner(namespace, strict);
+        XmlNSDescriptor defaultNSDescriptorInner = getDefaultNSDescriptorInner(namespace, strict);
 
         if (isGeneratedFromDtd(defaultNSDescriptorInner)) {
           return new CachedValueProvider.Result<>(defaultNSDescriptorInner, this, ExternalResourceManager.getInstance());
@@ -206,13 +206,13 @@ public class XmlDocumentImpl extends XmlElementImpl implements XmlDocument {
     return descriptorFile.getName().equals(otherName);
   }
 
-  private XmlNSDescriptor getDefaultNSDescriptorInner(final String namespace, final boolean strict) {
-    final XmlFile containingFile = XmlUtil.getContainingFile(this);
+  private XmlNSDescriptor getDefaultNSDescriptorInner(String namespace, boolean strict) {
+    XmlFile containingFile = XmlUtil.getContainingFile(this);
     if (containingFile == null) {
       return null;
     }
-    final XmlProlog prolog = getProlog();
-    final XmlDoctype doctype = prolog != null ? prolog.getDoctype() : null;
+    XmlProlog prolog = getProlog();
+    XmlDoctype doctype = prolog != null ? prolog.getDoctype() : null;
     boolean dtdUriFromDocTypeIsNamespace = false;
 
     if (XmlUtil.HTML_URI.equals(namespace)) {
@@ -228,7 +228,7 @@ public class XmlDocumentImpl extends XmlElementImpl implements XmlDocument {
         }
         nsDescriptor = getDefaultNSDescriptor(htmlns, false);
       }
-      final XmlFile descriptorFile = nsDescriptor.getDescriptorFile();
+      XmlFile descriptorFile = nsDescriptor.getDescriptorFile();
       if (descriptorFile != null) {
         return getCachedHtmlNsDescriptor(descriptorFile);
       }
@@ -243,9 +243,9 @@ public class XmlDocumentImpl extends XmlElementImpl implements XmlDocument {
       if (doctype == null || !namespace.equals(XmlUtil.getDtdUri(doctype))) {
         boolean documentIsSchemaThatDefinesNs = namespace.equals(XmlUtil.getTargetSchemaNsFromTag(getRootTag()));
 
-        final XmlFile xmlFile = documentIsSchemaThatDefinesNs ? containingFile : XmlUtil.findNamespace(containingFile, namespace);
+        XmlFile xmlFile = documentIsSchemaThatDefinesNs ? containingFile : XmlUtil.findNamespace(containingFile, namespace);
         if (xmlFile != null) {
-          final XmlDocument document = xmlFile.getDocument();
+          XmlDocument document = xmlFile.getDocument();
           if (document != null) {
             return (XmlNSDescriptor) document.getMetaData();
           }
@@ -271,13 +271,13 @@ public class XmlDocumentImpl extends XmlElementImpl implements XmlDocument {
       return null;
     }
     if (namespace == XmlUtil.EMPTY_URI) {
-      final XmlFile xmlFile = XmlUtil.findNamespace(containingFile, namespace);
+      XmlFile xmlFile = XmlUtil.findNamespace(containingFile, namespace);
       if (xmlFile != null) {
         return (XmlNSDescriptor) xmlFile.getDocument().getMetaData();
       }
     }
     try {
-      final PsiFile fileFromText = PsiFileFactory.getInstance(getProject()).createFileFromText(containingFile.getName() + ".dtd", DTDLanguage.INSTANCE, XmlUtil.generateDocumentDTD(this, false)
+      PsiFile fileFromText = PsiFileFactory.getInstance(getProject()).createFileFromText(containingFile.getName() + ".dtd", DTDLanguage.INSTANCE, XmlUtil.generateDocumentDTD(this, false)
           , false, false);
       if (fileFromText instanceof XmlFile) {
         fileFromText.putUserData(AUTO_GENERATED, Boolean.TRUE);
@@ -291,10 +291,10 @@ public class XmlDocumentImpl extends XmlElementImpl implements XmlDocument {
     return null;
   }
 
-  private static XmlNSDescriptor getCachedHtmlNsDescriptor(final XmlFile descriptorFile) {
+  private static XmlNSDescriptor getCachedHtmlNsDescriptor(XmlFile descriptorFile) {
     return LanguageCachedValueUtil.getCachedValue(descriptorFile, () ->
     {
-      final XmlDocument document = descriptorFile.getDocument();
+      XmlDocument document = descriptorFile.getDocument();
       if (document == null) {
         return CachedValueProvider.Result.create(null, descriptorFile);
       }
@@ -306,17 +306,17 @@ public class XmlDocumentImpl extends XmlElementImpl implements XmlDocument {
     if (file == null) {
       return "NULL";
     }
-    final VirtualFile vFile = file.getVirtualFile();
+    VirtualFile vFile = file.getVirtualFile();
     return vFile != null ? vFile.getPath() : "NULL_VFILE";
   }
 
   @Nullable
-  private XmlNSDescriptor getNsDescriptorFormDocType(final XmlDoctype doctype, final XmlFile containingFile, final boolean forHtml) {
+  private XmlNSDescriptor getNsDescriptorFormDocType(XmlDoctype doctype, XmlFile containingFile, boolean forHtml) {
     XmlNSDescriptor descriptor = getNSDescriptorFromMetaData(doctype.getMarkupDecl(), true);
 
-    final String filePath = getFilePathForLogging(containingFile);
+    String filePath = getFilePathForLogging(containingFile);
 
-    final String dtdUri = XmlUtil.getDtdUri(doctype);
+    String dtdUri = XmlUtil.getDtdUri(doctype);
     LOG.debug("DTD url for doctype " + doctype.getText() + " in file " + filePath + " is " + dtdUri);
 
     if (dtdUri != null && !dtdUri.isEmpty()) {
@@ -325,7 +325,7 @@ public class XmlDocumentImpl extends XmlElementImpl implements XmlDocument {
         // try to auto-detect it
         xmlFile = XmlNamespaceIndex.guessDtd(dtdUri, containingFile);
       }
-      final String schemaFilePath = getFilePathForLogging(xmlFile);
+      String schemaFilePath = getFilePathForLogging(xmlFile);
 
       LOG.debug("Schema file for " + filePath + " is " + schemaFilePath);
 
@@ -364,7 +364,7 @@ public class XmlDocumentImpl extends XmlElementImpl implements XmlDocument {
   public CompositePsiElement clone() {
     HashMap<String, CachedValue<XmlNSDescriptor>> cacheStrict = new HashMap<>(myDefaultDescriptorsCacheStrict);
     HashMap<String, CachedValue<XmlNSDescriptor>> cacheNotStrict = new HashMap<>(myDefaultDescriptorsCacheNotStrict);
-    final XmlDocumentImpl copy = (XmlDocumentImpl) super.clone();
+    XmlDocumentImpl copy = (XmlDocumentImpl) super.clone();
     updateSelfDependentDtdDescriptors(copy, cacheStrict, cacheNotStrict);
     return copy;
   }
@@ -373,7 +373,7 @@ public class XmlDocumentImpl extends XmlElementImpl implements XmlDocument {
   public PsiElement copy() {
     HashMap<String, CachedValue<XmlNSDescriptor>> cacheStrict = new HashMap<>(myDefaultDescriptorsCacheStrict);
     HashMap<String, CachedValue<XmlNSDescriptor>> cacheNotStrict = new HashMap<>(myDefaultDescriptorsCacheNotStrict);
-    final XmlDocumentImpl copy = (XmlDocumentImpl) super.copy();
+    XmlDocumentImpl copy = (XmlDocumentImpl) super.copy();
     updateSelfDependentDtdDescriptors(copy, cacheStrict, cacheNotStrict);
     return copy;
   }
@@ -384,7 +384,7 @@ public class XmlDocumentImpl extends XmlElementImpl implements XmlDocument {
 
     for (Map.Entry<String, CachedValue<XmlNSDescriptor>> e : cacheStrict.entrySet()) {
       if (e.getValue().hasUpToDateValue()) {
-        final XmlNSDescriptor nsDescriptor = e.getValue().getValue();
+        XmlNSDescriptor nsDescriptor = e.getValue().getValue();
         if (!isGeneratedFromDtd(nsDescriptor)) {
           copy.myDefaultDescriptorsCacheStrict.put(e.getKey(), e.getValue());
         }
@@ -393,7 +393,7 @@ public class XmlDocumentImpl extends XmlElementImpl implements XmlDocument {
 
     for (Map.Entry<String, CachedValue<XmlNSDescriptor>> e : cacheNotStrict.entrySet()) {
       if (e.getValue().hasUpToDateValue()) {
-        final XmlNSDescriptor nsDescriptor = e.getValue().getValue();
+        XmlNSDescriptor nsDescriptor = e.getValue().getValue();
         if (!isGeneratedFromDtd(nsDescriptor)) {
           copy.myDefaultDescriptorsCacheNotStrict.put(e.getKey(), e.getValue());
         }
@@ -411,7 +411,7 @@ public class XmlDocumentImpl extends XmlElementImpl implements XmlDocument {
     System.out.println("Statistics:");
     final ObjectIntMap<Object> map = ObjectMaps.newObjectIntHashMap();
 
-    final PsiElementVisitor psiRecursiveElementVisitor = new XmlRecursiveElementVisitor() {
+    PsiElementVisitor psiRecursiveElementVisitor = new XmlRecursiveElementVisitor() {
       private static final String TOKENS_KEY = "Tokens";
       private static final String ELEMENTS_KEY = "Elements";
 
@@ -426,7 +426,7 @@ public class XmlDocumentImpl extends XmlElementImpl implements XmlDocument {
         super.visitElement(element);
       }
 
-      private void inc(final String key) {
+      private void inc(String key) {
         map.putInt(key, map.getInt(key) + 1);
       }
     };

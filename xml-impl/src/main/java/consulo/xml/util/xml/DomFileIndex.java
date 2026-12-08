@@ -49,29 +49,29 @@ public class DomFileIndex extends ScalarIndexExtension<String>
 		myDataIndexer = new DataIndexer<String, Void, FileContent>()
 		{
 			@Override
-			public Map<String, Void> map(final FileContent inputData)
+			public Map<String, Void> map(FileContent inputData)
 			{
-				final Set<String> namespaces = new HashSet<String>();
-				final XmlFileHeader header = NanoXmlUtil.parseHeader(Readers.readerFromCharSequence(inputData.getContentAsText()));
+				Set<String> namespaces = new HashSet<String>();
+				XmlFileHeader header = NanoXmlUtil.parseHeader(Readers.readerFromCharSequence(inputData.getContentAsText()));
 				ContainerUtil.addIfNotNull(namespaces, header.getPublicId());
 				ContainerUtil.addIfNotNull(namespaces, header.getSystemId());
 				ContainerUtil.addIfNotNull(namespaces, header.getRootTagNamespace());
-				final String tagName = header.getRootTagLocalName();
+				String tagName = header.getRootTagLocalName();
 				if(StringUtil.isNotEmpty(tagName))
 				{
-					final Map<String, Void> result = new HashMap<String, Void>();
-					final DomApplicationComponent component = DomApplicationComponent.getInstance();
-					for(final DomFileDescription description : component.getFileDescriptions(tagName))
+					Map<String, Void> result = new HashMap<String, Void>();
+					DomApplicationComponent component = DomApplicationComponent.getInstance();
+					for(DomFileDescription description : component.getFileDescriptions(tagName))
 					{
-						final String[] strings = description.getAllPossibleRootTagNamespaces();
+						String[] strings = description.getAllPossibleRootTagNamespaces();
 						if(strings.length == 0 || ContainerUtil.intersects(Arrays.asList(strings), namespaces))
 						{
 							result.put(description.getRootElementClass().getName(), null);
 						}
 					}
-					for(final DomFileDescription description : component.getAcceptingOtherRootTagNameDescriptions())
+					for(DomFileDescription description : component.getAcceptingOtherRootTagNameDescriptions())
 					{
-						final String[] strings = description.getAllPossibleRootTagNamespaces();
+						String[] strings = description.getAllPossibleRootTagNamespaces();
 						if(strings.length == 0 || ContainerUtil.intersects(Arrays.asList(strings), namespaces))
 						{
 							result.put(description.getRootElementClass().getName(), null);

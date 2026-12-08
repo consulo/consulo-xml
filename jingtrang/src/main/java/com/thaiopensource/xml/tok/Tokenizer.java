@@ -339,7 +339,7 @@ public class Tokenizer {
    * line delimiter provided that they are given to <code>movePosition</code>
    * together.
    */
-  public static void movePosition(final char[] buf, int off, int end, Position pos) {
+  public static void movePosition(char[] buf, int off, int end, Position pos) {
     int lineNumber = pos.lineNumber;
     /* Maintain invariant: off - colStart = colNumber */
     int colStart = off - pos.columnNumber;
@@ -679,7 +679,7 @@ public class Tokenizer {
   }
 
   private static
-  int extendCdata(final char[] buf, int off, final int end) throws InvalidTokenException {
+  int extendCdata(char[] buf, int off, int end) throws InvalidTokenException {
     while (off != end) {
       switch (charType(buf[off])) {
       case CT_LEAD2:
@@ -1446,7 +1446,7 @@ public class Tokenizer {
   }
 
   private static
-  int extendData(final char[] buf, int off, final int end) throws InvalidTokenException {
+  int extendData(char[] buf, int off, int end) throws InvalidTokenException {
     while (off != end) {
       switch (charType(buf[off])) {
       case CT_LEAD2:

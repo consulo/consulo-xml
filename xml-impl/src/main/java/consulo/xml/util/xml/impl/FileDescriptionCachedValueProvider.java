@@ -60,7 +60,7 @@ class FileDescriptionCachedValueProvider<T extends DomElement> implements SemEle
   private final DomManagerImpl myDomManager;
   private final DomService myDomService;
 
-  public FileDescriptionCachedValueProvider(final DomManagerImpl domManager, final XmlFile xmlFile) {
+  public FileDescriptionCachedValueProvider(DomManagerImpl domManager, XmlFile xmlFile) {
     myDomManager = domManager;
     myXmlFile = xmlFile;
     myDomService = DomService.getInstance();
@@ -88,7 +88,7 @@ class FileDescriptionCachedValueProvider<T extends DomElement> implements SemEle
   }
 
   @Nullable
-  private DomFileElementImpl<T> _computeFileElement(final boolean fireEvents, final XmlFileHeader rootTagName, @Nullable StringBuilder sb) {
+  private DomFileElementImpl<T> _computeFileElement(boolean fireEvents, XmlFileHeader rootTagName, @Nullable StringBuilder sb) {
     if (sb != null) {
       sb.append(rootTagName).append("\n");
     }
@@ -100,13 +100,13 @@ class FileDescriptionCachedValueProvider<T extends DomElement> implements SemEle
       sb.append("File is valid\n");
     }
 
-    final DomFileDescription<T> description = findFileDescription(rootTagName, sb);
+    DomFileDescription<T> description = findFileDescription(rootTagName, sb);
 
-    final DomFileElementImpl oldValue = getLastValue();
+    DomFileElementImpl oldValue = getLastValue();
     if (sb != null) {
       sb.append("last " + oldValue + "\n");
     }
-    final List<DomEvent> events = fireEvents ? new SmartList<DomEvent>() : Collections.<DomEvent>emptyList();
+    List<DomEvent> events = fireEvents ? new SmartList<DomEvent>() : Collections.<DomEvent>emptyList();
     if (oldValue != null) {
       if (fireEvents) {
         events.add(new DomEvent(oldValue, false));
@@ -117,10 +117,10 @@ class FileDescriptionCachedValueProvider<T extends DomElement> implements SemEle
       return null;
     }
 
-    final Class<T> rootElementClass = description.getRootElementClass();
-    final XmlName xmlName = DomImplUtil.createXmlName(description.getRootTagName(), rootElementClass, null);
+    Class<T> rootElementClass = description.getRootElementClass();
+    XmlName xmlName = DomImplUtil.createXmlName(description.getRootTagName(), rootElementClass, null);
     assert xmlName != null;
-    final EvaluatedXmlNameImpl rootTagName1 = EvaluatedXmlNameImpl.createEvaluatedXmlName(xmlName, xmlName.getNamespaceKey(), false);
+    EvaluatedXmlNameImpl rootTagName1 = EvaluatedXmlNameImpl.createEvaluatedXmlName(xmlName, xmlName.getNamespaceKey(), false);
 
     VirtualFile file = myXmlFile.getVirtualFile();
     FileStub stub = null;
@@ -150,8 +150,8 @@ class FileDescriptionCachedValueProvider<T extends DomElement> implements SemEle
   }
 
   @Nullable
-  private DomFileDescription<T> findFileDescription(final XmlFileHeader rootTagName, @Nullable StringBuilder sb) {
-    final DomFileDescription<T> mockDescription = myXmlFile.getUserData(DomManagerImpl.MOCK_DESCRIPTION);
+  private DomFileDescription<T> findFileDescription(XmlFileHeader rootTagName, @Nullable StringBuilder sb) {
+    DomFileDescription<T> mockDescription = myXmlFile.getUserData(DomManagerImpl.MOCK_DESCRIPTION);
     if (mockDescription != null) {
       return mockDescription;
     }
@@ -160,13 +160,13 @@ class FileDescriptionCachedValueProvider<T extends DomElement> implements SemEle
       sb.append("no mock\n");
     }
 
-    final XmlFile originalFile = (XmlFile) myXmlFile.getOriginalFile();
+    XmlFile originalFile = (XmlFile) myXmlFile.getOriginalFile();
     if (sb != null) {
       sb.append("original: " + originalFile + "\n");
     }
     if (!originalFile.equals(myXmlFile)) {
-      final FileDescriptionCachedValueProvider<T> provider = myDomManager.getOrCreateCachedValueProvider(originalFile);
-      final DomFileElementImpl<T> element = provider.getFileElement();
+      FileDescriptionCachedValueProvider<T> provider = myDomManager.getOrCreateCachedValueProvider(originalFile);
+      DomFileElementImpl<T> element = provider.getFileElement();
       if (sb != null) {
         sb.append("originalDom " + element + "\n");
       }
@@ -174,13 +174,13 @@ class FileDescriptionCachedValueProvider<T extends DomElement> implements SemEle
     }
 
     //noinspection unchecked
-    final Set<DomFileDescription> namedDescriptions = myDomManager.getFileDescriptions(rootTagName.getRootTagLocalName());
+    Set<DomFileDescription> namedDescriptions = myDomManager.getFileDescriptions(rootTagName.getRootTagLocalName());
     if (sb != null) {
       sb.append("named " + new HashSet<DomFileDescription>(namedDescriptions) + "\n");
     }
     DomFileDescription<T> description = ContainerUtil.find(namedDescriptions, myCondition);
     if (description == null) {
-      final Set<DomFileDescription> unnamed = myDomManager.getAcceptingOtherRootTagNameDescriptions();
+      Set<DomFileDescription> unnamed = myDomManager.getAcceptingOtherRootTagNameDescriptions();
       description = ContainerUtil.find(unnamed, myCondition);
     }
     if (sb != null) {
@@ -195,15 +195,15 @@ class FileDescriptionCachedValueProvider<T extends DomElement> implements SemEle
   }
 
   public String getFileElementWithLogging() {
-    final XmlFileHeader rootTagName = myDomService.getXmlFileHeader(myXmlFile);
-    final StringBuilder log = new StringBuilder();
+    XmlFileHeader rootTagName = myDomService.getXmlFileHeader(myXmlFile);
+    StringBuilder log = new StringBuilder();
     myLastResult = _computeFileElement(false, rootTagName, log);
     return log.toString();
   }
 
   private class MyCondition implements Condition<DomFileDescription> {
     @Override
-    public boolean value(final DomFileDescription description) {
+    public boolean value(DomFileDescription description) {
       return description.isMyFile(myXmlFile);
     }
   }

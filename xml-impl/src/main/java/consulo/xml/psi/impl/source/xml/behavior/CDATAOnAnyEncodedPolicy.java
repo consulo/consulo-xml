@@ -35,11 +35,11 @@ public class CDATAOnAnyEncodedPolicy extends DefaultXmlPsiPolicy
 {
 	public ASTNode encodeXmlTextContents(String displayText, PsiElement text)
 	{
-		final ASTNode firstChild = text.getNode().getFirstChildNode();
+		ASTNode firstChild = text.getNode().getFirstChildNode();
 		boolean textAlreadyHasCDATA = firstChild != null && firstChild.getElementType() == XmlElementType.XML_CDATA;
 		if((textAlreadyHasCDATA || XmlUtil.toCode(displayText)) && displayText.length() > 0)
 		{
-			final FileElement dummyParent = createCDATAElement(text.getManager(), SharedImplUtil.findCharTableByTree(text.getNode()), displayText);
+			FileElement dummyParent = createCDATAElement(text.getManager(), SharedImplUtil.findCharTableByTree(text.getNode()), displayText);
 			return dummyParent.getFirstChildNode();
 		}
 		else
@@ -49,10 +49,10 @@ public class CDATAOnAnyEncodedPolicy extends DefaultXmlPsiPolicy
 	}
 
 	@SuppressWarnings({"HardCodedStringLiteral"})
-	public static FileElement createCDATAElement(final PsiManager manager, final CharTable charTableByTree, final String displayText)
+	public static FileElement createCDATAElement(PsiManager manager, CharTable charTableByTree, String displayText)
 	{
-		final FileElement dummyParent = DummyHolderFactory.createHolder(manager, null, charTableByTree).getTreeElement();
-		final CompositeElement cdata = ASTFactory.composite(XmlElementType.XML_CDATA);
+		FileElement dummyParent = DummyHolderFactory.createHolder(manager, null, charTableByTree).getTreeElement();
+		CompositeElement cdata = ASTFactory.composite(XmlElementType.XML_CDATA);
 		dummyParent.rawAddChildren(cdata);
 		cdata.rawAddChildren(ASTFactory.leaf(XmlTokenType.XML_CDATA_START, "<![CDATA["));
 		cdata.rawAddChildren(ASTFactory.leaf(XmlTokenType.XML_DATA_CHARACTERS, dummyParent.getCharTable().intern(displayText)));

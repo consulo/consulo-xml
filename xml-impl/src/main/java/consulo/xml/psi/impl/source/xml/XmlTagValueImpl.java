@@ -60,8 +60,8 @@ public class XmlTagValueImpl implements XmlTagValue
 		{
 			return textElements;
 		}
-		final List<XmlText> textElementsList = new ArrayList<XmlText>();
-		for(final XmlTagChild element : myElements)
+		List<XmlText> textElementsList = new ArrayList<XmlText>();
+		for(XmlTagChild element : myElements)
 		{
 			if(element instanceof XmlText)
 			{
@@ -79,8 +79,8 @@ public class XmlTagValueImpl implements XmlTagValue
 		{
 			return text;
 		}
-		final StringBuilder consolidatedText = new StringBuilder();
-		for(final XmlTagChild element : myElements)
+		StringBuilder consolidatedText = new StringBuilder();
+		for(XmlTagChild element : myElements)
 		{
 			consolidatedText.append(element.getText());
 		}
@@ -92,7 +92,7 @@ public class XmlTagValueImpl implements XmlTagValue
 	{
 		if(myElements.length == 0)
 		{
-			final ASTNode child = XmlChildRole.START_TAG_END_FINDER.findChild((ASTNode) myTag);
+			ASTNode child = XmlChildRole.START_TAG_END_FINDER.findChild((ASTNode) myTag);
 			if(child != null)
 			{
 				return new TextRange(child.getStartOffset() + 1, child.getStartOffset() + 1);
@@ -111,9 +111,9 @@ public class XmlTagValueImpl implements XmlTagValue
 			return trimmedText;
 		}
 
-		final StringBuilder consolidatedText = new StringBuilder();
-		final XmlText[] textElements = getTextElements();
-		for(final XmlText textElement : textElements)
+		StringBuilder consolidatedText = new StringBuilder();
+		XmlText[] textElements = getTextElements();
+		for(XmlText textElement : textElements)
 		{
 			consolidatedText.append(textElement.getValue());
 		}
@@ -139,7 +139,7 @@ public class XmlTagValueImpl implements XmlTagValue
 			XmlText text = null;
 			if(value != null)
 			{
-				final XmlText[] texts = getTextElements();
+				XmlText[] texts = getTextElements();
 				if(texts.length == 0)
 				{
 					text = (XmlText) myTag.add(XmlElementFactory.getInstance(myTag.getProject()).createDisplayText("x"));
@@ -174,7 +174,7 @@ public class XmlTagValueImpl implements XmlTagValue
 
 			if(myElements.length > 0)
 			{
-				for(final XmlTagChild child : myElements)
+				for(XmlTagChild child : myElements)
 				{
 					if(child != text)
 					{
@@ -217,7 +217,7 @@ public class XmlTagValueImpl implements XmlTagValue
 			@Override
 			public boolean execute(PsiElement element)
 			{
-				final ASTNode treeElement = element.getNode();
+				ASTNode treeElement = element.getNode();
 				if(insideBody)
 				{
 					if(treeElement != null && treeElement.getElementType() == XmlTokenType.XML_END_TAG_START)

@@ -35,7 +35,7 @@ import java.util.*;
 public class HtmlGotoRelatedProvider extends GotoRelatedProvider {
   @Override
   public List<? extends GotoRelatedItem> getItems(PsiElement context) {
-    final PsiFile file = context.getContainingFile();
+    PsiFile file = context.getContainingFile();
     if (file == null || !isAvailable(file)) {
       return Collections.emptyList();
     }
@@ -58,7 +58,7 @@ public class HtmlGotoRelatedProvider extends GotoRelatedProvider {
 
     for (PsiFile psiFile : file.getViewProvider().getAllFiles()) {
       if (psiFile instanceof XmlFile) {
-        final XmlFile xmlFile = (XmlFile)psiFile;
+        XmlFile xmlFile = (XmlFile)psiFile;
 
         for (RelatedToHtmlFilesContributor contributor : RelatedToHtmlFilesContributor.EP_NAME.getExtensionList()) {
           Set<PsiFile> resultSet = new HashSet<PsiFile>();

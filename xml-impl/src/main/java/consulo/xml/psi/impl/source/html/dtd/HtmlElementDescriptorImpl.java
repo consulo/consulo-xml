@@ -59,7 +59,7 @@ public class HtmlElementDescriptorImpl extends BaseXmlElementDescriptorImpl
 
 	// Read-only calculation
 	@Override
-	protected final XmlElementDescriptor[] doCollectXmlDescriptors(final XmlTag context)
+	protected final XmlElementDescriptor[] doCollectXmlDescriptors(XmlTag context)
 	{
 		XmlElementDescriptor[] elementsDescriptors = myDelegate.getElementsDescriptors(context);
 		XmlElementDescriptor[] temp = new XmlElementDescriptor[elementsDescriptors.length];
@@ -128,10 +128,10 @@ public class HtmlElementDescriptorImpl extends BaseXmlElementDescriptorImpl
 
 	// Read-only calculation
 	@Override
-	protected HashMap<String, XmlElementDescriptor> collectElementDescriptorsMap(final XmlTag element)
+	protected HashMap<String, XmlElementDescriptor> collectElementDescriptorsMap(XmlTag element)
 	{
-		final HashMap<String, XmlElementDescriptor> hashMap = new HashMap<>();
-		final XmlElementDescriptor[] elementDescriptors = myDelegate.getElementsDescriptors(element);
+		HashMap<String, XmlElementDescriptor> hashMap = new HashMap<>();
+		XmlElementDescriptor[] elementDescriptors = myDelegate.getElementsDescriptors(element);
 
 		for(XmlElementDescriptor elementDescriptor : elementDescriptors)
 		{
@@ -142,9 +142,9 @@ public class HtmlElementDescriptorImpl extends BaseXmlElementDescriptorImpl
 
 	// Read-only calculation
 	@Override
-	protected XmlAttributeDescriptor[] collectAttributeDescriptors(final XmlTag context)
+	protected XmlAttributeDescriptor[] collectAttributeDescriptors(XmlTag context)
 	{
-		final XmlAttributeDescriptor[] attributesDescriptors = myDelegate.getAttributesDescriptors(context);
+		XmlAttributeDescriptor[] attributesDescriptors = myDelegate.getAttributesDescriptors(context);
 		XmlAttributeDescriptor[] temp = new XmlAttributeDescriptor[attributesDescriptors.length];
 
 		for(int i = 0; i < attributesDescriptors.length; i++)
@@ -155,7 +155,7 @@ public class HtmlElementDescriptorImpl extends BaseXmlElementDescriptorImpl
 	}
 
 	@Override
-	public XmlAttributeDescriptor getAttributeDescriptor(String attributeName, final XmlTag context)
+	public XmlAttributeDescriptor getAttributeDescriptor(String attributeName, XmlTag context)
 	{
 		String caseSensitiveAttributeName = !myCaseSensitive ? attributeName.toLowerCase() : attributeName;
 		XmlAttributeDescriptor descriptor = super.getAttributeDescriptor(caseSensitiveAttributeName, context);
@@ -186,12 +186,12 @@ public class HtmlElementDescriptorImpl extends BaseXmlElementDescriptorImpl
 
 	// Read-only calculation
 	@Override
-	protected HashMap<String, XmlAttributeDescriptor> collectAttributeDescriptorsMap(final XmlTag context)
+	protected HashMap<String, XmlAttributeDescriptor> collectAttributeDescriptorsMap(XmlTag context)
 	{
-		final HashMap<String, XmlAttributeDescriptor> hashMap = new HashMap<>();
+		HashMap<String, XmlAttributeDescriptor> hashMap = new HashMap<>();
 		XmlAttributeDescriptor[] elementAttributeDescriptors = myDelegate.getAttributesDescriptors(context);
 
-		for(final XmlAttributeDescriptor attributeDescriptor : elementAttributeDescriptors)
+		for(XmlAttributeDescriptor attributeDescriptor : elementAttributeDescriptors)
 		{
 			hashMap.put(attributeDescriptor.getName(), new HtmlAttributeDescriptorImpl(attributeDescriptor, myCaseSensitive));
 		}
@@ -241,7 +241,7 @@ public class HtmlElementDescriptorImpl extends BaseXmlElementDescriptorImpl
 	}
 
 	@Override
-	public XmlAttributeDescriptor[] getAttributesDescriptors(final XmlTag context)
+	public XmlAttributeDescriptor[] getAttributesDescriptors(XmlTag context)
 	{
 		return RelaxedHtmlFromSchemaElementDescriptor.addAttrDescriptorsForFacelets(context, getDefaultAttributeDescriptors(context));
 	}
@@ -251,7 +251,7 @@ public class HtmlElementDescriptorImpl extends BaseXmlElementDescriptorImpl
 		return super.getAttributesDescriptors(context);
 	}
 
-	public boolean allowElementsFromNamespace(final String namespace, final XmlTag context)
+	public boolean allowElementsFromNamespace(String namespace, XmlTag context)
 	{
 		return true;
 	}

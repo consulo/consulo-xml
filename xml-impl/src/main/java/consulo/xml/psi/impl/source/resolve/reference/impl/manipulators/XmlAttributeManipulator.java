@@ -53,7 +53,7 @@ public class XmlAttributeManipulator extends AbstractElementManipulator<XmlAttri
 		}
 		else
 		{
-			final XmlAttributeValue value = attribute.getValueElement();
+			XmlAttributeValue value = attribute.getValueElement();
 
 			if(value == null)
 			{
@@ -61,7 +61,7 @@ public class XmlAttributeManipulator extends AbstractElementManipulator<XmlAttri
 				attribute.setValue(newContent);
 				return attribute;
 			}
-			final StringBuilder replacement = new StringBuilder(value.getText());
+			StringBuilder replacement = new StringBuilder(value.getText());
 			int offset = value.getTextRange().getStartOffset() - attribute.getTextRange().getStartOffset();
 
 			replacement.replace(
@@ -74,9 +74,9 @@ public class XmlAttributeManipulator extends AbstractElementManipulator<XmlAttri
 		return attribute;
 	}
 
-	public TextRange getRangeInElement(final XmlAttribute attribute)
+	public TextRange getRangeInElement(XmlAttribute attribute)
 	{
-		final XmlAttributeValue value = attribute.getValueElement();
+		XmlAttributeValue value = attribute.getValueElement();
 		if(value == null)
 		{
 			return TextRange.from(0, 0);

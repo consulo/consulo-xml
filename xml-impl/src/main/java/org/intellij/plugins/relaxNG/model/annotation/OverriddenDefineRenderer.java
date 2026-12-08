@@ -55,18 +55,18 @@ class OverriddenDefineRenderer extends GutterIconRenderer implements DumbAware {
     return new AnAction() {
       @Override
       public void actionPerformed(AnActionEvent e) {
-        final PsiElement element = myDefine.getPsiElement();
+        PsiElement element = myDefine.getPsiElement();
         if (element == null || !element.isValid()) return;
 
-        final PsiElementProcessor.CollectElements<XmlFile> collector = new PsiElementProcessor.CollectElements<>();
-        final XmlFile localFile = (XmlFile)element.getContainingFile();
+        PsiElementProcessor.CollectElements<XmlFile> collector = new PsiElementProcessor.CollectElements<>();
+        XmlFile localFile = (XmlFile)element.getContainingFile();
         RelaxIncludeIndex.processBackwardDependencies(localFile, collector);
-        final Collection<XmlFile> files = collector.getCollection();
+        Collection<XmlFile> files = collector.getCollection();
 
-        final List<Define> result = new SmartList<>();
-        final OverriddenDefineSearcher searcher = new OverriddenDefineSearcher(myDefine, localFile, result);
+        List<Define> result = new SmartList<>();
+        OverriddenDefineSearcher searcher = new OverriddenDefineSearcher(myDefine, localFile, result);
         for (XmlFile file : files) {
-          final Grammar grammar = GrammarFactory.getGrammar(file);
+          Grammar grammar = GrammarFactory.getGrammar(file);
           if (grammar == null) continue;
           grammar.acceptChildren(searcher);
         }

@@ -51,7 +51,7 @@ public class UIUtils {
         wsdlUrl.getButton().setToolTipText(XmlLocalize.browseButtonTooltip().get());
         wsdlUrl.getButton().addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent actionEvent) {
-                final FileChooserDescriptor fileChooserDescriptor =
+                FileChooserDescriptor fileChooserDescriptor =
                     new FileChooserDescriptor(true, false, false, false, false, multipleFileSelection) {
                         private final List<String> extensions = Arrays.asList(_extensions);
 

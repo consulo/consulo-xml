@@ -37,7 +37,7 @@ public class DomAttributeXmlDescriptor implements NamespaceAwareXmlAttributeDesc
     private final DomAttributeChildDescription myDescription;
     private final Project myProject;
 
-    public DomAttributeXmlDescriptor(final DomAttributeChildDescription description, Project project) {
+    public DomAttributeXmlDescriptor(DomAttributeChildDescription description, Project project) {
         myDescription = description;
         myProject = project;
     }
@@ -73,7 +73,7 @@ public class DomAttributeXmlDescriptor implements NamespaceAwareXmlAttributeDesc
     }
 
     @Nullable
-    public String validateValue(final XmlElement context, final String value) {
+    public String validateValue(XmlElement context, String value) {
         return null;
     }
 
@@ -82,18 +82,18 @@ public class DomAttributeXmlDescriptor implements NamespaceAwareXmlAttributeDesc
         return myDescription.getDeclaration(myProject);
     }
 
-    public String getName(final PsiElement context) {
+    public String getName(PsiElement context) {
         return getQualifiedAttributeName(context, myDescription.getXmlName());
     }
 
     static String getQualifiedAttributeName(PsiElement context, XmlName xmlName) {
-        final String localName = xmlName.getLocalName();
+        String localName = xmlName.getLocalName();
         if (context instanceof XmlTag tag) {
-            final DomInvocationHandler handler = DomManagerImpl.getDomManager(context.getProject()).getDomHandler(tag);
+            DomInvocationHandler handler = DomManagerImpl.getDomManager(context.getProject()).getDomHandler(tag);
             if (handler != null) {
-                final String ns = handler.createEvaluatedXmlName(xmlName).getNamespace(tag, handler.getFile());
+                String ns = handler.createEvaluatedXmlName(xmlName).getNamespace(tag, handler.getFile());
                 if (!ns.equals(XmlUtil.EMPTY_URI) && !ns.equals(tag.getNamespace())) {
-                    final String prefix = tag.getPrefixByNamespace(ns);
+                    String prefix = tag.getPrefixByNamespace(ns);
                     if (StringUtil.isNotEmpty(prefix)) {
                         return prefix + ":" + localName;
                     }
@@ -114,7 +114,7 @@ public class DomAttributeXmlDescriptor implements NamespaceAwareXmlAttributeDesc
 
     @Nullable
     public String getNamespace(XmlTag context) {
-        final DomInvocationHandler handler = DomManagerImpl.getDomManager(myProject).getDomHandler(context);
+        DomInvocationHandler handler = DomManagerImpl.getDomManager(myProject).getDomHandler(context);
 
         if (handler == null) {
             return null;
@@ -122,7 +122,7 @@ public class DomAttributeXmlDescriptor implements NamespaceAwareXmlAttributeDesc
         return handler.createEvaluatedXmlName(myDescription.getXmlName()).getNamespace(context, handler.getFile());
     }
 
-    public void init(final PsiElement element) {
+    public void init(PsiElement element) {
         throw new UnsupportedOperationException("Method init not implemented in " + getClass());
     }
 

@@ -34,7 +34,7 @@ public class ChildElementFinder extends PatternWalker {
             if (this == o) return true;
             if (!(o instanceof Element)) return false;
 
-            final Element element = (Element) o;
+            Element element = (Element) o;
 
             if (content != null ? !content.equals(element.content) : element.content != null) return false;
             if (nc != null ? !nc.equals(element.nc) : element.nc != null) return false;

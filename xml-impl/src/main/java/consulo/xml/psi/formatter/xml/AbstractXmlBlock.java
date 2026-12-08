@@ -56,19 +56,19 @@ public abstract class AbstractXmlBlock extends AbstractBlock {
   protected XmlInjectedLanguageBlockBuilder myInjectedBlockBuilder;
   private boolean myPreserveSpace;
 
-  protected AbstractXmlBlock(final ASTNode node,
-                            final Wrap wrap,
-                            final Alignment alignment,
-                            final XmlFormattingPolicy policy) {
+  protected AbstractXmlBlock(ASTNode node,
+                             Wrap wrap,
+                             Alignment alignment,
+                             XmlFormattingPolicy policy) {
     this(node, wrap, alignment, policy, false);
   }
 
 
-  protected AbstractXmlBlock(final ASTNode node,
-                          final Wrap wrap,
-                          final Alignment alignment,
-                          final XmlFormattingPolicy policy,
-                          final boolean preserveSpace) {
+  protected AbstractXmlBlock(ASTNode node,
+                             Wrap wrap,
+                             Alignment alignment,
+                             XmlFormattingPolicy policy,
+                             boolean preserveSpace) {
     super(node, wrap, alignment);
     myXmlFormattingPolicy = policy;
     if (node.getTreeParent() == null) {
@@ -111,34 +111,34 @@ public abstract class AbstractXmlBlock extends AbstractBlock {
   }
 
 
-  public static WrapType getWrapType(final int type) {
+  public static WrapType getWrapType(int type) {
     if (type == CommonCodeStyleSettings.DO_NOT_WRAP) return WrapType.NONE;
     if (type == CommonCodeStyleSettings.WRAP_ALWAYS) return WrapType.ALWAYS;
     if (type == CommonCodeStyleSettings.WRAP_AS_NEEDED) return WrapType.NORMAL;
     return WrapType.CHOP_DOWN_IF_LONG;
   }
 
-  protected Alignment chooseAlignment(final ASTNode child, final Alignment attrAlignment, final Alignment textAlignment) {
+  protected Alignment chooseAlignment(ASTNode child, Alignment attrAlignment, Alignment textAlignment) {
     if (myNode.getElementType() == XmlElementType.XML_TEXT) return getAlignment();
-    final IElementType elementType = child.getElementType();
+    IElementType elementType = child.getElementType();
     if (elementType == XmlElementType.XML_ATTRIBUTE && myXmlFormattingPolicy.getShouldAlignAttributes()) return attrAlignment;
     if (elementType == XmlElementType.XML_TEXT && myXmlFormattingPolicy.getShouldAlignText()) return textAlignment;
     return null;
   }
 
-  private Wrap getTagEndWrapping(final XmlTag parent) {
+  private Wrap getTagEndWrapping(XmlTag parent) {
     return Wrap.createWrap(myXmlFormattingPolicy.getWrappingTypeForTagEnd(parent), true);
   }
 
-  protected Wrap chooseWrap(final ASTNode child, final Wrap tagBeginWrap, final Wrap attrWrap, final Wrap textWrap) {
+  protected Wrap chooseWrap(ASTNode child, Wrap tagBeginWrap, Wrap attrWrap, Wrap textWrap) {
     if (myNode.getElementType() == XmlElementType.XML_TEXT) return textWrap;
-    final IElementType elementType = child.getElementType();
+    IElementType elementType = child.getElementType();
     if (elementType == XmlElementType.XML_ATTRIBUTE) return attrWrap;
     if (elementType == XmlTokenType.XML_START_TAG_START) return tagBeginWrap;
     if (elementType == XmlTokenType.XML_END_TAG_START) {
-      final PsiElement parent = SourceTreeToPsiMap.treeElementToPsi(child.getTreeParent());
+      PsiElement parent = SourceTreeToPsiMap.treeElementToPsi(child.getTreeParent());
       if (parent instanceof XmlTag) {
-        final XmlTag tag = (XmlTag)parent;
+        XmlTag tag = (XmlTag)parent;
         if (canWrapTagEnd(tag)) {
           return getTagEndWrapping(tag);
         }
@@ -149,7 +149,7 @@ public abstract class AbstractXmlBlock extends AbstractBlock {
     return null;
   }
 
-  protected boolean canWrapTagEnd(final XmlTag tag) {
+  protected boolean canWrapTagEnd(XmlTag tag) {
     return tag.getSubTags().length > 0;
   }
 
@@ -157,8 +157,8 @@ public abstract class AbstractXmlBlock extends AbstractBlock {
     return getTag(myNode);
   }
 
-  protected static XmlTag getTag(final ASTNode node) {
-    final PsiElement element = SourceTreeToPsiMap.treeElementToPsi(node);
+  protected static XmlTag getTag(ASTNode node) {
+    PsiElement element = SourceTreeToPsiMap.treeElementToPsi(node);
     if (element instanceof XmlTag) {
       return (XmlTag)element;
     }
@@ -167,20 +167,20 @@ public abstract class AbstractXmlBlock extends AbstractBlock {
     }
   }
 
-  protected Wrap createTagBeginWrapping(final XmlTag tag) {
+  protected Wrap createTagBeginWrapping(XmlTag tag) {
     return Wrap.createWrap(myXmlFormattingPolicy.getWrappingTypeForTagBegin(tag), true);
   }
 
   protected
   @Nullable
   ASTNode processChild(List<Block> result,
-                       final ASTNode child,
-                       final Wrap wrap,
-                       final Alignment alignment,
-                       final Indent indent) {
-    final Language myLanguage = myNode.getPsi().getLanguage();
-    final PsiElement childPsi = child.getPsi();
-    final Language childLanguage = childPsi.getLanguage();
+                       ASTNode child,
+                       Wrap wrap,
+                       Alignment alignment,
+                       Indent indent) {
+    Language myLanguage = myNode.getPsi().getLanguage();
+    PsiElement childPsi = child.getPsi();
+    Language childLanguage = childPsi.getLanguage();
     if (useMyFormatter(myLanguage, childLanguage, childPsi)) {
 
       XmlTag tag = getAnotherTreeTag(child);
@@ -216,11 +216,11 @@ public abstract class AbstractXmlBlock extends AbstractBlock {
     }
   }
 
-  protected boolean doesNotIntersectSubTagsWith(final PsiElement tag) {
-    final TextRange tagRange = tag.getTextRange();
-    final XmlTag[] subTags = getSubTags();
+  protected boolean doesNotIntersectSubTagsWith(PsiElement tag) {
+    TextRange tagRange = tag.getTextRange();
+    XmlTag[] subTags = getSubTags();
     for (XmlTag subTag : subTags) {
-      final TextRange subTagRange = subTag.getTextRange();
+      TextRange subTagRange = subTag.getTextRange();
       if (subTagRange.getEndOffset() < tagRange.getStartOffset()) continue;
       if (subTagRange.getStartOffset() > tagRange.getEndOffset()) return true;
 
@@ -245,10 +245,10 @@ public abstract class AbstractXmlBlock extends AbstractBlock {
 
   }
 
-  private static XmlTag[] collectSubTags(final XmlElement node) {
+  private static XmlTag[] collectSubTags(XmlElement node) {
     final List<XmlTag> result = new ArrayList<XmlTag>();
     node.processElements(new PsiElementProcessor() {
-      public boolean execute(final PsiElement element) {
+      public boolean execute(PsiElement element) {
         if (element instanceof XmlTag) {
           result.add((XmlTag)element);
         }
@@ -258,9 +258,9 @@ public abstract class AbstractXmlBlock extends AbstractBlock {
     return result.toArray(new XmlTag[result.size()]);
   }
 
-  protected boolean containsTag(final PsiElement tag) {
-    final ASTNode closingTagStart = XmlChildRole.CLOSING_TAG_START_FINDER.findChild(myNode);
-    final ASTNode startTagStart = XmlChildRole.START_TAG_END_FINDER.findChild(myNode);
+  protected boolean containsTag(PsiElement tag) {
+    ASTNode closingTagStart = XmlChildRole.CLOSING_TAG_START_FINDER.findChild(myNode);
+    ASTNode startTagStart = XmlChildRole.START_TAG_END_FINDER.findChild(myNode);
 
     if (closingTagStart == null && startTagStart == null) {
       return tag.getTextRange().getEndOffset() <= myNode.getTextRange().getEndOffset();
@@ -273,11 +273,11 @@ public abstract class AbstractXmlBlock extends AbstractBlock {
     }
   }
 
-  private ASTNode processAllChildrenFrom(final List<Block> result,
-                                         final ASTNode child,
-                                         final Wrap wrap,
-                                         final Alignment alignment,
-                                         final Indent indent) {
+  private ASTNode processAllChildrenFrom(List<Block> result,
+                                         ASTNode child,
+                                         Wrap wrap,
+                                         Alignment alignment,
+                                         Indent indent) {
     ASTNode resultNode = child;
     ASTNode currentChild = child.getTreeNext();
     while (currentChild != null && currentChild.getElementType() != XmlTokenType.XML_END_TAG_START) {
@@ -294,7 +294,7 @@ public abstract class AbstractXmlBlock extends AbstractBlock {
 
   protected void processSimpleChild(final ASTNode child,
                                   final Indent indent,
-                                  final List<Block> result,
+                                  List<Block> result,
                                   final Wrap wrap,
                                   final Alignment alignment) {
     if (isXmlTag(child)) {
@@ -302,8 +302,8 @@ public abstract class AbstractXmlBlock extends AbstractBlock {
     } else if (child.getElementType() == XmlElementType.XML_DOCTYPE) {
       result.add(
         new XmlBlock(child, wrap, alignment, myXmlFormattingPolicy, indent, null, isPreserveSpace()) {
-          protected Wrap getDefaultWrap(final ASTNode node) {
-            final IElementType type = node.getElementType();
+          protected Wrap getDefaultWrap(ASTNode node) {
+            IElementType type = node.getElementType();
             return type == XmlTokenType.XML_ATTRIBUTE_VALUE_TOKEN
                    ? Wrap.createWrap(getWrapType(myXmlFormattingPolicy.getAttributesWrap()), false) : null;
           }
@@ -324,26 +324,26 @@ public abstract class AbstractXmlBlock extends AbstractBlock {
     return new XmlBlock(child, wrap, alignment, myXmlFormattingPolicy, indent, range, isPreserveSpace());
   }
 
-  protected XmlTagBlock createTagBlock(final ASTNode child, final Indent indent, final Wrap wrap, final Alignment alignment) {
+  protected XmlTagBlock createTagBlock(ASTNode child, Indent indent, Wrap wrap, Alignment alignment) {
     return new XmlTagBlock(child, wrap, alignment, myXmlFormattingPolicy, indent != null ? indent : Indent.getNoneIndent(), isPreserveSpace());
   }
 
   @Nullable
-  protected XmlTag findXmlTagAt(final ASTNode child, final int startOffset) {
+  protected XmlTag findXmlTagAt(ASTNode child, int startOffset) {
     return null; 
   }
 
   @Nullable
-  protected ASTNode createAnotherTreeNode(final List<Block> result,
-                                            final ASTNode child,
-                                            PsiElement tag,
-                                            final Indent indent,
-                                            final Wrap wrap, final Alignment alignment) {
+  protected ASTNode createAnotherTreeNode(List<Block> result,
+                                          ASTNode child,
+                                          PsiElement tag,
+                                          Indent indent,
+                                          Wrap wrap, Alignment alignment) {
     return null;
   }
 
   @Nullable
-  protected Block createAnotherTreeTagBlock(final PsiElement tag, final Indent childIndent) {
+  protected Block createAnotherTreeTagBlock(PsiElement tag, Indent childIndent) {
     return null;
   }
 
@@ -356,32 +356,32 @@ public abstract class AbstractXmlBlock extends AbstractBlock {
   }
 
   @Nullable
-  protected XmlTag getAnotherTreeTag(final ASTNode child) {
+  protected XmlTag getAnotherTreeTag(ASTNode child) {
     return null;
 
   }
-  protected boolean isXmlTag(final ASTNode child) {
+  protected boolean isXmlTag(ASTNode child) {
     return isXmlTag(child.getPsi());
   }
 
-  protected boolean isXmlTag(final PsiElement psi) {
+  protected boolean isXmlTag(PsiElement psi) {
     return psi instanceof XmlTag;
   }
 
-  protected boolean useMyFormatter(final Language myLanguage, final Language childLanguage, final PsiElement childPsi) {
+  protected boolean useMyFormatter(Language myLanguage, Language childLanguage, PsiElement childPsi) {
     if (myLanguage == childLanguage ||
         childLanguage == HTMLLanguage.INSTANCE ||
         childLanguage == XHTMLLanguage.INSTANCE ||
         childLanguage == XMLLanguage.INSTANCE) {
       return true;
     }
-    final FormattingModelBuilder childFormatter = ContainerUtil.getFirstItem(FormattingModelBuilder.forLanguage(childLanguage));
+    FormattingModelBuilder childFormatter = ContainerUtil.getFirstItem(FormattingModelBuilder.forLanguage(childLanguage));
     return childFormatter == null ||
            childFormatter instanceof DelegatingFormattingModelBuilder &&
            ((DelegatingFormattingModelBuilder)childFormatter).dontFormatMyModel();
   }
 
-  protected boolean isJspxJavaContainingNode(final ASTNode child) {
+  protected boolean isJspxJavaContainingNode(ASTNode child) {
     return false;
   }
 
@@ -389,12 +389,12 @@ public abstract class AbstractXmlBlock extends AbstractBlock {
 
   public abstract boolean removeLineBreakBeforeTag();
 
-  protected Spacing createDefaultSpace(boolean forceKeepLineBreaks, final boolean inText) {
+  protected Spacing createDefaultSpace(boolean forceKeepLineBreaks, boolean inText) {
     boolean shouldKeepLineBreaks = getShouldKeepLineBreaks(inText, forceKeepLineBreaks);
     return Spacing.createSpacing(0, Integer.MAX_VALUE, 0, shouldKeepLineBreaks, myXmlFormattingPolicy.getKeepBlankLines());
   }
 
-  private boolean getShouldKeepLineBreaks(final boolean inText, final boolean forceKeepLineBreaks) {
+  private boolean getShouldKeepLineBreaks(boolean inText, boolean forceKeepLineBreaks) {
     if (forceKeepLineBreaks) {
       return true;
     }
@@ -411,13 +411,13 @@ public abstract class AbstractXmlBlock extends AbstractBlock {
 
   private static final Logger LOG = Logger.getInstance(AbstractXmlBlock.class);
 
-  protected void createJspTextNode(final List<Block> localResult, final ASTNode child, final Indent indent) {
+  protected void createJspTextNode(List<Block> localResult, ASTNode child, Indent indent) {
   }
 
   @Nullable
-  protected static ASTNode findChildAfter(final ASTNode child, final int endOffset) {
+  protected static ASTNode findChildAfter(ASTNode child, int endOffset) {
     TreeElement fileNode = TreeUtil.getFileElement((TreeElement)child);
-    final LeafElement leaf = fileNode.findLeafElementAt(endOffset);
+    LeafElement leaf = fileNode.findLeafElementAt(endOffset);
     if (leaf != null && leaf.getStartOffset() == endOffset && endOffset > 0) {
       return fileNode.findLeafElementAt(endOffset - 1);
     }
@@ -431,20 +431,20 @@ public abstract class AbstractXmlBlock extends AbstractBlock {
            myNode.getElementType() == XmlTokenType.XML_ATTRIBUTE_VALUE_TOKEN;
   }
 
-  private static  boolean isComment(final ASTNode node) {
-    final PsiElement psiElement = SourceTreeToPsiMap.treeElementToPsi(node);
+  private static  boolean isComment(ASTNode node) {
+    PsiElement psiElement = SourceTreeToPsiMap.treeElementToPsi(node);
     if (psiElement instanceof PsiComment) return true;
-    final ParserDefinition parserDefinition = ParserDefinition.forLanguage(psiElement.getLanguage());
+    ParserDefinition parserDefinition = ParserDefinition.forLanguage(psiElement.getLanguage());
     if (parserDefinition == null) return false;
-    final TokenSet commentTokens = parserDefinition.getCommentTokens(psiElement.getLanguageVersion());
+    TokenSet commentTokens = parserDefinition.getCommentTokens(psiElement.getLanguageVersion());
     return commentTokens.contains(node.getElementType());
   }
 
-  public void setXmlFormattingPolicy(final XmlFormattingPolicy xmlFormattingPolicy) {
+  public void setXmlFormattingPolicy(XmlFormattingPolicy xmlFormattingPolicy) {
     myXmlFormattingPolicy = xmlFormattingPolicy;
   }
 
-  protected boolean buildInjectedPsiBlocks(List<Block> result, final ASTNode child, Wrap wrap, Alignment alignment, Indent indent) {
+  protected boolean buildInjectedPsiBlocks(List<Block> result, ASTNode child, Wrap wrap, Alignment alignment, Indent indent) {
     if (myInjectedBlockBuilder.addInjectedBlocks(result, child, wrap, alignment, indent)) {
       return true;
     }

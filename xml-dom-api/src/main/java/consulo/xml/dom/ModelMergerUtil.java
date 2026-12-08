@@ -34,19 +34,19 @@ import consulo.util.lang.reflect.ReflectionUtil;
 public class ModelMergerUtil {
 
   @Nullable
-  public static <T> T getFirstImplementation(final T t) {
+  public static <T> T getFirstImplementation(T t) {
     T cur = t;
     while (cur instanceof MergedObject) {
-      final List<T> implementations = ((MergedObject<T>)cur).getImplementations();
+      List<T> implementations = ((MergedObject<T>)cur).getImplementations();
       cur = implementations.isEmpty()? null : implementations.get(0);
     }
     return cur;
   }
 
   @Nullable
-  public static <T, V> V getImplementation(final Class<V> clazz, final Collection<T> elements) {
-    for (final T element : elements) {
-      final V implementation = getImplementation(element, clazz);
+  public static <T, V> V getImplementation(Class<V> clazz, Collection<T> elements) {
+    for (T element : elements) {
+      V implementation = getImplementation(element, clazz);
       if (implementation != null) {
         return implementation;
       }
@@ -55,15 +55,15 @@ public class ModelMergerUtil {
   }
 
   @Nullable
-  public static <T, V> V getImplementation(final Class<V> clazz, final T... elements) {
+  public static <T, V> V getImplementation(Class<V> clazz, T... elements) {
     return getImplementation(clazz, Arrays.asList(elements));
   }
 
   @Nullable
-  public static <T, V> V getImplementation(final T element, final Class<V> clazz) {
+  public static <T, V> V getImplementation(T element, final Class<V> clazz) {
     if (element == null) return null;
     CommonProcessors.FindFirstProcessor<T> processor = new CommonProcessors.FindFirstProcessor<T>() {
-      public boolean process(final T t) {
+      public boolean process(T t) {
         return !ReflectionUtil.isAssignable(clazz, t.getClass()) || super.process(t);
       }
     };
@@ -71,10 +71,10 @@ public class ModelMergerUtil {
     return (V)processor.getFoundValue();
   }
 
-  public static <T, V> Collection<V> getImplementations(final T element, final Class<V> clazz) {
+  public static <T, V> Collection<V> getImplementations(T element, final Class<V> clazz) {
     if (element == null) return Collections.emptyList();
     CommonProcessors.CollectProcessor<T> processor = new CommonProcessors.CollectProcessor<T>() {
-      public boolean process(final T t) {
+      public boolean process(T t) {
         return !ReflectionUtil.isAssignable(clazz, t.getClass()) || super.process(t);
       }
     };
@@ -84,7 +84,7 @@ public class ModelMergerUtil {
 
   public static <T> List<T> getImplementations(T element) {
     if (element instanceof MergedObject) {
-      final MergedObject<T> mergedObject = (MergedObject<T>)element;
+      MergedObject<T> mergedObject = (MergedObject<T>)element;
       return mergedObject.getImplementations();
     }
     else if (element != null) {
@@ -95,14 +95,14 @@ public class ModelMergerUtil {
     }
   }
 
-  public static <T> List<T> getFilteredImplementations(final T element) {
+  public static <T> List<T> getFilteredImplementations(T element) {
     if (element == null) return Collections.emptyList();
-    final CommonProcessors.CollectProcessor<T> processor = new CommonProcessors.CollectProcessor<T>(new ArrayList<T>());
+    CommonProcessors.CollectProcessor<T> processor = new CommonProcessors.CollectProcessor<T>(new ArrayList<T>());
     new ImplementationProcessor<T>(processor, false).process(element);
     return (List<T>)processor.getResults();
   }
 
-  public static <T> Processor<T> createFilteringProcessor(final Processor<T> processor) {
+  public static <T> Processor<T> createFilteringProcessor(Processor<T> processor) {
     return new ImplementationProcessor<T>(processor, false);
   }
 
@@ -110,13 +110,13 @@ public class ModelMergerUtil {
     private final Processor<T> myProcessor;
     private final boolean myProcessMerged;
 
-    public ImplementationProcessor(Processor<T> processor, final boolean processMerged) {
+    public ImplementationProcessor(Processor<T> processor, boolean processMerged) {
       myProcessor = processor;
       myProcessMerged = processMerged;
     }
 
-    public boolean process(final T t) {
-      final boolean merged = t instanceof MergedObject;
+    public boolean process(T t) {
+      boolean merged = t instanceof MergedObject;
       if ((!merged || myProcessMerged) && !myProcessor.process(t)) {
         return false;
       }

@@ -39,7 +39,7 @@ public class MimeTypeDictionary {
     }
 
     private static Set<String> loadContentTypes() {
-        final TreeSet<String> result = new TreeSet<String>();
+        TreeSet<String> result = new TreeSet<String>();
         result.add("*/*");
         // IANA Media Types: http://www.iana.org/assignments/media-types/media-types.xhtml
         readMediaTypes(result, "application");
@@ -53,8 +53,8 @@ public class MimeTypeDictionary {
         return result;
     }
 
-    private static void readMediaTypes(TreeSet<String> result, final String category) {
-        final InputStream stream = MimeTypeDictionary.class.getResourceAsStream("mimeTypes/" + category + ".csv");
+    private static void readMediaTypes(TreeSet<String> result, String category) {
+        InputStream stream = MimeTypeDictionary.class.getResourceAsStream("mimeTypes/" + category + ".csv");
         String csv = "";
         try {
             csv = stream != null ? FileUtil.loadTextAndClose(stream) : "";
@@ -62,13 +62,13 @@ public class MimeTypeDictionary {
         catch (IOException e) {
             Logger.getInstance(MimeTypeDictionary.class).error(e);
         }
-        final String[] lines = StringUtil.splitByLines(csv);
+        String[] lines = StringUtil.splitByLines(csv);
         for (String line : lines) {
             if (line == lines[0]) {
                 continue;
             }
 
-            final String[] split = line.split(",");
+            String[] split = line.split(",");
             if (split.length > 1) {
                 result.add(!split[1].isEmpty() ? split[1] : withCategory(category, split[0]));
             }
@@ -76,7 +76,7 @@ public class MimeTypeDictionary {
     }
 
     private static String withCategory(String category, String name) {
-        final int whitespacePosition = name.indexOf(' ');
+        int whitespacePosition = name.indexOf(' ');
         return category + "/" + (whitespacePosition > 0 ? name.substring(0, whitespacePosition) : name);
     }
 }

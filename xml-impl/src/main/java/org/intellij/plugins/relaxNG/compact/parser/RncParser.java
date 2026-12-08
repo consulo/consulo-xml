@@ -30,8 +30,8 @@ public class RncParser implements PsiParser {
 
   @Override
   public ASTNode parse(IElementType root, PsiBuilder builder, LanguageVersion languageVersion) {
-    final PsiBuilder.Marker fileMarker = builder.mark();
-    final PsiBuilder.Marker docMarker = builder.mark();
+    PsiBuilder.Marker fileMarker = builder.mark();
+    PsiBuilder.Marker docMarker = builder.mark();
 
     new PatternParsing(builder).parse();
 

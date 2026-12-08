@@ -71,7 +71,7 @@ public class XmlAttributePanel extends AbstractInjectionPanel<XmlAttributeInject
 
 	private String getNamespace()
 	{
-		final String s = (String) myNamespace.getEditor().getItem();
+		String s = (String) myNamespace.getEditor().getItem();
 		return s != null ? s : "";
 	}
 

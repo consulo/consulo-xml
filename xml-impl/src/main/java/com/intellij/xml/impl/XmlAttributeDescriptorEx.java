@@ -28,5 +28,5 @@ public interface XmlAttributeDescriptorEx extends XmlAttributeDescriptor {
      * @return new attribute local name
      */
     @Nullable
-    String handleTargetRename(final String newTargetName);
+    String handleTargetRename(String newTargetName);
 }

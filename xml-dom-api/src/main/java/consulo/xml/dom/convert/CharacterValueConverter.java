@@ -27,12 +27,12 @@ public class CharacterValueConverter extends Converter<String> {
   private static final int UNICODE_LENGTH = 6;
   private final boolean myAllowEmpty;
 
-  public CharacterValueConverter(final boolean allowEmpty) {
+  public CharacterValueConverter(boolean allowEmpty) {
     myAllowEmpty = allowEmpty;
   }
 
 
-  public String fromString(@Nullable String s, final ConvertContext context) {
+  public String fromString(@Nullable String s, ConvertContext context) {
     if (s == null) return null;
 
     if (myAllowEmpty && s.trim().length() == 0) return s;
@@ -53,11 +53,11 @@ public class CharacterValueConverter extends Converter<String> {
     return sequence.startsWith(UNICODE_PREFIX) && sequence.length() == UNICODE_LENGTH;
   }
 
-  public String toString(@Nullable String s, final ConvertContext context) {
+  public String toString(@Nullable String s, ConvertContext context) {
     return s;
   }
 
-  public LocalizeValue buildUnresolvedMessage(@Nullable final String s, final ConvertContext context) {
+  public LocalizeValue buildUnresolvedMessage(@Nullable String s, ConvertContext context) {
    return LocalizeValue.localizeTODO(DomBundle.message("value.converter.format.exception", s, "char"));
   }
 }

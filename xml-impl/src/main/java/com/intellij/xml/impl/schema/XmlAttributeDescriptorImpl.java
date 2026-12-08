@@ -75,10 +75,10 @@ public class XmlAttributeDescriptorImpl extends BasicXmlAttributeDescriptor impl
     }
 
     private boolean hasSimpleSchemaType(String type) {
-        final String attributeValue = getType();
+        String attributeValue = getType();
 
         if (attributeValue != null && attributeValue.endsWith(type)) {
-            final String namespacePrefix = myTag.getNamespacePrefix();
+            String namespacePrefix = myTag.getNamespacePrefix();
 
             if (namespacePrefix.length() > 0) {
                 return attributeValue.equals(namespacePrefix + ":" + type);
@@ -109,14 +109,14 @@ public class XmlAttributeDescriptorImpl extends BasicXmlAttributeDescriptor impl
     }
 
     public boolean isEnumerated(@Nullable XmlElement context) {
-        final XmlElementDescriptorImpl elementDescriptor = (XmlElementDescriptorImpl)XmlUtil.findXmlDescriptorByType(
+        XmlElementDescriptorImpl elementDescriptor = (XmlElementDescriptorImpl)XmlUtil.findXmlDescriptorByType(
             myTag,
             context != null ? PsiTreeUtil.getContextOfType(context, XmlTag.class, true) : null
         );
 
         if (elementDescriptor != null &&
             elementDescriptor.getType() instanceof ComplexTypeDescriptorImpl complexTypeDescriptor) {
-            final EnumerationData data = getEnumeratedValuesImpl(complexTypeDescriptor.getDeclaration());
+            EnumerationData data = getEnumeratedValuesImpl(complexTypeDescriptor.getDeclaration());
             return data != null && data.exaustive;
         }
 
@@ -132,14 +132,14 @@ public class XmlAttributeDescriptorImpl extends BasicXmlAttributeDescriptor impl
     }
 
     public String[] getEnumeratedValues(XmlElement context) {
-        final XmlElementDescriptorImpl elementDescriptor = (XmlElementDescriptorImpl)XmlUtil.findXmlDescriptorByType(
+        XmlElementDescriptorImpl elementDescriptor = (XmlElementDescriptorImpl)XmlUtil.findXmlDescriptorByType(
             myTag,
             context != null ? PsiTreeUtil.getContextOfType(context, XmlTag.class, true) : null
         );
 
         if (elementDescriptor != null && elementDescriptor.getType() instanceof ComplexTypeDescriptorImpl complexTypeDescriptor) {
-            final EnumerationData data = getEnumeratedValuesImpl(complexTypeDescriptor.getDeclaration());
-            final String s = getDefaultValue();
+            EnumerationData data = getEnumeratedValuesImpl(complexTypeDescriptor.getDeclaration());
+            String s = getDefaultValue();
 
             if (s != null && s.length() > 0 && data == null) {
                 return new String[]{s};
@@ -147,13 +147,13 @@ public class XmlAttributeDescriptorImpl extends BasicXmlAttributeDescriptor impl
             return data != null ? data.enumeratedValues : ArrayUtil.EMPTY_STRING_ARRAY;
         }
 
-        final String namespacePrefix = myTag.getNamespacePrefix();
+        String namespacePrefix = myTag.getNamespacePrefix();
         XmlTag type = myTag.findFirstSubTag(
             ((namespacePrefix.length() > 0) ? namespacePrefix + ":" : "") + "simpleType"
         );
 
         if (type != null) {
-            final EnumerationData data = getEnumeratedValuesImpl(type);
+            EnumerationData data = getEnumeratedValuesImpl(type);
             return data != null ? data.enumeratedValues : ArrayUtil.EMPTY_STRING_ARRAY;
         }
 
@@ -170,13 +170,13 @@ public class XmlAttributeDescriptorImpl extends BasicXmlAttributeDescriptor impl
         }
     }
 
-    private static EnumerationData getEnumeratedValuesImpl(final XmlTag declaration) {
+    private static EnumerationData getEnumeratedValuesImpl(XmlTag declaration) {
         if ("boolean".equals(declaration.getAttributeValue("name"))) {
             return new EnumerationData(new String[]{"true", "false"}, true);
         }
 
-        final HashSet<String> variants = new HashSet<String>();
-        final boolean exaustive = XmlUtil.collectEnumerationValues(declaration, variants);
+        HashSet<String> variants = new HashSet<String>();
+        boolean exaustive = XmlUtil.collectEnumerationValues(declaration, variants);
 
         if (variants.size() > 0) {
             return new EnumerationData(ArrayUtil.toStringArray(variants), exaustive);
@@ -188,10 +188,10 @@ public class XmlAttributeDescriptorImpl extends BasicXmlAttributeDescriptor impl
         if (context == null) {
             return getName();
         }
-        final String form = myTag.getAttributeValue("form");
+        String form = myTag.getAttributeValue("form");
         boolean isQualifiedAttr = QUALIFIED_ATTR_VALUE.equals(form);
 
-        final XmlTag rootTag = (((XmlFile)myTag.getContainingFile())).getRootTag();
+        XmlTag rootTag = (((XmlFile)myTag.getContainingFile())).getRootTag();
         assert rootTag != null;
         String targetNs = rootTag.getAttributeValue("targetNamespace");
         XmlTag contextTag = (XmlTag)context;
@@ -201,10 +201,10 @@ public class XmlAttributeDescriptorImpl extends BasicXmlAttributeDescriptor impl
 
         String contextNs = contextTag.getNamespace();
         if (targetNs != null && !contextNs.equals(targetNs)) {
-            final XmlElementDescriptor xmlElementDescriptor = contextTag.getDescriptor();
+            XmlElementDescriptor xmlElementDescriptor = contextTag.getDescriptor();
 
             if (xmlElementDescriptor instanceof XmlElementDescriptorImpl elementDescriptor) {
-                final TypeDescriptor type = elementDescriptor.getType();
+                TypeDescriptor type = elementDescriptor.getType();
 
                 if (type instanceof ComplexTypeDescriptorImpl typeDescriptor) {
                     attributeShouldBeQualified =
@@ -222,7 +222,7 @@ public class XmlAttributeDescriptorImpl extends BasicXmlAttributeDescriptor impl
             isQualifiedAttr || QUALIFIED_ATTR_VALUE.equals(rootTag.getAttributeValue("attributeFormDefault"))
                 || attributeShouldBeQualified
         )) {
-            final String prefixByNamespace = contextTag.getPrefixByNamespace(targetNs);
+            String prefixByNamespace = contextTag.getPrefixByNamespace(targetNs);
             if (prefixByNamespace != null && prefixByNamespace.length() > 0) {
                 name = prefixByNamespace + ":" + name;
             }

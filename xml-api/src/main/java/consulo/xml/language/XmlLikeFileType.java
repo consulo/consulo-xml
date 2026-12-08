@@ -32,13 +32,13 @@ public abstract class XmlLikeFileType extends LanguageFileType {
   }
 
   @Override
-  public @Nullable String getCharset(VirtualFile file, final byte[] content) {
+  public @Nullable String getCharset(VirtualFile file, byte[] content) {
     String charset = XmlCharsetDetector.extractXmlEncodingFromProlog(content);
     return charset == null ? CharsetToolkit.UTF8 : charset;
   }
 
   @Override
-  public @Nullable Charset extractCharsetFromFileContent(final Project project, @Nullable final VirtualFile file, final CharSequence content) {
+  public @Nullable Charset extractCharsetFromFileContent(Project project, @Nullable VirtualFile file, CharSequence content) {
     String name = XmlCharsetDetector.extractXmlEncodingFromProlog(content);
     Charset charset = CharsetToolkit.forName(name);
     return charset == null ? CharsetToolkit.UTF8_CHARSET : charset;

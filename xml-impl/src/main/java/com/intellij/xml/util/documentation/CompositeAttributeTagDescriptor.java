@@ -32,7 +32,7 @@ class CompositeAttributeTagDescriptor extends HtmlAttributeDescriptor {
         }
         String contextName = tag.getName();
 
-        for (final HtmlAttributeDescriptor attributeDescriptor : attributes) {
+        for (HtmlAttributeDescriptor attributeDescriptor : attributes) {
             if (attributeDescriptor.isValidParentTagName(contextName)) {
                 return attributeDescriptor;
             }

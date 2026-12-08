@@ -58,7 +58,7 @@ public class InclusionProvider implements CachedValueProvider<PsiElement[]> {
         return Result.create(result == null ? PsiElement.EMPTY_ARRAY : result, PsiModificationTracker.MODIFICATION_COUNT);
     }
 
-    private static XmlTag[] extractXpointer(XmlTag rootTag, @Nullable final String xpointer) {
+    private static XmlTag[] extractXpointer(XmlTag rootTag, @Nullable String xpointer) {
         if (xpointer != null) {
             Matcher matcher = XPOINTER_PATTERN.matcher(xpointer);
             if (matcher.matches()) {
@@ -74,13 +74,13 @@ public class InclusionProvider implements CachedValueProvider<PsiElement[]> {
     }
 
     @Nullable
-    private static PsiElement[] computeInclusion(final XmlTag xincludeTag) {
-        final XmlFile included = XmlIncludeHandler.resolveXIncludeFile(xincludeTag);
-        final XmlDocument document = included != null ? included.getDocument() : null;
-        final XmlTag rootTag = document != null ? document.getRootTag() : null;
+    private static PsiElement[] computeInclusion(XmlTag xincludeTag) {
+        XmlFile included = XmlIncludeHandler.resolveXIncludeFile(xincludeTag);
+        XmlDocument document = included != null ? included.getDocument() : null;
+        XmlTag rootTag = document != null ? document.getRootTag() : null;
         if (rootTag != null) {
-            final String xpointer = xincludeTag.getAttributeValue("xpointer", XmlUtil.XINCLUDE_URI);
-            final XmlTag[] includeTag = extractXpointer(rootTag, xpointer);
+            String xpointer = xincludeTag.getAttributeValue("xpointer", XmlUtil.XINCLUDE_URI);
+            XmlTag[] includeTag = extractXpointer(rootTag, xpointer);
             PsiElement[] result = new PsiElement[includeTag.length];
             for (int i = 0; i < includeTag.length; i++) {
                 result[i] = new IncludedXmlTag(includeTag[i], xincludeTag.getParentTag());

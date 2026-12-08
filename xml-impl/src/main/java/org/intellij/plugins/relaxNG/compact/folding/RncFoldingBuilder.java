@@ -46,7 +46,7 @@ public class RncFoldingBuilder implements FoldingBuilder
 	public FoldingDescriptor[] buildFoldRegions(ASTNode node, Document document)
 	{
 
-		final ArrayList<FoldingDescriptor> regions = new ArrayList<>();
+		ArrayList<FoldingDescriptor> regions = new ArrayList<>();
 		process(node, document, regions);
 
 		return regions.size() > 0
@@ -57,7 +57,7 @@ public class RncFoldingBuilder implements FoldingBuilder
 	@Override
 	public String getPlaceholderText(ASTNode node)
 	{
-		final IElementType type = node.getElementType();
+		IElementType type = node.getElementType();
 		if(type == RncTokenTypes.LBRACE)
 		{
 			return "{ ... }";
@@ -68,10 +68,10 @@ public class RncFoldingBuilder implements FoldingBuilder
 		}
 		else if(isAnnotation(type))
 		{
-			final RncName element = ((RncAnnotation) node.getPsi()).getNameElement();
+			RncName element = ((RncAnnotation) node.getPsi()).getNameElement();
 			if(element != null)
 			{
-				final ASTNode n = element.getNode();
+				ASTNode n = element.getNode();
 				assert n != null;
 				return EscapeUtil.unescapeText(n) + " [ ... ]";
 			}
@@ -106,14 +106,14 @@ public class RncFoldingBuilder implements FoldingBuilder
 			return;
 		}
 
-		final ASTNode[] braces = node.getChildren(RncTokenTypes.BRACES);
+		ASTNode[] braces = node.getChildren(RncTokenTypes.BRACES);
 		if(braces.length == 2)
 		{
-			final ASTNode lbrace = braces[0];
-			final ASTNode rbrace = braces[1];
+			ASTNode lbrace = braces[0];
+			ASTNode rbrace = braces[1];
 			if(shouldFold(lbrace, rbrace, document))
 			{
-				final TextRange range = new TextRange(lbrace.getStartOffset(), rbrace.getTextRange().getEndOffset());
+				TextRange range = new TextRange(lbrace.getStartOffset(), rbrace.getTextRange().getEndOffset());
 				regions.add(new FoldingDescriptor(lbrace, range));
 			}
 		}
@@ -146,7 +146,7 @@ public class RncFoldingBuilder implements FoldingBuilder
 	{
 		if(node != null && tokens.contains(node.getElementType()))
 		{
-			final ASTNode start = node;
+			ASTNode start = node;
 			ASTNode end = start;
 
 			node = node.getTreeNext();

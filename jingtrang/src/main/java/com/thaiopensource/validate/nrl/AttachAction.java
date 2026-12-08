@@ -11,7 +11,7 @@ class AttachAction extends ResultAction {
   }
 
   void perform(ContentHandler handler, SectionState state) {
-    final ModeUsage modeUsage = getModeUsage();
+    ModeUsage modeUsage = getModeUsage();
     if (handler != null)
       state.addActiveHandler(handler, modeUsage);
     else

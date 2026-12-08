@@ -67,34 +67,34 @@ public class DomExtensionsRegistrarImpl implements DomExtensionsRegistrar
 		return myCustoms;
 	}
 
-	public final DomExtension registerFixedNumberChildrenExtension(final XmlName name, final Type type, final int count)
+	public final DomExtension registerFixedNumberChildrenExtension(XmlName name, Type type, int count)
 	{
 		assert count > 0;
 		return addExtension(myFixeds, name, type).setCount(count);
 	}
 
-	public DomExtension registerFixedNumberChildExtension(final XmlName name, final Type type)
+	public DomExtension registerFixedNumberChildExtension(XmlName name, Type type)
 	{
 		return registerFixedNumberChildrenExtension(name, type, 1);
 	}
 
-	public DomExtension registerCollectionChildrenExtension(final XmlName name, final Type type)
+	public DomExtension registerCollectionChildrenExtension(XmlName name, Type type)
 	{
 		return addExtension(myCollections, name, type);
 	}
 
-	public DomExtension registerGenericAttributeValueChildExtension(final XmlName name, final Type parameterType)
+	public DomExtension registerGenericAttributeValueChildExtension(XmlName name, Type parameterType)
 	{
 		return addExtension(myAttributes, name, new ParameterizedTypeImpl(GenericAttributeValue.class, parameterType));
 	}
 
-	public DomExtension registerAttributeChildExtension(final XmlName name, final Type type)
+	public DomExtension registerAttributeChildExtension(XmlName name, Type type)
 	{
 		assert GenericAttributeValue.class.isAssignableFrom(ReflectionUtil.getRawType(type));
 		return addExtension(myAttributes, name, type);
 	}
 
-	public DomExtension registerCustomChildrenExtension(final Type type)
+	public DomExtension registerCustomChildrenExtension(Type type)
 	{
 		return registerCustomChildrenExtension(type, CustomDomChildrenDescription.TagNameDescriptor.EMPTY);
 	}
@@ -118,9 +118,9 @@ public class DomExtensionsRegistrarImpl implements DomExtensionsRegistrar
 		return extension;
 	}
 
-	private static DomExtensionImpl addExtension(final List<DomExtensionImpl> list, @Nullable final XmlName name, final Type type)
+	private static DomExtensionImpl addExtension(List<DomExtensionImpl> list, @Nullable XmlName name, Type type)
 	{
-		final DomExtensionImpl extension = new DomExtensionImpl(type, name);
+		DomExtensionImpl extension = new DomExtensionImpl(type, name);
 		list.add(extension);
 		return extension;
 	}

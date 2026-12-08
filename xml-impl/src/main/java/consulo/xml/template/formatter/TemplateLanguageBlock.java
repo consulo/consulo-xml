@@ -49,7 +49,7 @@ public abstract class TemplateLanguageBlock extends AbstractBlock implements Blo
     }
 
     protected List<Block> buildChildrenWithMerge() throws FragmentedTemplateException {
-        final List<Block> markupBlocks = new ArrayList<>();
+        List<Block> markupBlocks = new ArrayList<>();
         List<PsiElement> markupElements = TemplateFormatUtil.findAllMarkupLanguageElementsInside(myNode.getPsi());
         if (markupElements.size() == 1 && markupElements.get(0) instanceof XmlDocument) {
             markupElements = getXmlDocumentChildren(markupElements.get(0));

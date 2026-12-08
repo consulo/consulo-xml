@@ -48,7 +48,7 @@ public class TargetNamespaceFilter extends XmlTextFilter
 	{
 		if(element instanceof XmlTag)
 		{
-			final String attributeValue = ((XmlTag) element).getAttributeValue("targetNamespace");
+			String attributeValue = ((XmlTag) element).getAttributeValue("targetNamespace");
 			if(attributeValue != null)
 			{
 				for(String aMyValue : myValue)

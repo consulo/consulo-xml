@@ -28,7 +28,7 @@ public class ChildrenDescriptionsHolder<T extends DomChildDescriptionImpl> {
   private final ChildrenDescriptionsHolder<T> myDelegate;
   private volatile List<T> myCached = null;
 
-  public ChildrenDescriptionsHolder(@Nullable final ChildrenDescriptionsHolder<T> delegate) {
+  public ChildrenDescriptionsHolder(@Nullable ChildrenDescriptionsHolder<T> delegate) {
     myDelegate = delegate;
   }
 
@@ -43,33 +43,33 @@ public class ChildrenDescriptionsHolder<T extends DomChildDescriptionImpl> {
   }
 
   final void addDescriptions(Collection<T> collection) {
-    for (final T t : collection) {
+    for (T t : collection) {
       addDescription(t);
     }
   }
 
   @Nullable
-  final T getDescription(final XmlName name) {
-    final T t = myMap.get(name);
+  final T getDescription(XmlName name) {
+    T t = myMap.get(name);
     if (t != null) return t;
     return myDelegate != null ? myDelegate.getDescription(name) : null;
   }
 
   @Nullable
-  final T getDescription(final String localName, String namespaceKey) {
+  final T getDescription(String localName, String namespaceKey) {
     return getDescription(new XmlName(localName, namespaceKey));
   }
 
   @Nullable
-  final T findDescription(final String localName) {
-    for (final XmlName xmlName : myMap.keySet()) {
+  final T findDescription(String localName) {
+    for (XmlName xmlName : myMap.keySet()) {
       if (xmlName.getLocalName().equals(localName)) return myMap.get(xmlName);
     }
     return myDelegate != null ? myDelegate.findDescription(localName) : null;
   }
 
   final List<T> getDescriptions() {
-    final ArrayList<T> result = new ArrayList<T>();
+    ArrayList<T> result = new ArrayList<T>();
     dumpDescriptions(result);
     return result;
   }

@@ -53,11 +53,11 @@ public class AnchorReferenceImpl implements PsiReference, EmptyResolveMessagePro
     private static final Key<CachedValue<Map<String, XmlTag>>> ourCachedIdsKey = Key.create("cached.ids");
 
     AnchorReferenceImpl(
-        final String anchor,
-        @Nullable final FileReference psiReference,
-        final PsiElement element,
-        final int offset,
-        final boolean soft
+        String anchor,
+        @Nullable FileReference psiReference,
+        PsiElement element,
+        int offset,
+        boolean soft
     ) {
         myAnchor = anchor;
         myFileReference = psiReference;
@@ -82,7 +82,7 @@ public class AnchorReferenceImpl implements PsiReference, EmptyResolveMessagePro
             return myElement;
         }
         Map<String, XmlTag> map = getIdMap();
-        final XmlTag tag = map != null ? map.get(myAnchor) : null;
+        XmlTag tag = map != null ? map.get(myAnchor) : null;
         if (tag != null) {
             XmlAttribute attribute = tag.getAttribute("id");
             if (attribute == null) {
@@ -118,7 +118,7 @@ public class AnchorReferenceImpl implements PsiReference, EmptyResolveMessagePro
         if (!processor.execute(element)) {
             return false;
         }
-        final XmlTag[] subTags = element.getSubTags();
+        XmlTag[] subTags = element.getSubTags();
 
         for (XmlTag subTag : subTags) {
             if (!_processXmlElements(subTag, processor)) {
@@ -131,7 +131,7 @@ public class AnchorReferenceImpl implements PsiReference, EmptyResolveMessagePro
 
     @Nullable
     private Map<String, XmlTag> getIdMap() {
-        final XmlFile file = getFile();
+        XmlFile file = getFile();
 
         if (file != null) {
             CachedValue<Map<String, XmlTag>> value = file.getUserData(ourCachedIdsKey);
@@ -146,22 +146,22 @@ public class AnchorReferenceImpl implements PsiReference, EmptyResolveMessagePro
     }
 
     @Nullable
-    private static String getAnchorValue(final XmlTag xmlTag) {
-        final String attributeValue = xmlTag.getAttributeValue("id");
+    private static String getAnchorValue(XmlTag xmlTag) {
+        String attributeValue = xmlTag.getAttributeValue("id");
 
         if (attributeValue != null) {
             return attributeValue;
         }
 
         if (ANCHOR_ELEMENT_NAME.equalsIgnoreCase(xmlTag.getName())) {
-            final String attributeValue2 = xmlTag.getAttributeValue("name");
+            String attributeValue2 = xmlTag.getAttributeValue("name");
             if (attributeValue2 != null) {
                 return attributeValue2;
             }
         }
 
         if (MAP_ELEMENT_NAME.equalsIgnoreCase(xmlTag.getName())) {
-            final String map_anchor = xmlTag.getAttributeValue("name");
+            String map_anchor = xmlTag.getAttributeValue("name");
             if (map_anchor != null) {
                 return map_anchor;
             }
@@ -193,7 +193,7 @@ public class AnchorReferenceImpl implements PsiReference, EmptyResolveMessagePro
 
     @RequiredReadAction
     public Object[] getVariants() {
-        final Map<String, XmlTag> idMap = getIdMap();
+        Map<String, XmlTag> idMap = getIdMap();
         if (idMap == null) {
             return ArrayUtil.EMPTY_OBJECT_ARRAY;
         }
@@ -209,16 +209,16 @@ public class AnchorReferenceImpl implements PsiReference, EmptyResolveMessagePro
     @Nullable
     private XmlFile getFile() {
         if (myFileReference != null) {
-            final PsiElement psiElement = myFileReference.resolve();
+            PsiElement psiElement = myFileReference.resolve();
             return psiElement instanceof XmlFile ? (XmlFile)psiElement : null;
         }
 
-        final PsiFile containingFile = myElement.getContainingFile();
+        PsiFile containingFile = myElement.getContainingFile();
         if (containingFile instanceof XmlFile) {
             return (XmlFile)containingFile;
         }
         else {
-            final XmlExtension extension = XmlExtension.getExtensionByElement(myElement);
+            XmlExtension extension = XmlExtension.getExtensionByElement(myElement);
             return extension == null ? null : extension.getContainingFile(myElement);
         }
     }
@@ -230,7 +230,7 @@ public class AnchorReferenceImpl implements PsiReference, EmptyResolveMessagePro
 
     @Override
     public LocalizeValue buildUnresolvedMessage(String s) {
-        final XmlFile xmlFile = getFile();
+        XmlFile xmlFile = getFile();
         return xmlFile == null
             ? XmlLocalize.cannotResolveAnchor(myAnchor)
             : XmlLocalize.cannotResolveAnchorInFile(myAnchor, xmlFile.getName());
@@ -245,15 +245,15 @@ public class AnchorReferenceImpl implements PsiReference, EmptyResolveMessagePro
         }
 
         public Result<Map<String, XmlTag>> compute() {
-            final Map<String, XmlTag> resultMap = new HashMap<>();
+            Map<String, XmlTag> resultMap = new HashMap<>();
             XmlDocument document = HtmlUtil.getRealXmlDocument(myFile.getDocument());
-            final XmlTag rootTag = document != null ? document.getRootTag() : null;
+            XmlTag rootTag = document != null ? document.getRootTag() : null;
 
             if (rootTag != null) {
                 processXmlElements(
                     rootTag,
                     element -> {
-                        final String anchorValue = getAnchorValue(element);
+                        String anchorValue = getAnchorValue(element);
 
                         if (anchorValue != null) {
                             resultMap.put(anchorValue, element);

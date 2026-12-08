@@ -13,10 +13,10 @@ public class AddChildInvocation implements Invocation
 	private final Function<Object[], Integer> myIndexGetter;
 	private final Function<Object[], Type> myClassGetter;
 
-	public AddChildInvocation(final Function<Object[], Type> classGetter,
-							  final Function<Object[], Integer> indexGetter,
-							  final CollectionChildDescriptionImpl tagName,
-							  final Type type)
+	public AddChildInvocation(Function<Object[], Type> classGetter,
+                              Function<Object[], Integer> indexGetter,
+                              CollectionChildDescriptionImpl tagName,
+                              Type type)
 	{
 		myClassGetter = classGetter;
 		myIndexGetter = indexGetter;
@@ -24,7 +24,7 @@ public class AddChildInvocation implements Invocation
 		myType = type;
 	}
 
-	public Object invoke(final DomInvocationHandler<?, ?> handler, final Object[] args) throws Throwable
+	public Object invoke(DomInvocationHandler<?, ?> handler, Object[] args) throws Throwable
 	{
 		return handler.addCollectionChild(myDescription, myClassGetter.apply(args), myIndexGetter.apply(args));
 	}

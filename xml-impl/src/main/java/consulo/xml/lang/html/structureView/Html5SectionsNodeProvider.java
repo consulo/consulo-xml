@@ -59,17 +59,17 @@ public class Html5SectionsNodeProvider implements FileStructureNodeProvider<Html
     return HTML5_OUTLINE_PROVIDER_PROPERTY;
   }
 
-  public Collection<Html5SectionTreeElement> provideNodes(final TreeElement node) {
+  public Collection<Html5SectionTreeElement> provideNodes(TreeElement node) {
     if (!(node instanceof HtmlFileTreeElement)) return Collections.emptyList();
 
-    final XmlFile xmlFile = ((HtmlFileTreeElement)node).getElement();
-    final XmlDocument document = xmlFile == null ? null : xmlFile.getDocument();
+    XmlFile xmlFile = ((HtmlFileTreeElement)node).getElement();
+    XmlDocument document = xmlFile == null ? null : xmlFile.getDocument();
     if (document == null) return Collections.emptyList();
 
-    final List<XmlTag> rootTags = new ArrayList<>();
+    List<XmlTag> rootTags = new ArrayList<>();
     document.processElements(new FilterElementProcessor(XmlTagFilter.INSTANCE, rootTags), document);
 
-    final Collection<Html5SectionTreeElement> result = new ArrayList<>();
+    Collection<Html5SectionTreeElement> result = new ArrayList<>();
 
     for (XmlTag tag : rootTags) {
       result.addAll(Html5SectionsProcessor.processAndGetRootSections(tag));

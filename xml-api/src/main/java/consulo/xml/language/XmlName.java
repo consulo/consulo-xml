@@ -27,11 +27,11 @@ public class XmlName implements Comparable<XmlName> {
 
   private final int myHashCode;
 
-  public XmlName(final String localName) {
+  public XmlName(String localName) {
     this(localName, null);
   }
 
-  public XmlName(final String localName, @Nullable final String namespaceKey) {
+  public XmlName(String localName, @Nullable String namespaceKey) {
     myLocalName = localName;
     myNamespaceKey = namespaceKey;
 
@@ -47,11 +47,11 @@ public class XmlName implements Comparable<XmlName> {
     return myNamespaceKey;
   }
 
-  public boolean equals(final Object o) {
+  public boolean equals(Object o) {
     if (this == o) return true;
     if (o == null || getClass() != o.getClass()) return false;
 
-    final XmlName xmlName = (XmlName)o;
+    XmlName xmlName = (XmlName)o;
 
     if (!myLocalName.equals(xmlName.myLocalName)) return false;
     if (Comparing.equal(myNamespaceKey, xmlName.myNamespaceKey)) return true;
@@ -67,7 +67,7 @@ public class XmlName implements Comparable<XmlName> {
 
 
   public int compareTo(XmlName o) {
-    final int i = myLocalName.compareTo(o.myLocalName);
+    int i = myLocalName.compareTo(o.myLocalName);
     if (i != 0) {
       return i;
     }

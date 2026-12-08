@@ -35,7 +35,7 @@ public class XmlAttributeReference implements PsiReference {
   private final NullableLazyValue<XmlAttributeDescriptor> myDescriptor = new NullableLazyValue<XmlAttributeDescriptor>() {
     protected XmlAttributeDescriptor compute() {
       XmlTag parent = myAttribute.getParent();
-      final XmlElementDescriptor descr = parent.getDescriptor();
+      XmlElementDescriptor descr = parent.getDescriptor();
       if (descr != null) {
         return descr.getAttributeDescriptor(myAttribute);
       }
@@ -53,14 +53,14 @@ public class XmlAttributeReference implements PsiReference {
   }
 
   public TextRange getRangeInElement() {
-    final int parentOffset = myAttribute.getNameElement().getStartOffsetInParent();
+    int parentOffset = myAttribute.getNameElement().getStartOffsetInParent();
     int nsLen = myAttribute.getNamespacePrefix().length();
     nsLen += nsLen > 0 && myAttribute.getRealLocalName().length() > 0 ? 1 : -nsLen;
     return new TextRange(parentOffset + nsLen, parentOffset + myAttribute.getNameElement().getTextLength());
   }
 
   public PsiElement resolve() {
-    final XmlAttributeDescriptor descriptor = getDescriptor();
+    XmlAttributeDescriptor descriptor = getDescriptor();
     return descriptor != null ? descriptor.getDeclaration() : null;
   }
 
@@ -71,10 +71,10 @@ public class XmlAttributeReference implements PsiReference {
   public PsiElement handleElementRename(String newElementName) throws consulo.language.util.IncorrectOperationException {
     String newName = newElementName;
     if (getDescriptor() instanceof XmlAttributeDescriptorEx) {
-      final XmlAttributeDescriptorEx xmlAttributeDescriptorEx = (XmlAttributeDescriptorEx)getDescriptor();
-      final String s = xmlAttributeDescriptorEx.handleTargetRename(newElementName);
+      XmlAttributeDescriptorEx xmlAttributeDescriptorEx = (XmlAttributeDescriptorEx)getDescriptor();
+      String s = xmlAttributeDescriptorEx.handleTargetRename(newElementName);
       if (s != null) {
-        final String prefix = myAttribute.getNamespacePrefix();
+        String prefix = myAttribute.getNamespacePrefix();
         newName = StringUtil.isEmpty(prefix) ? s : prefix + ":" + s;
       }
     }
@@ -83,7 +83,7 @@ public class XmlAttributeReference implements PsiReference {
 
   public PsiElement bindToElement(PsiElement element) throws IncorrectOperationException {
     if (element instanceof PsiMetaOwner) {
-      final PsiMetaOwner owner = (PsiMetaOwner)element;
+      PsiMetaOwner owner = (PsiMetaOwner)element;
       if (owner.getMetaData() instanceof XmlElementDescriptor) {
         myAttribute.setName(owner.getMetaData().getName());
       }

@@ -68,25 +68,25 @@ public class IdeaDriver {
     }
 
     try {
-      final InputFormat inFormat = getInputFormat(inputType);
+      InputFormat inFormat = getInputFormat(inputType);
       if (inputFiles.length > 1) {
         if (!(inFormat instanceof MultiInputFormat)) {
           throw new IllegalArgumentException();
         }
       }
 
-      final VirtualFile inputFile = inputFiles[0];
-      final SchemaType type = settings.getOutputType();
+      VirtualFile inputFile = inputFiles[0];
+      SchemaType type = settings.getOutputType();
       final String outputType = type.toString().toLowerCase();
 
-      final ArrayList<String> inputParams = new ArrayList<>();
+      ArrayList<String> inputParams = new ArrayList<>();
 
       if (inputType != SchemaType.DTD) {
-        final Charset charset = inputFile.getCharset();
+        Charset charset = inputFile.getCharset();
         inputParams.add("encoding=" + charset.name());
       }
 
-      final ArrayList<String> outputParams = new ArrayList<>();
+      ArrayList<String> outputParams = new ArrayList<>();
       settings.addAdvancedSettings(inputParams, outputParams);
 
       //      System.out.println("INPUT: " + inputParams);
@@ -94,12 +94,12 @@ public class IdeaDriver {
 
       Resolver catalogResolver = BasicResolver.getInstance();
       final SchemaCollection sc;
-      final String input = inputFile.getPath();
-      final String uri = UriOrFile.toUri(input);
+      String input = inputFile.getPath();
+      String uri = UriOrFile.toUri(input);
       try {
         if (inFormat instanceof MultiInputFormat) {
-          final MultiInputFormat format = (MultiInputFormat) inFormat;
-          final String[] uris = new String[inputFiles.length];
+          MultiInputFormat format = (MultiInputFormat) inFormat;
+          String[] uris = new String[inputFiles.length];
           for (int i = 0; i < inputFiles.length; i++) {
             uris[i] = UriOrFile.toUri(inputFiles[i].getPath());
           }
@@ -112,11 +112,11 @@ public class IdeaDriver {
         return;
       }
 
-      final File destination = new File(settings.getOutputDestination());
+      File destination = new File(settings.getOutputDestination());
       final File outputFile;
       if (destination.isDirectory()) {
-        final String name = new File(input).getName();
-        final int ext = name.lastIndexOf('.');
+        String name = new File(input).getName();
+        int ext = name.lastIndexOf('.');
         outputFile = new File(destination, (ext > 0 ? name.substring(0, ext) : name) + "." + outputType);
       } else {
         outputFile = destination;
@@ -125,15 +125,15 @@ public class IdeaDriver {
       try {
         final int indent = settings.getIndent();
         final int length = settings.getLineLength();
-        final OutputDirectory od = new LocalOutputDirectory(sc.getMainUri(), outputFile, "." + outputType, settings.getOutputEncoding(), length > 0 ? length : DEFAULT_LINE_LENGTH, indent > 0
+        OutputDirectory od = new LocalOutputDirectory(sc.getMainUri(), outputFile, "." + outputType, settings.getOutputEncoding(), length > 0 ? length : DEFAULT_LINE_LENGTH, indent > 0
             ? indent : DEFAULT_INDENT) {
           @Override
           public Stream open(String sourceUri, String encoding) throws IOException {
-            final String s = reference(null, sourceUri);
-            final File file = new File(outputFile.getParentFile(), s);
+            String s = reference(null, sourceUri);
+            File file = new File(outputFile.getParentFile(), s);
             if (file.exists()) {
-              final String msg = "The file '" + file.getAbsolutePath() + "' already exists. Overwrite it?";
-              final int choice = Messages.showYesNoDialog(myProject, msg, "Output File Exists", Messages.getWarningIcon());
+              String msg = "The file '" + file.getAbsolutePath() + "' already exists. Overwrite it?";
+              int choice = Messages.showYesNoDialog(myProject, msg, "Output File Exists", Messages.getWarningIcon());
               if (choice == Messages.YES) {
                 return super.open(sourceUri, encoding);
               } else if (choice == 1) {
@@ -144,7 +144,7 @@ public class IdeaDriver {
           }
         };
 
-        final OutputFormat of = getOutputFormat(settings.getOutputType());
+        OutputFormat of = getOutputFormat(settings.getOutputType());
 
         of.output(sc, od, ArrayUtil.toStringArray(outputParams), inputType.toString().toLowerCase(), errorHandler);
       } catch (IOException e) {

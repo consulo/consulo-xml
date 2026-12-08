@@ -49,28 +49,28 @@ public abstract class DelimitedListConverter<T> extends ResolvingConverter<List<
   }
 
   @Nullable
-  protected abstract T convertString(final @Nullable String string, final ConvertContext context);
+  protected abstract T convertString(@Nullable String string, ConvertContext context);
 
   @Nullable
-  protected abstract String toString(@Nullable final T t);
+  protected abstract String toString(@Nullable T t);
 
 
-  protected abstract Object[] getReferenceVariants(final ConvertContext context, GenericDomValue<List<T>> genericDomValue);
+  protected abstract Object[] getReferenceVariants(ConvertContext context, GenericDomValue<List<T>> genericDomValue);
 
   @Nullable
-  protected abstract PsiElement resolveReference(@Nullable final T t, final ConvertContext context);
+  protected abstract PsiElement resolveReference(@Nullable T t, ConvertContext context);
 
   protected abstract LocalizeValue buildUnresolvedMessageInner(String value);
 
-  public Collection<? extends List<T>> getVariants(final ConvertContext context) {
+  public Collection<? extends List<T>> getVariants(ConvertContext context) {
     return Collections.emptyList();
   }
 
   public static <T> void filterVariants(List<T> variants, GenericDomValue<List<T>> genericDomValue) {
-    final List<T> list = genericDomValue.getValue();
+    List<T> list = genericDomValue.getValue();
     if (list != null) {
       for (Iterator<T> i = variants.iterator(); i.hasNext(); ) {
-        final T variant = i.next();
+        T variant = i.next();
         for (T existing : list) {
           if (existing.equals(variant)) {
             i.remove();
@@ -85,14 +85,14 @@ public abstract class DelimitedListConverter<T> extends ResolvingConverter<List<
     return myDelimiters.charAt(0);
   }
 
-  public List<T> fromString(@Nullable final String str, final ConvertContext context) {
+  public List<T> fromString(@Nullable String str, ConvertContext context) {
     if (str == null) {
       return null;
     }
     List<T> values = new ArrayList<T>();
 
     for (String s : StringUtil.tokenize(str, myDelimiters)) {
-      final T t = convertString(s.trim(), context);
+      T t = convertString(s.trim(), context);
       if (t != null) {
         values.add(t);
       }
@@ -100,11 +100,11 @@ public abstract class DelimitedListConverter<T> extends ResolvingConverter<List<
     return values;
   }
 
-  public String toString(final List<T> ts, final ConvertContext context) {
-    final StringBuilder buffer = new StringBuilder();
-    final char delimiter = getDefaultDelimiter();
+  public String toString(List<T> ts, ConvertContext context) {
+    StringBuilder buffer = new StringBuilder();
+    char delimiter = getDefaultDelimiter();
     for (T t : ts) {
-      final String s = toString(t);
+      String s = toString(t);
       if (s != null) {
         if (buffer.length() != 0) {
           buffer.append(delimiter);
@@ -119,26 +119,26 @@ public abstract class DelimitedListConverter<T> extends ResolvingConverter<List<
                                          final PsiElement element,
                                          final ConvertContext context) {
 
-    final String text = genericDomValue.getRawText();
+    String text = genericDomValue.getRawText();
     if (text == null) {
       return PsiReference.EMPTY_ARRAY;
     }
 
     final ArrayList<PsiReference> references = new ArrayList<PsiReference>();
     new DelimitedListProcessor(myDelimiters) {
-      protected void processToken(final int start, final int end, final boolean delimitersOnly) {
+      protected void processToken(int start, int end, boolean delimitersOnly) {
         references.add(createPsiReference(element, start + 1, end + 1, context, genericDomValue, delimitersOnly));
       }
     }.processText(text);
     return references.toArray(new PsiReference[references.size()]);
   }
 
-  protected PsiReference createPsiReference(final PsiElement element,
+  protected PsiReference createPsiReference(PsiElement element,
                                             int start,
                                             int end,
-                                            final ConvertContext context,
-                                            final GenericDomValue<List<T>> genericDomValue,
-                                            final boolean delimitersOnly) {
+                                            ConvertContext context,
+                                            GenericDomValue<List<T>> genericDomValue,
+                                            boolean delimitersOnly) {
 
     return new MyPsiReference(element, new TextRange(start, end), context, genericDomValue, delimitersOnly);
   }
@@ -153,20 +153,20 @@ public abstract class DelimitedListConverter<T> extends ResolvingConverter<List<
     protected final GenericDomValue<List<T>> myGenericDomValue;
     private final boolean myDelimitersOnly;
 
-    public MyPsiReference(final PsiElement element,
-                          final TextRange range,
-                          final ConvertContext context,
-                          final GenericDomValue<List<T>> genericDomValue,
-                          final boolean delimitersOnly) {
+    public MyPsiReference(PsiElement element,
+                          TextRange range,
+                          ConvertContext context,
+                          GenericDomValue<List<T>> genericDomValue,
+                          boolean delimitersOnly) {
       this(element, range, context, genericDomValue, true, delimitersOnly);
     }
 
-    public MyPsiReference(final PsiElement element,
-                          final TextRange range,
-                          final ConvertContext context,
-                          final GenericDomValue<List<T>> genericDomValue,
+    public MyPsiReference(PsiElement element,
+                          TextRange range,
+                          ConvertContext context,
+                          GenericDomValue<List<T>> genericDomValue,
                           boolean soft,
-                          final boolean delimitersOnly) {
+                          boolean delimitersOnly) {
       super(element, range, soft);
       myContext = context;
       myGenericDomValue = genericDomValue;
@@ -178,7 +178,7 @@ public abstract class DelimitedListConverter<T> extends ResolvingConverter<List<
       if (myDelimitersOnly) {
         return getElement();
       }
-      final String value = getValue();
+      String value = getValue();
       return resolveReference(convertString(value, myContext), myContext);
     }
 
@@ -187,8 +187,8 @@ public abstract class DelimitedListConverter<T> extends ResolvingConverter<List<
     }
 
     @Override
-    public PsiElement handleElementRename(final String newElementName) throws consulo.language.util.IncorrectOperationException {
-      final Ref<IncorrectOperationException> ref = new Ref<IncorrectOperationException>();
+    public PsiElement handleElementRename(String newElementName) throws consulo.language.util.IncorrectOperationException {
+      Ref<IncorrectOperationException> ref = new Ref<IncorrectOperationException>();
       PsiElement element = referenceHandleElementRename(this, newElementName, getSuperElementRenameFunction(ref));
       if (!ref.isNull()) {
         throw ref.get();
@@ -198,8 +198,8 @@ public abstract class DelimitedListConverter<T> extends ResolvingConverter<List<
     }
 
     @Override
-    public PsiElement bindToElement(final PsiElement element) throws consulo.language.util.IncorrectOperationException {
-      final Ref<IncorrectOperationException> ref = new Ref<IncorrectOperationException>();
+    public PsiElement bindToElement(PsiElement element) throws consulo.language.util.IncorrectOperationException {
+      Ref<IncorrectOperationException> ref = new Ref<IncorrectOperationException>();
       PsiElement bindElement =
         referenceBindToElement(this, element, getSuperBindToElementFunction(ref), getSuperElementRenameFunction(ref));
       if (!ref.isNull()) {
@@ -214,7 +214,7 @@ public abstract class DelimitedListConverter<T> extends ResolvingConverter<List<
       return super.toString() + " converter: " + DelimitedListConverter.this;
     }
 
-    private Function<PsiElement, PsiElement> getSuperBindToElementFunction(final Ref<IncorrectOperationException> ref) {
+    private Function<PsiElement, PsiElement> getSuperBindToElementFunction(Ref<IncorrectOperationException> ref) {
       return s -> {
         try {
           return MyPsiReference.super.bindToElement(s);
@@ -228,7 +228,7 @@ public abstract class DelimitedListConverter<T> extends ResolvingConverter<List<
 
     private Function<String, PsiElement> getSuperElementRenameFunction(final Ref<consulo.language.util.IncorrectOperationException> ref) {
       return new Function<String, PsiElement>() {
-        public PsiElement apply(final String s) {
+        public PsiElement apply(String s) {
           try {
             return MyPsiReference.super.handleElementRename(s);
           }
@@ -246,16 +246,16 @@ public abstract class DelimitedListConverter<T> extends ResolvingConverter<List<
     }
   }
 
-  protected PsiElement referenceBindToElement(final PsiReference psiReference, final PsiElement element,
-                                              final Function<PsiElement, PsiElement> superBindToElementFunction,
-                                              final Function<String, PsiElement> superElementRenameFunction)
+  protected PsiElement referenceBindToElement(PsiReference psiReference, PsiElement element,
+                                              Function<PsiElement, PsiElement> superBindToElementFunction,
+                                              Function<String, PsiElement> superElementRenameFunction)
     throws consulo.language.util.IncorrectOperationException {
     return superBindToElementFunction.apply(element);
   }
 
-  protected PsiElement referenceHandleElementRename(final PsiReference psiReference,
-                                                    final String newName,
-                                                    final Function<String, PsiElement> superHandleElementRename)
+  protected PsiElement referenceHandleElementRename(PsiReference psiReference,
+                                                    String newName,
+                                                    Function<String, PsiElement> superHandleElementRename)
     throws consulo.language.util.IncorrectOperationException {
 
     return superHandleElementRename.apply(newName);

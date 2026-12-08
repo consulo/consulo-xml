@@ -38,8 +38,8 @@ public class RelaxNGMetaDataContributor implements MetaDataContributor
 			{
 				if(element instanceof XmlTag)
 				{
-					final XmlTag tag = (XmlTag) element;
-					final DomElement domElement = DomManager.getDomManager(tag.getProject()).getDomElement(tag);
+					XmlTag tag = (XmlTag) element;
+					DomElement domElement = DomManager.getDomManager(tag.getProject()).getDomElement(tag);
 					return domElement instanceof RngDefine;
 				}
 				return false;

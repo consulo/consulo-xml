@@ -38,13 +38,13 @@ import org.jspecify.annotations.Nullable;
 public class RenameXmlAttributeProcessor extends RenamePsiElementProcessor {
   private static final Logger LOG = Logger.getInstance(RenameXmlAttributeProcessor.class);
 
-  public boolean canProcessElement(final PsiElement element) {
+  public boolean canProcessElement(PsiElement element) {
     return element instanceof XmlAttribute || element instanceof XmlAttributeValue;
   }
 
-  public void renameElement(final PsiElement element,
-                            final String newName,
-                            final UsageInfo[] usages,
+  public void renameElement(PsiElement element,
+                            String newName,
+                            UsageInfo[] usages,
                             @Nullable RefactoringElementListener listener) throws IncorrectOperationException {
     if (element instanceof XmlAttribute) {
       doRenameXmlAttribute((XmlAttribute)element, newName, listener);
@@ -58,7 +58,7 @@ public class RenameXmlAttributeProcessor extends RenamePsiElementProcessor {
                                            String newName,
                                            @Nullable RefactoringElementListener listener) {
     try {
-      final PsiElement element = attribute.setName(newName);
+      PsiElement element = attribute.setName(newName);
       if (listener != null) {
         listener.elementRenamed(element);
       }
@@ -80,7 +80,7 @@ public class RenameXmlAttributeProcessor extends RenamePsiElementProcessor {
     PsiManager psiManager = value.getManager();
     LOG.assertTrue(psiManager != null);
     XmlFile file = (XmlFile)PsiFileFactory.getInstance(psiManager.getProject()).createFileFromText("dummy.xml", "<a attr=\"" + newName + "\"/>");
-    final PsiElement element = value.replace(file.getDocument().getRootTag().getAttributes()[0].getValueElement());
+    PsiElement element = value.replace(file.getDocument().getRootTag().getAttributes()[0].getValueElement());
     if (listener != null) {
       listener.elementRenamed(element);
     }
@@ -98,10 +98,10 @@ public class RenameXmlAttributeProcessor extends RenamePsiElementProcessor {
     }
 
     while(!queue.isEmpty()) {
-      final PsiReference reference = queue.pullFirst();
-      final PsiElement oldElement = reference.getElement();
+      PsiReference reference = queue.pullFirst();
+      PsiElement oldElement = reference.getElement();
       if (!oldElement.isValid() || oldElement == originalElement) continue;
-      final PsiElement newElement = reference.handleElementRename(newName);
+      PsiElement newElement = reference.handleElementRename(newName);
       if (!oldElement.isValid()) {
         for (PsiReference psiReference : ReferencesSearch.search(originalElement, new LocalSearchScope(newElement), false)) {
           queue.addLast(psiReference);

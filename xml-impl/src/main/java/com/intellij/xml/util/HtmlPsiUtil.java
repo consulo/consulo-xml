@@ -13,9 +13,9 @@ public class HtmlPsiUtil {
         if (doc == null) {
             return null;
         }
-        final PsiFile containingFile = doc.getContainingFile();
+        PsiFile containingFile = doc.getContainingFile();
 
-        final PsiFile templateFile = TemplateLanguageUtil.getTemplateFile(containingFile);
+        PsiFile templateFile = TemplateLanguageUtil.getTemplateFile(containingFile);
         return templateFile instanceof XmlFile templateXmlFile ? templateXmlFile.getDocument() : doc;
     }
 }

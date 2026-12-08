@@ -26,7 +26,7 @@ import consulo.xml.language.psi.XmlTag;
 public class RootDomParentStrategy implements DomParentStrategy {
   private final DomFileElementImpl myFileElement;
 
-  public RootDomParentStrategy(final DomFileElementImpl fileElement) {
+  public RootDomParentStrategy(DomFileElementImpl fileElement) {
     myFileElement = fileElement;
   }
 
@@ -38,11 +38,11 @@ public class RootDomParentStrategy implements DomParentStrategy {
     return myFileElement.getRootTag();
   }
 
-  public DomParentStrategy refreshStrategy(final DomInvocationHandler handler) {
+  public DomParentStrategy refreshStrategy(DomInvocationHandler handler) {
     return this;
   }
 
-  public DomParentStrategy setXmlElement(final XmlElement element) {
+  public DomParentStrategy setXmlElement(XmlElement element) {
     return this;
   }
 
@@ -65,11 +65,11 @@ public class RootDomParentStrategy implements DomParentStrategy {
     return true;
   }
 
-  public boolean equals(final Object o) {
+  public boolean equals(Object o) {
     if (this == o) return true;
     if (!(o instanceof RootDomParentStrategy)) return false;
 
-    final RootDomParentStrategy that = (RootDomParentStrategy)o;
+    RootDomParentStrategy that = (RootDomParentStrategy)o;
 
     if (!myFileElement.equals(that.myFileElement)) return false;
 

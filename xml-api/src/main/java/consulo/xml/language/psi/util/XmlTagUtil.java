@@ -59,7 +59,7 @@ public class XmlTagUtil {
             return null;
         }
         String offensiveChars = "<>&\n";
-        final int textLength = text.length();
+        int textLength = text.length();
         if (textLength > 0 && (Character.isWhitespace(text.charAt(0)) || Character.isWhitespace(text.charAt(textLength - 1)))) {
             return "<![CDATA[" + text + "]]>";
         }
@@ -109,7 +109,7 @@ public class XmlTagUtil {
 
     @Nullable
     public static XmlToken getStartTagNameElement(XmlTag tag) {
-        final ASTNode node = tag.getNode();
+        ASTNode node = tag.getNode();
         if (node == null) {
             return null;
         }
@@ -126,7 +126,7 @@ public class XmlTagUtil {
 
     @Nullable
     public static XmlToken getEndTagNameElement(XmlTag tag) {
-        final ASTNode node = tag.getNode();
+        ASTNode node = tag.getNode();
         if (node == null) {
             return null;
         }
@@ -135,7 +135,7 @@ public class XmlTagUtil {
         ASTNode prev = current;
 
         while (current != null) {
-            final IElementType elementType = prev.getElementType();
+            IElementType elementType = prev.getElementType();
             if ((elementType == XmlTokenType.XML_NAME || elementType == XmlTokenType.XML_TAG_NAME)
                 && current.getElementType() == XmlTokenType.XML_END_TAG_START) {
                 return (XmlToken)prev.getPsi();
@@ -147,12 +147,12 @@ public class XmlTagUtil {
         return null;
     }
 
-    public static TextRange getTrimmedValueRange(final XmlTag tag) {
+    public static TextRange getTrimmedValueRange(XmlTag tag) {
         XmlTagValue tagValue = tag.getValue();
-        final String text = tagValue.getText();
-        final String trimmed = text.trim();
-        final int index = text.indexOf(trimmed);
-        final int startOffset = tagValue.getTextRange().getStartOffset() - tag.getTextRange().getStartOffset() + index;
+        String text = tagValue.getText();
+        String trimmed = text.trim();
+        int index = text.indexOf(trimmed);
+        int startOffset = tagValue.getTextRange().getStartOffset() - tag.getTextRange().getStartOffset() + index;
         return new TextRange(startOffset, startOffset + trimmed.length());
     }
 
@@ -192,7 +192,7 @@ public class XmlTagUtil {
         return null;
     }
 
-    public static String escapeString(@Nullable final String str, final boolean escapeWhiteSpace) {
+    public static String escapeString(@Nullable String str, boolean escapeWhiteSpace) {
         return XmlStringUtil.escapeString(str, escapeWhiteSpace);
     }
 }

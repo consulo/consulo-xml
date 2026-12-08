@@ -48,7 +48,7 @@ abstract class CommonAnnotationHolder<C> {
     @Override
     @RequiredReadAction
     public Annotation createAnnotation(DomElement element, HighlightSeverity severity, LocalizeValue message) {
-      final Annotation annotation = myHolder.createAnnotation(element, severity, message);
+      Annotation annotation = myHolder.createAnnotation(element, severity, message);
       annotation.setTooltip(message);  // no tooltip by default??
       return annotation;
     }

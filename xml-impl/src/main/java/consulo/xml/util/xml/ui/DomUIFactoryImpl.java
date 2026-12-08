@@ -61,7 +61,7 @@ public class DomUIFactoryImpl extends DomUIFactory {
 
   @Inject
   public DomUIFactoryImpl(Application application) {
-    final Function<DomElement, TableCellEditor> booleanCreator = domElement -> new BooleanTableCellEditor();
+    Function<DomElement, TableCellEditor> booleanCreator = domElement -> new BooleanTableCellEditor();
     registerCustomCellEditor(Boolean.class, booleanCreator);
     registerCustomCellEditor(boolean.class, booleanCreator);
     registerCustomCellEditor(String.class, domElement -> new DefaultCellEditor(removeBorder(new JTextField())));
@@ -76,7 +76,7 @@ public class DomUIFactoryImpl extends DomUIFactory {
       return new ComboTableCellEditor((Class<? extends Enum>)type, false);
     }
 
-    final Function<DomElement, TableCellEditor> function = myCustomCellEditorCreators.get(type);
+    Function<DomElement, TableCellEditor> function = myCustomCellEditorCreators.get(type);
     assert function != null : "Type not supported: " + type;
     return function.apply(element);
   }
@@ -89,7 +89,7 @@ public class DomUIFactoryImpl extends DomUIFactory {
         }
       };
 
-      protected void processComponent(final Component component) {
+      protected void processComponent(Component component) {
         super.processComponent(component);
         if (component instanceof EditorHolder) {
           Editor editor = ((EditorHolder)component).getEditor();
@@ -97,7 +97,7 @@ public class DomUIFactoryImpl extends DomUIFactory {
         }
       }
 
-      protected void unprocessComponent(final Component component) {
+      protected void unprocessComponent(Component component) {
         super.unprocessComponent(component);
         if (component instanceof EditorHolder) {
           Editor editor = ((EditorHolder)component).getEditor();
@@ -108,7 +108,7 @@ public class DomUIFactoryImpl extends DomUIFactory {
   }
 
   public void setupErrorOutdatingUserActivityWatcher(final CommittablePanel panel, final DomElement... elements) {
-    final UserActivityWatcher userActivityWatcher = createEditorAwareUserActivityWatcher();
+    UserActivityWatcher userActivityWatcher = createEditorAwareUserActivityWatcher();
     userActivityWatcher.addUserActivityListener(new UserActivityListener() {
       private boolean isProcessingChange;
 
@@ -116,7 +116,7 @@ public class DomUIFactoryImpl extends DomUIFactory {
         if (isProcessingChange) return;
         isProcessingChange = true;
         try {
-          for (final DomElement element : elements) {
+          for (DomElement element : elements) {
             DomElementAnnotationsManagerImpl.outdateProblemHolder(element);
           }
           CommittableUtil.updateHighlighting(panel);
@@ -130,8 +130,8 @@ public class DomUIFactoryImpl extends DomUIFactory {
   }
 
   @Nullable
-  public BaseControl createCustomControl(final Type type, DomWrapper<String> wrapper, final boolean commitOnEveryChange) {
-    final Function<DomWrapper<String>, BaseControl> factory = myCustomControlCreators.get(ReflectionUtil.getRawType(type));
+  public BaseControl createCustomControl(Type type, DomWrapper<String> wrapper, boolean commitOnEveryChange) {
+    Function<DomWrapper<String>, BaseControl> factory = myCustomControlCreators.get(ReflectionUtil.getRawType(type));
     return factory == null ? null : factory.apply(wrapper);
   }
 
@@ -142,10 +142,10 @@ public class DomUIFactoryImpl extends DomUIFactory {
       public HighlightingPass[] createPassesForEditor() {
         if (!element.isValid()) return HighlightingPass.EMPTY_ARRAY;
 
-        final XmlFile psiFile = DomUtil.getFile(element);
+        XmlFile psiFile = DomUtil.getFile(element);
 
-        final PsiDocumentManager psiDocumentManager = PsiDocumentManager.getInstance(project);
-        final Document document = psiDocumentManager.getDocument(psiFile);
+        PsiDocumentManager psiDocumentManager = PsiDocumentManager.getInstance(project);
+        Document document = psiDocumentManager.getDocument(psiFile);
         if (document == null) return HighlightingPass.EMPTY_ARRAY;
 
         editor.commit();
@@ -162,7 +162,7 @@ public class DomUIFactoryImpl extends DomUIFactory {
 
   }
 
-  public BaseControl createTextControl(DomWrapper<String> wrapper, final boolean commitOnEveryChange) {
+  public BaseControl createTextControl(DomWrapper<String> wrapper, boolean commitOnEveryChange) {
     return new TextControl(wrapper, commitOnEveryChange);
   }
 
@@ -170,11 +170,11 @@ public class DomUIFactoryImpl extends DomUIFactory {
     myCustomControlCreators.put(aClass, creator);
   }
 
-  public void registerCustomCellEditor(final Class aClass, final Function<DomElement, TableCellEditor> creator) {
+  public void registerCustomCellEditor(Class aClass, Function<DomElement, TableCellEditor> creator) {
     myCustomCellEditorCreators.put(aClass, creator);
   }
 
-  private static <T extends JComponent> T removeBorder(final T component) {
+  private static <T extends JComponent> T removeBorder(T component) {
     component.setBorder(new EmptyBorder(0, 0, 0, 0));
     return component;
   }

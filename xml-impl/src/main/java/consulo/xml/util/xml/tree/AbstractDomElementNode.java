@@ -33,7 +33,7 @@ abstract public class AbstractDomElementNode extends SimpleNode {
   public static final Key<Map<Class, Boolean>> TREE_NODES_HIDERS_KEY = Key.create("TREE_NODES_HIDERS_KEY");
 
   private final static Comparator<Class> INHERITORS_COMPARATOR = new Comparator<Class>() {
-    public int compare(final Class o1, final Class o2) {
+    public int compare(Class o1, Class o2) {
       return o1.isAssignableFrom(o2) ? 1 : -1;
     }
   };
@@ -69,11 +69,11 @@ abstract public class AbstractDomElementNode extends SimpleNode {
     return getDomElement().getPresentation().getTypeName();
   }
 
-  protected boolean shouldBeShown(final Type type) {
-    final Map<Class, Boolean> hiders = DomUtil.getFile(getDomElement()).getUserData(TREE_NODES_HIDERS_KEY);
+  protected boolean shouldBeShown(Type type) {
+    Map<Class, Boolean> hiders = DomUtil.getFile(getDomElement()).getUserData(TREE_NODES_HIDERS_KEY);
     if (type == null || hiders == null || hiders.size() == 0) return true;
 
-    final Class aClass = ReflectionUtil.getRawType(type);
+    Class aClass = ReflectionUtil.getRawType(type);
 
     List<Class> allParents = new ArrayList<Class>();
     for (Map.Entry<Class, Boolean> entry : hiders.entrySet()) {
@@ -89,7 +89,7 @@ abstract public class AbstractDomElementNode extends SimpleNode {
 
   }
 
-  protected SimpleTextAttributes getSimpleAttributes(@SimpleTextAttributes.StyleAttributeConstant final int style) {
+  protected SimpleTextAttributes getSimpleAttributes(@SimpleTextAttributes.StyleAttributeConstant int style) {
     return new SimpleTextAttributes(style, SimpleTextAttributes.REGULAR_ATTRIBUTES.getFgColor());
   }
 
@@ -100,7 +100,7 @@ abstract public class AbstractDomElementNode extends SimpleNode {
     return isExpanded;
   }
 
-  public void setExpanded(final boolean expanded) {
+  public void setExpanded(boolean expanded) {
     isExpanded = expanded;
   }
 }

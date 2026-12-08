@@ -51,13 +51,13 @@ public class ElementStubSerializer implements ObjectStubSerializer<ElementStub, 
 	@Override
 	public void indexStub(ElementStub stub, IndexSink sink)
 	{
-		final String namespaceKey = stub.getNamespaceKey();
+		String namespaceKey = stub.getNamespaceKey();
 		if(StringUtil.isNotEmpty(namespaceKey))
 		{
 			sink.occurrence(DomNamespaceKeyIndex.KEY, namespaceKey);
 		}
 
-		final String elementClass = stub.getElementClass();
+		String elementClass = stub.getElementClass();
 		if(elementClass != null)
 		{
 			sink.occurrence(DomElementClassIndex.KEY, elementClass);

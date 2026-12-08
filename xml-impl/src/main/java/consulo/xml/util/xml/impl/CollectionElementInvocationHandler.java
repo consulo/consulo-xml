@@ -18,9 +18,9 @@ import java.util.function.Supplier;
  */
 public class CollectionElementInvocationHandler extends DomInvocationHandler<AbstractDomChildDescriptionImpl, ElementStub>{
 
-  public CollectionElementInvocationHandler(final Type type, final XmlTag tag,
-                                            final AbstractCollectionChildDescription description,
-                                            final DomInvocationHandler parent,
+  public CollectionElementInvocationHandler(Type type, XmlTag tag,
+                                            AbstractCollectionChildDescription description,
+                                            DomInvocationHandler parent,
                                             @Nullable ElementStub stub) {
     super(type, new PhysicalDomParentStrategy(tag, parent.getManager()), description.createEvaluatedXmlName(parent, tag),
           (AbstractDomChildDescriptionImpl)description, parent.getManager(), true, stub);
@@ -34,7 +34,7 @@ public class CollectionElementInvocationHandler extends DomInvocationHandler<Abs
 
   }
 
-  protected Type narrowType(final Type nominalType) {
+  protected Type narrowType(Type nominalType) {
     return getStub() == null ? getManager().getTypeChooserManager().getTypeChooser(nominalType).chooseType(getXmlTag()) : nominalType;
   }
 
@@ -46,7 +46,7 @@ public class CollectionElementInvocationHandler extends DomInvocationHandler<Abs
 
   @Override
   protected String checkValidity() {
-    final String s = super.checkValidity();
+    String s = super.checkValidity();
     if (s != null) {
       return s;
     }
@@ -59,8 +59,8 @@ public class CollectionElementInvocationHandler extends DomInvocationHandler<Abs
   }
 
   public final void undefineInternal() {
-    final DomElement parent = getParent();
-    final XmlTag tag = getXmlTag();
+    DomElement parent = getParent();
+    XmlTag tag = getXmlTag();
     if (tag == null) return;
 
     getManager().cacheHandler(getCacheKey(), tag, null);
@@ -70,7 +70,7 @@ public class CollectionElementInvocationHandler extends DomInvocationHandler<Abs
 
   public DomElement createPathStableCopy() {
     final AbstractDomChildDescriptionImpl description = getChildDescription();
-    final DomElement parent = getParent();
+    DomElement parent = getParent();
     assert parent != null;
     final DomElement parentCopy = parent.createStableCopy();
     final int index = description.getValues(parent).indexOf(getProxy());
@@ -78,7 +78,7 @@ public class CollectionElementInvocationHandler extends DomInvocationHandler<Abs
       @Nullable
       public DomElement get() {
         if (parentCopy.isValid()) {
-          final List<? extends DomElement> list = description.getValues(parentCopy);
+          List<? extends DomElement> list = description.getValues(parentCopy);
           if (list.size() > index) {
             return list.get(index);
           }
@@ -94,7 +94,7 @@ public class CollectionElementInvocationHandler extends DomInvocationHandler<Abs
     if (stub != null) {
       return stub.getName().hashCode() + stub.getStubId();
     }
-    final XmlElement element = getXmlElement();
+    XmlElement element = getXmlElement();
     return element == null ? super.hashCode() : element.hashCode();
   }
 }

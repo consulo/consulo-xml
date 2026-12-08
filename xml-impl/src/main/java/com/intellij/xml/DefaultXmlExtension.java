@@ -47,26 +47,26 @@ public class DefaultXmlExtension extends XmlExtension {
     public static final XmlExtension DEFAULT_EXTENSION = new DefaultXmlExtension();
 
     @Override
-    public boolean isAvailable(final PsiFile file) {
+    public boolean isAvailable(PsiFile file) {
         return true;
     }
 
     @Override
-    public List<TagInfo> getAvailableTagNames(final XmlFile file, final XmlTag context) {
+    public List<TagInfo> getAvailableTagNames(XmlFile file, XmlTag context) {
 
-        final Set<String> namespaces = new HashSet<>(Arrays.asList(context.knownNamespaces()));
-        final List<XmlSchemaProvider> providers = XmlSchemaProvider.getAvailableProviders(file);
+        Set<String> namespaces = new HashSet<>(Arrays.asList(context.knownNamespaces()));
+        List<XmlSchemaProvider> providers = XmlSchemaProvider.getAvailableProviders(file);
         for (XmlSchemaProvider provider : providers) {
             namespaces.addAll(provider.getAvailableNamespaces(file, null));
         }
         List<String> nsInfo = new ArrayList<>();
         List<XmlElementDescriptor> descriptors = TagNameVariantCollector.getTagDescriptors(context, namespaces, nsInfo);
-        final List<TagInfo> set = new ArrayList<>();
+        List<TagInfo> set = new ArrayList<>();
         for (int i = 0; i < descriptors.size(); i++) {
             final XmlElementDescriptor descriptor = descriptors.get(i);
             String qualifiedName = descriptor.getName(context);
             LOG.assertTrue(qualifiedName != null, descriptor + " returned null name");
-            final int pos = qualifiedName.indexOf(':');
+            int pos = qualifiedName.indexOf(':');
             final String name = pos >= 0 ? qualifiedName.substring(pos + 1) : qualifiedName;
             set.add(new TagInfo(name, nsInfo.get(i)) {
                 @Nullable
@@ -79,19 +79,19 @@ public class DefaultXmlExtension extends XmlExtension {
         return set;
     }
 
-    public static Set<String> filterNamespaces(final Set<String> namespaces, final String tagName, final XmlFile context) {
+    public static Set<String> filterNamespaces(Set<String> namespaces, String tagName, XmlFile context) {
         if (tagName == null) {
             return namespaces;
         }
-        final HashSet<String> set = new HashSet<>();
+        HashSet<String> set = new HashSet<>();
         for (String namespace : namespaces) {
-            final XmlFile xmlFile = XmlUtil.findNamespace(context, namespace);
+            XmlFile xmlFile = XmlUtil.findNamespace(context, namespace);
             if (xmlFile != null) {
-                final XmlDocument document = xmlFile.getDocument();
+                XmlDocument document = xmlFile.getDocument();
                 assert document != null;
-                final XmlNSDescriptor nsDescriptor = (XmlNSDescriptor)document.getMetaData();
+                XmlNSDescriptor nsDescriptor = (XmlNSDescriptor)document.getMetaData();
                 assert nsDescriptor != null;
-                final XmlElementDescriptor[] elementDescriptors = nsDescriptor.getRootElementsDescriptors(document);
+                XmlElementDescriptor[] elementDescriptors = nsDescriptor.getRootElementsDescriptors(document);
                 for (XmlElementDescriptor elementDescriptor : elementDescriptors) {
                     LOG.assertTrue(elementDescriptor != null, "Null returned from " + nsDescriptor);
                     if (hasTag(elementDescriptor, tagName, new HashSet<>())) {
@@ -105,7 +105,7 @@ public class DefaultXmlExtension extends XmlExtension {
     }
 
     private static boolean hasTag(XmlElementDescriptor elementDescriptor, String tagName, Set<XmlElementDescriptor> visited) {
-        final String name = elementDescriptor.getDefaultName();
+        String name = elementDescriptor.getDefaultName();
         if (name == null) {
             LOG.error(elementDescriptor + " returned null as default name");
             return false;
@@ -125,7 +125,7 @@ public class DefaultXmlExtension extends XmlExtension {
     }
 
     @Override
-    public SchemaPrefix getPrefixDeclaration(final XmlTag context, String namespacePrefix) {
+    public SchemaPrefix getPrefixDeclaration(XmlTag context, String namespacePrefix) {
         String nsDeclarationAttrName = null;
         for (XmlTag t = context; t != null; t = t.getParentTag()) {
             if (t.hasNamespaceDeclarations()) {
@@ -134,8 +134,8 @@ public class DefaultXmlExtension extends XmlExtension {
                 }
                 XmlAttribute attribute = t.getAttribute(nsDeclarationAttrName);
                 if (attribute != null) {
-                    final String attrPrefix = attribute.getNamespacePrefix();
-                    final TextRange textRange = TextRange.from(attrPrefix.length() + 1, namespacePrefix.length());
+                    String attrPrefix = attribute.getNamespacePrefix();
+                    TextRange textRange = TextRange.from(attrPrefix.length() + 1, namespacePrefix.length());
                     return new SchemaPrefix(attribute, textRange, namespacePrefix);
                 }
             }

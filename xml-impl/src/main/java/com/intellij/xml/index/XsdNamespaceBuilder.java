@@ -36,13 +36,13 @@ import com.intellij.xml.util.XmlUtil;
  * @author Dmitry Avdeev
  */
 public class XsdNamespaceBuilder extends NanoXmlUtil.IXMLBuilderAdapter implements Comparable<XsdNamespaceBuilder> {
-    public static String computeNamespace(final InputStream is) {
+    public static String computeNamespace(InputStream is) {
         return computeNamespace(new InputStreamReader(is)).getNamespace();
     }
 
-    public static XsdNamespaceBuilder computeNamespace(final Reader reader) {
+    public static XsdNamespaceBuilder computeNamespace(Reader reader) {
         try {
-            final XsdNamespaceBuilder builder = new XsdNamespaceBuilder();
+            XsdNamespaceBuilder builder = new XsdNamespaceBuilder();
             NanoXmlUtil.parse(reader, builder);
             HashSet<String> tags = new HashSet<String>(builder.getTags());
             tags.removeAll(builder.myReferencedTags);
@@ -74,11 +74,11 @@ public class XsdNamespaceBuilder extends NanoXmlUtil.IXMLBuilderAdapter implemen
 
     @Override
     public void startElement(
-        final String name,
-        final String nsPrefix,
-        final String nsURI,
-        final String systemID,
-        final int lineNr
+        String name,
+        String nsPrefix,
+        String nsURI,
+        String systemID,
+        int lineNr
     ) throws Exception {
 
         if (XmlUtil.XML_SCHEMA_URI.equals(nsURI)) {
@@ -95,11 +95,11 @@ public class XsdNamespaceBuilder extends NanoXmlUtil.IXMLBuilderAdapter implemen
 
     @Override
     public void addAttribute(
-        final String key,
-        final String nsPrefix,
-        final String nsURI,
-        final String value,
-        final String type
+        String key,
+        String nsPrefix,
+        String nsURI,
+        String value,
+        String type
     ) throws Exception {
         if (myCurrentDepth == 1 && "schema".equals(myCurrentTag)) {
             if ("targetNamespace".equals(key)) {

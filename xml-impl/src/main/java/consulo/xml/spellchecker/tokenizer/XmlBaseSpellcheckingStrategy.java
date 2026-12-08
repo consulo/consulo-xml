@@ -43,12 +43,12 @@ public abstract class XmlBaseSpellcheckingStrategy extends SpellcheckingStrategy
   }
 
   public static class XmlAttributeValueTokenizer extends Tokenizer<XmlAttributeValue> {
-    public void tokenize(final XmlAttributeValue element, final TokenConsumer consumer) {
+    public void tokenize(XmlAttributeValue element, TokenConsumer consumer) {
       if (element instanceof PsiLanguageInjectionHost && InjectedLanguageManager.getInstance(element.getProject()).getInjectedPsiFiles(element) != null) {
         return;
       }
 
-      final String valueTextTrimmed = element.getValue().trim();
+      String valueTextTrimmed = element.getValue().trim();
       // do not inspect colors like #00aaFF
       if (valueTextTrimmed.startsWith("#") && valueTextTrimmed.length() <= 7 && isHexString(valueTextTrimmed.substring(1))) {
         return;
@@ -57,7 +57,7 @@ public abstract class XmlBaseSpellcheckingStrategy extends SpellcheckingStrategy
       consumer.consumeToken(element, TextTokenSplitter.getInstance());
     }
 
-    private static boolean isHexString(final String s) {
+    private static boolean isHexString(String s) {
       for (int i = 0; i < s.length(); i++) {
         if (!StringUtil.isHexDigit(s.charAt(i))) {
           return false;

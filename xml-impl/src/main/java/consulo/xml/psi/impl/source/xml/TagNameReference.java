@@ -51,14 +51,14 @@ public class TagNameReference implements PsiReference
 	public PsiElement getElement()
 	{
 		PsiElement element = myNameElement.getPsi();
-		final PsiElement parent = element.getParent();
+		PsiElement parent = element.getParent();
 		return parent instanceof XmlTag ? parent : element;
 	}
 
 	@Nullable
 	protected XmlTag getTagElement()
 	{
-		final PsiElement element = getElement();
+		PsiElement element = getElement();
 		if(element == myNameElement.getPsi())
 		{
 			return null;
@@ -69,7 +69,7 @@ public class TagNameReference implements PsiReference
 	@Override
 	public TextRange getRangeInElement()
 	{
-		final ASTNode nameElement = getNameElement();
+		ASTNode nameElement = getNameElement();
 		if(nameElement == null)
 		{
 			return TextRange.EMPTY_RANGE;
@@ -78,18 +78,18 @@ public class TagNameReference implements PsiReference
 		int colon = nameElement.getText().indexOf(':') + 1;
 		if(myStartTagFlag)
 		{
-			final int parentOffset = ((TreeElement) nameElement).getStartOffsetInParent();
+			int parentOffset = ((TreeElement) nameElement).getStartOffsetInParent();
 			return new TextRange(parentOffset + colon, parentOffset + nameElement.getTextLength());
 		}
 		else
 		{
-			final PsiElement element = getElement();
+			PsiElement element = getElement();
 			if(element == myNameElement)
 			{
 				return new TextRange(colon, myNameElement.getTextLength());
 			}
 
-			final int elementLength = element.getTextLength();
+			int elementLength = element.getTextLength();
 			int diffFromEnd = 0;
 
 			for(ASTNode node = element.getNode().getLastChildNode(); node != nameElement && node != null; node = node.getTreePrev())
@@ -97,7 +97,7 @@ public class TagNameReference implements PsiReference
 				diffFromEnd += node.getTextLength();
 			}
 
-			final int nameEnd = elementLength - diffFromEnd;
+			int nameEnd = elementLength - diffFromEnd;
 			return new TextRange(nameEnd - nameElement.getTextLength() + colon, nameEnd);
 		}
 	}
@@ -110,8 +110,8 @@ public class TagNameReference implements PsiReference
 	@Override
 	public PsiElement resolve()
 	{
-		final XmlTag tag = getTagElement();
-		final XmlElementDescriptor descriptor = tag != null ? tag.getDescriptor() : null;
+		XmlTag tag = getTagElement();
+		XmlElementDescriptor descriptor = tag != null ? tag.getDescriptor() : null;
 
 		if(LOG.isDebugEnabled())
 		{
@@ -136,7 +136,7 @@ public class TagNameReference implements PsiReference
 	@Nullable
 	public PsiElement handleElementRename(String newElementName) throws IncorrectOperationException
 	{
-		final XmlTag element = getTagElement();
+		XmlTag element = getTagElement();
 		if(element == null || !myStartTagFlag)
 		{
 			return element;
@@ -144,12 +144,12 @@ public class TagNameReference implements PsiReference
 
 		if(newElementName.indexOf(':') == -1)
 		{
-			final String namespacePrefix = element.getNamespacePrefix();
-			final int index = newElementName.lastIndexOf('.');
+			String namespacePrefix = element.getNamespacePrefix();
+			int index = newElementName.lastIndexOf('.');
 
 			if(index != -1)
 			{
-				final PsiElement psiElement = resolve();
+				PsiElement psiElement = resolve();
 
 				if(psiElement instanceof PsiFile || (psiElement != null && psiElement.isEquivalentTo(psiElement.getContainingFile())))
 				{
@@ -175,7 +175,7 @@ public class TagNameReference implements PsiReference
 
 		if(element instanceof PsiMetaOwner)
 		{
-			final PsiMetaOwner owner = (PsiMetaOwner) element;
+			PsiMetaOwner owner = (PsiMetaOwner) element;
 			metaData = owner.getMetaData();
 
 			if(metaData instanceof XmlElementDescriptor)
@@ -185,13 +185,13 @@ public class TagNameReference implements PsiReference
 		}
 		else if(element instanceof PsiFile)
 		{
-			final XmlTag tagElement = getTagElement();
+			XmlTag tagElement = getTagElement();
 			if(tagElement == null || !myStartTagFlag)
 			{
 				return tagElement;
 			}
 			String newElementName = ((PsiFile) element).getName();
-			final int index = newElementName.lastIndexOf('.');
+			int index = newElementName.lastIndexOf('.');
 
 			// TODO: need to evaluate new ns prefix
 			newElementName = prependNamespacePrefix(newElementName.substring(0, index), tagElement.getNamespacePrefix());
@@ -199,7 +199,7 @@ public class TagNameReference implements PsiReference
 			return getTagElement().setName(newElementName);
 		}
 
-		final XmlTag tag = getTagElement();
+		XmlTag tag = getTagElement();
 		throw new consulo.language.util.IncorrectOperationException("Cant bind to not a xml element definition!" + element + "," + metaData + "," + tag + "," + (tag != null ? tag.getDescriptor() : "unknown descriptor"));
 	}
 
@@ -224,7 +224,7 @@ public class TagNameReference implements PsiReference
 	@Nullable
 	static TagNameReference createTagNameReference(XmlElement element, ASTNode nameElement, boolean startTagFlag)
 	{
-		final XmlExtension extension = XmlExtension.getExtensionByElement(element);
+		XmlExtension extension = XmlExtension.getExtensionByElement(element);
 		return extension == null ? null : extension.createTagNameReference(nameElement, startTagFlag);
 	}
 

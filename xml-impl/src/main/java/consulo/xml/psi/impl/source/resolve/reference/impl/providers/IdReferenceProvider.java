@@ -58,9 +58,9 @@ public class IdReferenceProvider extends PsiReferenceProvider {
   public ElementFilter getIdForFilter() {
     return new ElementFilter() {
       public boolean isAcceptable(Object element, PsiElement context) {
-        final PsiElement grandParent = ((PsiElement)element).getParent().getParent();
+        PsiElement grandParent = ((PsiElement)element).getParent().getParent();
         if (grandParent instanceof XmlTag) {
-          final XmlTag tag = (XmlTag)grandParent;
+          XmlTag tag = (XmlTag)grandParent;
 
           if (tag.getNamespacePrefix().length() > 0) {
             return true;
@@ -75,18 +75,18 @@ public class IdReferenceProvider extends PsiReferenceProvider {
     };
   }
 
-  public PsiReference[] getReferencesByElement(PsiElement element, final ProcessingContext context) {
+  public PsiReference[] getReferencesByElement(PsiElement element, ProcessingContext context) {
     if (element instanceof XmlAttributeValue) {
-      final XmlExtension extension = XmlExtension.getExtensionByElement(element);
+      XmlExtension extension = XmlExtension.getExtensionByElement(element);
       if (extension != null && extension.hasDynamicComponents(element)) {
         return PsiReference.EMPTY_ARRAY;
       }
 
       final PsiElement parentElement = element.getParent();
       if (!(parentElement instanceof XmlAttribute)) return PsiReference.EMPTY_ARRAY;
-      final String name = ((XmlAttribute)parentElement).getName();
-      final String ns = ((XmlAttribute)parentElement).getParent().getNamespace();
-      final boolean jsfNs = XmlUtil.JSF_CORE_URI.equals(ns) || XmlUtil.JSF_HTML_URI.equals(ns);
+      String name = ((XmlAttribute)parentElement).getName();
+      String ns = ((XmlAttribute)parentElement).getParent().getNamespace();
+      boolean jsfNs = XmlUtil.JSF_CORE_URI.equals(ns) || XmlUtil.JSF_HTML_URI.equals(ns);
 
       if (FOR_ATTR_NAME.equals(name)) {
         return new PsiReference[]{
@@ -94,20 +94,20 @@ public class IdReferenceProvider extends PsiReferenceProvider {
           new IdRefReference(element):
           new IdRefReference(element) {
             public boolean isSoft() {
-              final XmlAttributeDescriptor descriptor = ((XmlAttribute)parentElement).getDescriptor();
+              XmlAttributeDescriptor descriptor = ((XmlAttribute)parentElement).getDescriptor();
               return descriptor != null ? !descriptor.hasIdRefType() : false;
             }
           }
         };
       }
       else {
-        final boolean allowReferences = !(ourNamespacesWithoutNameReference.contains(ns));
+        boolean allowReferences = !(ourNamespacesWithoutNameReference.contains(ns));
         
         if ((ID_ATTR_NAME.equals(name) && allowReferences) ||
              STYLE_ID_ATTR_NAME.equals(name) ||
              (NAME_ATTR_NAME.equals(name) && allowReferences)
             ) {
-          final AttributeValueSelfReference attributeValueSelfReference;
+          AttributeValueSelfReference attributeValueSelfReference;
 
           if (jsfNs) {
             attributeValueSelfReference = new AttributeValueSelfReference(element);

@@ -68,20 +68,20 @@ public abstract class XmlLanguageInjector implements MultiHostInjector {
 
   @Override
   public void injectLanguages(final MultiHostRegistrar registrar, PsiElement host) {
-    final XmlElement xmlElement = (XmlElement) host;
+    XmlElement xmlElement = (XmlElement) host;
     if (!isInIndex(xmlElement)) return;
     final TreeSet<TextRange> ranges = new TreeSet<TextRange>(InjectorUtils.RANGE_COMPARATOR);
     final PsiFile containingFile = xmlElement.getContainingFile();
     final Ref<Boolean> unparsableRef = Ref.create();
     getInjectedLanguage(xmlElement, unparsableRef, new PairProcessor<Language, List<Trinity<PsiLanguageInjectionHost, InjectedLanguage, TextRange>>>() {
-      public boolean process(final Language language, List<Trinity<PsiLanguageInjectionHost, InjectedLanguage, TextRange>> list) {
+      public boolean process(Language language, List<Trinity<PsiLanguageInjectionHost, InjectedLanguage, TextRange>> list) {
         for (Trinity<PsiLanguageInjectionHost, InjectedLanguage, TextRange> trinity : list) {
           if (ranges.contains(trinity.third.shiftRight(trinity.first.getTextRange().getStartOffset()))) return true;
         }
         for (Trinity<PsiLanguageInjectionHost, InjectedLanguage, TextRange> trinity : list) {
-          final PsiLanguageInjectionHost host = trinity.first;
+          PsiLanguageInjectionHost host = trinity.first;
           if (host.getContainingFile() != containingFile) continue;
-          final TextRange textRange = trinity.third;
+          TextRange textRange = trinity.third;
           ranges.add(textRange.shiftRight(host.getTextRange().getStartOffset()));
         }
         InjectorUtils.registerInjection(language, list, containingFile, registrar);
@@ -94,18 +94,18 @@ public abstract class XmlLanguageInjector implements MultiHostInjector {
     });
   }
 
-  void getInjectedLanguage(final PsiElement place,
+  void getInjectedLanguage(PsiElement place,
                            final Ref<Boolean> unparsableRef,
-                           final PairProcessor<Language, List<Trinity<PsiLanguageInjectionHost, InjectedLanguage, TextRange>>> processor) {
+                           PairProcessor<Language, List<Trinity<PsiLanguageInjectionHost, InjectedLanguage, TextRange>>> processor) {
     if (place instanceof XmlTag) {
-      final XmlTag xmlTag = (XmlTag) place;
+      XmlTag xmlTag = (XmlTag) place;
 
       List<BaseInjection> injections = myConfiguration.getInjections(XmlLanguageInjectionSupport.XML_SUPPORT_ID);
       //noinspection ForLoopReplaceableByForEach
       for (int i = 0, injectionsSize = injections.size(); i < injectionsSize; i++) {
         final BaseInjection injection = injections.get(i);
         if (injection.acceptsPsiElement(xmlTag)) {
-          final Language language = InjectedLanguage.findLanguageById(injection.getInjectedLanguageId());
+          Language language = InjectedLanguage.findLanguageById(injection.getInjectedLanguageId());
           if (language == null) continue;
           final boolean separateFiles = !injection.isSingleFile() && StringUtil.isNotEmpty(injection.getValuePattern());
 
@@ -114,11 +114,11 @@ public abstract class XmlLanguageInjector implements MultiHostInjector {
 
           xmlTag.acceptChildren(new PsiElementVisitor() {
             @Override
-            public void visitElement(final PsiElement element) {
+            public void visitElement(PsiElement element) {
               if (element instanceof XmlText) {
                 if (element.getTextLength() == 0) return;
-                final List<TextRange> list = injection.getInjectedArea(element);
-                final InjectedLanguage l =
+                List<TextRange> list = injection.getInjectedArea(element);
+                InjectedLanguage l =
                     InjectedLanguage.create(injection.getInjectedLanguageId(), injection.getPrefix(), injection.getSuffix(), false);
                 for (TextRange textRange : list) {
                   result.add(Trinity.create((PsiLanguageInjectionHost) element, l, textRange));
@@ -146,8 +146,8 @@ public abstract class XmlLanguageInjector implements MultiHostInjector {
         }
       }
     } else if (place instanceof XmlAttributeValue && place.getParent() instanceof XmlAttribute) {
-      final XmlAttribute attribute = (XmlAttribute) place.getParent();
-      final XmlAttributeValue value = (XmlAttributeValue) place;
+      XmlAttribute attribute = (XmlAttribute) place.getParent();
+      XmlAttributeValue value = (XmlAttributeValue) place;
       //if (value == null) return;
       // Check that we don't inject anything into embedded (e.g. JavaScript) content:
       // XmlToken: "
@@ -155,7 +155,7 @@ public abstract class XmlLanguageInjector implements MultiHostInjector {
       // XmlToken "
 
       // Actually IDEA shouldn't ask for injected languages at all in this case.
-      final PsiElement[] children = value.getChildren();
+      PsiElement[] children = value.getChildren();
       if (children.length < 3 || !(children[1] instanceof XmlToken) ||
           ((XmlToken) children[1]).getTokenType() != XmlTokenType.XML_ATTRIBUTE_VALUE_TOKEN) {
         return;
@@ -166,14 +166,14 @@ public abstract class XmlLanguageInjector implements MultiHostInjector {
       for (int i = 0, size = injections.size(); i < size; i++) {
         BaseInjection injection = injections.get(i);
         if (injection.acceptsPsiElement(attribute)) {
-          final Language language = InjectedLanguage.findLanguageById(injection.getInjectedLanguageId());
+          Language language = InjectedLanguage.findLanguageById(injection.getInjectedLanguageId());
           if (language == null) continue;
-          final boolean separateFiles = !injection.isSingleFile() && StringUtil.isNotEmpty(injection.getValuePattern());
+          boolean separateFiles = !injection.isSingleFile() && StringUtil.isNotEmpty(injection.getValuePattern());
 
-          final List<TextRange> ranges = injection.getInjectedArea(value);
+          List<TextRange> ranges = injection.getInjectedArea(value);
           if (ranges.isEmpty()) continue;
-          final List<Trinity<PsiLanguageInjectionHost, InjectedLanguage, TextRange>> result = new ArrayList<Trinity<PsiLanguageInjectionHost, InjectedLanguage, TextRange>>();
-          final InjectedLanguage l =
+          List<Trinity<PsiLanguageInjectionHost, InjectedLanguage, TextRange>> result = new ArrayList<Trinity<PsiLanguageInjectionHost, InjectedLanguage, TextRange>>();
+          InjectedLanguage l =
               InjectedLanguage.create(injection.getInjectedLanguageId(), injection.getPrefix(), injection.getSuffix(), false);
           for (TextRange textRange : ranges) {
             result.add(Trinity.create((PsiLanguageInjectionHost) value, l, textRange));
@@ -195,11 +195,11 @@ public abstract class XmlLanguageInjector implements MultiHostInjector {
 
   // NOTE: local name of an xml entity or attribute value should match at least one string in the index 
   private boolean isInIndex(XmlElement xmlElement) {
-    final Trinity<Long, Pattern, Collection<String>> index = getXmlAnnotatedElementsValue();
+    Trinity<Long, Pattern, Collection<String>> index = getXmlAnnotatedElementsValue();
     if (xmlElement instanceof XmlAttributeValue) xmlElement = (XmlElement) xmlElement.getParent();
-    final XmlTag tag;
+    XmlTag tag;
     if (xmlElement instanceof XmlAttribute) {
-      final XmlAttribute attribute = (XmlAttribute) xmlElement;
+      XmlAttribute attribute = (XmlAttribute) xmlElement;
       if (areThereInjectionsWithText(attribute.getLocalName(), index)) return true;
       if (areThereInjectionsWithText(attribute.getValue(), index)) return true;
       //if (areThereInjectionsWithText(attribute.getNamespace(), index)) return false;
@@ -215,7 +215,7 @@ public abstract class XmlLanguageInjector implements MultiHostInjector {
   }
 
 
-  private static boolean areThereInjectionsWithText(final String text, Trinity<Long, Pattern, Collection<String>> index) {
+  private static boolean areThereInjectionsWithText(String text, Trinity<Long, Pattern, Collection<String>> index) {
     if (text == null) return false;
     if (index.third.contains(text)) return true;
     Pattern pattern = index.second;
@@ -225,14 +225,14 @@ public abstract class XmlLanguageInjector implements MultiHostInjector {
   private Trinity<Long, Pattern, Collection<String>> getXmlAnnotatedElementsValue() {
     Trinity<Long, Pattern, Collection<String>> index = myXmlIndex;
     if (index == null || myConfiguration.getModificationCount() != index.first.longValue()) {
-      final Map<ElementPattern<?>, BaseInjection> map = new HashMap<ElementPattern<?>, BaseInjection>();
+      Map<ElementPattern<?>, BaseInjection> map = new HashMap<ElementPattern<?>, BaseInjection>();
       for (BaseInjection injection : myConfiguration.getInjections(XmlLanguageInjectionSupport.XML_SUPPORT_ID)) {
         for (InjectionPlace place : injection.getInjectionPlaces()) {
           if (!place.isEnabled() || place.getElementPattern() == null) continue;
           map.put(place.getElementPattern(), injection);
         }
       }
-      final Collection<String> stringSet = PatternValuesIndex.buildStringIndex(map.keySet());
+      Collection<String> stringSet = PatternValuesIndex.buildStringIndex(map.keySet());
       index = Trinity.create(myConfiguration.getModificationCount(), buildPattern(stringSet), stringSet);
       myXmlIndex = index;
     }
@@ -241,7 +241,7 @@ public abstract class XmlLanguageInjector implements MultiHostInjector {
 
   @Nullable
   private static Pattern buildPattern(Collection<String> stringSet) {
-    final StringBuilder sb = new StringBuilder();
+    StringBuilder sb = new StringBuilder();
     for (String s : stringSet) {
       if (!InjectorUtils.isRegexp(s)) continue;
       if (sb.length() > 0) sb.append('|');

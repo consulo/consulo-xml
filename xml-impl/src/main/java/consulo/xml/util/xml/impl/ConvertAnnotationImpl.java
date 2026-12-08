@@ -27,7 +27,7 @@ public class ConvertAnnotationImpl implements Convert {
   private final Converter myConverter;
   private final boolean mySoft;
 
-  public ConvertAnnotationImpl(final Converter converter, final boolean soft) {
+  public ConvertAnnotationImpl(Converter converter, boolean soft) {
     myConverter = converter;
     mySoft = soft;
   }

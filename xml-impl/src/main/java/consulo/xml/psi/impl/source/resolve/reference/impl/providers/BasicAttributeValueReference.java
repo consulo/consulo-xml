@@ -28,15 +28,15 @@ public abstract class BasicAttributeValueReference implements PsiReference {
   protected PsiElement myElement;
   protected TextRange myRange;
 
-  public BasicAttributeValueReference(final PsiElement element) {
+  public BasicAttributeValueReference(PsiElement element) {
     this ( element, ElementManipulators.getValueTextRange(element));
   }
 
-  public BasicAttributeValueReference(final PsiElement element, int offset) {
+  public BasicAttributeValueReference(PsiElement element, int offset) {
     this ( element, new TextRange(offset, element.getTextLength() - offset));
   }
 
-  public BasicAttributeValueReference(final PsiElement element, TextRange range) {
+  public BasicAttributeValueReference(PsiElement element, TextRange range) {
     myElement = element;
     myRange = range;
   }
@@ -50,7 +50,7 @@ public abstract class BasicAttributeValueReference implements PsiReference {
   }
 
   public String getCanonicalText() {
-    final String s = myElement.getText();
+    String s = myElement.getText();
     if (myRange.getStartOffset() < s.length() && myRange.getEndOffset() <= s.length()) {
       return myRange.substring(s);
     }

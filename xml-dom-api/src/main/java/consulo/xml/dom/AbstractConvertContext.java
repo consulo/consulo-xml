@@ -51,9 +51,9 @@ public abstract class AbstractConvertContext extends ConvertContext {
   }
 
   public consulo.module.Module getModule() {
-    final DomFileElement<DomElement> fileElement = DomUtil.getFileElement(getInvocationElement());
+    DomFileElement<DomElement> fileElement = DomUtil.getFileElement(getInvocationElement());
     if (fileElement == null) {
-      final XmlElement xmlElement = getInvocationElement().getXmlElement();
+      XmlElement xmlElement = getInvocationElement().getXmlElement();
       return xmlElement == null ? null : ModuleUtilCore.findModuleForPsiElement(xmlElement);
     }
     return fileElement.getRootElement().getModule();
@@ -119,7 +119,7 @@ public abstract class AbstractConvertContext extends ConvertContext {
     consulo.module.Module[] modules = ModuleContextProvider.getModules(context.getFile());
     if (modules.length > 0) return modules;
 
-    final consulo.module.Module module = context.getModule();
+    consulo.module.Module module = context.getModule();
     if (module != null) return new consulo.module.Module[]{module};
 
     return new consulo.module.Module[0];

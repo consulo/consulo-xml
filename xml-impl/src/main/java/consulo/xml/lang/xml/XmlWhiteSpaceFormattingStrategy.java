@@ -35,13 +35,13 @@ import consulo.xml.language.psi.XmlTokenType;
 @ExtensionImpl
 public class XmlWhiteSpaceFormattingStrategy extends WhiteSpaceFormattingStrategyAdapter
 {
-	private static void addWhitespaceToTagBody(final ASTNode treePrev, final LeafElement whiteSpaceElement)
+	private static void addWhitespaceToTagBody(ASTNode treePrev, LeafElement whiteSpaceElement)
 	{
-		final CharTable charTable = SharedImplUtil.findCharTableByTree(treePrev);
-		final ASTNode treeParent = treePrev.getTreeParent();
+		CharTable charTable = SharedImplUtil.findCharTableByTree(treePrev);
+		ASTNode treeParent = treePrev.getTreeParent();
 
-		final boolean before;
-		final XmlText xmlText;
+		boolean before;
+		XmlText xmlText;
 		if(treePrev.getElementType() == XmlElementType.XML_TEXT)
 		{
 			xmlText = (XmlText) treePrev.getPsi();
@@ -59,9 +59,9 @@ public class XmlWhiteSpaceFormattingStrategy extends WhiteSpaceFormattingStrateg
 			treeParent.addChild(xmlText.getNode(), treePrev);
 			before = true;
 		}
-		final ASTNode node = xmlText.getNode();
+		ASTNode node = xmlText.getNode();
 		assert node != null;
-		final TreeElement anchorInText = (TreeElement) (before ? node.getFirstChildNode() : node.getLastChildNode());
+		TreeElement anchorInText = (TreeElement) (before ? node.getFirstChildNode() : node.getLastChildNode());
 		if(anchorInText == null)
 		{
 			node.addChild(whiteSpaceElement);
@@ -72,7 +72,7 @@ public class XmlWhiteSpaceFormattingStrategy extends WhiteSpaceFormattingStrateg
 		}
 		else
 		{
-			final String text = before ? whiteSpaceElement.getText() + anchorInText.getText() : anchorInText.getText() +
+			String text = before ? whiteSpaceElement.getText() + anchorInText.getText() : anchorInText.getText() +
 					whiteSpaceElement.getText();
 			node.replaceChild(anchorInText, ASTFactory.whitespace(text));
 		}
@@ -80,7 +80,7 @@ public class XmlWhiteSpaceFormattingStrategy extends WhiteSpaceFormattingStrateg
 
 	protected boolean isInsideTagBody(ASTNode place)
 	{
-		final ASTNode treeParent = place.getTreeParent();
+		ASTNode treeParent = place.getTreeParent();
 		if(treeParent.getElementType() != XmlElementType.XML_TAG
 				&& treeParent.getElementType() != XmlElementType.HTML_TAG)
 		{
@@ -97,7 +97,7 @@ public class XmlWhiteSpaceFormattingStrategy extends WhiteSpaceFormattingStrateg
 		return false;
 	}
 
-	public boolean addWhitespace(final ASTNode treePrev, final LeafElement whiteSpaceElement)
+	public boolean addWhitespace(ASTNode treePrev, LeafElement whiteSpaceElement)
 	{
 		if(isInsideTagBody(treePrev))
 		{
@@ -108,7 +108,7 @@ public class XmlWhiteSpaceFormattingStrategy extends WhiteSpaceFormattingStrateg
 		return false;
 	}
 
-	public boolean containsWhitespacesOnly(final ASTNode node)
+	public boolean containsWhitespacesOnly(ASTNode node)
 	{
 		return (node.getElementType() == XmlTokenType.XML_DATA_CHARACTERS) &&
 				node.getText().trim().length() == 0;

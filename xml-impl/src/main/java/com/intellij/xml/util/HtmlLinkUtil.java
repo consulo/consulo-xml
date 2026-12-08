@@ -11,13 +11,13 @@ import consulo.html.language.psi.HtmlTag;
 public class HtmlLinkUtil {
     public static final String LINK = "link";
 
-    public static void processLinks(final XmlFile xhtmlFile, Processor<XmlTag> tagProcessor) {
-        final XmlDocument doc = HtmlUtil.getRealXmlDocument(xhtmlFile.getDocument());
+    public static void processLinks(XmlFile xhtmlFile, Processor<XmlTag> tagProcessor) {
+        XmlDocument doc = HtmlUtil.getRealXmlDocument(xhtmlFile.getDocument());
         if (doc == null) {
             return;
         }
 
-        final XmlTag rootTag = doc.getRootTag();
+        XmlTag rootTag = doc.getRootTag();
         if (rootTag == null) {
             return;
         }
@@ -30,7 +30,7 @@ public class HtmlLinkUtil {
         }
     }
 
-    public static void findLinkStylesheets(final XmlTag tag, Processor<XmlTag> tagProcessor) {
+    public static void findLinkStylesheets(XmlTag tag, Processor<XmlTag> tagProcessor) {
         processInjectedContent(tag, tagProcessor);
 
         for (XmlTag subTag : tag.getSubTags()) {
@@ -42,12 +42,12 @@ public class HtmlLinkUtil {
         }
     }
 
-    public static void processInjectedContent(final XmlTag element, final Processor<XmlTag> tagProcessor) {
-        final PsiLanguageInjectionHost.InjectedPsiVisitor injectedPsiVisitor = (injectedPsi, places) -> {
+    public static void processInjectedContent(XmlTag element, Processor<XmlTag> tagProcessor) {
+        PsiLanguageInjectionHost.InjectedPsiVisitor injectedPsiVisitor = (injectedPsi, places) -> {
             if (injectedPsi instanceof XmlFile xmlFile) {
-                final XmlDocument injectedDocument = xmlFile.getDocument();
+                XmlDocument injectedDocument = xmlFile.getDocument();
                 if (injectedDocument != null) {
-                    final XmlTag rootTag = injectedDocument.getRootTag();
+                    XmlTag rootTag = injectedDocument.getRootTag();
                     if (rootTag != null) {
                         for (PsiElement htmlElement = rootTag; htmlElement != null; htmlElement = htmlElement.getNextSibling()) {
                             if (htmlElement instanceof XmlTag tag) {
@@ -67,9 +67,9 @@ public class HtmlLinkUtil {
 
         InjectedLanguageManager injectedLanguageManager = InjectedLanguageManager.getInstance(element.getProject());
 
-        final XmlText[] texts = PsiTreeUtil.getChildrenOfType(element, XmlText.class);
+        XmlText[] texts = PsiTreeUtil.getChildrenOfType(element, XmlText.class);
         if (texts != null && texts.length > 0) {
-            for (final XmlText text : texts) {
+            for (XmlText text : texts) {
                 for (PsiElement _element : text.getChildren()) {
                     if (_element instanceof PsiLanguageInjectionHost) {
                         injectedLanguageManager.enumerate(_element, injectedPsiVisitor);
@@ -78,9 +78,9 @@ public class HtmlLinkUtil {
             }
         }
 
-        final XmlComment[] comments = PsiTreeUtil.getChildrenOfType(element, XmlComment.class);
+        XmlComment[] comments = PsiTreeUtil.getChildrenOfType(element, XmlComment.class);
         if (comments != null && comments.length > 0) {
-            for (final XmlComment comment : comments) {
+            for (XmlComment comment : comments) {
                 if (comment instanceof PsiLanguageInjectionHost) {
                     injectedLanguageManager.enumerate(comment, injectedPsiVisitor);
                 }

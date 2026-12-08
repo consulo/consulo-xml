@@ -62,12 +62,12 @@ public class XmlParser implements PsiParser {
     return ThreeState.UNSURE;
   };
 
-  public ASTNode parse(final IElementType root, final PsiBuilder builder, LanguageVersion languageVersion) {
+  public ASTNode parse(IElementType root, PsiBuilder builder, LanguageVersion languageVersion) {
     builder.enforceCommentTokens(TokenSet.EMPTY);
     builder.setReparseMergeCustomComparator(REPARSE_XML_TAG_BY_NAME);
     builder.registerWhitespaceToken(XmlTokenType.XML_REAL_WHITE_SPACE);
 
-    final PsiBuilder.Marker file = builder.mark();
+    PsiBuilder.Marker file = builder.mark();
     new XmlParsing(builder).parseDocument();
     file.done(root);
     return builder.getTreeBuilt();

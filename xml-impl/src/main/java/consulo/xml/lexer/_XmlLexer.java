@@ -24,28 +24,28 @@ import consulo.language.lexer.FlexAdapter;
 public class _XmlLexer extends FlexAdapter {
   private int myState = __XmlLexer.YYINITIAL;
 
-  public _XmlLexer(final __XmlLexer flexLexer) {
+  public _XmlLexer(__XmlLexer flexLexer) {
     this(flexLexer, false);
   }
 
-  public _XmlLexer(final __XmlLexer flexLexer, final boolean conditionalCommentsSupport) {
+  public _XmlLexer(__XmlLexer flexLexer, boolean conditionalCommentsSupport) {
     super(flexLexer);
     flexLexer.setConditionalCommentsSupport(conditionalCommentsSupport);
   }
 
   private void packState() {
-    final __XmlLexer flex = (__XmlLexer)getFlex();
+    __XmlLexer flex = (__XmlLexer)getFlex();
     myState = ((flex.yyprevstate() & 15) << 4) | (flex.yystate() & 15);
   }
 
-  private void handleState(final int initialState) {
-    final __XmlLexer flex = (__XmlLexer)getFlex();
+  private void handleState(int initialState) {
+    __XmlLexer flex = (__XmlLexer)getFlex();
     flex.yybegin(initialState & 15);
     flex.pushState((initialState >> 4) & 15);
     packState();
   }
 
-  public void start(final CharSequence buffer, final int startOffset, final int endOffset, final int initialState) {
+  public void start(CharSequence buffer, int startOffset, int endOffset, int initialState) {
     super.start(buffer, startOffset, endOffset, initialState);
     handleState(initialState);
   }

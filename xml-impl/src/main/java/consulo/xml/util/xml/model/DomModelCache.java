@@ -42,13 +42,13 @@ public abstract class DomModelCache<T, H extends UserDataHolder> {
   public T getCachedValue(final H dataHolder) {
     CachedValue<T> cachedValue = dataHolder.getUserData(myKey);
     if (cachedValue == null) {
-      final CachedValueProvider<T> myProvider = new CachedValueProvider<T>() {
+      CachedValueProvider<T> myProvider = new CachedValueProvider<T>() {
         @Nullable
         public Result<T> compute() {
           return computeValue(dataHolder);
         }
       };
-      final CachedValuesManager manager = CachedValuesManager.getManager(myProject);
+      CachedValuesManager manager = CachedValuesManager.getManager(myProject);
       cachedValue = manager.createCachedValue(myProvider, false);
       dataHolder.putUserData(myKey, cachedValue);
     }

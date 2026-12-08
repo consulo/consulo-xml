@@ -53,17 +53,17 @@ public class LS {
           return;
         input.setEncoding(lsInput.getEncoding());
         input.setUri(lsInput.getSystemId());
-        final Reader characterStream = lsInput.getCharacterStream();
+        Reader characterStream = lsInput.getCharacterStream();
         if (characterStream != null) {
           input.setCharacterStream(characterStream);
           return;
         }
-        final InputStream byteStream = lsInput.getByteStream();
+        InputStream byteStream = lsInput.getByteStream();
         if (byteStream != null) {
           input.setByteStream(byteStream);
           return;
         }
-        final String stringData = lsInput.getStringData();
+        String stringData = lsInput.getStringData();
         if (stringData != null) {
           input.setCharacterStream(new StringReader(stringData));
           return;

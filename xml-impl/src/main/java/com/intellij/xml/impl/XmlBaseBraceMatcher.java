@@ -56,7 +56,7 @@ public abstract class XmlBaseBraceMatcher implements XmlAwareBraceMatcher, Virtu
     }
 
     public int getBraceTokenGroupId(IElementType tokenType) {
-        final Language l = tokenType.getLanguage();
+        Language l = tokenType.getLanguage();
         PairedBraceMatcher matcher = PairedBraceMatcher.forLanguage(l);
 
         if (matcher != null) {
@@ -79,7 +79,7 @@ public abstract class XmlBaseBraceMatcher implements XmlAwareBraceMatcher, Virtu
     }
 
     public boolean isLBraceToken(HighlighterIterator iterator, CharSequence fileText, FileType fileType) {
-        final IElementType tokenType = (IElementType)iterator.getTokenType();
+        IElementType tokenType = (IElementType)iterator.getTokenType();
         PairedBraceMatcher matcher = PairedBraceMatcher.forLanguage(tokenType.getLanguage());
         if (matcher != null) {
             BracePair[] pairs = matcher.getPairs();
@@ -95,7 +95,7 @@ public abstract class XmlBaseBraceMatcher implements XmlAwareBraceMatcher, Virtu
     }
 
     public boolean isRBraceToken(HighlighterIterator iterator, CharSequence fileText, FileType fileType) {
-        final IElementType tokenType = (IElementType)iterator.getTokenType();
+        IElementType tokenType = (IElementType)iterator.getTokenType();
         PairedBraceMatcher matcher = PairedBraceMatcher.forLanguage(tokenType.getLanguage());
         if (matcher != null) {
             BracePair[] pairs = matcher.getPairs();
@@ -112,10 +112,10 @@ public abstract class XmlBaseBraceMatcher implements XmlAwareBraceMatcher, Virtu
             return true;
         }
         else if (tokenType == XmlTokenType.XML_TAG_END) {
-            final boolean result = findEndTagStart(iterator);
+            boolean result = findEndTagStart(iterator);
 
             if (isFileTypeWithSingleHtmlTags(fileType)) {
-                final String tagName = getTagName(fileText, iterator);
+                String tagName = getTagName(fileText, iterator);
 
                 if (tagName != null && HtmlUtil.isSingleHtmlTag(tagName)) {
                     return !result;
@@ -129,7 +129,7 @@ public abstract class XmlBaseBraceMatcher implements XmlAwareBraceMatcher, Virtu
         }
     }
 
-    protected boolean isFileTypeWithSingleHtmlTags(final FileType fileType) {
+    protected boolean isFileTypeWithSingleHtmlTags(FileType fileType) {
         return fileType == HtmlFileType.INSTANCE;
     }
 
@@ -179,11 +179,11 @@ public abstract class XmlBaseBraceMatcher implements XmlAwareBraceMatcher, Virtu
             tokenType == XmlTokenType.XML_TAG_END && isFileTypeWithSingleHtmlTags(fileType) && isEndOfSingleHtmlTag(text, iterator);
     }
 
-    public boolean isPairedBracesAllowedBeforeType(final IElementType lbraceType, @Nullable final IElementType contextType) {
+    public boolean isPairedBracesAllowedBeforeType(IElementType lbraceType, @Nullable IElementType contextType) {
         return true;
     }
 
-    public boolean isStrictTagMatching(final FileType fileType, final int braceGroupId) {
+    public boolean isStrictTagMatching(FileType fileType, int braceGroupId) {
         switch (braceGroupId) {
             case XML_TAG_TOKEN_GROUP:
                 // Other xml languages may have nonbalanced tag names
@@ -194,11 +194,11 @@ public abstract class XmlBaseBraceMatcher implements XmlAwareBraceMatcher, Virtu
         }
     }
 
-    protected boolean isStrictTagMatchingForFileType(final FileType fileType) {
+    protected boolean isStrictTagMatchingForFileType(FileType fileType) {
         return fileType == XmlFileType.INSTANCE || fileType == XHtmlFileType.INSTANCE;
     }
 
-    public boolean areTagsCaseSensitive(final FileType fileType, final int braceGroupId) {
+    public boolean areTagsCaseSensitive(FileType fileType, int braceGroupId) {
         switch (braceGroupId) {
             case XML_TAG_TOKEN_GROUP:
                 return fileType == XmlFileType.INSTANCE;
@@ -235,7 +235,7 @@ public abstract class XmlBaseBraceMatcher implements XmlAwareBraceMatcher, Virtu
     }
 
     public String getTagName(CharSequence fileText, HighlighterIterator iterator) {
-        final IElementType tokenType = (IElementType)iterator.getTokenType();
+        IElementType tokenType = (IElementType)iterator.getTokenType();
         String name = null;
         if (tokenType == XmlTokenType.XML_START_TAG_START) {
             iterator.advance();
@@ -287,11 +287,11 @@ public abstract class XmlBaseBraceMatcher implements XmlAwareBraceMatcher, Virtu
         return name;
     }
 
-    protected boolean isWhitespace(final IElementType tokenType1) {
+    protected boolean isWhitespace(IElementType tokenType1) {
         return tokenType1 == TokenType.WHITE_SPACE;
     }
 
-    public IElementType getOppositeBraceTokenType(final IElementType type) {
+    public IElementType getOppositeBraceTokenType(IElementType type) {
         PairedBraceMatcher matcher = PairedBraceMatcher.forLanguage(type.getLanguage());
         if (matcher != null) {
             BracePair[] pairs = matcher.getPairs();

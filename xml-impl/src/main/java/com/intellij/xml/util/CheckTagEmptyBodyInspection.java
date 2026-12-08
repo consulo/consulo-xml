@@ -139,7 +139,7 @@ public class CheckTagEmptyBodyInspection extends XmlSuppressableInspectionTool {
             final Document document = FileDocumentManager.getInstance().getDocument(file);
 
             new WriteCommandAction(project) {
-                protected void run(final Result result) throws Throwable {
+                protected void run(Result result) throws Throwable {
                     document.replaceString(offset, tag.getTextRange().getEndOffset(), "/>");
                 }
             }.execute();

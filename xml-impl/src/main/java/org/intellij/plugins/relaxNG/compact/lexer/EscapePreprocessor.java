@@ -46,7 +46,7 @@ class EscapePreprocessor extends FilterReader {
 
   @Override
   public int read(char cbuf[], int off, int len) throws IOException {
-    final int i = read();
+    int i = read();
     if (i == -1) {
       return -1;
     }
@@ -59,7 +59,7 @@ class EscapePreprocessor extends FilterReader {
     if (myQueuedChars.size() > 0) {
       return consume();
     }
-    final int i = super.read();
+    int i = super.read();
     if (i == -1) {
       return -1;
     }
@@ -113,7 +113,7 @@ class EscapePreprocessor extends FilterReader {
 
   private static boolean isHexChar(char i) {
     if (Character.isDigit(i)) return true;
-    final char c = Character.toLowerCase(i);
+    char c = Character.toLowerCase(i);
     return c >= 'a' && c <= 'f';
   }
 
@@ -130,7 +130,7 @@ class EscapePreprocessor extends FilterReader {
   }
 
   private int peek() throws IOException {
-    final int i = super.read();
+    int i = super.read();
     if (i == -1) {
       return -1;
     }

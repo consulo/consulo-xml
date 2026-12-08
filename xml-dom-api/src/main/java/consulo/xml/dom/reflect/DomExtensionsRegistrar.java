@@ -31,26 +31,26 @@ public interface DomExtensionsRegistrar {
 
   DomExtension registerCollectionChildrenExtension(XmlName name, Type type);
 
-  DomExtension registerGenericAttributeValueChildExtension(XmlName name, final Type parameterType);
+  DomExtension registerGenericAttributeValueChildExtension(XmlName name, Type parameterType);
 
   /**
    * @param name attribute qualified name
    * @param type should extend GenericAttributeValue
    * @return dom extension object
    */
-  DomExtension registerAttributeChildExtension(XmlName name, final Type type);
+  DomExtension registerAttributeChildExtension(XmlName name, Type type);
 
   /**
    * @param type
    * @return
    * @see CustomChildren
    */
-  DomExtension registerCustomChildrenExtension(final Type type);
+  DomExtension registerCustomChildrenExtension(Type type);
 
-  DomExtension registerCustomChildrenExtension(final Type type,
-                                                        CustomDomChildrenDescription.TagNameDescriptor descriptor);
+  DomExtension registerCustomChildrenExtension(Type type,
+                                               CustomDomChildrenDescription.TagNameDescriptor descriptor);
 
-  DomExtension registerCustomChildrenExtension(final Type type,
-                                                        CustomDomChildrenDescription.AttributeDescriptor attributeDescriptor);
+  DomExtension registerCustomChildrenExtension(Type type,
+                                               CustomDomChildrenDescription.AttributeDescriptor attributeDescriptor);
 
 }

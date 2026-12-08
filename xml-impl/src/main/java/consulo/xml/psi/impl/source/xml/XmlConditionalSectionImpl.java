@@ -68,14 +68,14 @@ public class XmlConditionalSectionImpl extends XmlElementImpl implements XmlCond
 				{
 					XmlEntityRef xmlEntityRef = (XmlEntityRef) child.getPsi();
 
-					final String text = xmlEntityRef.getText();
+					String text = xmlEntityRef.getText();
 					String name = text.substring(1, text.length() - 1);
 
 					PsiElement psiElement = targetFile != null ? XmlEntityCache.getCachedEntity(targetFile, name) : null;
 
 					if(psiElement instanceof XmlEntityDecl)
 					{
-						final XmlEntityDecl decl = (XmlEntityDecl) psiElement;
+						XmlEntityDecl decl = (XmlEntityDecl) psiElement;
 
 						if(decl.isInternalReference())
 						{
@@ -83,7 +83,7 @@ public class XmlConditionalSectionImpl extends XmlElementImpl implements XmlCond
 							{
 								if(e.getElementType() == XmlElementType.XML_ATTRIBUTE_VALUE)
 								{
-									final boolean b = StringUtil.stripQuotesAroundValue(e.getText()).equals("INCLUDE");
+									boolean b = StringUtil.stripQuotesAroundValue(e.getText()).equals("INCLUDE");
 									return b;
 								}
 							}

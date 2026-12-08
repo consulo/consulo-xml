@@ -69,12 +69,12 @@ public class DomSemContributor extends SemContributor {
     });
 
     registrar.registerSemElementProvider(DomManagerImpl.DOM_HANDLER_KEY, xmlTag().withParent(psiElement(XmlElementType.XML_DOCUMENT).withParent(xmlFile())), xmlTag -> {
-      final FileDescriptionCachedValueProvider provider =
+      FileDescriptionCachedValueProvider provider =
         mySemService.getSemElement(DomManagerImpl.FILE_DESCRIPTION_KEY, xmlTag.getContainingFile());
       assert provider != null;
-      final DomFileElementImpl element = provider.getFileElement();
+      DomFileElementImpl element = provider.getFileElement();
       if (element != null) {
-        final DomRootInvocationHandler handler = element.getRootHandler();
+        DomRootInvocationHandler handler = element.getRootHandler();
         if (handler.getXmlTag() == xmlTag) {
           return handler;
         }
@@ -82,22 +82,22 @@ public class DomSemContributor extends SemContributor {
       return null;
     });
 
-    final ElementPattern<XmlTag> nonRootTag = xmlTag().withParent(or(xmlTag(), xmlEntityRef().withParent(xmlTag())));
+    ElementPattern<XmlTag> nonRootTag = xmlTag().withParent(or(xmlTag(), xmlEntityRef().withParent(xmlTag())));
     registrar.registerSemElementProvider(DomManagerImpl.DOM_INDEXED_HANDLER_KEY, nonRootTag, tag -> {
-      final XmlTag parentTag = PhysicalDomParentStrategy.getParentTag(tag);
+      XmlTag parentTag = PhysicalDomParentStrategy.getParentTag(tag);
       assert parentTag != null;
       DomInvocationHandler parent = getParentDom(parentTag);
       if (parent == null) return null;
 
-      final String localName = tag.getLocalName();
-      final String namespace = tag.getNamespace();
+      String localName = tag.getLocalName();
+      String namespace = tag.getNamespace();
 
-      final DomFixedChildDescription description =
+      DomFixedChildDescription description =
         findChildrenDescription(parent.getGenericInfo().getFixedChildrenDescriptions(), tag, parent);
 
       if (description != null) {
 
-        final int totalCount = description.getCount();
+        int totalCount = description.getCount();
 
         int index = 0;
         PsiElement current = tag;
@@ -107,7 +107,7 @@ public class DomSemContributor extends SemContributor {
             break;
           }
           if (current instanceof XmlTag) {
-            final XmlTag xmlTag = (XmlTag)current;
+            XmlTag xmlTag = (XmlTag)current;
             if (localName.equals(xmlTag.getLocalName()) && namespace.equals(xmlTag.getNamespace())) {
               index++;
               if (index >= totalCount) {
@@ -117,7 +117,7 @@ public class DomSemContributor extends SemContributor {
           }
         }
 
-        final DomManagerImpl myDomManager = parent.getManager();
+        DomManagerImpl myDomManager = parent.getManager();
         return new IndexedElementInvocationHandler(parent.createEvaluatedXmlName(description.getXmlName()), (FixedChildDescriptionImpl)description, index,
                                             new PhysicalDomParentStrategy(tag, myDomManager), myDomManager, null);
       }
@@ -125,12 +125,12 @@ public class DomSemContributor extends SemContributor {
     });
 
     registrar.registerSemElementProvider(DomManagerImpl.DOM_COLLECTION_HANDLER_KEY, nonRootTag, tag -> {
-      final XmlTag parentTag = PhysicalDomParentStrategy.getParentTag(tag);
+      XmlTag parentTag = PhysicalDomParentStrategy.getParentTag(tag);
       assert parentTag != null;
       DomInvocationHandler parent = getParentDom(parentTag);
       if (parent == null) return null;
 
-      final DomCollectionChildDescription description = findChildrenDescription(parent.getGenericInfo().getCollectionChildrenDescriptions(), tag, parent);
+      DomCollectionChildDescription description = findChildrenDescription(parent.getGenericInfo().getCollectionChildrenDescriptions(), tag, parent);
       if (description != null) {
         DomStub parentStub = parent.getStub();
         if (parentStub != null) {
@@ -150,14 +150,14 @@ public class DomSemContributor extends SemContributor {
     registrar.registerSemElementProvider(DomManagerImpl.DOM_CUSTOM_HANDLER_KEY, nonRootTag, tag -> {
       if (StringUtil.isEmpty(tag.getName())) return null;
 
-      final XmlTag parentTag = PhysicalDomParentStrategy.getParentTag(tag);
+      XmlTag parentTag = PhysicalDomParentStrategy.getParentTag(tag);
       assert parentTag != null;
 
       DomInvocationHandler parent = RecursionManager.doPreventingRecursion(tag, true, () -> getParentDom(parentTag));
       if (parent == null) return null;
 
       DomGenericInfoEx info = parent.getGenericInfo();
-      final List<? extends CustomDomChildrenDescription> customs = info.getCustomNameChildrenDescription();
+      List<? extends CustomDomChildrenDescription> customs = info.getCustomNameChildrenDescription();
       if (customs.isEmpty()) return null;
 
       if (mySemService.getSemElement(DomManagerImpl.DOM_INDEXED_HANDLER_KEY, tag) == null &&
@@ -165,7 +165,7 @@ public class DomSemContributor extends SemContributor {
 
         String localName = tag.getLocalName();
         XmlFile file = parent.getFile();
-        for (final DomFixedChildDescription description : info.getFixedChildrenDescriptions()) {
+        for (DomFixedChildDescription description : info.getFixedChildrenDescriptions()) {
           XmlName xmlName = description.getXmlName();
           if (localName.equals(xmlName.getLocalName()) && DomImplUtil.isNameSuitable(xmlName, tag, parent, file)) {
             return null;
@@ -184,22 +184,22 @@ public class DomSemContributor extends SemContributor {
     });
 
     registrar.registerSemElementProvider(DomManagerImpl.DOM_ATTRIBUTE_HANDLER_KEY, xmlAttribute(), attribute -> {
-      final XmlTag tag = PhysicalDomParentStrategy.getParentTag(attribute);
-      final DomInvocationHandler handler = getParentDom(tag);
+      XmlTag tag = PhysicalDomParentStrategy.getParentTag(attribute);
+      DomInvocationHandler handler = getParentDom(tag);
       if (handler == null) return null;
 
-      final String localName = attribute.getLocalName();
-      final Ref<AttributeChildInvocationHandler> result = Ref.create(null);
+      String localName = attribute.getLocalName();
+      Ref<AttributeChildInvocationHandler> result = Ref.create(null);
       handler.getGenericInfo().processAttributeChildrenDescriptions(description -> {
         if (description.getXmlName().getLocalName().equals(localName)) {
-          final EvaluatedXmlName evaluatedXmlName = handler.createEvaluatedXmlName(description.getXmlName());
+          EvaluatedXmlName evaluatedXmlName = handler.createEvaluatedXmlName(description.getXmlName());
 
-          final String ns = evaluatedXmlName.getNamespace(tag, handler.getFile());
+          String ns = evaluatedXmlName.getNamespace(tag, handler.getFile());
           //see XmlTagImpl.getAttribute(localName, namespace)
           if (ns.equals(tag.getNamespace()) && localName.equals(attribute.getName()) ||
               ns.equals(attribute.getNamespace())) {
-            final DomManagerImpl myDomManager = handler.getManager();
-            final AttributeChildInvocationHandler attributeHandler =
+            DomManagerImpl myDomManager = handler.getManager();
+            AttributeChildInvocationHandler attributeHandler =
               new AttributeChildInvocationHandler(evaluatedXmlName, description, myDomManager,
                                                   new PhysicalDomParentStrategy(attribute, myDomManager), null);
             result.set(attributeHandler);
@@ -233,19 +233,19 @@ public class DomSemContributor extends SemContributor {
 
   @Nullable
   private static <T extends DomChildrenDescription> T findChildrenDescription(List<T> descriptions, XmlTag tag, DomInvocationHandler parent) {
-    final String localName = tag.getLocalName();
+    String localName = tag.getLocalName();
     String namespace = null;
-    final String qName = tag.getName();
+    String qName = tag.getName();
 
-    final XmlFile file = parent.getFile();
+    XmlFile file = parent.getFile();
 
     //noinspection ForLoopReplaceableByForEach
     for (int i = 0, size = descriptions.size(); i < size; i++) {
-      final T description = descriptions.get(i);
-      final XmlName xmlName = description.getXmlName();
+      T description = descriptions.get(i);
+      XmlName xmlName = description.getXmlName();
 
       if (localName.equals(xmlName.getLocalName()) || qName.equals(xmlName.getLocalName())) {
-        final EvaluatedXmlName evaluatedXmlName = parent.createEvaluatedXmlName(xmlName);
+        EvaluatedXmlName evaluatedXmlName = parent.createEvaluatedXmlName(xmlName);
         if (DomImplUtil.isNameSuitable(evaluatedXmlName,
                                        localName,
                                        qName,

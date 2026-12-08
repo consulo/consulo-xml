@@ -68,27 +68,27 @@ public class DomElementAnnotationsManagerImpl extends DomElementAnnotationsManag
     }
 
     @Override
-    public List<DomElementProblemDescriptor> getProblems(final DomElement domElement, boolean includeXmlProblems) {
-      return Collections.emptyList();
-    }
-
-    @Override
-    public List<DomElementProblemDescriptor> getProblems(final DomElement domElement,
-                                                         final boolean includeXmlProblems,
-                                                         final boolean withChildren) {
+    public List<DomElementProblemDescriptor> getProblems(DomElement domElement, boolean includeXmlProblems) {
       return Collections.emptyList();
     }
 
     @Override
     public List<DomElementProblemDescriptor> getProblems(DomElement domElement,
-                                                         final boolean includeXmlProblems,
-                                                         final boolean withChildren,
+                                                         boolean includeXmlProblems,
+                                                         boolean withChildren) {
+      return Collections.emptyList();
+    }
+
+    @Override
+    public List<DomElementProblemDescriptor> getProblems(DomElement domElement,
+                                                         boolean includeXmlProblems,
+                                                         boolean withChildren,
                                                          HighlightSeverity minSeverity) {
       return Collections.emptyList();
     }
 
     @Override
-    public List<DomElementProblemDescriptor> getProblems(DomElement domElement, final boolean withChildren, HighlightSeverity minSeverity) {
+    public List<DomElementProblemDescriptor> getProblems(DomElement domElement, boolean withChildren, HighlightSeverity minSeverity) {
       return Collections.emptyList();
     }
 
@@ -103,7 +103,7 @@ public class DomElementAnnotationsManagerImpl extends DomElementAnnotationsManag
     }
 
     @Override
-    public boolean isInspectionCompleted(final DomElementsInspection inspectionClass) {
+    public boolean isInspectionCompleted(DomElementsInspection inspectionClass) {
       return false;
     }
 
@@ -151,9 +151,9 @@ public class DomElementAnnotationsManagerImpl extends DomElementAnnotationsManag
   public final List<DomElementProblemDescriptor> appendProblems(DomFileElement element,
                                                                 DomElementAnnotationHolder annotationHolder,
                                                                 Class<? extends DomElementsInspection> inspectionClass) {
-    final DomElementAnnotationHolderImpl holderImpl = (DomElementAnnotationHolderImpl)annotationHolder;
+    DomElementAnnotationHolderImpl holderImpl = (DomElementAnnotationHolderImpl)annotationHolder;
     synchronized (LOCK) {
-      final DomElementsProblemsHolderImpl holder = _getOrCreateProblemsHolder(element);
+      DomElementsProblemsHolderImpl holder = _getOrCreateProblemsHolder(element);
       holder.appendProblems(holderImpl, inspectionClass);
     }
     myDispatcher.getMulticaster().highlightingFinished(element);
@@ -162,8 +162,8 @@ public class DomElementAnnotationsManagerImpl extends DomElementAnnotationsManag
 
   private DomElementsProblemsHolderImpl _getOrCreateProblemsHolder(final DomFileElement element) {
     DomElementsProblemsHolderImpl holder;
-    final DomElement rootElement = element.getRootElement();
-    final XmlTag rootTag = rootElement.getXmlTag();
+    DomElement rootElement = element.getRootElement();
+    XmlTag rootTag = rootElement.getXmlTag();
     if (rootTag == null) {
       return new DomElementsProblemsHolderImpl(element);
     }
@@ -172,7 +172,7 @@ public class DomElementAnnotationsManagerImpl extends DomElementAnnotationsManag
     if (isHolderOutdated(element.getFile()) || holder == null) {
       holder = new DomElementsProblemsHolderImpl(element);
       rootTag.putUserData(DOM_PROBLEM_HOLDER_KEY, holder);
-      final CachedValue<Boolean> cachedValue =
+      CachedValue<Boolean> cachedValue =
         CachedValuesManager.getManager(myProject).createCachedValue(new CachedValueProvider<Boolean>() {
           @Override
           public Result<Boolean> compute() {
@@ -195,14 +195,14 @@ public class DomElementAnnotationsManagerImpl extends DomElementAnnotationsManag
     }
   }
 
-  public static void outdateProblemHolder(final DomElement element) {
+  public static void outdateProblemHolder(DomElement element) {
     synchronized (LOCK) {
       DomUtil.getFile(element).putUserData(CACHED_VALUE_KEY, null);
     }
   }
 
-  private static boolean isHolderOutdated(final XmlFile file) {
-    final CachedValue<Boolean> cachedValue = file.getUserData(CACHED_VALUE_KEY);
+  private static boolean isHolderOutdated(XmlFile file) {
+    CachedValue<Boolean> cachedValue = file.getUserData(CACHED_VALUE_KEY);
     return cachedValue == null || !cachedValue.hasUpToDateValue();
   }
 
@@ -211,12 +211,12 @@ public class DomElementAnnotationsManagerImpl extends DomElementAnnotationsManag
     if (element == null || !element.isValid()) {
       return EMPTY_PROBLEMS_HOLDER;
     }
-    final DomFileElement<DomElement> fileElement = DomUtil.getFileElement(element);
+    DomFileElement<DomElement> fileElement = DomUtil.getFileElement(element);
 
     synchronized (LOCK) {
-      final XmlTag tag = fileElement.getRootElement().getXmlTag();
+      XmlTag tag = fileElement.getRootElement().getXmlTag();
       if (tag != null) {
-        final DomElementsProblemsHolder readyHolder = tag.getUserData(DOM_PROBLEM_HOLDER_KEY);
+        DomElementsProblemsHolder readyHolder = tag.getUserData(DOM_PROBLEM_HOLDER_KEY);
         if (readyHolder != null) {
           return readyHolder;
         }
@@ -230,21 +230,21 @@ public class DomElementAnnotationsManagerImpl extends DomElementAnnotationsManag
     return getProblemHolder(element);
   }
 
-  public static void annotate(final DomElement element, final DomElementAnnotationHolder holder, final Class rootClass) {
-    final DomElementsAnnotator annotator = DomApplicationComponent.getInstance().getAnnotator(rootClass);
+  public static void annotate(DomElement element, DomElementAnnotationHolder holder, Class rootClass) {
+    DomElementsAnnotator annotator = DomApplicationComponent.getInstance().getAnnotator(rootClass);
     if (annotator != null) {
       annotator.annotate(element, holder);
     }
   }
 
   @Override
-  public List<ProblemDescriptor> createProblemDescriptors(final InspectionManager manager, DomElementProblemDescriptor problemDescriptor) {
+  public List<ProblemDescriptor> createProblemDescriptors(InspectionManager manager, DomElementProblemDescriptor problemDescriptor) {
     return ContainerUtil.createMaybeSingletonList(DomElementsHighlightingUtil.createProblemDescriptors(manager, problemDescriptor));
   }
 
   @Override
-  public boolean isHighlightingFinished(final DomElement[] domElements) {
-    for (final DomElement domElement : domElements) {
+  public boolean isHighlightingFinished(DomElement[] domElements) {
+    for (DomElement domElement : domElements) {
       if (getHighlightStatus(domElement) != DomHighlightStatus.INSPECTIONS_FINISHED) {
         return false;
       }
@@ -263,25 +263,25 @@ public class DomElementAnnotationsManagerImpl extends DomElementAnnotationsManag
   }
 
   @Override
-  public <T extends DomElement, State> List<DomElementProblemDescriptor> checkFileElement(final DomFileElement<T> domFileElement,
-                                                                                          final DomElementsInspection<T, State> inspection,
+  public <T extends DomElement, State> List<DomElementProblemDescriptor> checkFileElement(DomFileElement<T> domFileElement,
+                                                                                          DomElementsInspection<T, State> inspection,
                                                                                           boolean onTheFly,
                                                                                           State state) {
-    final DomElementsProblemsHolder problemHolder = getProblemHolder(domFileElement);
+    DomElementsProblemsHolder problemHolder = getProblemHolder(domFileElement);
     if (isHolderUpToDate(domFileElement) && problemHolder.isInspectionCompleted(inspection)) {
       return problemHolder.getAllProblems(inspection);
     }
 
-    final DomElementAnnotationHolder holder = new DomElementAnnotationHolderImpl(onTheFly);
+    DomElementAnnotationHolder holder = new DomElementAnnotationHolderImpl(onTheFly);
     inspection.checkFileElement(domFileElement, holder, state);
     return appendProblems(domFileElement, holder, inspection.getClass());
   }
 
-  public List<DomElementsInspection> getSuitableDomInspections(final DomFileElement fileElement, boolean enabledOnly) {
+  public List<DomElementsInspection> getSuitableDomInspections(DomFileElement fileElement, boolean enabledOnly) {
     Class rootType = fileElement.getRootElementClass();
-    final InspectionProfile profile = getInspectionProfile(fileElement);
-    final List<DomElementsInspection> inspections = new SmartList<>();
-    for (final InspectionToolWrapper toolWrapper : profile.getInspectionTools(fileElement.getFile())) {
+    InspectionProfile profile = getInspectionProfile(fileElement);
+    List<DomElementsInspection> inspections = new SmartList<>();
+    for (InspectionToolWrapper toolWrapper : profile.getInspectionTools(fileElement.getFile())) {
       if (!enabledOnly || profile.isToolEnabled(HighlightDisplayKey.find(toolWrapper.getShortName()), fileElement.getFile())) {
         ContainerUtil.addIfNotNull(inspections, getSuitableInspection(toolWrapper.getTool(), rootType));
       }
@@ -289,7 +289,7 @@ public class DomElementAnnotationsManagerImpl extends DomElementAnnotationsManag
     return inspections;
   }
 
-  protected InspectionProfile getInspectionProfile(final DomFileElement fileElement) {
+  protected InspectionProfile getInspectionProfile(DomFileElement fileElement) {
     return InspectionProjectProfileManager.getInstance(fileElement.getManager().getProject()).getInspectionProfile();
   }
 
@@ -316,8 +316,8 @@ public class DomElementAnnotationsManagerImpl extends DomElementAnnotationsManag
   }
 
   private static boolean areInspectionsFinished(DomElementsProblemsHolderImpl holder,
-                                                final List<DomElementsInspection> suitableInspections) {
-    for (final DomElementsInspection inspection : suitableInspections) {
+                                                List<DomElementsInspection> suitableInspections) {
+    for (DomElementsInspection inspection : suitableInspections) {
       if (!holder.isInspectionCompleted(inspection)) {
         return false;
       }
@@ -325,17 +325,17 @@ public class DomElementAnnotationsManagerImpl extends DomElementAnnotationsManag
     return true;
   }
 
-  public DomHighlightStatus getHighlightStatus(final DomElement element) {
+  public DomHighlightStatus getHighlightStatus(DomElement element) {
     synchronized (LOCK) {
-      final DomFileElement<DomElement> root = DomUtil.getFileElement(element);
+      DomFileElement<DomElement> root = DomUtil.getFileElement(element);
       if (!isHolderOutdated(root.getFile())) {
-        final DomElementsProblemsHolder holder = getProblemHolder(element);
+        DomElementsProblemsHolder holder = getProblemHolder(element);
         if (holder instanceof DomElementsProblemsHolderImpl) {
           DomElementsProblemsHolderImpl holderImpl = (DomElementsProblemsHolderImpl)holder;
-          final List<DomElementsInspection> suitableInspections = getSuitableDomInspections(root, true);
-          final DomElementsInspection mockInspection = getMockInspection(root);
-          final boolean annotatorsFinished = mockInspection == null || holderImpl.isInspectionCompleted(mockInspection);
-          final boolean inspectionsFinished = areInspectionsFinished(holderImpl, suitableInspections);
+          List<DomElementsInspection> suitableInspections = getSuitableDomInspections(root, true);
+          DomElementsInspection mockInspection = getMockInspection(root);
+          boolean annotatorsFinished = mockInspection == null || holderImpl.isInspectionCompleted(mockInspection);
+          boolean inspectionsFinished = areInspectionsFinished(holderImpl, suitableInspections);
           if (annotatorsFinished) {
             if (suitableInspections.isEmpty() || inspectionsFinished) {
               return DomHighlightStatus.INSPECTIONS_FINISHED;

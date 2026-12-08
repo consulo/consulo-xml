@@ -51,7 +51,7 @@ public class EvaluatedXmlNameImpl implements EvaluatedXmlName
 	private final String myNamespaceKey;
 	private final boolean myEqualToParent;
 
-	private EvaluatedXmlNameImpl(final XmlName xmlName, @Nullable final String namespaceKey, final boolean equalToParent)
+	private EvaluatedXmlNameImpl(XmlName xmlName, @Nullable String namespaceKey, boolean equalToParent)
 	{
 		myXmlName = xmlName;
 		myNamespaceKey = namespaceKey;
@@ -68,10 +68,10 @@ public class EvaluatedXmlNameImpl implements EvaluatedXmlName
 		return myXmlName;
 	}
 
-	public final EvaluatedXmlName evaluateChildName(final XmlName name)
+	public final EvaluatedXmlName evaluateChildName(XmlName name)
 	{
 		String namespaceKey = name.getNamespaceKey();
-		final boolean equalToParent = Comparing.equal(namespaceKey, myNamespaceKey);
+		boolean equalToParent = Comparing.equal(namespaceKey, myNamespaceKey);
 		if(namespaceKey == null)
 		{
 			namespaceKey = myNamespaceKey;
@@ -85,7 +85,7 @@ public class EvaluatedXmlNameImpl implements EvaluatedXmlName
 	}
 
 	@Override
-	public boolean equals(final Object o)
+	public boolean equals(Object o)
 	{
 		if(this == o)
 		{
@@ -96,7 +96,7 @@ public class EvaluatedXmlNameImpl implements EvaluatedXmlName
 			return false;
 		}
 
-		final EvaluatedXmlNameImpl that = (EvaluatedXmlNameImpl) o;
+		EvaluatedXmlNameImpl that = (EvaluatedXmlNameImpl) o;
 
 		if(myEqualToParent != that.myEqualToParent)
 		{
@@ -129,7 +129,7 @@ public class EvaluatedXmlNameImpl implements EvaluatedXmlName
 		{
 			return true;
 		}
-		final XmlFile file = element.getFile();
+		XmlFile file = element.getFile();
 		return isNamespaceAllowed(namespace, getAllowedNamespaces(file));
 	}
 
@@ -142,8 +142,8 @@ public class EvaluatedXmlNameImpl implements EvaluatedXmlName
 			{
 				public Result<Map<String, List<String>>> compute()
 				{
-					final Map<String, List<String>> map = ConcurrentFactoryMap.createMap(key -> {
-						final DomFileDescription<?> description = DomManager.getDomManager(file.getProject()).getDomFileDescription(file);
+					Map<String, List<String>> map = ConcurrentFactoryMap.createMap(key -> {
+						DomFileDescription<?> description = DomManager.getDomManager(file.getProject()).getDomFileDescription(file);
 						if(description == null)
 						{
 							return Collections.emptyList();
@@ -155,28 +155,28 @@ public class EvaluatedXmlNameImpl implements EvaluatedXmlName
 			}, false));
 		}
 
-		final List<String> list = value.getValue().get(myNamespaceKey);
+		List<String> list = value.getValue().get(myNamespaceKey);
 		assert list != null;
 		return list;
 	}
 
-	private static boolean isNamespaceAllowed(final String namespace, final List<String> list)
+	private static boolean isNamespaceAllowed(String namespace, List<String> list)
 	{
 		return list.contains(namespace) || StringUtil.isEmpty(namespace) && list.isEmpty();
 
 	}
 
-	public final boolean isNamespaceAllowed(String namespace, final XmlFile file, boolean qualified)
+	public final boolean isNamespaceAllowed(String namespace, XmlFile file, boolean qualified)
 	{
 		return myNamespaceKey == null || myEqualToParent && !qualified || isNamespaceAllowed(namespace, getNamespaceList(file));
 	}
 
-	public final String getNamespace(XmlElement parentElement, final XmlFile file)
+	public final String getNamespace(XmlElement parentElement, XmlFile file)
 	{
-		final String xmlElementNamespace = getXmlElementNamespace(parentElement);
+		String xmlElementNamespace = getXmlElementNamespace(parentElement);
 		if(myNamespaceKey != null && !myEqualToParent)
 		{
-			final List<String> strings = getAllowedNamespaces(file);
+			List<String> strings = getAllowedNamespaces(file);
 			if(!strings.isEmpty() && !strings.contains(xmlElementNamespace))
 			{
 				return strings.get(0);
@@ -185,7 +185,7 @@ public class EvaluatedXmlNameImpl implements EvaluatedXmlName
 		return xmlElementNamespace;
 	}
 
-	private static String getXmlElementNamespace(final XmlElement parentElement)
+	private static String getXmlElementNamespace(XmlElement parentElement)
 	{
 		if(parentElement instanceof XmlTag)
 		{
@@ -197,10 +197,10 @@ public class EvaluatedXmlNameImpl implements EvaluatedXmlName
 		}
 		if(parentElement instanceof XmlFile)
 		{
-			final XmlDocument document = ((XmlFile) parentElement).getDocument();
+			XmlDocument document = ((XmlFile) parentElement).getDocument();
 			if(document != null)
 			{
-				final XmlTag tag = document.getRootTag();
+				XmlTag tag = document.getRootTag();
 				if(tag != null)
 				{
 					return tag.getNamespace();
@@ -211,15 +211,15 @@ public class EvaluatedXmlNameImpl implements EvaluatedXmlName
 		throw new AssertionError("Can't get namespace of " + parentElement);
 	}
 
-	private List<String> getNamespaceList(final XmlFile file)
+	private List<String> getNamespaceList(XmlFile file)
 	{
 		return getAllowedNamespaces(file);
 	}
 
-	public static EvaluatedXmlNameImpl createEvaluatedXmlName(final XmlName xmlName, @Nullable final String namespaceKey, boolean equalToParent)
+	public static EvaluatedXmlNameImpl createEvaluatedXmlName(XmlName xmlName, @Nullable String namespaceKey, boolean equalToParent)
 	{
-		final EvaluatedXmlNameImpl name = new EvaluatedXmlNameImpl(xmlName, namespaceKey, equalToParent);
-		final EvaluatedXmlNameImpl interned = ourInterned.get(name);
+		EvaluatedXmlNameImpl name = new EvaluatedXmlNameImpl(xmlName, namespaceKey, equalToParent);
+		EvaluatedXmlNameImpl interned = ourInterned.get(name);
 		if(interned != null)
 		{
 			return interned;

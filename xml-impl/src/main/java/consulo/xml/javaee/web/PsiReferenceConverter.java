@@ -36,5 +36,5 @@ public interface PsiReferenceConverter {
    * @param soft true if created references should be soft ({@link PsiReference#isSoft()})
    * @return empty array if the converter cannot get any references
    */
-  PsiReference[] createReferences(PsiElement psiElement, final boolean soft);
+  PsiReference[] createReferences(PsiElement psiElement, boolean soft);
 }

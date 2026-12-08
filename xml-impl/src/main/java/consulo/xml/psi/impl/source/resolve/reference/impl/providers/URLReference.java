@@ -76,10 +76,10 @@ public class URLReference implements PsiReference, EmptyResolveMessageProvider {
   @Nullable
   public PsiElement resolve() {
     myIncorrectResourceMapped = false;
-    final String canonicalText = getCanonicalText();
+    String canonicalText = getCanonicalText();
 
     if (canonicalText.isEmpty()) {
-      final XmlAttribute attr = PsiTreeUtil.getParentOfType(getElement(), XmlAttribute.class);
+      XmlAttribute attr = PsiTreeUtil.getParentOfType(getElement(), XmlAttribute.class);
 
       if (attr != null && attr.isNamespaceDeclaration() && attr.getNamespacePrefix().isEmpty()
         || ExternalResourceManagerEx.getInstanceEx().isIgnoredResource(canonicalText)) {
@@ -94,15 +94,15 @@ public class URLReference implements PsiReference, EmptyResolveMessageProvider {
     if (ExternalResourceManagerEx.getInstanceEx().isIgnoredResource(canonicalText)) {
       return myElement;
     }
-    final XmlTag tag = PsiTreeUtil.getParentOfType(myElement, XmlTag.class);
+    XmlTag tag = PsiTreeUtil.getParentOfType(myElement, XmlTag.class);
     if (tag != null && canonicalText.equals(tag.getAttributeValue(TARGET_NAMESPACE_ATTR_NAME))) {
       return tag;
     }
 
-    final PsiFile containingFile = myElement.getContainingFile();
+    PsiFile containingFile = myElement.getContainingFile();
 
     if (tag != null && tag.getAttributeValue("schemaLocation", XmlUtil.XML_SCHEMA_INSTANCE_URI) == null) {
-      final PsiFile file =
+      PsiFile file =
         ExternalResourceManager.getInstance().getResourceLocation(canonicalText, containingFile, tag.getAttributeValue("version"));
       if (file != null) {
         return file;
@@ -110,19 +110,19 @@ public class URLReference implements PsiReference, EmptyResolveMessageProvider {
     }
 
     if (containingFile instanceof XmlFile) {
-      final XmlDocument document = ((XmlFile)containingFile).getDocument();
+      XmlDocument document = ((XmlFile)containingFile).getDocument();
       assert document != null;
-      final XmlTag rootTag = document.getRootTag();
+      XmlTag rootTag = document.getRootTag();
 
       if (rootTag == null) {
         return ExternalResourceManager.getInstance().getResourceLocation(canonicalText, containingFile, null);
       }
-      final XmlNSDescriptor nsDescriptor = rootTag.getNSDescriptor(canonicalText, true);
+      XmlNSDescriptor nsDescriptor = rootTag.getNSDescriptor(canonicalText, true);
       if (nsDescriptor != null) {
         return nsDescriptor.getDescriptorFile();
       }
 
-      final String url = ExternalResourceManager.getInstance().getResourceLocation(canonicalText, myElement.getProject());
+      String url = ExternalResourceManager.getInstance().getResourceLocation(canonicalText, myElement.getProject());
       if (!url.equals(canonicalText)) {
         myIncorrectResourceMapped = true;
         return null;
@@ -130,7 +130,7 @@ public class URLReference implements PsiReference, EmptyResolveMessageProvider {
 
       if (tag == rootTag && (tag.getNamespace().equals(XmlUtil.XML_SCHEMA_URI) || tag.getNamespace().equals(XmlUtil.WSDL_SCHEMA_URI))) {
         for (XmlTag t : tag.getSubTags()) {
-          final String name = t.getLocalName();
+          String name = t.getLocalName();
           if ("import".equals(name)) {
             if (canonicalText.equals(t.getAttributeValue("namespace"))) {
               return t;
@@ -142,7 +142,7 @@ public class URLReference implements PsiReference, EmptyResolveMessageProvider {
         }
       }
 
-      final PsiElement[] result = new PsiElement[1];
+      PsiElement[] result = new PsiElement[1];
       processWsdlSchemas(rootTag, t ->
       {
         if (canonicalText.equals(t.getAttributeValue(TARGET_NAMESPACE_ATTR_NAME))) {
@@ -151,7 +151,7 @@ public class URLReference implements PsiReference, EmptyResolveMessageProvider {
         }
         for (XmlTag anImport : t.findSubTags("import", t.getNamespace())) {
           if (canonicalText.equals(anImport.getAttributeValue("namespace"))) {
-            final XmlAttribute location = anImport.getAttribute("schemaLocation");
+            XmlAttribute location = anImport.getAttribute("schemaLocation");
             if (location != null) {
               result[0] = FileReferenceUtil.findFile(location.getValueElement());
             }
@@ -168,7 +168,7 @@ public class URLReference implements PsiReference, EmptyResolveMessageProvider {
   @RequiredReadAction
   @Override
   public String getCanonicalText() {
-    final String text = myElement.getText();
+    String text = myElement.getText();
     if (text.length() > 1) {
       return myRange == null ? text.substring(1, text.length() - 1) : myRange.substring(text);
     }
@@ -179,12 +179,12 @@ public class URLReference implements PsiReference, EmptyResolveMessageProvider {
   @RequiredWriteAction
   @Override
   public PsiElement handleElementRename(String newElementName) throws IncorrectOperationException {
-    final TextRange textRangeInElement = getRangeInElement();
-    final PsiElement elementToChange = myElement.findElementAt(textRangeInElement.getStartOffset());
+    TextRange textRangeInElement = getRangeInElement();
+    PsiElement elementToChange = myElement.findElementAt(textRangeInElement.getStartOffset());
     assert elementToChange != null;
-    final ElementManipulator<PsiElement> manipulator = ElementManipulators.getManipulator(elementToChange);
+    ElementManipulator<PsiElement> manipulator = ElementManipulators.getManipulator(elementToChange);
     assert manipulator != null;
-    final int offsetFromStart =
+    int offsetFromStart =
       myElement.getTextRange().getStartOffset() + textRangeInElement.getStartOffset() - elementToChange.getTextOffset();
 
     manipulator.handleContentChange(
@@ -202,7 +202,7 @@ public class URLReference implements PsiReference, EmptyResolveMessageProvider {
 
     if (!XmlUtil.isUrlText(getCanonicalText(), element.getProject())) {
       // TODO: this should work!
-      final VirtualFile virtualFile = ((PsiFile)element).getVirtualFile();
+      VirtualFile virtualFile = ((PsiFile)element).getVirtualFile();
       assert virtualFile != null;
       handleElementRename(VirtualFileUtil.fixIDEAUrl(virtualFile.getPresentableUrl()));
     }
@@ -238,15 +238,15 @@ public class URLReference implements PsiReference, EmptyResolveMessageProvider {
       : XmlErrorLocalize.uriIsNotRegistered();
   }
 
-  public static void processWsdlSchemas(final XmlTag rootTag, Predicate<XmlTag> processor) {
+  public static void processWsdlSchemas(XmlTag rootTag, Predicate<XmlTag> processor) {
     if ("definitions".equals(rootTag.getLocalName())) {
-      final String nsPrefix = rootTag.getNamespacePrefix();
-      final String types = nsPrefix.isEmpty() ? "types" : nsPrefix + ":types";
-      final XmlTag subTag = rootTag.findFirstSubTag(types);
+      String nsPrefix = rootTag.getNamespacePrefix();
+      String types = nsPrefix.isEmpty() ? "types" : nsPrefix + ":types";
+      XmlTag subTag = rootTag.findFirstSubTag(types);
 
       if (subTag != null) {
         for (int i = 0; i < XmlUtil.SCHEMA_URIS.length; i++) {
-          final XmlTag[] tags = subTag.findSubTags("schema", XmlUtil.SCHEMA_URIS[i]);
+          XmlTag[] tags = subTag.findSubTags("schema", XmlUtil.SCHEMA_URIS[i]);
           for (XmlTag t : tags) {
             if (!processor.test(t)) {
               return;

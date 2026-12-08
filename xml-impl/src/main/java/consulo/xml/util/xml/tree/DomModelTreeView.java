@@ -82,7 +82,7 @@ public class DomModelTreeView extends Wrapper implements DataProvider, Disposabl
 
     myTree.addTreeExpansionListener(new TreeExpansionListener() {
       public void treeExpanded(TreeExpansionEvent event) {
-        final SimpleNode simpleNode = myTree.getNodeFor(event.getPath());
+        SimpleNode simpleNode = myTree.getNodeFor(event.getPath());
 
         if (simpleNode instanceof AbstractDomElementNode) {
           ((AbstractDomElementNode) simpleNode).setExpanded(true);
@@ -90,7 +90,7 @@ public class DomModelTreeView extends Wrapper implements DataProvider, Disposabl
       }
 
       public void treeCollapsed(TreeExpansionEvent event) {
-        final SimpleNode simpleNode = myTree.getNodeFor(event.getPath());
+        SimpleNode simpleNode = myTree.getNodeFor(event.getPath());
 
         if (simpleNode instanceof AbstractDomElementNode) {
           ((AbstractDomElementNode) simpleNode).setExpanded(false);
@@ -104,14 +104,14 @@ public class DomModelTreeView extends Wrapper implements DataProvider, Disposabl
         if (element.isValid()) {
           queueUpdate(DomUtil.getFile(element).getVirtualFile());
         } else if (element instanceof DomFileElement) {
-          final XmlFile xmlFile = ((DomFileElement) element).getFile();
+          XmlFile xmlFile = ((DomFileElement) element).getFile();
           queueUpdate(xmlFile.getVirtualFile());
         }
       }
     }, this);
 
 
-    final Project project = myDomManager.getProject();
+    Project project = myDomManager.getProject();
     DomElementAnnotationsManager.getInstance(project).addHighlightingListener(new DomElementAnnotationsManager.DomHighlightingListener() {
       public void highlightingFinished(DomFileElement element) {
         if (element.isValid()) {
@@ -123,7 +123,7 @@ public class DomModelTreeView extends Wrapper implements DataProvider, Disposabl
     myTree.setPopupGroup(getPopupActions(), DOM_MODEL_TREE_VIEW_POPUP);
   }
 
-  protected boolean isRightFile(final VirtualFile file) {
+  protected boolean isRightFile(VirtualFile file) {
     return myRootElement == null || (myRootElement.isValid() && file.equals(DomUtil.getFile(myRootElement).getVirtualFile()));
   }
 
@@ -185,12 +185,12 @@ public class DomModelTreeView extends Wrapper implements DataProvider, Disposabl
     if (DomModelTreeView.DATA_KEY == dataId) {
       return this;
     }
-    final SimpleNode simpleNode = getTree().getSelectedNode();
+    SimpleNode simpleNode = getTree().getSelectedNode();
     if (simpleNode instanceof AbstractDomElementNode) {
-      final DomElement domElement = ((AbstractDomElementNode) simpleNode).getDomElement();
+      DomElement domElement = ((AbstractDomElementNode) simpleNode).getDomElement();
       if (domElement != null && domElement.isValid()) {
         if (PlatformDataKeys.NAVIGATABLE_ARRAY == dataId) {
-          final XmlElement tag = domElement.getXmlElement();
+          XmlElement tag = domElement.getXmlElement();
           if (tag instanceof Navigatable) {
             return new Navigatable[]{(Navigatable) tag};
           }
@@ -200,10 +200,10 @@ public class DomModelTreeView extends Wrapper implements DataProvider, Disposabl
     return null;
   }
 
-  public void setSelectedDomElement(final DomElement domElement) {
+  public void setSelectedDomElement(DomElement domElement) {
     if (domElement == null) return;
 
-    final SimpleNode node = getNodeFor(domElement);
+    SimpleNode node = getNodeFor(domElement);
 
     if (node != null) {
       getTree().setSelectedNode(getBuilder(), node, true);
@@ -211,7 +211,7 @@ public class DomModelTreeView extends Wrapper implements DataProvider, Disposabl
   }
 
   @Nullable
-  private SimpleNode getNodeFor(final DomElement domElement) {
+  private SimpleNode getNodeFor(DomElement domElement) {
     return visit((SimpleNode) myBuilder.getTreeStructure().getRootElement(), domElement);
   }
 
@@ -219,7 +219,7 @@ public class DomModelTreeView extends Wrapper implements DataProvider, Disposabl
   private SimpleNode visit(SimpleNode simpleNode, DomElement domElement) {
     boolean validCandidate = false;
     if (simpleNode instanceof AbstractDomElementNode) {
-      final DomElement nodeElement = ((AbstractDomElementNode) simpleNode).getDomElement();
+      DomElement nodeElement = ((AbstractDomElementNode) simpleNode).getDomElement();
       if (nodeElement != null) {
         validCandidate = !(simpleNode instanceof DomElementsGroupNode);
         if (validCandidate && nodeElement.equals(domElement)) {
@@ -230,7 +230,7 @@ public class DomModelTreeView extends Wrapper implements DataProvider, Disposabl
         }
       }
     }
-    final Object[] childElements = myBuilder.getTreeStructure().getChildElements(simpleNode);
+    Object[] childElements = myBuilder.getTreeStructure().getChildElements(simpleNode);
     if (childElements.length == 0 && validCandidate) { // leaf
       return simpleNode;
     }
@@ -243,7 +243,7 @@ public class DomModelTreeView extends Wrapper implements DataProvider, Disposabl
     return validCandidate ? simpleNode : null;
   }
 
-  private static boolean isParent(final DomElement potentialParent, final DomElement domElement) {
+  private static boolean isParent(DomElement potentialParent, DomElement domElement) {
     DomElement currParent = domElement;
     while (currParent != null) {
       if (currParent.equals(potentialParent)) return true;

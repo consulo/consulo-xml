@@ -31,29 +31,29 @@ import java.util.Set;
 public abstract class MergingFileDescription<T extends DomElement> extends DomFileDescription<T>{
   private ModelMerger myMerger;
 
-  protected MergingFileDescription(final Class<T> rootElementClass, final String rootTagName) {
+  protected MergingFileDescription(Class<T> rootElementClass, String rootTagName) {
     super(rootElementClass, rootTagName);
   }
 
   protected abstract Set<XmlFile> getFilesToMerge(DomElement element);
 
   public DomElement getResolveScope(GenericDomValue<?> reference) {
-    final DomElement annotation = getScopeFromAnnotation(reference);
+    DomElement annotation = getScopeFromAnnotation(reference);
     if (annotation != null) return annotation;
 
-    final DomFileElement<T> element = DomUtil.getFileElement(reference);
+    DomFileElement<T> element = DomUtil.getFileElement(reference);
     return getMergedRoot(element);
   }
 
   public final T getMergedRoot(DomFileElement<T> element) {
-    final DomManager domManager = element.getManager();
+    DomManager domManager = element.getManager();
 
     XmlFile xmlFile = element.getFile();
     Set<XmlFile> files = new HashSet<XmlFile>();
     files.add(xmlFile);
-    final XmlFile originalFile = (XmlFile)xmlFile.getOriginalFile();
+    XmlFile originalFile = (XmlFile)xmlFile.getOriginalFile();
     if (originalFile != xmlFile) {
-      final DomFileElement originalElement = domManager.getFileElement(originalFile);
+      DomFileElement originalElement = domManager.getFileElement(originalFile);
       if (originalElement != null) {
         element = originalElement;
       }
@@ -64,7 +64,7 @@ public abstract class MergingFileDescription<T extends DomElement> extends DomFi
 
     ArrayList<T> roots = new ArrayList<T>(files.size());
     for (XmlFile file: files) {
-      final DomFileElement<T> fileElement = domManager.getFileElement(file);
+      DomFileElement<T> fileElement = domManager.getFileElement(file);
       if (fileElement != null) {
         roots.add(fileElement.getRootElement());
       }
@@ -81,15 +81,15 @@ public abstract class MergingFileDescription<T extends DomElement> extends DomFi
   }
 
   public DomElement getIdentityScope(DomElement element) {
-    final DomElement annotation = getScopeFromAnnotation(element);
+    DomElement annotation = getScopeFromAnnotation(element);
     if (annotation != null) return annotation;
 
-    final List<JavaMethod> methods = DomUtil.getFixedPath(element.getParent());
+    List<JavaMethod> methods = DomUtil.getFixedPath(element.getParent());
     if (methods == null) return super.getIdentityScope(element);
 
-    final DomFileElement<T> root = DomUtil.getFileElement(element);
+    DomFileElement<T> root = DomUtil.getFileElement(element);
     Object o = getMergedRoot(root);
-    for (final JavaMethod method : methods) {
+    for (JavaMethod method : methods) {
       o = method.invoke(o, ArrayUtil.EMPTY_OBJECT_ARRAY);
     }
     return (DomElement)o;

@@ -43,5 +43,5 @@ public interface DomExtension {
 
   <T> void putUserData(Key<T> key, T value);
 
-  DomExtension addExtender(final DomExtender extender);
+  DomExtension addExtender(DomExtender extender);
 }

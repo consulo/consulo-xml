@@ -25,15 +25,15 @@ import consulo.language.psi.PsiElement;
  * @author peter
 */
 public class AttributeValueSelfReference extends BasicAttributeValueReference {
-  public AttributeValueSelfReference(final PsiElement element) {
+  public AttributeValueSelfReference(PsiElement element) {
     super(element);
   }
 
-  public AttributeValueSelfReference(final PsiElement element, int offset) {
+  public AttributeValueSelfReference(PsiElement element, int offset) {
     super(element, offset);
   }
 
-  public AttributeValueSelfReference(final PsiElement element, TextRange range) {
+  public AttributeValueSelfReference(PsiElement element, TextRange range) {
     super(element, range);
   }
 

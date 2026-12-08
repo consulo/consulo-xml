@@ -36,15 +36,15 @@ public class RncFileReferenceManipulator extends AbstractElementManipulator<RncF
 	public RncFileReference handleContentChange(RncFileReference element, TextRange range, String newContent) throws
 			IncorrectOperationException
 	{
-		final ASTNode node = element.getNode();
+		ASTNode node = element.getNode();
 		assert node != null;
 
-		final ASTNode literal = node.findChildByType(RncTokenTypes.LITERAL);
+		ASTNode literal = node.findChildByType(RncTokenTypes.LITERAL);
 		if(literal != null)
 		{
 			assert range.equals(element.getReferenceRange());
-			final PsiManager manager = element.getManager();
-			final ASTNode newChild = RenameUtil.createLiteralNode(manager, newContent);
+			PsiManager manager = element.getManager();
+			ASTNode newChild = RenameUtil.createLiteralNode(manager, newContent);
 			literal.getTreeParent().replaceChild(literal, newChild);
 		}
 		return element;

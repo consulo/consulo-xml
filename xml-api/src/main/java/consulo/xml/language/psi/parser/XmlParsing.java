@@ -36,12 +36,12 @@ public class XmlParsing {
   protected final PsiBuilder myBuilder;
   private final Stack<String> myTagNamesStack = new Stack<String>();
 
-  public XmlParsing(final PsiBuilder builder) {
+  public XmlParsing(PsiBuilder builder) {
     myBuilder = builder;
   }
 
   public void parseDocument() {
-    final PsiBuilder.Marker document = mark();
+    PsiBuilder.Marker document = mark();
 
     while (isCommentToken(token())) {
       parseComment();
@@ -52,7 +52,7 @@ public class XmlParsing {
     int rootTagCount = 0;
     PsiBuilder.Marker error = null;
     while (!eof()) {
-      final IElementType tt = token();
+      IElementType tt = token();
       if (tt == XML_START_TAG_START) {
         error = flushError(error);
         rootTagCount++;
@@ -81,7 +81,7 @@ public class XmlParsing {
     }
 
     if (rootTagCount == 0) {
-      final PsiBuilder.Marker rootTag = mark();
+      PsiBuilder.Marker rootTag = mark();
       error = mark();
       error.error(XmlErrorLocalize.xmlParsingAbsentRootTag());
       rootTag.done(XML_TAG);
@@ -100,7 +100,7 @@ public class XmlParsing {
 
   private void parseDoctype() {
     assert token() == XML_DOCTYPE_START : "Doctype start expected";
-    final PsiBuilder.Marker doctype = mark();
+    PsiBuilder.Marker doctype = mark();
     advance();
 
     while (token() != XML_DOCTYPE_END && !eof()) advance();
@@ -116,16 +116,16 @@ public class XmlParsing {
 
   protected void parseTag(boolean multipleRootTagError) {
     assert token() == XML_START_TAG_START : "Tag start expected";
-    final PsiBuilder.Marker tag = mark();
+    PsiBuilder.Marker tag = mark();
 
-    final String tagName = parseTagHeader(multipleRootTagError, tag);
+    String tagName = parseTagHeader(multipleRootTagError, tag);
     if (tagName == null) return;
 
-    final PsiBuilder.Marker content = mark();
+    PsiBuilder.Marker content = mark();
     parseTagContent();
 
     if (token() == XML_END_TAG_START) {
-      final PsiBuilder.Marker footer = mark();
+      PsiBuilder.Marker footer = mark();
       advance();
 
       if (token() == XML_NAME) {
@@ -164,9 +164,9 @@ public class XmlParsing {
   }
 
   @Nullable
-  private String parseTagHeader(final boolean multipleRootTagError, final PsiBuilder.Marker tag) {
+  private String parseTagHeader(boolean multipleRootTagError, PsiBuilder.Marker tag) {
     if (multipleRootTagError) {
-      final PsiBuilder.Marker error = mark();
+      PsiBuilder.Marker error = mark();
       advance();
       error.error(XmlErrorLocalize.xmlParsingMultipleRootTags());
     }
@@ -174,7 +174,7 @@ public class XmlParsing {
       advance();
     }
 
-    final String tagName;
+    String tagName;
     if (token() != XML_NAME) {
       error(XmlErrorLocalize.xmlParsingTagNameExpected());
       tagName = "";
@@ -187,7 +187,7 @@ public class XmlParsing {
     myTagNamesStack.push(tagName);
 
     do {
-      final IElementType tt = token();
+      IElementType tt = token();
       if (tt == XML_NAME) {
         parseAttribute();
       }
@@ -229,7 +229,7 @@ public class XmlParsing {
   public void parseTagContent() {
     PsiBuilder.Marker xmlText = null;
     while (token() != XML_END_TAG_START && !eof()) {
-      final IElementType tt = token();
+      IElementType tt = token();
       if (tt == XML_START_TAG_START) {
         xmlText = terminateText(xmlText);
         parseTag(false);
@@ -256,7 +256,7 @@ public class XmlParsing {
       }
       else if (tt == XML_BAD_CHARACTER) {
         xmlText = startText(xmlText);
-        final PsiBuilder.Marker error = mark();
+        PsiBuilder.Marker error = mark();
         advance();
         error.error(XmlErrorLocalize.unescapedAmpersandOrNonterminatedCharacterEntityReference());
       }
@@ -273,7 +273,7 @@ public class XmlParsing {
     terminateText(xmlText);
   }
 
-  protected boolean isCommentToken(final IElementType tt) {
+  protected boolean isCommentToken(IElementType tt) {
     return tt == XML_COMMENT_START;
   }
 
@@ -299,7 +299,7 @@ public class XmlParsing {
 
   private void parseCData() {
     assert token() == XML_CDATA_START;
-    final PsiBuilder.Marker cdata = mark();
+    PsiBuilder.Marker cdata = mark();
     while (token() != XML_CDATA_END && !eof()) {
       advance();
     }
@@ -312,10 +312,10 @@ public class XmlParsing {
   }
 
   protected void parseComment() {
-    final PsiBuilder.Marker comment = mark();
+    PsiBuilder.Marker comment = mark();
     advance();
     while (true) {
-      final IElementType tt = token();
+      IElementType tt = token();
       if (tt == XML_COMMENT_CHARACTERS|| tt == XML_CONDITIONAL_COMMENT_START
         || tt == XML_CONDITIONAL_COMMENT_START_END || tt == XML_CONDITIONAL_COMMENT_END_START
         || tt == XML_CONDITIONAL_COMMENT_END) {
@@ -323,7 +323,7 @@ public class XmlParsing {
         continue;
       }
       else if (tt == XML_BAD_CHARACTER) {
-        final PsiBuilder.Marker error = mark();
+        PsiBuilder.Marker error = mark();
         advance();
         error.error(XmlErrorLocalize.xmlParsingBadCharacter());
         continue;
@@ -341,7 +341,7 @@ public class XmlParsing {
       advance();
     }
     else if (token() == XML_ENTITY_REF_TOKEN) {
-      final PsiBuilder.Marker ref = mark();
+      PsiBuilder.Marker ref = mark();
       advance();
       ref.done(XML_ENTITY_REF);
     }
@@ -352,7 +352,7 @@ public class XmlParsing {
 
   private void parseAttribute() {
     assert token() == XML_NAME;
-    final PsiBuilder.Marker att = mark();
+    PsiBuilder.Marker att = mark();
     advance();
     if (token() == XML_EQ) {
       advance();
@@ -366,17 +366,17 @@ public class XmlParsing {
   }
 
   private void parseAttributeValue() {
-    final PsiBuilder.Marker attValue = mark();
+    PsiBuilder.Marker attValue = mark();
     if (token() == XML_ATTRIBUTE_VALUE_START_DELIMITER) {
       while (true) {
-        final IElementType tt = token();
+        IElementType tt = token();
         if (tt == null || tt == XML_ATTRIBUTE_VALUE_END_DELIMITER || tt == XML_END_TAG_START || tt == XML_EMPTY_ELEMENT_END ||
             tt == XML_START_TAG_START) {
           break;
         }
 
         if (tt == XML_BAD_CHARACTER) {
-          final PsiBuilder.Marker error = mark();
+          PsiBuilder.Marker error = mark();
           advance();
           error.error(XmlErrorLocalize.unescapedAmpersandOrNonterminatedCharacterEntityReference());
         }
@@ -403,9 +403,9 @@ public class XmlParsing {
   }
 
   private void parseProlog() {
-    final PsiBuilder.Marker prolog = mark();
+    PsiBuilder.Marker prolog = mark();
     while (true) {
-      final IElementType tt = token();
+      IElementType tt = token();
       if (tt == XML_PI_START) {
         parseProcessingInstruction();
       }
@@ -427,7 +427,7 @@ public class XmlParsing {
 
   private void parseProcessingInstruction() {
     assert token() == XML_PI_START;
-    final PsiBuilder.Marker pi = mark();
+    PsiBuilder.Marker pi = mark();
     advance();
     if (token() != XML_NAME) {
       error(XmlErrorLocalize.xmlParsingProcessingInstructionNameExpected());
@@ -436,7 +436,7 @@ public class XmlParsing {
       advance();
     }
 
-    final IElementType tokenType = token();
+    IElementType tokenType = token();
     if (tokenType == XML_TAG_CHARACTERS) {
       while (token() == XML_TAG_CHARACTERS) {
         advance();
@@ -477,7 +477,7 @@ public class XmlParsing {
     myBuilder.advanceLexer();
   }
 
-  private void error(final LocalizeValue message) {
+  private void error(LocalizeValue message) {
     myBuilder.error(message);
   }
 }

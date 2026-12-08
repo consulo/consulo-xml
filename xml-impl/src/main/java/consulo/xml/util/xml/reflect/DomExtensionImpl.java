@@ -54,7 +54,7 @@ public class DomExtensionImpl implements DomExtension {
   private CustomDomChildrenDescription.TagNameDescriptor myTagNameDescriptor = CustomDomChildrenDescription.TagNameDescriptor.EMPTY;
   private CustomDomChildrenDescription.AttributeDescriptor myAttributesDescriptor;
 
-  public DomExtensionImpl(final Type type, final XmlName xmlName) {
+  public DomExtensionImpl(Type type, XmlName xmlName) {
     myType = type;
     myXmlName = xmlName;
   }
@@ -98,23 +98,23 @@ public class DomExtensionImpl implements DomExtension {
     return setConverter(converter, false);
   }
 
-  public final DomExtension setConverter(final Converter converter, final boolean soft) {
+  public final DomExtension setConverter(Converter converter, boolean soft) {
     myConverter = converter;
     mySoft = soft;
     return this;
   }
 
-  public DomExtension addCustomAnnotation(final Annotation anno) {
+  public DomExtension addCustomAnnotation(Annotation anno) {
     myCustomAnnos.add(anno);
     return this;
   }
 
-  public <T> void putUserData(final Key<T> key, final T value) {
+  public <T> void putUserData(Key<T> key, T value) {
     if (myUserMap == null) myUserMap = new HashMap();
     myUserMap.put(key, value);
   }
 
-  public DomExtension addExtender(final DomExtender extender) {
+  public DomExtension addExtender(DomExtender extender) {
     if (myUserMap == null || !myUserMap.containsKey(DOM_EXTENDER_KEY)) {
       putUserData(DOM_EXTENDER_KEY, new SmartList<DomExtender>());
     }
@@ -122,7 +122,7 @@ public class DomExtensionImpl implements DomExtension {
     return this;
   }
 
-  public final DomExtensionImpl setCount(final int count) {
+  public final DomExtensionImpl setCount(int count) {
     myCount = count;
     return this;
   }
@@ -136,7 +136,7 @@ public class DomExtensionImpl implements DomExtension {
     if (myConverter != null) {
       t.addCustomAnnotation(new ConvertAnnotationImpl(myConverter, mySoft));
     }
-    for (final Annotation anno : myCustomAnnos) {
+    for (Annotation anno : myCustomAnnos) {
       t.addCustomAnnotation(anno);
     }
     return t;

@@ -26,7 +26,7 @@ import java.util.Collection;
 
 public abstract class AbstractXmlTagTreeElement<T extends XmlElement> extends PsiTreeElementBase<T>
 {
-	protected AbstractXmlTagTreeElement(final T psiElement)
+	protected AbstractXmlTagTreeElement(T psiElement)
 	{
 		super(psiElement);
 	}
@@ -34,9 +34,9 @@ public abstract class AbstractXmlTagTreeElement<T extends XmlElement> extends Ps
 	protected static Collection<StructureViewTreeElement> getStructureViewTreeElements(XmlTag[] subTags)
 	{
 		return ContainerUtil.map2List(subTags, xmlTag -> {
-			for(final XmlStructureViewElementProvider provider : XmlStructureViewElementProvider.EP_NAME.getExtensionList())
+			for(XmlStructureViewElementProvider provider : XmlStructureViewElementProvider.EP_NAME.getExtensionList())
 			{
-				final StructureViewTreeElement element = provider.createCustomXmlTagTreeElement(xmlTag);
+				StructureViewTreeElement element = provider.createCustomXmlTagTreeElement(xmlTag);
 				if(element != null)
 				{
 					return element;

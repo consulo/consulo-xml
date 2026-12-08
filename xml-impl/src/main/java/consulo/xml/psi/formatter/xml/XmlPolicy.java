@@ -29,17 +29,17 @@ public class XmlPolicy extends XmlFormattingPolicy{
   private final CodeStyleSettings mySettings;
   private final XmlCodeStyleSettings myXmlSettings;
 
-  public XmlPolicy(final CodeStyleSettings settings, final FormattingDocumentModel documentModel) {
+  public XmlPolicy(CodeStyleSettings settings, FormattingDocumentModel documentModel) {
     super(documentModel);
     mySettings = settings;
     myXmlSettings = settings.getCustomSettings(XmlCodeStyleSettings.class);
   }
 
-  public boolean indentChildrenOf(final XmlTag parentTag) {
+  public boolean indentChildrenOf(XmlTag parentTag) {
     return !(parentTag.getFirstChild() instanceof PsiErrorElement);
   }
 
-  public boolean insertLineBreakBeforeTag(final XmlTag xmlTag) {
+  public boolean insertLineBreakBeforeTag(XmlTag xmlTag) {
     return false;
   }
 
@@ -53,17 +53,17 @@ public class XmlPolicy extends XmlFormattingPolicy{
     return false;
   }
 
-  public boolean removeLineBreakBeforeTag(final XmlTag xmlTag) {
+  public boolean removeLineBreakBeforeTag(XmlTag xmlTag) {
     return false;
   }
 
-  public WrapType getWrappingTypeForTagEnd(final XmlTag xmlTag) {
+  public WrapType getWrappingTypeForTagEnd(XmlTag xmlTag) {
     return xmlTag.getSubTags().length > 0 ? WrapType.ALWAYS
            : WrapType.NORMAL;
   }
 
-  public WrapType getWrappingTypeForTagBegin(final XmlTag tag) {
-    final PsiElement element = tag.getNextSibling();
+  public WrapType getWrappingTypeForTagBegin(XmlTag tag) {
+    PsiElement element = tag.getNextSibling();
     if (element instanceof XmlText && !(element.getFirstChild() instanceof PsiWhiteSpace) && tag.getSubTags().length == 0) return WrapType.NORMAL;
     return WrapType.ALWAYS;
   }
@@ -72,11 +72,11 @@ public class XmlPolicy extends XmlFormattingPolicy{
     return false;
   }
 
-  public boolean keepWhiteSpacesInsideTag(final XmlTag tag) {
+  public boolean keepWhiteSpacesInsideTag(XmlTag tag) {
     return false;
   }
 
-  public int getTextWrap(final XmlTag tag) {
+  public int getTextWrap(XmlTag tag) {
     return myXmlSettings.XML_TEXT_WRAP;
   }
 

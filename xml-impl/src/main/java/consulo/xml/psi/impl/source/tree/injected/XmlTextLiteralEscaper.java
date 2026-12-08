@@ -24,13 +24,13 @@ import consulo.language.psi.LiteralTextEscaper;
  */
 public class XmlTextLiteralEscaper extends LiteralTextEscaper<XmlTextImpl>
 {
-	public XmlTextLiteralEscaper(final XmlTextImpl xmlText)
+	public XmlTextLiteralEscaper(XmlTextImpl xmlText)
 	{
 		super(xmlText);
 	}
 
 	@Override
-	public boolean decode(final TextRange rangeInsideHost, StringBuilder outChars)
+	public boolean decode(TextRange rangeInsideHost, StringBuilder outChars)
 	{
 		int startInDecoded = myHost.physicalToDisplay(rangeInsideHost.getStartOffset());
 		int endInDecoded = myHost.physicalToDisplay(rangeInsideHost.getEndOffset());
@@ -39,9 +39,9 @@ public class XmlTextLiteralEscaper extends LiteralTextEscaper<XmlTextImpl>
 	}
 
 	@Override
-	public int getOffsetInHost(final int offsetInDecoded, final TextRange rangeInsideHost)
+	public int getOffsetInHost(int offsetInDecoded, TextRange rangeInsideHost)
 	{
-		final int rangeInsideHostStartOffset = rangeInsideHost.getStartOffset();
+		int rangeInsideHostStartOffset = rangeInsideHost.getStartOffset();
 		int displayStart = myHost.physicalToDisplay(rangeInsideHostStartOffset);
 
 		int i = myHost.displayToPhysical(offsetInDecoded + displayStart);
@@ -49,7 +49,7 @@ public class XmlTextLiteralEscaper extends LiteralTextEscaper<XmlTextImpl>
 		{
 			i = rangeInsideHostStartOffset;
 		}
-		final int rangeInsideHostEndOffset = rangeInsideHost.getEndOffset();
+		int rangeInsideHostEndOffset = rangeInsideHost.getEndOffset();
 		if(i > rangeInsideHostEndOffset)
 		{
 			i = rangeInsideHostEndOffset;

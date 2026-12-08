@@ -51,7 +51,7 @@ public class NameClassParsing extends AbstractParsing {
   }
 
   private boolean parseNameClassPart() {
-    final IElementType t = currentToken();
+    IElementType t = currentToken();
     PsiBuilder.Marker marker = myBuilder.mark();
     if (IDENTIFIER_OR_KEYWORD.contains(t)) {
       advance();
@@ -78,7 +78,7 @@ public class NameClassParsing extends AbstractParsing {
 
   private void parseExceptNameClass() {
     if (MINUS == currentToken()) {
-      final PsiBuilder.Marker marker = begin();
+      PsiBuilder.Marker marker = begin();
       if (!parseNameClass()) {
         error("NameClass expected");
       }

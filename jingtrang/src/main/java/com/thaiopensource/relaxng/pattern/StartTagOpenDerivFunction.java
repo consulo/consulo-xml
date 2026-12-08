@@ -17,7 +17,7 @@ class StartTagOpenDerivFunction extends AbstractPatternFunction<Pattern> {
   }
 
   public Pattern caseGroup(GroupPattern p) {
-    final Pattern p1 = p.getOperand1();
+    Pattern p1 = p.getOperand1();
     final Pattern p2 = p.getOperand2();
     Pattern tem = memoApply(p1).apply(new ApplyAfterFunction(builder) {
       Pattern apply(Pattern x) {
@@ -44,7 +44,7 @@ class StartTagOpenDerivFunction extends AbstractPatternFunction<Pattern> {
   }
 
   public Pattern caseAfter(AfterPattern p) {
-    final Pattern p1 = p.getOperand1();
+    Pattern p1 = p.getOperand1();
     final Pattern p2 = p.getOperand2();
     return memoApply(p1).apply(new ApplyAfterFunction(builder) {
 				   Pattern apply(Pattern x) {
@@ -54,7 +54,7 @@ class StartTagOpenDerivFunction extends AbstractPatternFunction<Pattern> {
   }
 
   public Pattern caseOneOrMore(final OneOrMorePattern p) {
-    final Pattern p1 = p.getOperand();
+    Pattern p1 = p.getOperand();
     return memoApply(p1).apply(new ApplyAfterFunction(builder) {
 				   Pattern apply(Pattern x) {
 				     return builder.makeGroup(x,

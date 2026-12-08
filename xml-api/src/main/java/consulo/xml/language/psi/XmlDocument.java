@@ -28,5 +28,5 @@ public interface XmlDocument extends XmlElement, PsiMetaOwner {
   XmlTag getRootTag();
 
   XmlNSDescriptor getRootTagNSDescriptor();
-  XmlNSDescriptor getDefaultNSDescriptor(final String namespace, final boolean strict);
+  XmlNSDescriptor getDefaultNSDescriptor(String namespace, boolean strict);
 }

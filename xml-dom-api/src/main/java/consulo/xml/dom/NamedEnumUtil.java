@@ -28,23 +28,23 @@ public class NamedEnumUtil {
   private static final Function<Enum, String> NAMED_SHOW = s -> ((NamedEnum) s).getValue();
   private static final Function<Enum, String> SIMPLE_SHOW = s -> s.name();
   
-  public static <T extends Enum> T getEnumElementByValue(final Class<T> enumClass, final String value, Function<Enum, String> show) {
-    for (final T t : enumClass.getEnumConstants()) {
+  public static <T extends Enum> T getEnumElementByValue(Class<T> enumClass, String value, Function<Enum, String> show) {
+    for (T t : enumClass.getEnumConstants()) {
       if (Comparing.equal(value, show.apply(t))) {
         return t;
       }
     }
     return null;
   }
-  public static <T extends Enum> T getEnumElementByValue(final Class<T> enumClass, final String value) {
+  public static <T extends Enum> T getEnumElementByValue(Class<T> enumClass, String value) {
     return getEnumElementByValue(enumClass, value, getShow(enumClass));
   }
 
-  private static <T extends Enum> Function<Enum, String> getShow(final Class<T> enumClass) {
+  private static <T extends Enum> Function<Enum, String> getShow(Class<T> enumClass) {
     return ReflectionUtil.isAssignable(NamedEnum.class, enumClass) ? NAMED_SHOW : SIMPLE_SHOW;
   }
 
-  public static <T extends Enum> String getEnumValueByElement(final T element) {
+  public static <T extends Enum> String getEnumValueByElement(T element) {
     return element == null ? null : getShow(element.getClass()).apply(element);
   }
 

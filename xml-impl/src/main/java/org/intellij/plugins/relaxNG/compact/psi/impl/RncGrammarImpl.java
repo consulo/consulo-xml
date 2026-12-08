@@ -45,13 +45,13 @@ public class RncGrammarImpl extends RncElementImpl implements RncGrammar {
 
   @Override
   public RncPattern getStart() {
-    final ASTNode node = getNode().findChildByType(RncElementTypes.START);
+    ASTNode node = getNode().findChildByType(RncElementTypes.START);
     return node != null ? (RncPattern)node.getPsi() : null;
   }
 
   @Override
   public PsiElement add(PsiElement psiElement) throws IncorrectOperationException {
-    final PsiElement rbrace = findChildByType(RncTokenTypes.RBRACE);
+    PsiElement rbrace = findChildByType(RncTokenTypes.RBRACE);
     // TODO: fix block psi
     if (rbrace != null) {
       return addBefore(psiElement, rbrace);

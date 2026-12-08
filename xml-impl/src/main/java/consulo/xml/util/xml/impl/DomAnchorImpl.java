@@ -41,7 +41,7 @@ public abstract class DomAnchorImpl<T extends DomElement> implements DomAnchor<T
 
   public static <T extends DomElement> DomAnchor<T> createAnchor(T t, boolean usePsi) {
     if (usePsi) {
-      final XmlElement element = t.getXmlElement();
+      XmlElement element = t.getXmlElement();
       if (element != null) {
         return new PsiBasedDomAnchor<T>(PsiAnchor.create(element), element.getProject());
       }
@@ -52,21 +52,21 @@ public abstract class DomAnchorImpl<T extends DomElement> implements DomAnchor<T
       return new StubAnchor<T>(handler);
     }
 
-    final DomElement parent = t.getParent();
+    DomElement parent = t.getParent();
     if (parent == null) {
       LOG.error("Parent null: " + t);
     }
 
     if (parent instanceof DomFileElementImpl) {
-      final DomFileElementImpl fileElement = (DomFileElementImpl) parent;
+      DomFileElementImpl fileElement = (DomFileElementImpl) parent;
       //noinspection unchecked
       return new RootAnchor<T>(fileElement.getFile(), fileElement.getRootElementClass());
     }
 
-    final DomAnchor<DomElement> parentAnchor = createAnchor(parent);
-    final String name = t.getGenericInfo().getElementName(t);
-    final AbstractDomChildrenDescription description = t.getChildDescription();
-    final List<? extends DomElement> values = description.getValues(parent);
+    DomAnchor<DomElement> parentAnchor = createAnchor(parent);
+    String name = t.getGenericInfo().getElementName(t);
+    AbstractDomChildrenDescription description = t.getChildDescription();
+    List<? extends DomElement> values = description.getValues(parent);
     if (name != null) {
       int i = 0;
       for (DomElement value : values) {
@@ -79,7 +79,7 @@ public abstract class DomAnchorImpl<T extends DomElement> implements DomAnchor<T
       }
     }
 
-    final int index = values.indexOf(t);
+    int index = values.indexOf(t);
     if (index < 0) {
       diagnoseNegativeIndex2(t, parent, description, values);
     }
@@ -90,13 +90,13 @@ public abstract class DomAnchorImpl<T extends DomElement> implements DomAnchor<T
                                                                     DomElement parent,
                                                                     AbstractDomChildrenDescription description,
                                                                     List<? extends DomElement> values) {
-    final XmlTag parentTag = parent.getXmlTag();
+    XmlTag parentTag = parent.getXmlTag();
     StringBuilder diag = new StringBuilder("Index<0: description=" + description + "\nparent=" + parent + "\nt=" + t + "\nvalues=" + values + "\n");
     for (int i = 0, size = values.size(); i < size; i++) {
       DomElement value = values.get(i);
       if (value.toString().equals(t.toString())) {
-        final XmlElement tElement = t.getXmlElement();
-        final XmlElement valElement = value.getXmlElement();
+        XmlElement tElement = t.getXmlElement();
+        XmlElement valElement = value.getXmlElement();
         diag.append(" hasSame, i=" + i +
             "; same=" + (value == t) +
             ", equal=" + value.equals(t) +
@@ -149,7 +149,7 @@ public abstract class DomAnchorImpl<T extends DomElement> implements DomAnchor<T
     private final String myName;
     private final int myIndex;
 
-    private NamedAnchor(final DomAnchor parent, final AbstractDomChildrenDescription descr, final String id, int index) {
+    private NamedAnchor(DomAnchor parent, AbstractDomChildrenDescription descr, String id, int index) {
       myParent = parent;
       myDescr = descr;
       myName = id;
@@ -157,11 +157,11 @@ public abstract class DomAnchorImpl<T extends DomElement> implements DomAnchor<T
     }
 
     @Override
-    public boolean equals(final Object o) {
+    public boolean equals(Object o) {
       if (this == o) return true;
       if (!(o instanceof NamedAnchor)) return false;
 
-      final NamedAnchor that = (NamedAnchor) o;
+      NamedAnchor that = (NamedAnchor) o;
 
       if (myDescr != null ? !myDescr.equals(that.myDescr) : that.myDescr != null) return false;
       if (myName != null ? !myName.equals(that.myName) : that.myName != null) return false;
@@ -182,13 +182,13 @@ public abstract class DomAnchorImpl<T extends DomElement> implements DomAnchor<T
     }
 
     public T retrieveDomElement() {
-      final DomElement parent = myParent.retrieveDomElement();
+      DomElement parent = myParent.retrieveDomElement();
       if (parent == null) return null;
 
-      final List<? extends DomElement> list = myDescr.getValues(parent);
+      List<? extends DomElement> list = myDescr.getValues(parent);
       int i = 0;
-      for (final DomElement element : list) {
-        final String s = element.getGenericInfo().getElementName(element);
+      for (DomElement element : list) {
+        String s = element.getGenericInfo().getElementName(element);
         if (myName.equals(s)) {
           if (i == myIndex) {
             //noinspection unchecked
@@ -210,18 +210,18 @@ public abstract class DomAnchorImpl<T extends DomElement> implements DomAnchor<T
     private final AbstractDomChildrenDescription myDescr;
     private final int myIndex;
 
-    private IndexedAnchor(final DomAnchor parent, final AbstractDomChildrenDescription descr, final int index) {
+    private IndexedAnchor(DomAnchor parent, AbstractDomChildrenDescription descr, int index) {
       myParent = parent;
       myDescr = descr;
       myIndex = index;
     }
 
     @Override
-    public boolean equals(final Object o) {
+    public boolean equals(Object o) {
       if (this == o) return true;
       if (!(o instanceof IndexedAnchor)) return false;
 
-      final IndexedAnchor that = (IndexedAnchor) o;
+      IndexedAnchor that = (IndexedAnchor) o;
 
       if (myIndex != that.myIndex) return false;
       if (myDescr != null ? !myDescr.equals(that.myDescr) : that.myDescr != null) return false;
@@ -240,10 +240,10 @@ public abstract class DomAnchorImpl<T extends DomElement> implements DomAnchor<T
     }
 
     public T retrieveDomElement() {
-      final DomElement parent = myParent.retrieveDomElement();
+      DomElement parent = myParent.retrieveDomElement();
       if (parent == null) return null;
 
-      final List<? extends DomElement> list = myDescr.getValues(parent);
+      List<? extends DomElement> list = myDescr.getValues(parent);
       if (myIndex < 0 || myIndex >= list.size()) return null;
 
       //noinspection unchecked
@@ -259,17 +259,17 @@ public abstract class DomAnchorImpl<T extends DomElement> implements DomAnchor<T
     private final XmlFile myFile;
     private final Class<T> myClass;
 
-    private RootAnchor(final XmlFile file, final Class<T> aClass) {
+    private RootAnchor(XmlFile file, Class<T> aClass) {
       myFile = file;
       myClass = aClass;
     }
 
     @Override
-    public boolean equals(final Object o) {
+    public boolean equals(Object o) {
       if (this == o) return true;
       if (!(o instanceof RootAnchor)) return false;
 
-      final RootAnchor that = (RootAnchor) o;
+      RootAnchor that = (RootAnchor) o;
 
       if (myClass != null ? !myClass.equals(that.myClass) : that.myClass != null) return false;
       if (myFile != null ? !myFile.equals(that.myFile) : that.myFile != null) return false;
@@ -286,7 +286,7 @@ public abstract class DomAnchorImpl<T extends DomElement> implements DomAnchor<T
     }
 
     public T retrieveDomElement() {
-      final DomFileElement<T> fileElement = DomManager.getDomManager(myFile.getProject()).getFileElement(myFile, myClass);
+      DomFileElement<T> fileElement = DomManager.getDomManager(myFile.getProject()).getFileElement(myFile, myClass);
       return fileElement == null ? null : fileElement.getRootElement();
     }
 

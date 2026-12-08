@@ -48,13 +48,13 @@ public class XmlAttributeInjection extends AbstractTagInjection {
   }
 
   public boolean isApplicable(XmlAttributeValue value) {
-    final PsiElement element = value.getParent();
+    PsiElement element = value.getParent();
     return element instanceof XmlAttribute && matches((XmlAttribute)element);
   }
 
   public String getDisplayName() {
-    final String tag = getTagName();
-    final String attributeName = getAttributeName();
+    String tag = getTagName();
+    String attributeName = getAttributeName();
     if (!attributeName.equals(StringMatcher.NONE.getPattern())) {
       if (tag.length() > 0) {
         return tag + "/@" + (attributeName.length() > 0 ? attributeName : "*");
@@ -73,7 +73,7 @@ public class XmlAttributeInjection extends AbstractTagInjection {
 
   private boolean matches(XmlAttribute attr) {
     // mind IDEA-5206
-    final boolean b = myAttributeNameMatcher.matches(attr.getLocalName()) &&
+    boolean b = myAttributeNameMatcher.matches(attr.getLocalName()) &&
                       (attr.getName().indexOf(':') == -1 || myAttributeNamespace.equals(attr.getNamespace())) &&
                       matches(attr.getParent());
 
@@ -89,7 +89,7 @@ public class XmlAttributeInjection extends AbstractTagInjection {
   public XmlAttributeInjection copyFrom(BaseInjection o) {
     super.copyFrom(o);
     if (o instanceof XmlAttributeInjection) {
-      final XmlAttributeInjection other = (XmlAttributeInjection)o;
+      XmlAttributeInjection other = (XmlAttributeInjection)o;
       setAttributeName(other.getAttributeName());
       setAttributeNamespace(other.getAttributeNamespace());
     }
@@ -114,7 +114,7 @@ public class XmlAttributeInjection extends AbstractTagInjection {
     if (o == null || getClass() != o.getClass()) return false;
     if (!super.equals(o)) return false;
 
-    final XmlAttributeInjection that = (XmlAttributeInjection)o;
+    XmlAttributeInjection that = (XmlAttributeInjection)o;
 
     if (!myAttributeNameMatcher.getPattern().equals(that.myAttributeNameMatcher.getPattern())) return false;
     if (!myAttributeNamespace.equals(that.myAttributeNamespace)) return false;
@@ -129,10 +129,10 @@ public class XmlAttributeInjection extends AbstractTagInjection {
     return result;
   }
 
-  public static String getPatternString(final XmlAttributeInjection injection) {
-    final String name = injection.getAttributeName();
-    final String namespace = injection.getAttributeNamespace();
-    final StringBuilder result = new StringBuilder("xmlAttribute()");
+  public static String getPatternString(XmlAttributeInjection injection) {
+    String name = injection.getAttributeName();
+    String namespace = injection.getAttributeNamespace();
+    StringBuilder result = new StringBuilder("xmlAttribute()");
     if (StringUtil.isNotEmpty(name)) InjectorUtils.appendStringPattern(result, ".withLocalName(", name, ")");
     if (StringUtil.isNotEmpty(namespace)) InjectorUtils.appendStringPattern(result, ".withNamespace(", namespace, ")");
     if (StringUtil.isNotEmpty(injection.getTagName()) || StringUtil.isNotEmpty(injection.getTagNamespace())) {

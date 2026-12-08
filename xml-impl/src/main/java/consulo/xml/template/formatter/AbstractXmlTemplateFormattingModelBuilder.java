@@ -55,7 +55,7 @@ import java.util.List;
 public abstract class AbstractXmlTemplateFormattingModelBuilder extends SimpleTemplateLanguageFormattingModelBuilder {
     @Override
     public FormattingModel createModel(FormattingContext formattingContext) {
-        final PsiFile psiFile = formattingContext.getContainingFile();
+        PsiFile psiFile = formattingContext.getContainingFile();
         CodeStyleSettings settings = formattingContext.getCodeStyleSettings();
         PsiElement element = formattingContext.getPsiElement();
         if (psiFile.getViewProvider() instanceof TemplateLanguageFileViewProvider viewProvider) {
@@ -221,7 +221,7 @@ public abstract class AbstractXmlTemplateFormattingModelBuilder extends SimpleTe
                                    dataElement.getTextRange());
             }
             else {
-                final FormattingModelBuilder builder = FormattingModelBuilder.forContext(language, dataElement);
+                FormattingModelBuilder builder = FormattingModelBuilder.forContext(language, dataElement);
                 if (builder != null && !isInsideXmlAttributeValue(dataElement)) {
                     FormattingModel otherLanguageModel = builder.createModel(FormattingContext.create(dataElement, settings));
                     block = otherLanguageModel.getRootBlock();
@@ -387,7 +387,7 @@ public abstract class AbstractXmlTemplateFormattingModelBuilder extends SimpleTe
     }
 
     protected static XmlFormattingPolicy getPolicy(CodeStyleSettings settings, PsiFile psiFile) {
-        final FormattingDocumentModel documentModel = FormattingDocumentModel.create(psiFile);
+        FormattingDocumentModel documentModel = FormattingDocumentModel.create(psiFile);
         return new HtmlPolicy(settings, documentModel);
     }
     

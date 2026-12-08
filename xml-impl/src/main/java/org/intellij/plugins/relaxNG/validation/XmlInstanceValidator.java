@@ -45,23 +45,23 @@ public class XmlInstanceValidator {
   private XmlInstanceValidator() {
   }
 
-  public static void doValidation(final XmlDocument doc, final Validator.ValidationHost host, final XmlFile descriptorFile) {
+  public static void doValidation(XmlDocument doc, Validator.ValidationHost host, XmlFile descriptorFile) {
     try {
-      final Schema schema = RngParser.getCachedSchema(descriptorFile);
+      Schema schema = RngParser.getCachedSchema(descriptorFile);
       if (schema == null) {
         // did not manage to get a compiled schema. no validation...
         return;
       }
 
-      final ErrorHandler eh = MyErrorHandler.create(doc, host);
+      ErrorHandler eh = MyErrorHandler.create(doc, host);
       if (eh == null) {
         return;
       }
 
-      final PropertyMapBuilder builder = new PropertyMapBuilder();
+      PropertyMapBuilder builder = new PropertyMapBuilder();
       builder.put(ValidateProperty.ERROR_HANDLER, eh);
 
-      final ContentHandler handler = schema.createValidator(builder.toPropertyMap()).getContentHandler();
+      ContentHandler handler = schema.createValidator(builder.toPropertyMap()).getContentHandler();
       doc.accept(new Psi2SaxAdapter(handler));
 
     } catch (ProcessCanceledException e) {
@@ -116,7 +116,7 @@ public class XmlInstanceValidator {
 
     @Nullable
     public static ErrorHandler create(XmlDocument doc, Validator.ValidationHost host) {
-      final XmlTag rootTag = doc.getRootTag();
+      XmlTag rootTag = doc.getRootTag();
       if (rootTag == null) {
         return null;
       }

@@ -42,7 +42,7 @@ public class RngXmlAttributeDescriptor extends BasicXmlAttributeDescriptor {
   private static final HashingStrategy<Locator> HASHING_STRATEGY = new HashingStrategy<Locator>() {
     @Override
     public int hashCode(Locator o) {
-      final String s = o.getSystemId();
+      String s = o.getSystemId();
       return o.getLineNumber() * 31 + o.getColumnNumber() * 23 + (s != null ? s.hashCode() * 11 : 0);
     }
     @Override
@@ -67,7 +67,7 @@ public class RngXmlAttributeDescriptor extends BasicXmlAttributeDescriptor {
   }
 
   private static QName getName(DAttributePattern pattern) {
-    final Iterator<QName> iterator = pattern.getName().listNames().iterator();
+    Iterator<QName> iterator = pattern.getName().listNames().iterator();
     return iterator.hasNext() ? iterator.next() : UNKNOWN;
   }
 
@@ -80,12 +80,12 @@ public class RngXmlAttributeDescriptor extends BasicXmlAttributeDescriptor {
   }
 
   public RngXmlAttributeDescriptor mergeWith(RngXmlAttributeDescriptor d) {
-    final QName name = d.myName.equals(UNKNOWN) ? myName : d.myName;
+    QName name = d.myName.equals(UNKNOWN) ? myName : d.myName;
 
-    final HashMap<String, String> values = new HashMap<>(myValues);
+    HashMap<String, String> values = new HashMap<>(myValues);
     values.putAll(d.myValues);
 
-    final Set<Locator> locations = Sets.newHashSet(myDeclarations, HASHING_STRATEGY);
+    Set<Locator> locations = Sets.newHashSet(myDeclarations, HASHING_STRATEGY);
     locations.addAll(d.myDeclarations);
 
     return new RngXmlAttributeDescriptor(myElementDescriptor, name, values, myOptional || d.myOptional, locations.toArray(new Locator[locations.size()]));
@@ -125,7 +125,7 @@ public class RngXmlAttributeDescriptor extends BasicXmlAttributeDescriptor {
   @Override
   public String[] getEnumeratedValues() {
     if (myValues.size() > 0) {
-      final Map<String, String> copy;
+      Map<String, String> copy;
       if (myValues.get(null) != null) {
         copy = new HashMap<>(myValues);
         copy.remove(null);
@@ -140,7 +140,7 @@ public class RngXmlAttributeDescriptor extends BasicXmlAttributeDescriptor {
 
   @Override
   public PsiElement getDeclaration() {
-    final Iterator<Locator> it = myDeclarations.iterator();
+    Iterator<Locator> it = myDeclarations.iterator();
     if (!it.hasNext()) return null;
 
     return myElementDescriptor.getDeclaration(it.next());
@@ -152,10 +152,10 @@ public class RngXmlAttributeDescriptor extends BasicXmlAttributeDescriptor {
   
   @Override
   public String getName(PsiElement context) {
-    final XmlTag tag = PsiTreeUtil.getParentOfType(context, XmlTag.class, false, PsiFile.class);
+    XmlTag tag = PsiTreeUtil.getParentOfType(context, XmlTag.class, false, PsiFile.class);
     if (tag != null) {
-      final String uri = myName.getNamespaceURI();
-      final String prefix = tag.getPrefixByNamespace(uri);
+      String uri = myName.getNamespaceURI();
+      String prefix = tag.getPrefixByNamespace(uri);
       if (prefix != null) {
         if (prefix.length() == 0) {
           return myName.getLocalPart();
@@ -165,7 +165,7 @@ public class RngXmlAttributeDescriptor extends BasicXmlAttributeDescriptor {
       }
     }
     if (myName.getNamespaceURI().length() > 0) {
-      final String prefix2 = myName.getPrefix();
+      String prefix2 = myName.getPrefix();
       if (prefix2 != null && prefix2.length() > 0) {
         return prefix2 + ":" + myName.getLocalPart();
       }

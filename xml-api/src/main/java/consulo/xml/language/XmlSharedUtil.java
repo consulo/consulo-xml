@@ -26,7 +26,7 @@ public class XmlSharedUtil {
         return name == null ? null : name.substring(name.indexOf(':') + 1);
     }
 
-    public static CharSequence getLocalName(final CharSequence tagName) {
+    public static CharSequence getLocalName(CharSequence tagName) {
         int pos = StringUtil.indexOf(tagName, ':');
         if (pos == -1) {
             return tagName;

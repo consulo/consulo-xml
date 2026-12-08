@@ -35,16 +35,16 @@ public class HtmlPolicy extends XmlFormattingPolicy {
 
   protected final CodeStyleSettings mySettings;
 
-  public HtmlPolicy(final CodeStyleSettings settings, final FormattingDocumentModel documentModel) {
+  public HtmlPolicy(CodeStyleSettings settings, FormattingDocumentModel documentModel) {
     super(documentModel);
     mySettings = settings;
   }
 
-  public boolean indentChildrenOf(final XmlTag parentTag) {
+  public boolean indentChildrenOf(XmlTag parentTag) {
     if (parentTag == null) {
       return true;
     }
-    final PsiElement firstChild = findFirstNonEmptyChild(parentTag);
+    PsiElement firstChild = findFirstNonEmptyChild(parentTag);
 
     if (firstChild == null) {
       return false;
@@ -63,7 +63,7 @@ public class HtmlPolicy extends XmlFormattingPolicy {
     }
   }
 
-  private PsiElement findFirstNonEmptyChild(final XmlTag parentTag) {
+  private PsiElement findFirstNonEmptyChild(XmlTag parentTag) {
     PsiElement result = parentTag.getFirstChild();
     while (result != null && result.getTextLength() == 0) {
       result = result.getNextSibling();
@@ -71,12 +71,12 @@ public class HtmlPolicy extends XmlFormattingPolicy {
     return result;
   }
 
-  private int getLines(final XmlTag parentTag) {
-    final TextRange textRange = parentTag.getTextRange();
+  private int getLines(XmlTag parentTag) {
+    TextRange textRange = parentTag.getTextRange();
     return myDocumentModel.getLineNumber(textRange.getEndOffset()) - myDocumentModel.getLineNumber(textRange.getStartOffset());
   }
 
-  public boolean insertLineBreakBeforeTag(final XmlTag xmlTag) {
+  public boolean insertLineBreakBeforeTag(XmlTag xmlTag) {
     PsiElement prev = xmlTag.getPrevSibling();
     if (prev == null) return false;
     ASTNode prevNode = SourceTreeToPsiMap.psiElementToTree(prev);
@@ -98,7 +98,7 @@ public class HtmlPolicy extends XmlFormattingPolicy {
     return false;
   }
 
-  private boolean containsWhiteSpacesOnly(final ASTNode node) {
+  private boolean containsWhiteSpacesOnly(ASTNode node) {
     if (node == null) return false;
     if (node.getElementType() == TokenType.WHITE_SPACE) return true;
     if (node instanceof LeafElement) return false;
@@ -110,7 +110,7 @@ public class HtmlPolicy extends XmlFormattingPolicy {
     return true;
   }
 
-  public boolean removeLineBreakBeforeTag(final XmlTag xmlTag) {
+  public boolean removeLineBreakBeforeTag(XmlTag xmlTag) {
     return checkName(xmlTag, mySettings.HTML_ELEMENTS_TO_REMOVE_NEW_LINE_BEFORE);
   }
 
@@ -124,7 +124,7 @@ public class HtmlPolicy extends XmlFormattingPolicy {
 
   private final Map<String, String[]> myCachedSplits = new HashMap<String, String[]>();
 
-  private String[] getTagNames(final String option) {
+  private String[] getTagNames(String option) {
     String[] splits = myCachedSplits.get(option);
     if (splits == null) {
       splits = option.split(",");
@@ -133,15 +133,15 @@ public class HtmlPolicy extends XmlFormattingPolicy {
     return splits;
   }
 
-  public boolean keepWhiteSpacesInsideTag(final XmlTag tag) {
+  public boolean keepWhiteSpacesInsideTag(XmlTag tag) {
     return checkName(tag, mySettings.HTML_KEEP_WHITESPACES_INSIDE) || "jsp:attribute".equals(tag.getName());
   }
 
-  public WrapType getWrappingTypeForTagEnd(final XmlTag xmlTag) {
+  public WrapType getWrappingTypeForTagEnd(XmlTag xmlTag) {
     return shouldBeWrapped(xmlTag) ? WrapType.ALWAYS : WrapType.NORMAL;
   }
 
-  public WrapType getWrappingTypeForTagBegin(final XmlTag tag) {
+  public WrapType getWrappingTypeForTagBegin(XmlTag tag) {
     if (shouldBeWrapped(tag)) {
       return WrapType.ALWAYS;
     }
@@ -158,8 +158,8 @@ public class HtmlPolicy extends XmlFormattingPolicy {
     return WrapType.NORMAL;
   }
 
-  private boolean hasInlineContentOnly(final XmlTag tag) {
-    final XmlTag[] tags = tag.getSubTags();
+  private boolean hasInlineContentOnly(XmlTag tag) {
+    XmlTag[] tags = tag.getSubTags();
     for (int i = 0; i < tags.length; i++) {
       XmlTag xmlTag = tags[i];
       if (!isInlineTag(xmlTag)) return false;
@@ -169,11 +169,11 @@ public class HtmlPolicy extends XmlFormattingPolicy {
     return true;
   }
 
-  protected boolean isInlineTag(final XmlTag tag) {
+  protected boolean isInlineTag(XmlTag tag) {
     return checkName(tag, mySettings.HTML_INLINE_ELEMENTS);
   }
 
-  protected boolean shouldBeWrapped(final XmlTag tag) {
+  protected boolean shouldBeWrapped(XmlTag tag) {
     return false;
   }
 
@@ -181,7 +181,7 @@ public class HtmlPolicy extends XmlFormattingPolicy {
     return isInlineTag(tag);
   }
 
-  public int getTextWrap(final XmlTag tag) {
+  public int getTextWrap(XmlTag tag) {
     return mySettings.HTML_TEXT_WRAP;
   }
 

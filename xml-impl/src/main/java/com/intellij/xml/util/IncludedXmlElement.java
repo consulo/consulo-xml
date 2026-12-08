@@ -111,8 +111,8 @@ public abstract class IncludedXmlElement<T extends XmlElement> extends LightElem
     }
 
     @Override
-    public boolean processElements(final PsiElementProcessor processor, PsiElement place) {
-        final IncludedXmlElement<T> self = this;
+    public boolean processElements(PsiElementProcessor processor, PsiElement place) {
+        IncludedXmlElement<T> self = this;
         return getOriginal().processElements(
             element -> {
                 if (element instanceof XmlTag tag) {

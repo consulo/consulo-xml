@@ -65,7 +65,7 @@ public class RncDefineImpl extends RncElementImpl implements RncDefine, PsiMetaO
 
   @Override
   public String getName() {
-    final ASTNode node = getNameNode();
+    ASTNode node = getNameNode();
     return EscapeUtil.unescapeText(node);
   }
 
@@ -75,14 +75,14 @@ public class RncDefineImpl extends RncElementImpl implements RncDefine, PsiMetaO
   }
 
   public ASTNode getNameNode() {
-    final ASTNode node = getNode().findChildByType(RncTokenTypes.IDENTIFIERS);
+    ASTNode node = getNode().findChildByType(RncTokenTypes.IDENTIFIERS);
     assert node != null;
     return node;
   }
 
   @Override
   public PsiElement setName(String name) throws IncorrectOperationException {
-    final ASTNode node = getNameNode();
+    ASTNode node = getNameNode();
     node.getTreeParent().replaceChild(node, RenameUtil.createIdentifierNode(getManager(), name));
     return this;
   }
@@ -105,17 +105,17 @@ public class RncDefineImpl extends RncElementImpl implements RncDefine, PsiMetaO
 
         @Override
         public Object[] getVariants() {
-          final RncInclude parent = (RncInclude)getParent();
-          final RncFile referencedFile = parent.getReferencedFile();
+          RncInclude parent = (RncInclude)getParent();
+          RncFile referencedFile = parent.getReferencedFile();
           if (referencedFile == null) {
             return EMPTY_ARRAY;
           }
-          final RncGrammar grammar = referencedFile.getGrammar();
+          RncGrammar grammar = referencedFile.getGrammar();
           if (grammar == null) {
             return EMPTY_ARRAY;
           }
 
-          final Map<String, Set<Define>> map = DefinitionResolver.getAllVariants(grammar);
+          Map<String, Set<Define>> map = DefinitionResolver.getAllVariants(grammar);
           if (map != null) {
             return map.keySet().toArray();
           }

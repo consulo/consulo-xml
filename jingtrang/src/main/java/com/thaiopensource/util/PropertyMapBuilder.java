@@ -84,7 +84,7 @@ public class PropertyMapBuilder {
 
   public <T> T put(PropertyId<T> id, T value) {
     copyIfLocked();
-    final Class<T> cls = id.getValueClass();
+    Class<T> cls = id.getValueClass();
     if (value == null)
       return cls.cast(map.remove(id));
     return cls.cast(map.put(id, cls.cast(value)));

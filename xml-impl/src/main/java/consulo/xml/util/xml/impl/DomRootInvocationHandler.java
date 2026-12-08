@@ -24,17 +24,17 @@ public class DomRootInvocationHandler extends DomInvocationHandler<AbstractDomCh
   private final DomFileElementImpl<?> myParent;
 
   public DomRootInvocationHandler(final Class aClass,
-                                  final RootDomParentStrategy strategy,
-                                  final DomFileElementImpl fileElement,
-                                  final EvaluatedXmlName tagName,
+                                  RootDomParentStrategy strategy,
+                                  DomFileElementImpl fileElement,
+                                  EvaluatedXmlName tagName,
                                   @Nullable ElementStub stub
   ) {
     super(aClass, strategy, tagName, new AbstractDomChildDescriptionImpl(aClass) {
-      public List<? extends DomElement> getValues(final DomElement parent) {
+      public List<? extends DomElement> getValues(DomElement parent) {
         throw new UnsupportedOperationException();
       }
 
-      public int compareTo(final AbstractDomChildDescriptionImpl o) {
+      public int compareTo(AbstractDomChildDescriptionImpl o) {
         throw new UnsupportedOperationException();
       }
     }, fileElement.getManager(), true, stub);
@@ -43,7 +43,7 @@ public class DomRootInvocationHandler extends DomInvocationHandler<AbstractDomCh
 
   public void undefineInternal() {
     try {
-      final XmlTag tag = getXmlTag();
+      XmlTag tag = getXmlTag();
       if (tag != null) {
         deleteTag(tag);
         detach();
@@ -55,10 +55,10 @@ public class DomRootInvocationHandler extends DomInvocationHandler<AbstractDomCh
     }
   }
 
-  public boolean equals(final Object obj) {
+  public boolean equals(Object obj) {
     if (!(obj instanceof DomRootInvocationHandler)) return false;
 
-    final DomRootInvocationHandler handler = (DomRootInvocationHandler)obj;
+    DomRootInvocationHandler handler = (DomRootInvocationHandler)obj;
     return myParent.equals(handler.myParent);
   }
 
@@ -72,12 +72,12 @@ public class DomRootInvocationHandler extends DomInvocationHandler<AbstractDomCh
 
   @Override
   protected String checkValidity() {
-    final XmlTag tag = (XmlTag)getXmlElement();
+    XmlTag tag = (XmlTag)getXmlElement();
     if (tag != null && !tag.isValid()) {
       return "invalid root tag";
     }
 
-    final String s = myParent.checkValidity();
+    String s = myParent.checkValidity();
     if (s != null) {
       return "root: " + s;
     }
@@ -90,7 +90,7 @@ public class DomRootInvocationHandler extends DomInvocationHandler<AbstractDomCh
   }
 
   public DomElement createPathStableCopy() {
-    final DomFileElement stableCopy = myParent.createStableCopy();
+    DomFileElement stableCopy = myParent.createStableCopy();
     return getManager().createStableValue(() -> stableCopy.isValid() ? stableCopy.getRootElement() : null);
   }
 
@@ -99,10 +99,10 @@ public class DomRootInvocationHandler extends DomInvocationHandler<AbstractDomCh
     getManager().runChange(new Runnable() {
       public void run() {
         try {
-          final String namespace = getXmlElementNamespace();
-          final String nsDecl = StringUtil.isEmpty(namespace) ? "" : " xmlns=\"" + namespace + "\"";
-          final XmlFile xmlFile = getFile();
-          final XmlTag tag = XmlElementFactory.getInstance(xmlFile.getProject()).createTagFromText("<" + getXmlElementName() + nsDecl + "/>");
+          String namespace = getXmlElementNamespace();
+          String nsDecl = StringUtil.isEmpty(namespace) ? "" : " xmlns=\"" + namespace + "\"";
+          XmlFile xmlFile = getFile();
+          XmlTag tag = XmlElementFactory.getInstance(xmlFile.getProject()).createTagFromText("<" + getXmlElementName() + nsDecl + "/>");
           result[0] = ((XmlDocument)xmlFile.getDocument().replace(((XmlFile)tag.getContainingFile()).getDocument())).getRootTag();
         }
         catch (IncorrectOperationException e) {
@@ -114,8 +114,8 @@ public class DomRootInvocationHandler extends DomInvocationHandler<AbstractDomCh
   }
 
   public final DomNameStrategy getNameStrategy() {
-    final Class<?> rawType = getRawType();
-    final DomNameStrategy strategy = DomImplUtil.getDomNameStrategy(rawType, isAttribute());
+    Class<?> rawType = getRawType();
+    DomNameStrategy strategy = DomImplUtil.getDomNameStrategy(rawType, isAttribute());
     if (strategy != null) {
       return strategy;
     }

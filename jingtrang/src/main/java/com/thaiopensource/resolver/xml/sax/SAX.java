@@ -93,7 +93,7 @@ public class SAX {
     }
   }
 
-  public static Resolver createResolver(final EntityResolver entityResolver, boolean promiscuous) {
+  public static Resolver createResolver(EntityResolver entityResolver, boolean promiscuous) {
     return new EntityResolverWrapper(entityResolver, promiscuous);
   }
 

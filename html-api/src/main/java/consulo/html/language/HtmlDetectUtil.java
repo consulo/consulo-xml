@@ -54,20 +54,20 @@ public class HtmlDetectUtil {
 
                 @Override
                 public void doctype(
-                    @Nullable final CharSequence publicId,
-                    @Nullable final CharSequence systemId,
-                    final int startOffset,
-                    final int endOffset
+                    @Nullable CharSequence publicId,
+                    @Nullable CharSequence systemId,
+                    int startOffset,
+                    int endOffset
                 ) {
                 }
 
                 @Override
                 public ProcessingOrder startTag(
-                    final CharSequence localName,
-                    final String namespace,
-                    final int startoffset,
-                    final int endoffset,
-                    final int headerEndOffset
+                    CharSequence localName,
+                    String namespace,
+                    int startoffset,
+                    int endoffset,
+                    int headerEndOffset
                 ) {
                     String name = localName.toString().toLowerCase();
                     inTag.add(name);
@@ -82,8 +82,8 @@ public class HtmlDetectUtil {
                 }
 
                 @Override
-                public void endTag(final CharSequence localName, final String namespace, final int startoffset, final int endoffset) {
-                    final String name = localName.toString().toLowerCase();
+                public void endTag(CharSequence localName, String namespace, int startoffset, int endoffset) {
+                    String name = localName.toString().toLowerCase();
                     if ("meta".equals(name) && (metHttpEquiv || metHttml5Charset) && contentAttributeValue != null) {
                         String charsetName;
                         if (metHttpEquiv) {
@@ -116,8 +116,8 @@ public class HtmlDetectUtil {
                 private String contentAttributeValue;
 
                 @Override
-                public void attribute(final CharSequence localName, final CharSequence v, final int startoffset, final int endoffset) {
-                    final String name = localName.toString().toLowerCase();
+                public void attribute(CharSequence localName, CharSequence v, int startoffset, int endoffset) {
+                    String name = localName.toString().toLowerCase();
                     if (inTag.contains("meta")) {
                         String value = v.toString().toLowerCase();
                         if (name.equals("http-equiv")) {
@@ -135,15 +135,15 @@ public class HtmlDetectUtil {
 
                 @Override
                 public void textElement(
-                    final CharSequence display,
-                    final CharSequence physical,
-                    final int startoffset,
-                    final int endoffset
+                    CharSequence display,
+                    CharSequence physical,
+                    int startoffset,
+                    int endoffset
                 ) {
                 }
 
                 @Override
-                public void entityRef(final CharSequence ref, final int startOffset, final int endOffset) {
+                public void entityRef(CharSequence ref, int startOffset, int endOffset) {
                 }
 
                 @Override

@@ -37,13 +37,13 @@ public abstract class AbstractDomDeclarationSearcher extends PomDeclarationSearc
   public void findDeclarationsAt(PsiElement psiElement, int offsetInElement, Consumer<PomTarget> consumer) {
     if (!(psiElement instanceof XmlToken)) return;
 
-    final IElementType tokenType = ((XmlToken)psiElement).getTokenType();
+    IElementType tokenType = ((XmlToken)psiElement).getTokenType();
 
     InjectedLanguageManager injectedLanguageManager = InjectedLanguageManager.getInstance(psiElement.getProject());
-    final DomManager domManager = DomManager.getDomManager(psiElement.getProject());
-    final DomElement nameElement;
+    DomManager domManager = DomManager.getDomManager(psiElement.getProject());
+    DomElement nameElement;
     if (tokenType == XmlTokenType.XML_DATA_CHARACTERS && psiElement.getParent() instanceof XmlText && psiElement.getParent().getParent() instanceof XmlTag) {
-      final XmlTag tag = (XmlTag)psiElement.getParent().getParent();
+      XmlTag tag = (XmlTag)psiElement.getParent().getParent();
       for (XmlText text : tag.getValue().getTextElements()) {
         if (injectedLanguageManager.getInjectedPsiFiles(text) != null) {
           return;
@@ -52,7 +52,7 @@ public abstract class AbstractDomDeclarationSearcher extends PomDeclarationSearc
 
       nameElement = domManager.getDomElement(tag);
     } else if (tokenType == XmlTokenType.XML_ATTRIBUTE_VALUE_TOKEN && psiElement.getParent() instanceof XmlAttributeValue && psiElement.getParent().getParent() instanceof XmlAttribute) {
-      final PsiElement attributeValue = psiElement.getParent();
+      PsiElement attributeValue = psiElement.getParent();
       if (injectedLanguageManager.getInjectedPsiFiles(attributeValue) != null) {
         return;
       }
@@ -70,7 +70,7 @@ public abstract class AbstractDomDeclarationSearcher extends PomDeclarationSearc
       return;
     }
 
-    final DomTarget target = createDomTarget(parent, nameElement);
+    DomTarget target = createDomTarget(parent, nameElement);
     if (target != null) {
       consumer.accept(target);
     }
