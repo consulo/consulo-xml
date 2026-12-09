@@ -23,7 +23,6 @@ import consulo.fileEditor.structureView.StructureViewBuilder;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.project.Project;
 import consulo.util.collection.ContainerUtil;
-import consulo.util.lang.function.Condition;
 import consulo.util.xml.fastReader.XmlFileHeader;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.xml.language.psi.XmlFile;
@@ -49,12 +48,8 @@ public abstract class DomService {
      * @return files containing given root element
      * @see #getFileElements(Class, Project, GlobalSearchScope)
      */
-    public Collection<VirtualFile> getDomFileCandidates(Class<? extends DomElement> rootElementClass, Project project, final GlobalSearchScope scope) {
-        return ContainerUtil.findAll(getDomFileCandidates(rootElementClass, project), new Condition<VirtualFile>() {
-            public boolean value(VirtualFile file) {
-                return scope.contains(file);
-            }
-        });
+    public Collection<VirtualFile> getDomFileCandidates(Class<? extends DomElement> rootElementClass, Project project, GlobalSearchScope scope) {
+        return ContainerUtil.findAll(getDomFileCandidates(rootElementClass, project), scope::contains);
     }
 
     public abstract Collection<VirtualFile> getDomFileCandidates(Class<? extends DomElement> description, Project project);

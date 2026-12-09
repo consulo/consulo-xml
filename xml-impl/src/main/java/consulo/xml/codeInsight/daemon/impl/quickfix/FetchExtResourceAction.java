@@ -18,13 +18,14 @@ package consulo.xml.codeInsight.daemon.impl.quickfix;
 import com.intellij.xml.util.XmlUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.application.Application;
+import consulo.application.ReadAction;
 import consulo.application.WriteAction;
 import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
 import consulo.application.progress.Task;
-import consulo.application.util.function.Computable;
 import consulo.codeEditor.Editor;
 import consulo.container.boot.ContainerPathManager;
+import consulo.html.language.HtmlFileType;
 import consulo.http.HttpProxyManager;
 import consulo.http.HttpRequests;
 import consulo.ide.impl.idea.util.net.IOExceptionDialog;
@@ -48,18 +49,11 @@ import consulo.util.lang.ref.SimpleReference;
 import consulo.virtualFileSystem.LocalFileSystem;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.virtualFileSystem.fileType.UnknownFileType;
-import consulo.html.language.HtmlFileType;
-import consulo.xml.language.XmlFileType;
-import consulo.xml.javaee.ExternalResourceManager;
-import consulo.xml.language.psi.XmlAttribute;
-import consulo.xml.language.psi.XmlAttributeValue;
-import consulo.xml.language.psi.XmlEntityDecl;
-import consulo.xml.language.psi.XmlFile;
-import consulo.xml.language.psi.XmlTag;
-import consulo.xml.language.psi.XmlToken;
-import consulo.xml.language.psi.XmlTokenType;
-import consulo.xml.localize.XmlLocalize;
 import consulo.xml.internal.XmlEntityCache;
+import consulo.xml.javaee.ExternalResourceManager;
+import consulo.xml.language.XmlFileType;
+import consulo.xml.language.psi.*;
+import consulo.xml.localize.XmlLocalize;
 import org.jspecify.annotations.Nullable;
 
 import javax.swing.*;
@@ -235,12 +229,12 @@ public class FetchExtResourceAction extends BaseExtResourceAction {
 
                 String resourcePath;
 
-                String refname = s.substring(s.lastIndexOf('/') + 1);
+                String refName = s.substring(s.lastIndexOf('/') + 1);
                 if (absoluteUrl) {
-                    refname = Integer.toHexString(s.hashCode()) + "_" + refname;
+                    refName = Integer.toHexString(s.hashCode()) + "_" + refName;
                 }
                 try {
-                    resourcePath = fetchOneFile(indicator, resourceUrl, project, extResourcesPath, refname);
+                    resourcePath = fetchOneFile(indicator, resourceUrl, project, extResourcesPath, refName);
                 }
                 catch (IOException e) {
                     nestedException[0] = new FetchingResourceIOException(e, resourceUrl);
@@ -276,6 +270,7 @@ public class FetchExtResourceAction extends BaseExtResourceAction {
         }
     }
 
+    @RequiredUIAccess
     private static VirtualFile findFileByPath(String resPath, @Nullable String dtdUrl, ProgressIndicator indicator) {
         SimpleReference<VirtualFile> ref = new SimpleReference<>();
         Application.get().invokeAndWait(
@@ -327,7 +322,7 @@ public class FetchExtResourceAction extends BaseExtResourceAction {
         String resourceUrl,
         Project project,
         String extResourcesPath,
-        @Nullable String refname
+        @Nullable String refName
     ) throws IOException {
         SwingUtilities.invokeLater(() -> indicator.setText(XmlLocalize.fetchingProgressIndicator(resourceUrl)));
 
@@ -343,8 +338,8 @@ public class FetchExtResourceAction extends BaseExtResourceAction {
         int slashIndex = resourceUrl.lastIndexOf('/');
         String resPath = extResourcesPath + File.separatorChar;
 
-        if (refname != null) { // resource is known under ref.name so need to save it
-            resPath += refname;
+        if (refName != null) { // resource is known under ref.name so need to save it
+            resPath += refName;
             int refNameSlashIndex = resPath.lastIndexOf('/');
             if (refNameSlashIndex != -1) {
                 File parent = new File(resPath.substring(0, refNameSlashIndex));
@@ -474,12 +469,10 @@ public class FetchExtResourceAction extends BaseExtResourceAction {
         PsiManager psiManager,
         String url
     ) {
-        return Application.get().runReadAction((Computable<Set<String>>)() -> {
-            PsiFile file = psiManager.findFile(vFile);
-
-            if (file instanceof XmlFile) {
+        return ReadAction.compute(() -> {
+            if (psiManager.findFile(vFile) instanceof XmlFile xmlFile) {
                 PsiFile contextFile = contextVFile != null ? psiManager.findFile(contextVFile) : null;
-                return extractEmbeddedFileReferences((XmlFile)file, contextFile instanceof XmlFile ? (XmlFile)contextFile : null, url);
+                return extractEmbeddedFileReferences(xmlFile, contextFile instanceof XmlFile contextXmlFile ? contextXmlFile : null, url);
             }
 
             return Collections.emptySet();

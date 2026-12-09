@@ -1,8 +1,6 @@
 package consulo.xml.util.xml.impl;
 
-import consulo.application.util.function.Processor;
 import consulo.util.collection.ContainerUtil;
-import consulo.util.lang.ObjectUtil;
 import consulo.util.lang.Pair;
 import consulo.util.lang.reflect.ReflectionUtil;
 import consulo.xml.dom.*;
@@ -14,6 +12,7 @@ import org.jspecify.annotations.Nullable;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * @author peter
@@ -21,17 +20,17 @@ import java.util.function.Function;
 public class StaticGenericInfo extends DomGenericInfoEx {
   private final Class myClass;
 
-  private final ChildrenDescriptionsHolder<AttributeChildDescriptionImpl> myAttributes = new ChildrenDescriptionsHolder<AttributeChildDescriptionImpl>();
-  private final ChildrenDescriptionsHolder<FixedChildDescriptionImpl> myFixed = new ChildrenDescriptionsHolder<FixedChildDescriptionImpl>();
-  private final ChildrenDescriptionsHolder<CollectionChildDescriptionImpl> myCollections = new ChildrenDescriptionsHolder<CollectionChildDescriptionImpl>();
+  private final ChildrenDescriptionsHolder<AttributeChildDescriptionImpl> myAttributes = new ChildrenDescriptionsHolder<>();
+  private final ChildrenDescriptionsHolder<FixedChildDescriptionImpl> myFixed = new ChildrenDescriptionsHolder<>();
+  private final ChildrenDescriptionsHolder<CollectionChildDescriptionImpl> myCollections = new ChildrenDescriptionsHolder<>();
 
   private Map<JavaMethodSignature, Pair<FixedChildDescriptionImpl, Integer>> myFixedChildrenMethods;
   private Map<JavaMethodSignature, CollectionChildDescriptionImpl> myCollectionChildrenGetterMethods;
-  private final Map<JavaMethodSignature, CollectionChildDescriptionImpl> myCollectionChildrenAdditionMethods = new HashMap<JavaMethodSignature, CollectionChildDescriptionImpl>();
+  private final Map<JavaMethodSignature, CollectionChildDescriptionImpl> myCollectionChildrenAdditionMethods = new HashMap<>();
   private Map<JavaMethodSignature, AttributeChildDescriptionImpl> myAttributeChildrenMethods;
 
-  private final Map<JavaMethodSignature, Set<CollectionChildDescriptionImpl>> myCompositeChildrenMethods = new HashMap<JavaMethodSignature, Set<CollectionChildDescriptionImpl>>();
-  private final Map<JavaMethodSignature, Pair<CollectionChildDescriptionImpl, Set<CollectionChildDescriptionImpl>>> myCompositeCollectionAdditionMethods = new HashMap<JavaMethodSignature, Pair<CollectionChildDescriptionImpl, Set<CollectionChildDescriptionImpl>>>();
+  private final Map<JavaMethodSignature, Set<CollectionChildDescriptionImpl>> myCompositeChildrenMethods = new HashMap<>();
+  private final Map<JavaMethodSignature, Pair<CollectionChildDescriptionImpl, Set<CollectionChildDescriptionImpl>>> myCompositeCollectionAdditionMethods = new HashMap<>();
 
   @Nullable
   private JavaMethod myNameValueGetter;
@@ -72,11 +71,7 @@ public class StaticGenericInfo extends DomGenericInfoEx {
         addAdders(description, builder.collectionClassAdders.get(name));
       }
 
-      Function<String, CollectionChildDescriptionImpl> mapper = new Function<>() {
-        public CollectionChildDescriptionImpl apply(String xmlName) {
-          return ObjectUtil.assertNotNull(myCollections.findDescription(xmlName));
-        }
-      };
+      Function<String, CollectionChildDescriptionImpl> mapper = xmlName -> Objects.requireNonNull(myCollections.findDescription(xmlName));
       Map<JavaMethodSignature, String[]> getters = builder.getCompositeCollectionGetters();
       for (JavaMethodSignature signature : getters.keySet()) {
         myCompositeChildrenMethods.put(signature, ContainerUtil.map2Set(getters.get(signature), mapper));
@@ -101,10 +96,12 @@ public class StaticGenericInfo extends DomGenericInfoEx {
     }
   }
 
+  @Override
   public boolean checkInitialized() {
     return buildMethodMaps();
   }
 
+  @Override
   public final Invocation createInvocation(JavaMethod method) {
     buildMethodMaps();
 
@@ -122,15 +119,15 @@ public class StaticGenericInfo extends DomGenericInfoEx {
       return new GetFixedChildInvocation(myFixedChildrenMethods.get(signature));
     }
 
-    Set<CollectionChildDescriptionImpl> qnames = myCompositeChildrenMethods.get(signature);
-    if (qnames != null) {
-      return new GetCompositeCollectionInvocation(qnames);
+    Set<CollectionChildDescriptionImpl> qNames = myCompositeChildrenMethods.get(signature);
+    if (qNames != null) {
+      return new GetCompositeCollectionInvocation(qNames);
     }
 
     if (myCustomDescription != null && method.equals(myCustomDescription.getGetterMethod())) {
       return new Invocation() {
-        @Nullable
-        public Object invoke(DomInvocationHandler<?, ?> handler, Object[] args) throws Throwable {
+        @Override
+        public @Nullable Object invoke(DomInvocationHandler<?, ?> handler, Object[] args) throws Throwable {
           return myCustomDescription.getValues(handler);
         }
       };
@@ -181,29 +178,30 @@ public class StaticGenericInfo extends DomGenericInfoEx {
     return objects -> Integer.MAX_VALUE;
   }
 
-  @Nullable
-  public XmlElement getNameElement(DomElement element) {
+  @Override
+  public @Nullable XmlElement getNameElement(DomElement element) {
     buildMethodMaps();
 
     Object o = getNameObject(element);
-    if (o instanceof GenericAttributeValue) {
-      return ((GenericAttributeValue)o).getXmlAttributeValue();
-    } else if (o instanceof DomElement) {
-      return ((DomElement)o).getXmlTag();
+    if (o instanceof GenericAttributeValue genericAttrValue) {
+      return genericAttrValue.getXmlAttributeValue();
+    } else if (o instanceof DomElement elem) {
+      return elem.getXmlTag();
     }
     else {
       return null;
     }
   }
 
-  @Nullable
-  public GenericDomValue getNameDomElement(DomElement element) {
+  @Override
+  public @Nullable GenericDomValue getNameDomElement(DomElement element) {
     buildMethodMaps();
 
     Object o = getNameObject(element);
     return o instanceof GenericDomValue ? (GenericDomValue)o : null;
   }
 
+  @Override
   public List<? extends CustomDomChildrenDescriptionImpl> getCustomNameChildrenDescription() {
     return myCustomDescription == null ? Collections.<CustomDomChildrenDescriptionImpl>emptyList() : Collections.singletonList(myCustomDescription);
   }
@@ -213,16 +211,17 @@ public class StaticGenericInfo extends DomGenericInfoEx {
     return myNameValueGetter == null ? null : myNameValueGetter.invoke(element);
   }
 
-  @Nullable
-  public String getElementName(DomElement element) {
+  @Override
+  public @Nullable String getElementName(DomElement element) {
     buildMethodMaps();
     Object o = getNameObject(element);
     return o == null || o instanceof String ? (String)o : ((GenericValue)o).getStringValue();
   }
 
+  @Override
   public List<AbstractDomChildDescriptionImpl> getChildrenDescriptions() {
     buildMethodMaps();
-    ArrayList<AbstractDomChildDescriptionImpl> list = new ArrayList<AbstractDomChildDescriptionImpl>();
+    List<AbstractDomChildDescriptionImpl> list = new ArrayList<>();
     myAttributes.dumpDescriptions(list);
     myFixed.dumpDescriptions(list);
     myCollections.dumpDescriptions(list);
@@ -230,64 +229,68 @@ public class StaticGenericInfo extends DomGenericInfoEx {
     return list;
   }
 
+  @Override
   public List<? extends DomFixedChildDescription> getFixedChildrenDescriptions() {
     buildMethodMaps();
     return myFixed.getDescriptions();
   }
 
+  @Override
   public List<? extends DomCollectionChildDescription> getCollectionChildrenDescriptions() {
     buildMethodMaps();
     return myCollections.getDescriptions();
   }
 
+  @Override
   public boolean isTagValueElement() {
     buildMethodMaps();
     return myValueElement;
   }
 
+  @Override
   public List<AttributeChildDescriptionImpl> getAttributeChildrenDescriptions() {
     buildMethodMaps();
-    return new ArrayList<AttributeChildDescriptionImpl>(myAttributeChildrenMethods.values());
+    return new ArrayList<>(myAttributeChildrenMethods.values());
   }
 
   @Override
-  public boolean processAttributeChildrenDescriptions(Processor<AttributeChildDescriptionImpl> processor) {
+  public boolean processAttributeChildrenDescriptions(Predicate<AttributeChildDescriptionImpl> processor) {
     List<AttributeChildDescriptionImpl> descriptions = getAttributeChildrenDescriptions();
     return ContainerUtil.process(descriptions, processor);
   }
 
-  @Nullable
-  public DomFixedChildDescription getFixedChildDescription(String tagName) {
+  @Override
+  public @Nullable DomFixedChildDescription getFixedChildDescription(String tagName) {
     buildMethodMaps();
     return myFixed.findDescription(tagName);
   }
 
-  @Nullable
-  public DomFixedChildDescription getFixedChildDescription(String tagName, String namespaceKey) {
+  @Override
+  public @Nullable DomFixedChildDescription getFixedChildDescription(String tagName, String namespaceKey) {
     buildMethodMaps();
     return myFixed.getDescription(tagName, namespaceKey);
   }
 
-  @Nullable
-  public DomCollectionChildDescription getCollectionChildDescription(String tagName) {
+  @Override
+  public @Nullable DomCollectionChildDescription getCollectionChildDescription(String tagName) {
     buildMethodMaps();
     return myCollections.findDescription(tagName);
   }
 
-  @Nullable
-  public DomCollectionChildDescription getCollectionChildDescription(String tagName, String namespaceKey) {
+  @Override
+  public @Nullable DomCollectionChildDescription getCollectionChildDescription(String tagName, String namespaceKey) {
     buildMethodMaps();
     return myCollections.getDescription(tagName, namespaceKey);
   }
 
-  @Nullable
-  public DomAttributeChildDescription getAttributeChildDescription(String attributeName) {
+  @Override
+  public @Nullable DomAttributeChildDescription getAttributeChildDescription(String attributeName) {
     buildMethodMaps();
     return myAttributes.findDescription(attributeName);
   }
 
-  @Nullable
-  public DomAttributeChildDescription getAttributeChildDescription(String attributeName, String namespaceKey) {
+  @Override
+  public @Nullable DomAttributeChildDescription getAttributeChildDescription(String attributeName, String namespaceKey) {
     buildMethodMaps();
     return myAttributes.getDescription(attributeName, namespaceKey);
   }

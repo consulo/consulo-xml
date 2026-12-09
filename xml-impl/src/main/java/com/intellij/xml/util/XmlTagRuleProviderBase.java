@@ -15,6 +15,7 @@
  */
 package com.intellij.xml.util;
 
+import consulo.localize.LocalizeValue;
 import consulo.xml.language.psi.XmlAttribute;
 import consulo.xml.language.psi.XmlChildRole;
 import consulo.xml.language.psi.XmlElement;
@@ -29,13 +30,13 @@ import consulo.xml.codeInspection.htmlInspections.RemoveAttributeIntentionAction
 import consulo.language.ast.ASTNode;
 import consulo.language.psi.PsiElement;
 import consulo.util.collection.ArrayUtil;
-import consulo.util.lang.function.Condition;
 import consulo.util.lang.StringUtil;
 import consulo.language.ast.RoleFinder;
 import com.intellij.xml.XmlTagRuleProvider;
 
-public abstract class XmlTagRuleProviderBase extends XmlTagRuleProvider {
+import java.util.function.Predicate;
 
+public abstract class XmlTagRuleProviderBase extends XmlTagRuleProvider {
     public static RequireAttributeOneOf requireAttr(String... attributeNames) {
         return new RequireAttributeOneOf(attributeNames);
     }
@@ -83,7 +84,7 @@ public abstract class XmlTagRuleProviderBase extends XmlTagRuleProvider {
         return new InvalidAllExpectSome(text, ProblemHighlightType.LIKE_UNUSED_SYMBOL, attrNames);
     }
 
-    public static Rule rule(Condition<XmlTag> condition, Effect... effect) {
+    public static Rule rule(Predicate<XmlTag> condition, Effect... effect) {
         return new ConditionRule(condition, effect);
     }
 
@@ -117,7 +118,7 @@ public abstract class XmlTagRuleProviderBase extends XmlTagRuleProvider {
             || getXmlElement(XmlChildRole.CLOSING_TAG_START_FINDER, tag) != null;
     }
 
-    public static Condition<XmlTag> ifAttrPresent(String attrName) {
+    public static Predicate<XmlTag> ifAttrPresent(String attrName) {
         return tag -> tag.getAttribute(attrName) != null;
     }
 
@@ -144,7 +145,11 @@ public abstract class XmlTagRuleProviderBase extends XmlTagRuleProvider {
             if (attribute != null) {
                 PsiElement attributeNameElement = getAttributeNameElement(attribute);
                 if (attributeNameElement != null) {
-                    holder.registerProblem(attributeNameElement, myText, myType, new RemoveAttributeIntentionAction(myAttrName));
+                    holder.newProblem(LocalizeValue.of(myText))
+                        .range(attributeNameElement)
+                        .withFix(new RemoveAttributeIntentionAction(myAttrName))
+                        .highlightType(myType)
+                        .create();
                 }
             }
         }
@@ -168,7 +173,11 @@ public abstract class XmlTagRuleProviderBase extends XmlTagRuleProvider {
                 if (!ArrayUtil.contains(attrName, myAttrNames)) {
                     PsiElement attributeNameElement = getAttributeNameElement(xmlAttribute);
                     if (attributeNameElement != null) {
-                        holder.registerProblem(attributeNameElement, myText, myType, new RemoveAttributeIntentionAction(attrName));
+                        holder.newProblem(LocalizeValue.of(myText))
+                            .range(attributeNameElement)
+                            .withFix(new RemoveAttributeIntentionAction(attrName))
+                            .highlightType(myType)
+                            .create();
                     }
                 }
             }
@@ -176,17 +185,17 @@ public abstract class XmlTagRuleProviderBase extends XmlTagRuleProvider {
     }
 
     public static class ConditionRule extends Rule {
-        private final Condition<XmlTag> myCondition;
+        private final Predicate<XmlTag> myCondition;
         private final Effect[] myEffect;
 
-        public ConditionRule(Condition<XmlTag> condition, Effect... effect) {
+        public ConditionRule(Predicate<XmlTag> condition, Effect... effect) {
             this.myCondition = condition;
             this.myEffect = effect;
         }
 
         @Override
         public void annotate(XmlTag tag, ProblemsHolder holder) {
-            if (myCondition.value(tag)) {
+            if (myCondition.test(tag)) {
                 for (Effect effect : myEffect) {
                     effect.annotate(tag, holder);
                 }
@@ -242,12 +251,11 @@ public abstract class XmlTagRuleProviderBase extends XmlTagRuleProvider {
                 fixes[i] = XmlQuickFixFactory.getInstance().insertRequiredAttributeFix(tag, myAttributeNames[i]);
             }
 
-            holder.registerProblem(
-                tagNameElement,
-                "Tag should have one of following attributes: " + StringUtil.join(myAttributeNames, ", "),
-                myProblemHighlightType,
-                fixes
-            );
+            holder.newProblem(LocalizeValue.of("Tag should have one of following attributes: " + StringUtil.join(myAttributeNames, ", ")))
+                .range(tagNameElement)
+                .withFixes(fixes)
+                .highlightType(myProblemHighlightType)
+                .create();
         }
     }
 }

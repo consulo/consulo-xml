@@ -18,133 +18,148 @@ package consulo.xml.util.xml.impl;
 import consulo.proxy.advanced.ObjectMethods;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.lang.Comparing;
-import consulo.util.lang.function.Condition;
-import consulo.xml.dom.util.proxy.InvocationHandlerOwner;
 import consulo.xml.dom.MergedObject;
 import consulo.xml.dom.StableElement;
+import consulo.xml.dom.util.proxy.InvocationHandlerOwner;
 
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
  * @author peter
  */
 class StableInvocationHandler<T> implements InvocationHandler, StableElement {
-  private T myOldValue;
-  private T myCachedValue;
-  private final Set<Class> myClasses;
-  private final Supplier<T> myProvider;
-  private final Condition<T> myValidator;
+    private T myOldValue;
+    private T myCachedValue;
+    private final Set<Class> myClasses;
+    private final Supplier<T> myProvider;
+    private final Predicate<T> myValidator;
 
-  public StableInvocationHandler(T initial, Supplier<T> provider, Condition<T> validator) {
-    myProvider = provider;
-    myCachedValue = initial;
-    myOldValue = initial;
-    myValidator = validator;
-    Class superClass = initial.getClass().getSuperclass();
-    Set<Class> classes = new HashSet<Class>();
-    ContainerUtil.addAll(classes, initial.getClass().getInterfaces());
-    ContainerUtil.addIfNotNull(classes, superClass);
-    classes.remove(MergedObject.class);
-    myClasses = classes;
-  }
-
-
-  public final Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-    if (StableElement.class.equals(method.getDeclaringClass())) {
-      try {
-        return method.invoke(this, args);
-      }
-      catch (InvocationTargetException e) {
-        throw e.getCause();
-      }
+    public StableInvocationHandler(T initial, Supplier<T> provider, Predicate<T> validator) {
+        myProvider = provider;
+        myCachedValue = initial;
+        myOldValue = initial;
+        myValidator = validator;
+        Class superClass = initial.getClass().getSuperclass();
+        Set<Class> classes = new HashSet<>();
+        ContainerUtil.addAll(classes, initial.getClass().getInterfaces());
+        ContainerUtil.addIfNotNull(classes, superClass);
+        classes.remove(MergedObject.class);
+        myClasses = classes;
     }
 
-    if(InvocationHandlerOwner.METHOD.equals(method)) return this;
+    @Override
+    public final Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
+        if (StableElement.class.equals(method.getDeclaringClass())) {
+            try {
+                return method.invoke(this, args);
+            }
+            catch (InvocationTargetException e) {
+                throw e.getCause();
+            }
+        }
 
-    if (ObjectMethods.FINALIZE_METHOD.equals(method)) return null;
+        if (InvocationHandlerOwner.METHOD.equals(method)) {
+            return this;
+        }
 
-    if (isNotValid(myCachedValue)) {
-      if (myCachedValue != null) {
-        myOldValue = myCachedValue;
-      }
-      myCachedValue = myProvider.get();
-      if (isNotValid(myCachedValue)) {
+        if (ObjectMethods.FINALIZE_METHOD.equals(method)) {
+            return null;
+        }
+
+        if (isNotValid(myCachedValue)) {
+            if (myCachedValue != null) {
+                myOldValue = myCachedValue;
+            }
+            myCachedValue = myProvider.get();
+            if (isNotValid(myCachedValue)) {
+                if (ObjectMethods.EQUALS_METHOD.equals(method)) {
+
+                    Object arg = args[0];
+                    if (!(arg instanceof StableElement)) {
+                        return false;
+                    }
+
+                    StableInvocationHandler handler = DomManagerImpl.getStableInvocationHandler(arg);
+                    if (handler.getWrappedElement() != null) {
+                        return false;
+                    }
+
+                    return Comparing.equal(myOldValue, handler.myOldValue);
+                }
+
+                if (myOldValue != null && Object.class.equals(method.getDeclaringClass())) {
+                    return method.invoke(myOldValue, args);
+                }
+
+                if ("isValid".equals(method.getName())) {
+                    return Boolean.FALSE;
+                }
+                throw new AssertionError("Calling methods on invalid value");
+            }
+        }
+
         if (ObjectMethods.EQUALS_METHOD.equals(method)) {
+            Object arg = args[0];
+            if (arg instanceof StableElement) {
+                return myCachedValue.equals(((StableElement) arg).getWrappedElement());
+            }
+            return myCachedValue.equals(arg);
 
-          Object arg = args[0];
-          if (!(arg instanceof StableElement)) return false;
-
-          StableInvocationHandler handler = DomManagerImpl.getStableInvocationHandler(arg);
-          if (handler.getWrappedElement() != null) return false;
-
-          return Comparing.equal(myOldValue, handler.myOldValue);
+        }
+        if (ObjectMethods.HASHCODE_METHOD.equals(method)) {
+            return myCachedValue.hashCode();
         }
 
-        if (myOldValue != null && Object.class.equals(method.getDeclaringClass())) {
-          return method.invoke(myOldValue, args);
+        try {
+            return method.invoke(myCachedValue, args);
         }
-
-        if ("isValid".equals(method.getName())) {
-          return Boolean.FALSE;
+        catch (InvocationTargetException e) {
+            throw e.getCause();
         }
-        throw new AssertionError("Calling methods on invalid value");
-      }
     }
 
-    if (ObjectMethods.EQUALS_METHOD.equals(method)) {
-      Object arg = args[0];
-      if (arg instanceof StableElement) {
-        return myCachedValue.equals(((StableElement)arg).getWrappedElement());
-      }
-      return myCachedValue.equals(arg);
-
-    }
-    if (ObjectMethods.HASHCODE_METHOD.equals(method)) {
-      return myCachedValue.hashCode();
+    @Override
+    public final void revalidate() {
+        T t = myProvider.get();
+        if (!isNotValid(t) && !t.equals(myCachedValue)) {
+            myCachedValue = t;
+        }
     }
 
-    try {
-      return method.invoke(myCachedValue, args);
+    @Override
+    public final void invalidate() {
+        if (!isNotValid(myCachedValue)) {
+            myCachedValue = null;
+        }
     }
-    catch (InvocationTargetException e) {
-      throw e.getCause();
-    }
-  }
 
-  public final void revalidate() {
-    T t = myProvider.get();
-    if (!isNotValid(t) && !t.equals(myCachedValue)) {
-      myCachedValue = t;
+    @Override
+    public final T getWrappedElement() {
+        if (isNotValid(myCachedValue)) {
+            myCachedValue = myProvider.get();
+        }
+        return myCachedValue;
     }
-  }
 
-  public final void invalidate() {
-    if (!isNotValid(myCachedValue)) {
-      myCachedValue = null;
+    public T getOldValue() {
+        return myOldValue;
     }
-  }
 
-  public final T getWrappedElement() {
-    if (isNotValid(myCachedValue)) {
-      myCachedValue = myProvider.get();
+    private boolean isNotValid(T t) {
+        if (t == null || !myValidator.test(t)) {
+            return true;
+        }
+        for (Class aClass : myClasses) {
+            if (!aClass.isInstance(t)) {
+                return true;
+            }
+        }
+        return false;
     }
-    return myCachedValue;
-  }
-
-  public T getOldValue() {
-    return myOldValue;
-  }
-
-  private boolean isNotValid(T t) {
-    if (t == null || !myValidator.value(t)) return true;
-    for (Class aClass : myClasses) {
-      if (!aClass.isInstance(t)) return true;
-    }
-    return false;
-  }
 }

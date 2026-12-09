@@ -18,8 +18,8 @@ package com.intellij.xml.util;
 import com.intellij.xml.actions.validate.ErrorReporter;
 import com.intellij.xml.actions.validate.ValidateXmlActionHandler;
 import com.intellij.xml.index.XmlNamespaceIndex;
-import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.application.ReadAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
@@ -27,11 +27,11 @@ import consulo.language.psi.PsiReference;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.util.lang.StringUtil;
+import consulo.util.lang.function.ThrowableSupplier;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.virtualFileSystem.VirtualFileManager;
 import consulo.virtualFileSystem.http.HttpFileSystem;
 import consulo.virtualFileSystem.util.VirtualFileUtil;
-import consulo.xml.localize.XmlErrorLocalize;
 import consulo.xml.javaee.ExternalResourceManager;
 import consulo.xml.javaee.ExternalResourceManagerEx;
 import consulo.xml.javaee.UriUtil;
@@ -39,14 +39,15 @@ import consulo.xml.language.psi.XmlAttribute;
 import consulo.xml.language.psi.XmlAttributeValue;
 import consulo.xml.language.psi.XmlFile;
 import consulo.xml.language.psi.XmlTag;
+import consulo.xml.localize.XmlErrorLocalize;
 import org.apache.xerces.xni.XMLResourceIdentifier;
 import org.apache.xerces.xni.XNIException;
 import org.apache.xerces.xni.parser.XMLEntityResolver;
 import org.apache.xerces.xni.parser.XMLInputSource;
+import org.jspecify.annotations.Nullable;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 
-import org.jspecify.annotations.Nullable;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringReader;
@@ -98,7 +99,7 @@ public class XmlResourceResolver implements XMLEntityResolver {
         int length = XmlUtil.getPrefixLength(_systemId);
         String systemId = _systemId.substring(length);
 
-        Computable<PsiFile> action = () -> {
+        ThrowableSupplier<PsiFile, RuntimeException> action = () -> {
             PsiFile baseFile = null;
             if (baseSystemId != null) {
                 baseFile = getBaseFile(baseSystemId);
@@ -197,7 +198,7 @@ public class XmlResourceResolver implements XMLEntityResolver {
             return psiFile;
         };
 
-        PsiFile psiFile = ApplicationManager.getApplication().runReadAction(action);
+        PsiFile psiFile = ReadAction.compute(action);
         if (psiFile != null) {
             VirtualFile file = psiFile.getVirtualFile();
             if (file != null) {
@@ -211,6 +212,7 @@ public class XmlResourceResolver implements XMLEntityResolver {
         return psiFile;
     }
 
+    @RequiredReadAction
     private PsiFile getBaseFile(String baseSystemId) {
         PsiFile baseFile = resolve(null, baseSystemId);
         if (baseFile != null) {
@@ -254,7 +256,7 @@ public class XmlResourceResolver implements XMLEntityResolver {
                     publicId = publicIdPath.substring(publicIdPath.indexOf(userDir) + userDir.length());
                 }
             }
-            catch (Exception e) {
+            catch (Exception ignored) {
             }
         }
         PsiFile psiFile = resolve(xmlResourceIdentifier.getBaseSystemId(), publicId);

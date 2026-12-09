@@ -15,115 +15,119 @@
  */
 package consulo.xml.dom;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-
-import consulo.xml.dom.MergedObject;
-import org.jspecify.annotations.Nullable;
 import consulo.application.util.function.CommonProcessors;
-import consulo.application.util.function.Processor;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.lang.reflect.ReflectionUtil;
+import org.jspecify.annotations.Nullable;
+
+import java.util.*;
+import java.util.function.Predicate;
 
 /**
  * @author peter
  */
 public class ModelMergerUtil {
-
-  @Nullable
-  public static <T> T getFirstImplementation(T t) {
-    T cur = t;
-    while (cur instanceof MergedObject) {
-      List<T> implementations = ((MergedObject<T>)cur).getImplementations();
-      cur = implementations.isEmpty()? null : implementations.get(0);
-    }
-    return cur;
-  }
-
-  @Nullable
-  public static <T, V> V getImplementation(Class<V> clazz, Collection<T> elements) {
-    for (T element : elements) {
-      V implementation = getImplementation(element, clazz);
-      if (implementation != null) {
-        return implementation;
-      }
-    }
-    return null;
-  }
-
-  @Nullable
-  public static <T, V> V getImplementation(Class<V> clazz, T... elements) {
-    return getImplementation(clazz, Arrays.asList(elements));
-  }
-
-  @Nullable
-  public static <T, V> V getImplementation(T element, final Class<V> clazz) {
-    if (element == null) return null;
-    CommonProcessors.FindFirstProcessor<T> processor = new CommonProcessors.FindFirstProcessor<T>() {
-      public boolean process(T t) {
-        return !ReflectionUtil.isAssignable(clazz, t.getClass()) || super.process(t);
-      }
-    };
-    new ImplementationProcessor<T>(processor, true).process(element);
-    return (V)processor.getFoundValue();
-  }
-
-  public static <T, V> Collection<V> getImplementations(T element, final Class<V> clazz) {
-    if (element == null) return Collections.emptyList();
-    CommonProcessors.CollectProcessor<T> processor = new CommonProcessors.CollectProcessor<T>() {
-      public boolean process(T t) {
-        return !ReflectionUtil.isAssignable(clazz, t.getClass()) || super.process(t);
-      }
-    };
-    new ImplementationProcessor<T>(processor, true).process(element);
-    return (Collection<V>)processor.getResults();
-  }
-
-  public static <T> List<T> getImplementations(T element) {
-    if (element instanceof MergedObject) {
-      MergedObject<T> mergedObject = (MergedObject<T>)element;
-      return mergedObject.getImplementations();
-    }
-    else if (element != null) {
-      return Collections.singletonList(element);
-    }
-    else {
-      return Collections.emptyList();
-    }
-  }
-
-  public static <T> List<T> getFilteredImplementations(T element) {
-    if (element == null) return Collections.emptyList();
-    CommonProcessors.CollectProcessor<T> processor = new CommonProcessors.CollectProcessor<T>(new ArrayList<T>());
-    new ImplementationProcessor<T>(processor, false).process(element);
-    return (List<T>)processor.getResults();
-  }
-
-  public static <T> Processor<T> createFilteringProcessor(Processor<T> processor) {
-    return new ImplementationProcessor<T>(processor, false);
-  }
-
-  public static class ImplementationProcessor<T> implements Processor<T> {
-    private final Processor<T> myProcessor;
-    private final boolean myProcessMerged;
-
-    public ImplementationProcessor(Processor<T> processor, boolean processMerged) {
-      myProcessor = processor;
-      myProcessMerged = processMerged;
+    @SuppressWarnings("unchecked")
+    public static <T> @Nullable T getFirstImplementation(T t) {
+        T cur = t;
+        while (cur instanceof MergedObject) {
+            List<T> implementations = ((MergedObject<T>) cur).getImplementations();
+            cur = implementations.isEmpty() ? null : implementations.get(0);
+        }
+        return cur;
     }
 
-    public boolean process(T t) {
-      boolean merged = t instanceof MergedObject;
-      if ((!merged || myProcessMerged) && !myProcessor.process(t)) {
-        return false;
-      }
-      if (merged && !ContainerUtil.process(((MergedObject<T>)t).getImplementations(), this)) {
-        return false;
-      }
-      return true;
+    public static <T, V> @Nullable V getImplementation(Class<V> clazz, Collection<T> elements) {
+        for (T element : elements) {
+            V implementation = getImplementation(element, clazz);
+            if (implementation != null) {
+                return implementation;
+            }
+        }
+        return null;
     }
-  }
+
+    public static <T, V> @Nullable V getImplementation(Class<V> clazz, T... elements) {
+        return getImplementation(clazz, Arrays.asList(elements));
+    }
+
+    @SuppressWarnings("unchecked")
+    public static <T, V> @Nullable V getImplementation(T element, final Class<V> clazz) {
+        if (element == null) {
+            return null;
+        }
+        CommonProcessors.FindFirstProcessor<T> processor = new CommonProcessors.FindFirstProcessor<>() {
+            @Override
+            public boolean test(T t) {
+                return !ReflectionUtil.isAssignable(clazz, t.getClass()) || super.test(t);
+            }
+        };
+        new ImplementationProcessor<>(processor, true).test(element);
+        return (V) processor.getFoundValue();
+    }
+
+    @SuppressWarnings("unchecked")
+    public static <T, V> Collection<V> getImplementations(T element, final Class<V> clazz) {
+        if (element == null) {
+            return Collections.emptyList();
+        }
+        CommonProcessors.CollectProcessor<T> processor = new CommonProcessors.CollectProcessor<>() {
+            @Override
+            public boolean test(T t) {
+                return !ReflectionUtil.isAssignable(clazz, t.getClass()) || super.test(t);
+            }
+        };
+        new ImplementationProcessor<>(processor, true).test(element);
+        return (Collection<V>) processor.getResults();
+    }
+
+    @SuppressWarnings("unchecked")
+    public static <T> List<T> getImplementations(T element) {
+        if (element instanceof MergedObject) {
+            MergedObject<T> mergedObject = (MergedObject<T>) element;
+            return mergedObject.getImplementations();
+        }
+        else if (element != null) {
+            return Collections.singletonList(element);
+        }
+        else {
+            return Collections.emptyList();
+        }
+    }
+
+    public static <T> List<T> getFilteredImplementations(T element) {
+        if (element == null) {
+            return Collections.emptyList();
+        }
+        CommonProcessors.CollectProcessor<T> processor = new CommonProcessors.CollectProcessor<>(new ArrayList<>());
+        new ImplementationProcessor<>(processor, false).test(element);
+        return (List<T>) processor.getResults();
+    }
+
+    public static <T> Predicate<T> createFilteringProcessor(Predicate<T> processor) {
+        return new ImplementationProcessor<>(processor, false);
+    }
+
+    public static class ImplementationProcessor<T> implements Predicate<T> {
+        private final Predicate<T> myProcessor;
+        private final boolean myProcessMerged;
+
+        public ImplementationProcessor(Predicate<T> processor, boolean processMerged) {
+            myProcessor = processor;
+            myProcessMerged = processMerged;
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public boolean test(T t) {
+            boolean merged = t instanceof MergedObject;
+            if ((!merged || myProcessMerged) && !myProcessor.test(t)) {
+                return false;
+            }
+            if (merged && !ContainerUtil.process(((MergedObject<T>) t).getImplementations(), this)) {
+                return false;
+            }
+            return true;
+        }
+    }
 }
