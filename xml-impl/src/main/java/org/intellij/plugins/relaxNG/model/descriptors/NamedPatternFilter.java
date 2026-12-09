@@ -13,17 +13,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package org.intellij.plugins.relaxNG.model.descriptors;
 
-import consulo.util.lang.function.Condition;
 import org.kohsuke.rngom.digested.DXmlTokenPattern;
 
-final class NamedPatternFilter implements Condition<DXmlTokenPattern> {
-  public static final NamedPatternFilter INSTANCE = new NamedPatternFilter();
+import java.util.function.Predicate;
 
-  @Override
-  public boolean value(DXmlTokenPattern pattern) {
-    return pattern.getName().listNames().size() > 0;
-  }
+final class NamedPatternFilter implements Predicate<DXmlTokenPattern> {
+    public static final NamedPatternFilter INSTANCE = new NamedPatternFilter();
+
+    @Override
+    public boolean test(DXmlTokenPattern pattern) {
+        return pattern.getName().listNames().size() > 0;
+    }
 }

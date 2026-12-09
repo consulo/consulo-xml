@@ -15,26 +15,25 @@
  */
 package consulo.xml.lang.html.structureView;
 
-import consulo.application.util.function.Computable;
 import consulo.fileEditor.structureView.StructureViewTreeElement;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.Lists;
 import consulo.util.collection.Stack;
 import consulo.xml.language.psi.XmlTag;
-
 import org.jspecify.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedList;
-
+import java.util.List;
+import java.util.function.Supplier;
 
 // Algorithm described at http://www.w3.org/html/wg/drafts/html/master/sections.html#outlines
 // One of implementations: http://hoyois.github.com/html5outliner/ (https://github.com/hoyois/html5outliner)
 class Html5SectionsProcessor {
-
   private static class SectionHolder {
     private final XmlTag myTag;
-    private LinkedList<Section> myChildren = new LinkedList<Section>();
+    private List<Section> myChildren = new LinkedList<>();
 
     private SectionHolder(XmlTag tag) {
       myTag = tag;
@@ -44,7 +43,7 @@ class Html5SectionsProcessor {
       myChildren.add(section);
     }
 
-    public LinkedList<Section> getChildren() {
+    public List<Section> getChildren() {
       return myChildren;
     }
 
@@ -61,6 +60,7 @@ class Html5SectionsProcessor {
       super(tag);
     }
 
+    @Override
     public void addChildSection(Section section) {
       section.myParent = this;
       super.addChildSection(section);
@@ -88,7 +88,7 @@ class Html5SectionsProcessor {
 
   private SectionHolder myCurrentOutlinee = null;
   private Section myCurrentSection = null;
-  private final Stack<SectionHolder> myStack = new Stack<SectionHolder>();
+  private final Stack<SectionHolder> myStack = new Stack<>();
 
   public static Collection<Html5SectionTreeElement> processAndGetRootSections(XmlTag rootTag) {
     Html5SectionsProcessor processor = new Html5SectionsProcessor();
@@ -193,7 +193,7 @@ class Html5SectionsProcessor {
   }
 
   private Collection<Html5SectionTreeElement> getRootSections() {
-    Collection<Html5SectionTreeElement> result = new ArrayList<Html5SectionTreeElement>();
+    Collection<Html5SectionTreeElement> result = new ArrayList<>();
     for (SectionHolder sectionHolder : myRootSectionHolders) {
       for (Section section : sectionHolder.getChildren()) {
         result.add(createHtml5SectionTreeElement(section));
@@ -208,15 +208,13 @@ class Html5SectionsProcessor {
                                        getHeaderText(section.getHeader()));
   }
 
-  private static Computable<Collection<StructureViewTreeElement>> createChildrenComputable(final Collection<Section> children) {
-    return new Computable<Collection<StructureViewTreeElement>>() {
-      public Collection<StructureViewTreeElement> compute() {
-        Collection<StructureViewTreeElement> result = new ArrayList<StructureViewTreeElement>();
-        for (Section section : children) {
-          result.add(createHtml5SectionTreeElement(section));
-        }
-        return result;
+  private static Supplier<Collection<StructureViewTreeElement>> createChildrenComputable(Collection<Section> children) {
+    return () -> {
+      Collection<StructureViewTreeElement> result = new ArrayList<>();
+      for (Section section : children) {
+        result.add(createHtml5SectionTreeElement(section));
       }
+      return result;
     };
   }
 

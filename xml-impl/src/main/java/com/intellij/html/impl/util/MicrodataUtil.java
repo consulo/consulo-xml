@@ -23,18 +23,18 @@ import consulo.language.psi.PsiReference;
 import consulo.language.psi.util.LanguageCachedValueUtil;
 import consulo.util.dataholder.Key;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.PairFunction;
 import consulo.util.lang.text.StringTokenizer;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.xml.language.psi.*;
 import consulo.xml.psi.impl.source.resolve.reference.impl.providers.DependentNSReference;
 import consulo.xml.psi.impl.source.resolve.reference.impl.providers.URLReference;
-
 import org.jspecify.annotations.Nullable;
+
 import java.util.*;
+import java.util.function.BiFunction;
 
 /**
- * @author: Fedor.Korotkov
+ * @author Fedor.Korotkov
  */
 public class MicrodataUtil {
     public static final Key<List<String>> ITEM_PROP_KEYS = Key.create("microdata.prop");
@@ -80,11 +80,13 @@ public class MicrodataUtil {
                         super.visitXmlTag(tag);
                         XmlAttribute refAttr = tag.getAttribute(ITEM_REF);
                         if (refAttr != null && tag.getAttribute(ITEM_SCOPE) != null) {
-                            getReferencesForAttributeValue(refAttr.getValueElement(), (t, v) ->
-                            {
-                                result.put(t, tag);
-                                return null;
-                            });
+                            getReferencesForAttributeValue(
+                                refAttr.getValueElement(),
+                                (t, v) -> {
+                                    result.put(t, tag);
+                                    return null;
+                                }
+                            );
                         }
                     }
                 });
@@ -120,8 +122,7 @@ public class MicrodataUtil {
     }
 
     public static PsiReference[] getUrlReferencesForAttributeValue(XmlAttributeValue element) {
-        return getReferencesForAttributeValue(element, (token, offset) ->
-        {
+        return getReferencesForAttributeValue(element, (token, offset) -> {
             if (HtmlUtil.hasHtmlPrefix(token)) {
                 TextRange range = TextRange.from(offset, token.length());
                 URLReference urlReference = new URLReference(element, range, true);
@@ -133,7 +134,7 @@ public class MicrodataUtil {
 
     public static PsiReference[] getReferencesForAttributeValue(
         @Nullable XmlAttributeValue element,
-        PairFunction<String, Integer, PsiReference> refFun
+        BiFunction<String, Integer, PsiReference> refFun
     ) {
         if (element == null) {
             return PsiReference.EMPTY_ARRAY;
@@ -145,7 +146,7 @@ public class MicrodataUtil {
         while (tokenizer.hasMoreTokens()) {
             String token = tokenizer.nextToken();
             int index = text.indexOf(token);
-            PsiReference ref = refFun.fun(token, index);
+            PsiReference ref = refFun.apply(token, index);
             if (ref != null) {
                 result.add(ref);
             }

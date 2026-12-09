@@ -1,17 +1,20 @@
 package com.intellij.xml.util;
 
-import consulo.application.util.function.Processor;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.html.language.psi.HtmlTag;
 import consulo.language.inject.InjectedLanguageManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiLanguageInjectionHost;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.xml.language.psi.*;
-import consulo.html.language.psi.HtmlTag;
+
+import java.util.function.Predicate;
 
 public class HtmlLinkUtil {
     public static final String LINK = "link";
 
-    public static void processLinks(XmlFile xhtmlFile, Processor<XmlTag> tagProcessor) {
+    @RequiredReadAction
+    public static void processLinks(XmlFile xhtmlFile, Predicate<XmlTag> tagProcessor) {
         XmlDocument doc = HtmlUtil.getRealXmlDocument(xhtmlFile.getDocument());
         if (doc == null) {
             return;
@@ -23,14 +26,15 @@ public class HtmlLinkUtil {
         }
 
         if (LINK.equalsIgnoreCase(rootTag.getName())) {
-            tagProcessor.process(rootTag);
+            tagProcessor.test(rootTag);
         }
         else {
             findLinkStylesheets(rootTag, tagProcessor);
         }
     }
 
-    public static void findLinkStylesheets(XmlTag tag, Processor<XmlTag> tagProcessor) {
+    @RequiredReadAction
+    public static void findLinkStylesheets(XmlTag tag, Predicate<XmlTag> tagProcessor) {
         processInjectedContent(tag, tagProcessor);
 
         for (XmlTag subTag : tag.getSubTags()) {
@@ -38,11 +42,12 @@ public class HtmlLinkUtil {
         }
 
         if (LINK.equalsIgnoreCase(tag.getName())) {
-            tagProcessor.process(tag);
+            tagProcessor.test(tag);
         }
     }
 
-    public static void processInjectedContent(XmlTag element, Processor<XmlTag> tagProcessor) {
+    @RequiredReadAction
+    public static void processInjectedContent(XmlTag element, Predicate<XmlTag> tagProcessor) {
         PsiLanguageInjectionHost.InjectedPsiVisitor injectedPsiVisitor = (injectedPsi, places) -> {
             if (injectedPsi instanceof XmlFile xmlFile) {
                 XmlDocument injectedDocument = xmlFile.getDocument();
@@ -56,7 +61,7 @@ public class HtmlLinkUtil {
                                     tagName = tagName.toLowerCase();
                                 }
                                 if (LINK.equalsIgnoreCase(tagName)) {
-                                    tagProcessor.process(tag);
+                                    tagProcessor.test(tag);
                                 }
                             }
                         }

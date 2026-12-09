@@ -16,9 +16,9 @@
 package consulo.xml.util.xml.impl;
 
 import consulo.annotation.component.ServiceImpl;
+import consulo.application.Application;
 import consulo.disposer.Disposable;
 import consulo.disposer.Disposer;
-import consulo.application.Application;
 import consulo.language.pom.PomManager;
 import consulo.language.pom.PomModel;
 import consulo.language.pom.PomModelAspect;
@@ -40,7 +40,6 @@ import consulo.proxy.advanced.AdvancedProxyBuilder;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.collection.SmartList;
 import consulo.util.dataholder.Key;
-import consulo.util.lang.function.Condition;
 import consulo.util.lang.ref.SoftReference;
 import consulo.virtualFileSystem.NewVirtualFile;
 import consulo.virtualFileSystem.VirtualFile;
@@ -71,6 +70,7 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Type;
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -455,7 +455,7 @@ public final class DomManagerImpl extends DomManager {
     }
 
     @Override
-    public final <T> T createStableValue(Supplier<T> provider, Condition<T> validator) {
+    public final <T> T createStableValue(Supplier<T> provider, Predicate<T> validator) {
         T initial = provider.get();
         assert initial != null;
         StableInvocationHandler handler = new StableInvocationHandler<>(initial, provider, validator);

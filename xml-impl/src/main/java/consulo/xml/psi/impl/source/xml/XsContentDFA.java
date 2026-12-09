@@ -15,17 +15,13 @@
  */
 package consulo.xml.psi.impl.source.xml;
 
-import consulo.xml.descriptor.XmlElementDescriptor;
 import com.intellij.xml.actions.validate.ErrorReporter;
 import com.intellij.xml.actions.validate.ValidateXmlActionHandler;
-import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
-import consulo.language.psi.PsiFile;
+import consulo.application.ReadAction;
 import consulo.util.collection.ContainerUtil;
-import consulo.util.lang.function.Condition;
+import consulo.xml.descriptor.XmlElementDescriptor;
 import consulo.xml.language.psi.XmlFile;
 import consulo.xml.language.psi.XmlTag;
-import org.jspecify.annotations.Nullable;
 import org.apache.xerces.impl.Constants;
 import org.apache.xerces.impl.xs.*;
 import org.apache.xerces.impl.xs.models.CMBuilder;
@@ -39,6 +35,7 @@ import org.apache.xerces.xni.grammars.XSGrammar;
 import org.apache.xerces.xs.XSElementDeclaration;
 import org.apache.xerces.xs.XSModel;
 import org.apache.xerces.xs.XSTypeDefinition;
+import org.jspecify.annotations.Nullable;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 
@@ -47,208 +44,171 @@ import javax.xml.parsers.SAXParser;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.function.Supplier;
 
 /**
  * @author Dmitry Avdeev
  */
-class XsContentDFA extends XmlContentDFA
-{
-	private static class MyXSElementDeclHelper implements XSElementDeclHelper
-	{
-		private final XSGrammarBucket myBucket = new XSGrammarBucket();
+class XsContentDFA extends XmlContentDFA {
+    private static class MyXSElementDeclHelper implements XSElementDeclHelper {
+        private final XSGrammarBucket myBucket = new XSGrammarBucket();
 
-		@Override
-		public XSElementDecl getGlobalElementDecl(QName name)
-		{
-			SchemaGrammar grammar = myBucket.getGrammar(name.uri);
-			return grammar == null ? null : grammar.getGlobalElementDecl(name.localpart, name.prefix);
-		}
-	}
+        @Override
+        public XSElementDecl getGlobalElementDecl(QName name) {
+            SchemaGrammar grammar = myBucket.getGrammar(name.uri);
+            return grammar == null ? null : grammar.getGlobalElementDecl(name.localpart, name.prefix);
+        }
+    }
 
-	private final XSCMValidator myContentModel;
-	private final SubstitutionGroupHandler myHandler;
-	private final int[] myState;
-	private final XmlElementDescriptor[] myElementDescriptors;
+    private final XSCMValidator myContentModel;
+    private final SubstitutionGroupHandler myHandler;
+    private final int[] myState;
+    private final XmlElementDescriptor[] myElementDescriptors;
 
-	@Nullable
-	public static XmlContentDFA createContentDFA(XmlTag parentTag)
-	{
-		PsiFile file = parentTag.getContainingFile().getOriginalFile();
-		if(!(file instanceof XmlFile))
-		{
-			return null;
-		}
-		XSModel xsModel = ApplicationManager.getApplication().runReadAction((Supplier<XSModel>) () -> getXSModel((XmlFile) file));
-		if(xsModel == null)
-		{
-			return null;
-		}
+    @Nullable
+    public static XmlContentDFA createContentDFA(XmlTag parentTag) {
+        if (!(parentTag.getContainingFile().getOriginalFile() instanceof XmlFile file)) {
+            return null;
+        }
+        XSModel xsModel = ReadAction.compute(() -> getXSModel(file));
+        if (xsModel == null) {
+            return null;
+        }
 
-		XSElementDeclaration decl = getElementDeclaration(parentTag, xsModel);
-		if(decl == null)
-		{
-			return null;
-		}
-		return new XsContentDFA(decl, parentTag);
-	}
+        XSElementDeclaration decl = getElementDeclaration(parentTag, xsModel);
+        if (decl == null) {
+            return null;
+        }
+        return new XsContentDFA(decl, parentTag);
+    }
 
-	public XsContentDFA(XSElementDeclaration decl, final XmlTag parentTag)
-	{
-		XSComplexTypeDecl definition = (XSComplexTypeDecl) decl.getTypeDefinition();
-		myContentModel = definition.getContentModel(new CMBuilder(new CMNodeFactory()));
-		myHandler = new SubstitutionGroupHandler(new MyXSElementDeclHelper());
-		myState = myContentModel.startContentModel();
-		myElementDescriptors = ApplicationManager.getApplication().runReadAction(new Computable<XmlElementDescriptor[]>()
-		{
+    public XsContentDFA(XSElementDeclaration decl, XmlTag parentTag) {
+        XSComplexTypeDecl definition = (XSComplexTypeDecl) decl.getTypeDefinition();
+        myContentModel = definition.getContentModel(new CMBuilder(new CMNodeFactory()));
+        myHandler = new SubstitutionGroupHandler(new MyXSElementDeclHelper());
+        myState = myContentModel.startContentModel();
+        myElementDescriptors = ReadAction.compute(() -> {
+            XmlElementDescriptor parentTagDescriptor = parentTag.getDescriptor();
+            assert parentTagDescriptor != null;
+            return parentTagDescriptor.getElementsDescriptors(parentTag);
+        });
+    }
 
-			@Override
-			public XmlElementDescriptor[] compute()
-			{
-				XmlElementDescriptor parentTagDescriptor = parentTag.getDescriptor();
-				assert parentTagDescriptor != null;
-				return parentTagDescriptor.getElementsDescriptors(parentTag);
-			}
-		});
-	}
+    @Override
+    public List<XmlElementDescriptor> getPossibleElements() {
+        List vector = myContentModel.whatCanGoHere(myState);
+        List<XmlElementDescriptor> list = new ArrayList<>();
+        for (Object o : vector) {
+            if (o instanceof XSElementDecl elementDecl) {
+                XmlElementDescriptor descriptor = ContainerUtil.find(
+                    myElementDescriptors,
+                    elementDescriptor -> elementDecl.getName().equals(elementDescriptor.getName())
+                );
+                ContainerUtil.addIfNotNull(list, descriptor);
+            }
+        }
+        return list;
+    }
 
-	@Override
-	public List<XmlElementDescriptor> getPossibleElements()
-	{
-		List vector = myContentModel.whatCanGoHere(myState);
-		ArrayList<XmlElementDescriptor> list = new ArrayList<XmlElementDescriptor>();
-		for(Object o : vector)
-		{
-			if(o instanceof XSElementDecl)
-			{
-				final XSElementDecl elementDecl = (XSElementDecl) o;
-				XmlElementDescriptor descriptor = ContainerUtil.find(myElementDescriptors, new Condition<XmlElementDescriptor>()
-				{
-					@Override
-					public boolean value(XmlElementDescriptor elementDescriptor)
-					{
-						return elementDecl.getName().equals(elementDescriptor.getName());
-					}
-				});
-				ContainerUtil.addIfNotNull(list, descriptor);
-			}
-		}
-		return list;
-	}
+    @Override
+    public void transition(XmlTag xmlTag) {
+        myContentModel.oneTransition(createQName(xmlTag), myState, myHandler);
+    }
 
-	@Override
-	public void transition(XmlTag xmlTag)
-	{
-		myContentModel.oneTransition(createQName(xmlTag), myState, myHandler);
-	}
+    private static QName createQName(XmlTag tag) {
+        //todo don't use intern to not pollute PermGen
+        String namespace = tag.getNamespace();
+        return new QName(
+            tag.getNamespacePrefix().intern(),
+            tag.getLocalName().intern(),
+            tag.getName().intern(),
+            namespace.length() == 0 ? null : namespace.intern()
+        );
+    }
 
-	private static QName createQName(XmlTag tag)
-	{
-		//todo don't use intern to not pollute PermGen
-		String namespace = tag.getNamespace();
-		return new QName(tag.getNamespacePrefix().intern(), tag.getLocalName().intern(), tag.getName().intern(), namespace.length() == 0 ? null : namespace.intern());
-	}
+    @Nullable
+    private static XSElementDeclaration getElementDeclaration(XmlTag tag, XSModel xsModel) {
+        List<XmlTag> ancestors = new ArrayList<>();
+        for (XmlTag t = tag; t != null; t = t.getParentTag()) {
+            ancestors.add(t);
+        }
+        Collections.reverse(ancestors);
+        XSElementDeclaration declaration = null;
+        SubstitutionGroupHandler fSubGroupHandler = new SubstitutionGroupHandler(new MyXSElementDeclHelper());
+        CMBuilder cmBuilder = new CMBuilder(new CMNodeFactory());
+        for (XmlTag ancestor : ancestors) {
+            if (declaration == null) {
+                declaration = xsModel.getElementDeclaration(ancestor.getLocalName(), ancestor.getNamespace());
+                if (declaration == null) {
+                    return null;
+                }
+                else {
+                    continue;
+                }
+            }
+            XSTypeDefinition typeDefinition = declaration.getTypeDefinition();
+            if (!(typeDefinition instanceof XSComplexTypeDecl)) {
+                return null;
+            }
 
-	@Nullable
-	private static XSElementDeclaration getElementDeclaration(XmlTag tag, XSModel xsModel)
-	{
+            XSCMValidator model = ((XSComplexTypeDecl) typeDefinition).getContentModel(cmBuilder);
+            int[] ints = model.startContentModel();
+            for (XmlTag subTag : ancestor.getParentTag().getSubTags()) {
+                QName qName = createQName(subTag);
+                Object o = model.oneTransition(qName, ints, fSubGroupHandler);
+                if (subTag == ancestor) {
+                    if (o instanceof XSElementDecl) {
+                        declaration = (XSElementDecl) o;
+                        break;
+                    }
+                    else {
+                        return null;
+                    }
+                }
+            }
+        }
+        return declaration;
+    }
 
-		List<XmlTag> ancestors = new ArrayList<XmlTag>();
-		for(XmlTag t = tag; t != null; t = t.getParentTag())
-		{
-			ancestors.add(t);
-		}
-		Collections.reverse(ancestors);
-		XSElementDeclaration declaration = null;
-		SubstitutionGroupHandler fSubGroupHandler = new SubstitutionGroupHandler(new MyXSElementDeclHelper());
-		CMBuilder cmBuilder = new CMBuilder(new CMNodeFactory());
-		for(XmlTag ancestor : ancestors)
-		{
-			if(declaration == null)
-			{
-				declaration = xsModel.getElementDeclaration(ancestor.getLocalName(), ancestor.getNamespace());
-				if(declaration == null)
-				{
-					return null;
-				}
-				else
-				{
-					continue;
-				}
-			}
-			XSTypeDefinition typeDefinition = declaration.getTypeDefinition();
-			if(!(typeDefinition instanceof XSComplexTypeDecl))
-			{
-				return null;
-			}
+    @Nullable
+    private static XSModel getXSModel(XmlFile file) {
 
-			XSCMValidator model = ((XSComplexTypeDecl) typeDefinition).getContentModel(cmBuilder);
-			int[] ints = model.startContentModel();
-			for(XmlTag subTag : ancestor.getParentTag().getSubTags())
-			{
-				QName qName = createQName(subTag);
-				Object o = model.oneTransition(qName, ints, fSubGroupHandler);
-				if(subTag == ancestor)
-				{
-					if(o instanceof XSElementDecl)
-					{
-						declaration = (XSElementDecl) o;
-						break;
-					}
-					else
-					{
-						return null;
-					}
-				}
-			}
-		}
-		return declaration;
-	}
+        ValidateXmlActionHandler handler = new ValidateXmlActionHandler(false) {
+            @Override
+            protected SAXParser createParser() throws SAXException, ParserConfigurationException {
+                SAXParser parser = super.createParser();
+                parser.getXMLReader().setFeature(Constants.XERCES_FEATURE_PREFIX + Constants.CONTINUE_AFTER_FATAL_ERROR_FEATURE, true);
+                return parser;
+            }
+        };
+        handler.setErrorReporter(new ErrorReporter(handler) {
 
-	@Nullable
-	private static XSModel getXSModel(XmlFile file)
-	{
+            int count;
 
-		ValidateXmlActionHandler handler = new ValidateXmlActionHandler(false)
-		{
-			@Override
-			protected SAXParser createParser() throws SAXException, ParserConfigurationException
-			{
-				SAXParser parser = super.createParser();
-				parser.getXMLReader().setFeature(Constants.XERCES_FEATURE_PREFIX + Constants.CONTINUE_AFTER_FATAL_ERROR_FEATURE, true);
-				return parser;
-			}
-		};
-		handler.setErrorReporter(new ErrorReporter(handler)
-		{
+            @Override
+            public void processError(SAXParseException ex, ValidateXmlActionHandler.ProblemType warning) throws SAXException {
+                if (warning != ValidateXmlActionHandler.ProblemType.WARNING && count++ > 100) {
+                    throw new SAXException(ex);
+                }
+            }
 
-			int count;
+            @Override
+            public boolean isUniqueProblem(SAXParseException e) {
+                return true;
+            }
+        });
 
-			@Override
-			public void processError(SAXParseException ex, ValidateXmlActionHandler.ProblemType warning) throws SAXException
-			{
-				if(warning != ValidateXmlActionHandler.ProblemType.WARNING && count++ > 100)
-				{
-					throw new SAXException(ex);
-				}
-			}
+        handler.doValidate(file);
+        XMLGrammarPool grammarPool = ValidateXmlActionHandler.getGrammarPool(file);
+        if (grammarPool == null) {
+            return null;
+        }
+        Grammar[] grammars = grammarPool.retrieveInitialGrammarSet(XMLGrammarDescription.XML_SCHEMA);
 
-			@Override
-			public boolean isUniqueProblem(SAXParseException e)
-			{
-				return true;
-			}
-		});
-
-		handler.doValidate(file);
-		XMLGrammarPool grammarPool = ValidateXmlActionHandler.getGrammarPool(file);
-		if(grammarPool == null)
-		{
-			return null;
-		}
-		Grammar[] grammars = grammarPool.retrieveInitialGrammarSet(XMLGrammarDescription.XML_SCHEMA);
-
-		return grammars.length == 0 ? null : ((XSGrammar) grammars[0]).toXSModel(ContainerUtil.map(grammars, grammar -> (XSGrammar) grammar, new XSGrammar[0]));
-	}
+        return grammars.length == 0 ? null : ((XSGrammar) grammars[0]).toXSModel(ContainerUtil.map(
+            grammars,
+            grammar -> (XSGrammar) grammar,
+            new XSGrammar[0]
+        ));
+    }
 
 }
