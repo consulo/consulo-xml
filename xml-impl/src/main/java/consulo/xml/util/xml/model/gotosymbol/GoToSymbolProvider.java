@@ -16,7 +16,6 @@
 package consulo.xml.util.xml.model.gotosymbol;
 
 import consulo.annotation.access.RequiredReadAction;
-import consulo.application.util.function.Processor;
 import consulo.content.scope.SearchScope;
 import consulo.ide.navigation.GotoSymbolContributor;
 import consulo.language.impl.psi.FakePsiElement;
@@ -33,22 +32,22 @@ import consulo.project.Project;
 import consulo.project.content.scope.ProjectAwareSearchScope;
 import consulo.ui.image.Image;
 import consulo.util.collection.ArrayUtil;
-import consulo.xml.language.psi.XmlElement;
 import consulo.xml.dom.DomElement;
 import consulo.xml.dom.ElementPresentationManager;
 import consulo.xml.dom.GenericDomValue;
-
+import consulo.xml.language.psi.XmlElement;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Base class for "Go To Symbol" contributors.
  * <p>
- * TODO need rewrite it to better handling {@link #processNames(Processor, SearchScope, IdFilter)} and {@link #processElementsWithName(String, Processor, FindSymbolParameters)}
+ * TODO need rewrite it to better handling {@link #processNames(Predicate, SearchScope, IdFilter)} and {@link #processElementsWithName(String, Predicate, FindSymbolParameters)}
  */
 public abstract class GoToSymbolProvider implements GotoSymbolContributor {
     protected abstract void addNames(Module module, Set<String> result);
@@ -64,7 +63,7 @@ public abstract class GoToSymbolProvider implements GotoSymbolContributor {
     }
 
     @Override
-    public void processNames(Processor<String> processor, SearchScope searchScope, @Nullable IdFilter idFilter) {
+    public void processNames(Predicate<String> processor, SearchScope searchScope, @Nullable IdFilter idFilter) {
         if (!(searchScope instanceof ProjectAwareSearchScope)) {
             return;
         }
@@ -73,14 +72,14 @@ public abstract class GoToSymbolProvider implements GotoSymbolContributor {
 
         String[] names = getNames(project, false);
         for (String name : names) {
-            if (!processor.process(name)) {
+            if (!processor.test(name)) {
                 return;
             }
         }
     }
 
     @Override
-    public void processElementsWithName(String name, Processor<NavigationItem> processor, FindSymbolParameters params) {
+    public void processElementsWithName(String name, Predicate<NavigationItem> processor, FindSymbolParameters params) {
         NavigationItem[] itemsByName = getItemsByName(
             name,
             params.getCompletePattern(),
@@ -89,12 +88,13 @@ public abstract class GoToSymbolProvider implements GotoSymbolContributor {
         );
 
         for (NavigationItem navigationItem : itemsByName) {
-            if (!processor.process(navigationItem)) {
+            if (!processor.test(navigationItem)) {
                 return;
             }
         }
     }
 
+    @Override
     public String[] getNames(Project project, boolean includeNonProjectItems) {
         Set<String> result = new HashSet<>();
         Module[] modules = ModuleManager.getInstance(project).getModules();

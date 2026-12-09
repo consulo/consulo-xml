@@ -15,6 +15,7 @@
  */
 package org.intellij.plugins.relaxNG.references;
 
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.pattern.PsiFilePattern;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiFileSystemItem;
@@ -22,11 +23,11 @@ import consulo.language.psi.PsiReference;
 import consulo.language.psi.path.FileReference;
 import consulo.language.psi.path.FileReferenceSet;
 import consulo.util.collection.ContainerUtil;
-import consulo.util.lang.function.Condition;
 import consulo.virtualFileSystem.fileType.FileType;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 import static consulo.xml.language.psi.pattern.XmlPatterns.*;
 
@@ -35,92 +36,101 @@ import static consulo.xml.language.psi.pattern.XmlPatterns.*;
  * @since 2007-08-29
  */
 public class FileReferenceUtil {
-
-  public static PsiReference[] restrict(FileReferenceSet set, Condition<PsiFile> cond) {
-    return restrict(set, cond, null);
-  }
-
-  public static PsiReference[] restrict(FileReferenceSet set, Condition<PsiFile> cond, Boolean soft) {
-    FileReference[] references = set.getAllReferences();
-
-    return ContainerUtil.map2Array(references, PsiReference.class, (Function<FileReference, PsiReference>) fileReference -> new MyFileReference(fileReference, cond, soft));
-  }
-
-  public static Condition<PsiFile> byType(FileType instance) {
-    return new TypeCondition(instance);
-  }
-
-  public static Condition<PsiFile> byNamespace(String ns) {
-    return new PatternCondition(xmlFile().withRootTag(xmlTag().withNamespace(string().equalTo(ns))));
-  }
-
-  private static class TypeCondition implements Condition<PsiFile> {
-    private final FileType myType;
-
-    public TypeCondition(FileType type) {
-      myType = type;
+    public static PsiReference[] restrict(FileReferenceSet set, Predicate<PsiFile> cond) {
+        return restrict(set, cond, null);
     }
 
-    @Override
-    public boolean value(PsiFile file) {
-      return file.getFileType() == myType;
-    }
-  }
+    public static PsiReference[] restrict(FileReferenceSet set, Predicate<PsiFile> cond, Boolean soft) {
+        FileReference[] references = set.getAllReferences();
 
-  private static class PatternCondition implements Condition<PsiFile> {
-    private final PsiFilePattern myPattern;
-
-    public PatternCondition(PsiFilePattern pattern) {
-      myPattern = pattern;
+        return ContainerUtil.map2Array(
+            references,
+            PsiReference.class,
+            (Function<FileReference, PsiReference>) fileReference -> new MyFileReference(fileReference, cond, soft)
+        );
     }
 
-    @Override
-    public boolean value(PsiFile o) {
-      return myPattern.accepts(o);
-    }
-  }
-
-  private static class MyFileReference extends FileReference {
-    private final Condition<PsiFile> myCond;
-    private final Boolean mySoft;
-
-    public MyFileReference(FileReference fileReference, Condition<PsiFile> cond, @Nullable Boolean soft) {
-      super(fileReference.getFileReferenceSet(), fileReference.getRangeInElement(), fileReference.getIndex(), fileReference.getCanonicalText());
-      myCond = cond;
-      mySoft = soft;
+    public static Predicate<PsiFile> byType(FileType instance) {
+        return new TypeCondition(instance);
     }
 
-    @Override
-    public boolean isSoft() {
-      return mySoft == null ? super.isSoft() : mySoft;
+    public static Predicate<PsiFile> byNamespace(String ns) {
+        return new PatternCondition(xmlFile().withRootTag(xmlTag().withNamespace(string().equalTo(ns))));
     }
 
-    @Override
-    public PsiFileSystemItem resolve() {
-      PsiFileSystemItem result = super.resolve();
-      if (result instanceof PsiFile) {
-        if (!myCond.value((PsiFile)result)) {
-          return null;
+    private static class TypeCondition implements Predicate<PsiFile> {
+        private final FileType myType;
+
+        public TypeCondition(FileType type) {
+            myType = type;
         }
-      }
-      return result;
+
+        @Override
+        public boolean test(PsiFile file) {
+            return file.getFileType() == myType;
+        }
     }
 
-    @Override
-    public Object[] getVariants() {
-      Object[] variants = super.getVariants();
-      return ContainerUtil.findAll(variants, o -> {
-        /*if (o instanceof CandidateInfo) {
-          o = ((CandidateInfo)o).getElement();
-        }*/
-        return match(o, myCond);
-      }).toArray();
+    private static class PatternCondition implements Predicate<PsiFile> {
+        private final PsiFilePattern myPattern;
+
+        public PatternCondition(PsiFilePattern pattern) {
+            myPattern = pattern;
+        }
+
+        @Override
+        @RequiredReadAction
+        public boolean test(PsiFile o) {
+            return myPattern.accepts(o);
+        }
     }
 
-    private static boolean match(Object o, Condition<PsiFile> cond) {
-      return !(o instanceof PsiFileSystemItem) ||
-              ((PsiFileSystemItem)o).isDirectory() ||
-              (o instanceof PsiFile && cond.value((PsiFile)o));
+    private static class MyFileReference extends FileReference {
+        private final Predicate<PsiFile> myCond;
+        private final Boolean mySoft;
+
+        public MyFileReference(FileReference fileReference, Predicate<PsiFile> cond, @Nullable Boolean soft) {
+            super(
+                fileReference.getFileReferenceSet(),
+                fileReference.getRangeInElement(),
+                fileReference.getIndex(),
+                fileReference.getCanonicalText()
+            );
+            myCond = cond;
+            mySoft = soft;
+        }
+
+        @Override
+        public boolean isSoft() {
+            return mySoft == null ? super.isSoft() : mySoft;
+        }
+
+        @Override
+        public PsiFileSystemItem resolve() {
+            PsiFileSystemItem result = super.resolve();
+            if (result instanceof PsiFile file && !myCond.test(file)) {
+                return null;
+            }
+            return result;
+        }
+
+        @Override
+        public Object[] getVariants() {
+            return ContainerUtil.findAll(
+                super.getVariants(),
+                o -> {
+                    /*if (o instanceof CandidateInfo candidateInfo) {
+                        o = candidateInfo.getElement();
+                    }*/
+                    return match(o, myCond);
+                }
+            ).toArray();
+        }
+
+        private static boolean match(Object o, Predicate<PsiFile> cond) {
+            return !(o instanceof PsiFileSystemItem fsItem)
+                || fsItem.isDirectory()
+                || (o instanceof PsiFile file && cond.test(file));
+        }
     }
-  }
 }

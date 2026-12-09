@@ -15,58 +15,62 @@
  */
 package consulo.xml.util.xml.impl;
 
-import consulo.application.util.function.Processor;
+import consulo.util.lang.StringUtil;
 import consulo.xml.dom.EvaluatedXmlName;
-import consulo.xml.dom.reflect.JavaMethod;
-import consulo.xml.language.XmlName;
 import consulo.xml.dom.reflect.AbstractDomChildrenDescription;
 import consulo.xml.dom.reflect.CustomDomChildrenDescription;
 import consulo.xml.dom.reflect.DomGenericInfo;
-import consulo.util.lang.StringUtil;
-
+import consulo.xml.dom.reflect.JavaMethod;
+import consulo.xml.language.XmlName;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * @author peter
  */
 public abstract class DomGenericInfoEx implements DomGenericInfo {
+    public abstract boolean checkInitialized();
 
-  public abstract boolean checkInitialized();
+    @Nullable
+    public abstract Invocation createInvocation(JavaMethod method);
 
-  @Nullable
-  public abstract Invocation createInvocation(JavaMethod method);
+    public abstract List<AttributeChildDescriptionImpl> getAttributeChildrenDescriptions();
 
-  public abstract List<AttributeChildDescriptionImpl> getAttributeChildrenDescriptions();
+    @Nullable
+    public final AbstractDomChildrenDescription findChildrenDescription(
+        DomInvocationHandler handler,
+        String localName,
+        String namespace,
+        boolean attribute,
+        String qName
+    ) {
+        for (AbstractDomChildrenDescription description : getChildrenDescriptions()) {
+            if (description instanceof DomChildDescriptionImpl childDescr && description instanceof AttributeChildDescriptionImpl == attribute) {
+                XmlName xmlName = childDescr.getXmlName();
+                if (attribute && StringUtil.isEmpty(namespace) && xmlName.getLocalName().equals(localName)) {
+                    return description;
+                }
 
-  @Nullable
-  public final AbstractDomChildrenDescription findChildrenDescription(DomInvocationHandler handler, String localName, String namespace,
-                                                               boolean attribute,
-                                                               String qName) {
-    for (AbstractDomChildrenDescription description : getChildrenDescriptions()) {
-      if (description instanceof DomChildDescriptionImpl && description instanceof AttributeChildDescriptionImpl == attribute) {
-        XmlName xmlName = ((DomChildDescriptionImpl)description).getXmlName();
-        if (attribute && StringUtil.isEmpty(namespace) && xmlName.getLocalName().equals(localName)) return description;
-
-        EvaluatedXmlName evaluatedXmlName = handler.createEvaluatedXmlName(xmlName);
-        if (DomImplUtil.isNameSuitable(evaluatedXmlName, localName, qName, namespace, handler.getFile())) {
-          return description;
+                EvaluatedXmlName evaluatedXmlName = handler.createEvaluatedXmlName(xmlName);
+                if (DomImplUtil.isNameSuitable(evaluatedXmlName, localName, qName, namespace, handler.getFile())) {
+                    return description;
+                }
+            }
         }
-      }
+
+        List<? extends CustomDomChildrenDescription> list = getCustomNameChildrenDescription();
+        for (CustomDomChildrenDescription description : list) {
+            if (attribute) {
+                // todo
+            }
+            else if (description.getTagNameDescriptor() != null) {
+                return description;
+            }
+        }
+        return null;
     }
 
-    List<? extends CustomDomChildrenDescription> list = getCustomNameChildrenDescription();
-    for (CustomDomChildrenDescription description : list) {
-      if (attribute) {
-        // todo
-      }
-      else if (description.getTagNameDescriptor() != null) {
-        return description;
-      }
-    }
-    return null;
-  }
-
-  public abstract boolean processAttributeChildrenDescriptions(Processor<AttributeChildDescriptionImpl> processor);
+    public abstract boolean processAttributeChildrenDescriptions(Predicate<AttributeChildDescriptionImpl> processor);
 }

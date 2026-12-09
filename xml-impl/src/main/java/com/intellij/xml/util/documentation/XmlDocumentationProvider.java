@@ -15,13 +15,15 @@
  */
 package com.intellij.xml.util.documentation;
 
+import consulo.annotation.access.RequiredReadAction;
+import consulo.util.lang.ref.SimpleReference;
+import consulo.util.lang.xml.XmlStringUtil;
 import consulo.xml.descriptor.XmlAttributeDescriptor;
 import consulo.xml.descriptor.XmlElementDescriptor;
 import consulo.xml.descriptor.XmlNSDescriptor;
 import com.intellij.xml.impl.schema.*;
 import com.intellij.xml.util.XmlUtil;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.util.function.Processor;
 import consulo.language.Language;
 import consulo.language.ast.IElementType;
 import consulo.language.editor.documentation.LanguageDocumentationProvider;
@@ -34,7 +36,7 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.logging.Logger;
 import consulo.util.dataholder.Key;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.ref.Ref;
+import consulo.xml.descriptor.xsd.XsdSchemeUtil;
 import consulo.xml.lang.documentation.DocumentationUtil;
 import consulo.xhtml.language.XHTMLLanguage;
 import consulo.xml.language.XMLLanguage;
@@ -48,6 +50,7 @@ import consulo.xml.descriptor.xsd.TypeDescriptor;
 import org.jspecify.annotations.Nullable;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * @author maxim
@@ -61,7 +64,6 @@ public class XmlDocumentationProvider implements LanguageDocumentationProvider {
     private static final String NAME_ATTR_NAME = "name";
     private static final String BASE_SITEPOINT_URL = "http://reference.sitepoint.com/html/";
 
-
     @Nullable
     public String getQuickNavigateInfo(PsiElement element, PsiElement originalElement) {
         return element instanceof SchemaPrefix schemaPrefix ? schemaPrefix.getQuickNavigateInfo() : null;
@@ -72,6 +74,7 @@ public class XmlDocumentationProvider implements LanguageDocumentationProvider {
         return XMLLanguage.INSTANCE;
     }
 
+    @Override
     public List<String> getUrlFor(PsiElement element, PsiElement originalElement) {
         if (element instanceof XmlTag tag) {
             MyPsiElementProcessor processor = new MyPsiElementProcessor();
@@ -90,6 +93,7 @@ public class XmlDocumentationProvider implements LanguageDocumentationProvider {
         return null;
     }
 
+    @RequiredReadAction
     public String generateDoc(PsiElement element, PsiElement originalElement) {
         if (element instanceof XmlElementDecl) {
             PsiElement curElement = findPreviousComment(element);
@@ -108,9 +112,9 @@ public class XmlDocumentationProvider implements LanguageDocumentationProvider {
                 String toSearch = value.getValue();
                 XmlTag enumerationTag;
 
-                if (XmlUtil.ENUMERATION_TAG_NAME.equals(tag.getLocalName())) {
+                if (XsdSchemeUtil.ENUMERATION_TAG_NAME.equals(tag.getLocalName())) {
                     enumerationTag = tag;
-                    name = enumerationTag.getAttributeValue(XmlUtil.VALUE_ATTR_NAME);
+                    name = enumerationTag.getAttributeValue(XsdSchemeUtil.VALUE_ATTR_NAME);
                 }
                 else {
                     enumerationTag = findEnumerationValue(toSearch, tag);
@@ -178,15 +182,15 @@ public class XmlDocumentationProvider implements LanguageDocumentationProvider {
     }
 
     private static XmlTag findEnumerationValue(String text, XmlTag tag) {
-        Ref<XmlTag> enumerationTag = new Ref<>();
+        SimpleReference<XmlTag> enumerationTag = new SimpleReference<>();
 
-        Processor<XmlTag> processor = xmlTag -> {
-            if (text.equals(xmlTag.getAttributeValue(XmlUtil.VALUE_ATTR_NAME))) {
+        Predicate<XmlTag> processor = xmlTag -> {
+            if (text.equals(xmlTag.getAttributeValue(XsdSchemeUtil.VALUE_ATTR_NAME))) {
                 enumerationTag.set(xmlTag);
             }
             return true;
         };
-        XmlUtil.processEnumerationValues(tag, processor);
+        XsdSchemeUtil.processEnumerationValues(tag, processor);
 
         if (enumerationTag.get() == null) {
             XmlElementDescriptorImpl elementDescriptor = (XmlElementDescriptorImpl)XmlUtil.findXmlDescriptorByType(
@@ -196,7 +200,7 @@ public class XmlDocumentationProvider implements LanguageDocumentationProvider {
 
             TypeDescriptor type = elementDescriptor != null ? elementDescriptor.getType() : null;
             if (type instanceof ComplexTypeDescriptorImpl complexTypeDescriptor) {
-                XmlUtil.processEnumerationValues(complexTypeDescriptor.getDeclaration(), processor);
+                XsdSchemeUtil.processEnumerationValues(complexTypeDescriptor.getDeclaration(), processor);
             }
         }
         return enumerationTag.get();
@@ -239,6 +243,7 @@ public class XmlDocumentationProvider implements LanguageDocumentationProvider {
         return buf.toString();
     }
 
+    @RequiredReadAction
     public String findDocRightAfterElement(PsiElement parent, String referenceName) {
         // Check for comment right after the xml attlist decl
         PsiElement uncleElement = parent.getNextSibling();
@@ -252,6 +257,7 @@ public class XmlDocumentationProvider implements LanguageDocumentationProvider {
     }
 
     @Nullable
+    @RequiredReadAction
     public static PsiElement findPreviousComment(PsiElement element) {
         PsiElement curElement = element;
 
@@ -270,6 +276,7 @@ public class XmlDocumentationProvider implements LanguageDocumentationProvider {
         return curElement;
     }
 
+    @RequiredReadAction
     private String formatDocFromComment(PsiElement curElement, String name) {
         String text = curElement.getText();
         text = text.substring("<!--".length(), text.length() - "-->".length()).trim();
@@ -333,12 +340,13 @@ public class XmlDocumentationProvider implements LanguageDocumentationProvider {
         return builder.toString();
     }
 
+    @Override
     public PsiElement getDocumentationElementForLookupItem(PsiManager psiManager, Object object, PsiElement element) {
         PsiElement originalElement = element;
         boolean isAttrCompletion = element instanceof XmlAttribute;
 
-        if (!isAttrCompletion && element instanceof XmlToken) {
-            IElementType tokenType = ((XmlToken)element).getTokenType();
+        if (!isAttrCompletion && element instanceof XmlToken token) {
+            IElementType tokenType = token.getTokenType();
 
             if (tokenType == XmlTokenType.XML_EMPTY_ELEMENT_END || tokenType == XmlTokenType.XML_TAG_END) {
                 isAttrCompletion = true;
@@ -353,11 +361,11 @@ public class XmlDocumentationProvider implements LanguageDocumentationProvider {
         if (element instanceof XmlTag tag) {
             XmlElementDescriptor elementDescriptor;
 
-            if (isAttrCompletion && object instanceof String) {
+            if (isAttrCompletion && object instanceof String str) {
                 elementDescriptor = tag.getDescriptor();
 
                 if (elementDescriptor != null) {
-                    XmlAttributeDescriptor attributeDescriptor = elementDescriptor.getAttributeDescriptor((String)object, tag);
+                    XmlAttributeDescriptor attributeDescriptor = elementDescriptor.getAttributeDescriptor(str, tag);
                     if (attributeDescriptor != null) {
                         PsiElement declaration = attributeDescriptor.getDeclaration();
                         if (declaration != null) {
@@ -392,13 +400,13 @@ public class XmlDocumentationProvider implements LanguageDocumentationProvider {
                     if (parent instanceof XmlTag parentTag) {
                         parentDescriptor = parentTag.getDescriptor();
                         elementDescriptor =
-                            (parentDescriptor != null) ? parentDescriptor.getElementDescriptor(tagFromText, parentTag) : null;
+                            parentDescriptor != null ? parentDescriptor.getElementDescriptor(tagFromText, parentTag) : null;
                     }
                 }
 
                 if (elementDescriptor instanceof AnyXmlElementDescriptor) {
                     XmlNSDescriptor nsDescriptor = tag.getNSDescriptor(tag.getNamespaceByPrefix(namespacePrefix), true);
-                    elementDescriptor = (nsDescriptor != null) ? nsDescriptor.getElementDescriptor(tagFromText) : null;
+                    elementDescriptor = nsDescriptor != null ? nsDescriptor.getElementDescriptor(tagFromText) : null;
                 }
 
                 // The very special case of xml file
@@ -429,11 +437,10 @@ public class XmlDocumentationProvider implements LanguageDocumentationProvider {
         if (object instanceof String name && originalElement != null) {
             PsiElement result = findDeclWithName(name, originalElement);
 
-            if (
-                result == null && element instanceof XmlTag
-                    && originalElement.getParent() instanceof XmlAttributeValue attributeValue
-                    && attributeValue.getParent() instanceof XmlAttribute attribute
-            ) {
+            if (result == null
+                && element instanceof XmlTag
+                && originalElement.getParent() instanceof XmlAttributeValue attributeValue
+                && attributeValue.getParent() instanceof XmlAttribute attribute) {
                 XmlAttributeDescriptor descriptor = attribute.getDescriptor();
 
                 if (descriptor != null && descriptor.getDeclaration() instanceof XmlTag tag) {
@@ -442,8 +449,8 @@ public class XmlDocumentationProvider implements LanguageDocumentationProvider {
             }
             return result;
         }
-        if (object instanceof XmlElementDescriptor) {
-            return ((XmlElementDescriptor)object).getDeclaration();
+        if (object instanceof XmlElementDescriptor descriptor) {
+            return descriptor.getDeclaration();
         }
         return null;
     }
@@ -481,6 +488,7 @@ public class XmlDocumentationProvider implements LanguageDocumentationProvider {
         return null;
     }
 
+    @Override
     public PsiElement getDocumentationElementForLink(PsiManager psiManager, String link, PsiElement context) {
         return null;
     }
@@ -495,6 +503,7 @@ public class XmlDocumentationProvider implements LanguageDocumentationProvider {
         private
         static final String CDATA_SUFFIX = "]]>";
 
+        @Override
         public boolean execute(PsiElement element) {
             if (element instanceof XmlTag tag && DOCUMENTATION_ELEMENT_LOCAL_NAME.equals(tag.getLocalName())) {
                 result = tag.getValue().getText().trim();
@@ -532,6 +541,6 @@ public class XmlDocumentationProvider implements LanguageDocumentationProvider {
     }
 
     private static String escapeDocumentationTextText(String result) {
-        return StringUtil.escapeXml(result).replaceAll("&apos;", "'").replaceAll("\n", "<br>\n");
+        return XmlStringUtil.escapeText(result).replaceAll("\n", "<br>\n");
     }
 }

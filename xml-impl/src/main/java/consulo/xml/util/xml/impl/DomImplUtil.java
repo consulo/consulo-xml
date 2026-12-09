@@ -15,24 +15,24 @@
  */
 package consulo.xml.util.xml.impl;
 
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.impl.ast.TreeElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiInvalidElementAccessException;
 import consulo.logging.Logger;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.Condition;
 import consulo.util.lang.reflect.ReflectionUtil;
 import consulo.xml.dom.*;
+import consulo.xml.dom.reflect.DomCollectionChildDescription;
+import consulo.xml.dom.reflect.DomFixedChildDescription;
 import consulo.xml.dom.reflect.DomReflectionUtil;
 import consulo.xml.dom.reflect.JavaMethod;
 import consulo.xml.language.XmlName;
 import consulo.xml.language.psi.XmlFile;
 import consulo.xml.language.psi.XmlTag;
-import consulo.xml.dom.reflect.DomCollectionChildDescription;
-import consulo.xml.dom.reflect.DomFixedChildDescription;
-
 import org.jspecify.annotations.Nullable;
+
 import java.lang.reflect.*;
 import java.util.Collections;
 import java.util.HashSet;
@@ -132,16 +132,15 @@ public class DomImplUtil {
       if (JavaNameStrategy.class.equals(aClass)) return DomNameStrategy.JAVA_STRATEGY;
       try {
         return (DomNameStrategy) aClass.newInstance();
-      } catch (InstantiationException e) {
-        LOG.error(e);
-      } catch (IllegalAccessException e) {
+      } catch (InstantiationException | IllegalAccessException e) {
         LOG.error(e);
       }
     }
     return null;
   }
 
-  public static List<XmlTag> findSubTags(final XmlTag tag, final EvaluatedXmlName name, final XmlFile file) {
+  @RequiredReadAction
+  public static List<XmlTag> findSubTags(XmlTag tag, EvaluatedXmlName name, XmlFile file) {
     if (!tag.isValid()) {
       throw new AssertionError("Invalid tag");
     }
@@ -150,40 +149,36 @@ public class DomImplUtil {
       return Collections.emptyList();
     }
 
-    return ContainerUtil.findAll(tags, new Condition<XmlTag>() {
-      public boolean value(XmlTag childTag) {
-        try {
-          return isNameSuitable(name, childTag.getLocalName(), childTag.getName(), childTag.getNamespace(), file);
-        } catch (PsiInvalidElementAccessException e) {
-          if (!childTag.isValid()) {
-            LOG.error("tag.getSubTags() returned invalid, " +
-                "tag=" + tag + ", " +
-                "containing file: " + tag.getContainingFile() +
-                "subTag.parent=" + childTag.getNode().getTreeParent());
-            return false;
-          }
-          throw e;
+    return ContainerUtil.findAll(tags, childTag -> {
+      try {
+        return isNameSuitable(name, childTag.getLocalName(), childTag.getName(), childTag.getNamespace(), file);
+      } catch (PsiInvalidElementAccessException e) {
+        if (!childTag.isValid()) {
+          LOG.error("tag.getSubTags() returned invalid, " +
+              "tag=" + tag + ", " +
+              "containing file: " + tag.getContainingFile() +
+              "subTag.parent=" + childTag.getNode().getTreeParent());
+          return false;
         }
+        throw e;
       }
     });
   }
 
-  public static List<XmlTag> findSubTags(XmlTag[] tags, final EvaluatedXmlName name, final XmlFile file) {
+  public static List<XmlTag> findSubTags(XmlTag[] tags, EvaluatedXmlName name, XmlFile file) {
     if (tags.length == 0) {
       return Collections.emptyList();
     }
 
-    return ContainerUtil.findAll(tags, new Condition<XmlTag>() {
-      public boolean value(XmlTag childTag) {
-        return isNameSuitable(name, childTag, file);
-      }
-    });
+    return ContainerUtil.findAll(tags, childTag -> isNameSuitable(name, childTag, file));
   }
 
+  @RequiredReadAction
   public static boolean isNameSuitable(XmlName name, XmlTag tag, DomInvocationHandler handler, XmlFile file) {
     return isNameSuitable(handler.createEvaluatedXmlName(name), tag, file);
   }
 
+  @RequiredReadAction
   private static boolean isNameSuitable(EvaluatedXmlName evaluatedXmlName, XmlTag tag, XmlFile file) {
     if (!tag.isValid()) {
       TreeElement parent = ((TreeElement) tag).getTreeParent();
@@ -254,13 +249,13 @@ public class DomImplUtil {
     return createXmlName(name, method.getGenericReturnType(), method);
   }
 
-  public static List<XmlTag> getCustomSubTags(final DomInvocationHandler handler, XmlTag[] subTags, final XmlFile file) {
+  public static List<XmlTag> getCustomSubTags(DomInvocationHandler handler, XmlTag[] subTags, XmlFile file) {
     if (subTags.length == 0) {
       return Collections.emptyList();
     }
 
     DomGenericInfoEx info = handler.getGenericInfo();
-    final Set<XmlName> usedNames = new HashSet<XmlName>();
+    Set<XmlName> usedNames = new HashSet<>();
     List<? extends DomCollectionChildDescription> collectionChildrenDescriptions = info.getCollectionChildrenDescriptions();
     //noinspection ForLoopReplaceableByForEach
     for (int i = 0, size = collectionChildrenDescriptions.size(); i < size; i++) {
@@ -273,17 +268,15 @@ public class DomImplUtil {
       DomFixedChildDescription description = fixedChildrenDescriptions.get(i);
       usedNames.add(description.getXmlName());
     }
-    return ContainerUtil.findAll(subTags, new Condition<XmlTag>() {
-      public boolean value(XmlTag tag) {
-        if (StringUtil.isEmpty(tag.getName())) return false;
+    return ContainerUtil.findAll(subTags, tag -> {
+      if (StringUtil.isEmpty(tag.getName())) return false;
 
-        for (XmlName name : usedNames) {
-          if (isNameSuitable(name, tag, handler, file)) {
-            return false;
-          }
+      for (XmlName name : usedNames) {
+        if (isNameSuitable(name, tag, handler, file)) {
+          return false;
         }
-        return true;
       }
+      return true;
     });
   }
 
@@ -296,8 +289,8 @@ public class DomImplUtil {
     while (handler != null && !(handler instanceof DomRootInvocationHandler) && handler.getXmlTag() == null) {
       handler = handler.getParentHandler();
     }
-    if (handler instanceof DomRootInvocationHandler) {
-      return ((DomRootInvocationHandler) handler).getParent().getFile();
+    if (handler instanceof DomRootInvocationHandler domRootInvocationHandler) {
+      return domRootInvocationHandler.getParent().getFile();
     }
     assert handler != null;
     XmlTag tag = handler.getXmlTag();

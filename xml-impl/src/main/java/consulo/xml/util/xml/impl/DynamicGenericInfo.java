@@ -17,24 +17,23 @@ package consulo.xml.util.xml.impl;
 
 import consulo.application.util.RecursionGuard;
 import consulo.application.util.RecursionManager;
-import consulo.application.util.function.Computable;
-import consulo.application.util.function.Processor;
 import consulo.project.Project;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.dataholder.Key;
 import consulo.util.lang.ref.SoftReference;
+import consulo.xml.dom.DomElement;
+import consulo.xml.dom.GenericDomValue;
 import consulo.xml.dom.reflect.*;
 import consulo.xml.language.psi.XmlElement;
 import consulo.xml.language.psi.XmlFile;
-import consulo.xml.dom.DomElement;
-import consulo.xml.dom.GenericDomValue;
-import consulo.xml.dom.reflect.JavaMethod;
-import consulo.xml.util.xml.reflect.*;
-
+import consulo.xml.util.xml.reflect.DomExtensionImpl;
+import consulo.xml.util.xml.reflect.DomExtensionsRegistrarImpl;
 import org.jspecify.annotations.Nullable;
+
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 /**
  * @author peter
@@ -59,32 +58,31 @@ public class DynamicGenericInfo extends DomGenericInfoEx {
     myCollections = staticGenericInfo.getCollections();
   }
 
+  @Override
   public Invocation createInvocation(JavaMethod method) {
     return myStaticGenericInfo.createInvocation(method);
   }
 
+  @Override
   public final boolean checkInitialized() {
     if (myInitialized) return true;
     myStaticGenericInfo.buildMethodMaps();
 
     if (!myInvocationHandler.exists()) return true;
 
-    return ourGuard.doPreventingRecursion(myInvocationHandler, false, new Computable<Boolean>() {
-      @Override
-      public Boolean compute() {
-        DomExtensionsRegistrarImpl registrar = runDomExtenders();
+    return ourGuard.doPreventingRecursion(myInvocationHandler, false, () -> {
+      DomExtensionsRegistrarImpl registrar = runDomExtenders();
 
-        //noinspection SynchronizationOnLocalVariableOrMethodParameter
-        synchronized (myInvocationHandler) {
-          if (!myInitialized) {
-            if (registrar != null) {
-              applyExtensions(registrar);
-            }
-            myInitialized = true;
+      //noinspection SynchronizationOnLocalVariableOrMethodParameter
+      synchronized (myInvocationHandler) {
+        if (!myInitialized) {
+          if (registrar != null) {
+            applyExtensions(registrar);
           }
+          myInitialized = true;
         }
-        return Boolean.TRUE;
       }
+      return Boolean.TRUE;
     }) == Boolean.TRUE;
   }
 
@@ -95,7 +93,7 @@ public class DynamicGenericInfo extends DomGenericInfoEx {
     List<DomExtensionImpl> collections = registrar.getCollections();
     List<DomExtensionImpl> attributes = registrar.getAttributes();
     if (!attributes.isEmpty()) {
-      ChildrenDescriptionsHolder<AttributeChildDescriptionImpl> newAttributes = new ChildrenDescriptionsHolder<AttributeChildDescriptionImpl>(myStaticGenericInfo.getAttributes());
+      ChildrenDescriptionsHolder<AttributeChildDescriptionImpl> newAttributes = new ChildrenDescriptionsHolder<>(myStaticGenericInfo.getAttributes());
       for (DomExtensionImpl extension : attributes) {
         newAttributes.addDescription(extension.addAnnotations(new AttributeChildDescriptionImpl(extension.getXmlName(), extension.getType())));
       }
@@ -103,7 +101,7 @@ public class DynamicGenericInfo extends DomGenericInfoEx {
     }
 
     if (!fixeds.isEmpty()) {
-      ChildrenDescriptionsHolder<FixedChildDescriptionImpl> newFixeds = new ChildrenDescriptionsHolder<FixedChildDescriptionImpl>(myStaticGenericInfo.getFixed());
+      ChildrenDescriptionsHolder<FixedChildDescriptionImpl> newFixeds = new ChildrenDescriptionsHolder<>(myStaticGenericInfo.getFixed());
       for (DomExtensionImpl extension : fixeds) {
         //noinspection unchecked
         newFixeds.addDescription(extension.addAnnotations(new FixedChildDescriptionImpl(extension.getXmlName(), extension.getType(), extension.getCount(), ArrayUtil.EMPTY_COLLECTION_ARRAY)));
@@ -111,7 +109,7 @@ public class DynamicGenericInfo extends DomGenericInfoEx {
       myFixeds = internChildrenHolder(file, newFixeds);
     }
     if (!collections.isEmpty()) {
-      ChildrenDescriptionsHolder<CollectionChildDescriptionImpl> newCollections = new ChildrenDescriptionsHolder<CollectionChildDescriptionImpl>(myStaticGenericInfo.getCollections());
+      ChildrenDescriptionsHolder<CollectionChildDescriptionImpl> newCollections = new ChildrenDescriptionsHolder<>(myStaticGenericInfo.getCollections());
       for (DomExtensionImpl extension : collections) {
         newCollections.addDescription(extension.addAnnotations(new CollectionChildDescriptionImpl(extension.getXmlName(), extension.getType(),
             Collections.<JavaMethod>emptyList()
@@ -121,15 +119,15 @@ public class DynamicGenericInfo extends DomGenericInfoEx {
     }
 
     List<DomExtensionImpl> customs = registrar.getCustoms();
-    myCustomChildren = customs.isEmpty() ? null : ContainerUtil.map(customs, extension -> new CustomDomChildrenDescriptionImpl(extension));
+    myCustomChildren = customs.isEmpty() ? null : ContainerUtil.map(customs, CustomDomChildrenDescriptionImpl::new);
   }
 
   private static <T extends DomChildDescriptionImpl> ChildrenDescriptionsHolder<T> internChildrenHolder(XmlFile file, ChildrenDescriptionsHolder<T> holder) {
     SoftReference<ConcurrentHashMap<ChildrenDescriptionsHolder, ChildrenDescriptionsHolder>> ref = file.getUserData(HOLDERS_CACHE);
     ConcurrentHashMap<ChildrenDescriptionsHolder, ChildrenDescriptionsHolder> cache = ref == null ? null : ref.get();
     if (cache == null) {
-      cache = new ConcurrentHashMap<ChildrenDescriptionsHolder, ChildrenDescriptionsHolder>();
-      file.putUserData(HOLDERS_CACHE, new SoftReference<ConcurrentHashMap<ChildrenDescriptionsHolder, ChildrenDescriptionsHolder>>(cache));
+      cache = new ConcurrentHashMap<>();
+      file.putUserData(HOLDERS_CACHE, new SoftReference<>(cache));
     }
     ChildrenDescriptionsHolder existing = cache.get(holder);
     if (existing != null) {
@@ -168,27 +166,32 @@ public class DynamicGenericInfo extends DomGenericInfoEx {
     }
   }
 
+  @Override
   public XmlElement getNameElement(DomElement element) {
     return myStaticGenericInfo.getNameElement(element);
   }
 
+  @Override
   public GenericDomValue getNameDomElement(DomElement element) {
     return myStaticGenericInfo.getNameDomElement(element);
   }
 
+  @Override
   public List<? extends CustomDomChildrenDescription> getCustomNameChildrenDescription() {
     checkInitialized();
     if (myCustomChildren != null) return myCustomChildren;
     return myStaticGenericInfo.getCustomNameChildrenDescription();
   }
 
+  @Override
   public String getElementName(DomElement element) {
     return myStaticGenericInfo.getElementName(element);
   }
 
+  @Override
   public List<AbstractDomChildDescriptionImpl> getChildrenDescriptions() {
     checkInitialized();
-    ArrayList<AbstractDomChildDescriptionImpl> list = new ArrayList<AbstractDomChildDescriptionImpl>();
+    List<AbstractDomChildDescriptionImpl> list = new ArrayList<>();
     myAttributes.dumpDescriptions(list);
     myFixeds.dumpDescriptions(list);
     myCollections.dumpDescriptions(list);
@@ -196,73 +199,79 @@ public class DynamicGenericInfo extends DomGenericInfoEx {
     return list;
   }
 
+  @Override
   public final List<FixedChildDescriptionImpl> getFixedChildrenDescriptions() {
     checkInitialized();
     return myFixeds.getDescriptions();
   }
 
+  @Override
   public final List<CollectionChildDescriptionImpl> getCollectionChildrenDescriptions() {
     checkInitialized();
     return myCollections.getDescriptions();
   }
 
+  @Override
   public FixedChildDescriptionImpl getFixedChildDescription(String tagName) {
     checkInitialized();
     return myFixeds.findDescription(tagName);
   }
 
+  @Override
   public DomFixedChildDescription getFixedChildDescription(String tagName, String namespace) {
     checkInitialized();
     return myFixeds.getDescription(tagName, namespace);
   }
 
+  @Override
   public CollectionChildDescriptionImpl getCollectionChildDescription(String tagName) {
     checkInitialized();
     return myCollections.findDescription(tagName);
   }
 
+  @Override
   public DomCollectionChildDescription getCollectionChildDescription(String tagName, String namespace) {
     checkInitialized();
     return myCollections.getDescription(tagName, namespace);
   }
 
+  @Override
   public AttributeChildDescriptionImpl getAttributeChildDescription(String attributeName) {
     checkInitialized();
     return myAttributes.findDescription(attributeName);
   }
 
-
+  @Override
   public DomAttributeChildDescription getAttributeChildDescription(String attributeName, String namespace) {
     checkInitialized();
     return myAttributes.getDescription(attributeName, namespace);
   }
 
+  @Override
   public boolean isTagValueElement() {
     return myStaticGenericInfo.isTagValueElement();
   }
 
+  @Override
   public List<AttributeChildDescriptionImpl> getAttributeChildrenDescriptions() {
     checkInitialized();
     return myAttributes.getDescriptions();
   }
 
   @Override
-  public boolean processAttributeChildrenDescriptions(final Processor<AttributeChildDescriptionImpl> processor) {
-    final Set<AttributeChildDescriptionImpl> visited = new HashSet<AttributeChildDescriptionImpl>();
-    if (!myStaticGenericInfo.processAttributeChildrenDescriptions(new Processor<AttributeChildDescriptionImpl>() {
-      public boolean process(AttributeChildDescriptionImpl attributeChildDescription) {
-        visited.add(attributeChildDescription);
-        return processor.process(attributeChildDescription);
-      }
+  public boolean processAttributeChildrenDescriptions(Predicate<AttributeChildDescriptionImpl> processor) {
+    Set<AttributeChildDescriptionImpl> visited = new HashSet<>();
+    if (!myStaticGenericInfo.processAttributeChildrenDescriptions(attributeChildDescription -> {
+      visited.add(attributeChildDescription);
+      return processor.test(attributeChildDescription);
     })) {
       return false;
     }
     for (AttributeChildDescriptionImpl description : getAttributeChildrenDescriptions()) {
-      if (!visited.contains(description) && !processor.process(description)) {
+      if (!visited.contains(description) && !processor.test(description)) {
         return false;
       }
     }
     return true;
   }
-
 }

@@ -15,19 +15,13 @@
  */
 package consulo.xml.navigation;
 
+import com.intellij.xml.util.HtmlLinkUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
+import consulo.language.psi.*;
 import consulo.xml.language.psi.XmlAttribute;
 import consulo.xml.language.psi.XmlAttributeValue;
 import consulo.xml.language.psi.XmlFile;
-import consulo.xml.language.psi.XmlTag;
-import consulo.application.util.function.Processor;
-import com.intellij.xml.util.HtmlLinkUtil;
-import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiFile;
-import consulo.language.psi.PsiPolyVariantReference;
-import consulo.language.psi.PsiReference;
-import consulo.language.psi.ResolveResult;
-
 
 import java.util.Set;
 
@@ -36,46 +30,43 @@ import java.util.Set;
  */
 @ExtensionImpl
 public class LinkedToHtmlFilesContributor extends RelatedToHtmlFilesContributor {
-  @Override
-  public void fillRelatedFiles(XmlFile xmlFile, final Set<PsiFile> resultSet) {
-    HtmlLinkUtil.processLinks(xmlFile, new Processor<XmlTag>() {
-      @Override
-      public boolean process(XmlTag tag) {
-        XmlAttribute attribute = tag.getAttribute("href");
-        if (attribute == null) {
-          return true;
-        }
+    @Override
+    @RequiredReadAction
+    public void fillRelatedFiles(XmlFile xmlFile, Set<PsiFile> resultSet) {
+        HtmlLinkUtil.processLinks(
+            xmlFile,
+            tag -> {
+                XmlAttribute attribute = tag.getAttribute("href");
+                if (attribute == null) {
+                    return true;
+                }
 
-        XmlAttributeValue link = attribute.getValueElement();
-        if (link == null) {
-          return true;
-        }
+                XmlAttributeValue link = attribute.getValueElement();
+                if (link == null) {
+                    return true;
+                }
 
-        for (PsiReference reference : link.getReferences()) {
-          if (reference instanceof PsiPolyVariantReference) {
-            ResolveResult[] results = ((PsiPolyVariantReference)reference).multiResolve(false);
+                for (PsiReference reference : link.getReferences()) {
+                    if (reference instanceof PsiPolyVariantReference polyRef) {
+                        ResolveResult[] results = polyRef.multiResolve(false);
 
-            for (ResolveResult result : results) {
-              PsiElement resolvedElement = result.getElement();
-              if (resolvedElement instanceof PsiFile) {
-                resultSet.add((PsiFile)resolvedElement);
-              }
+                        for (ResolveResult result : results) {
+                            if (result.getElement() instanceof PsiFile file) {
+                                resultSet.add(file);
+                            }
+                        }
+                    }
+                    else if (reference.resolve() instanceof PsiFile file) {
+                        resultSet.add(file);
+                    }
+                }
+                return true;
             }
-          }
-          else {
-            PsiElement resolvedElement = reference.resolve();
-            if (resolvedElement instanceof PsiFile) {
-              resultSet.add((PsiFile)resolvedElement);
-            }
-          }
-        }
-        return true;
-      }
-    });
-  }
+        );
+    }
 
-  @Override
-  public String getGroupName() {
-    return "Linked files";
-  }
+    @Override
+    public String getGroupName() {
+        return "Linked files";
+    }
 }

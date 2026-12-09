@@ -16,32 +16,33 @@
 package consulo.xml.util.xml.impl;
 
 import com.intellij.xml.util.XmlUtil;
-import consulo.application.ApplicationManager;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.application.Application;
 import consulo.language.psi.PsiFileEx;
 import consulo.language.psi.stub.ObjectStubTree;
 import consulo.language.psi.stub.StubTreeLoader;
 import consulo.language.sem.SemElement;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.collection.SmartList;
-import consulo.util.lang.function.Condition;
 import consulo.util.xml.fastReader.XmlFileHeader;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.virtualFileSystem.VirtualFileWithId;
 import consulo.xml.dom.DomElement;
+import consulo.xml.dom.DomEvent;
 import consulo.xml.dom.DomFileDescription;
 import consulo.xml.dom.DomService;
 import consulo.xml.language.XmlName;
 import consulo.xml.language.psi.XmlFile;
-import consulo.xml.util.xml.*;
-import consulo.xml.dom.DomEvent;
+import consulo.xml.util.xml.EvaluatedXmlNameImpl;
 import consulo.xml.util.xml.stubs.FileStub;
-
 import org.jspecify.annotations.Nullable;
+
 import java.lang.ref.WeakReference;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * @author peter
@@ -66,8 +67,8 @@ class FileDescriptionCachedValueProvider<T extends DomElement> implements SemEle
     myDomService = DomService.getInstance();
   }
 
-  @Nullable
-  public final DomFileElementImpl<T> getFileElement() {
+  @RequiredReadAction
+  public final @Nullable DomFileElementImpl<T> getFileElement() {
     if (myComputed) {
       return myLastResult;
     }
@@ -80,15 +81,15 @@ class FileDescriptionCachedValueProvider<T extends DomElement> implements SemEle
       }
 
       myLastResult = result;
-      WeakReference<DomFileElementImpl> ref = result != null ? new WeakReference<DomFileElementImpl>(result) : null;
+      WeakReference<DomFileElementImpl> ref = result != null ? new WeakReference<>(result) : null;
       myXmlFile.putUserData(DomManagerImpl.CACHED_FILE_ELEMENT, ref);
       myComputed = true;
       return result;
     }
   }
 
-  @Nullable
-  private DomFileElementImpl<T> _computeFileElement(boolean fireEvents, XmlFileHeader rootTagName, @Nullable StringBuilder sb) {
+  @RequiredReadAction
+  private @Nullable DomFileElementImpl<T> _computeFileElement(boolean fireEvents, XmlFileHeader rootTagName, @Nullable StringBuilder sb) {
     if (sb != null) {
       sb.append(rootTagName).append("\n");
     }
@@ -106,7 +107,7 @@ class FileDescriptionCachedValueProvider<T extends DomElement> implements SemEle
     if (sb != null) {
       sb.append("last " + oldValue + "\n");
     }
-    List<DomEvent> events = fireEvents ? new SmartList<DomEvent>() : Collections.<DomEvent>emptyList();
+    List<DomEvent> events = fireEvents ? new SmartList<>() : Collections.<DomEvent>emptyList();
     if (oldValue != null) {
       if (fireEvents) {
         events.add(new DomEvent(oldValue, false));
@@ -125,7 +126,7 @@ class FileDescriptionCachedValueProvider<T extends DomElement> implements SemEle
     VirtualFile file = myXmlFile.getVirtualFile();
     FileStub stub = null;
     if (description.hasStubs() && file instanceof VirtualFileWithId && !isFileParsed()) {
-      ApplicationManager.getApplication().assertReadAccessAllowed();
+      Application.get().assertReadAccessAllowed();
       if (!XmlUtil.isStubBuilding()) {
         ObjectStubTree stubTree = StubTreeLoader.getInstance().readOrBuild(myXmlFile.getProject(), file, myXmlFile);
         if (stubTree != null) {
@@ -134,7 +135,7 @@ class FileDescriptionCachedValueProvider<T extends DomElement> implements SemEle
       }
     }
 
-    DomFileElementImpl<T> result = new DomFileElementImpl<T>(myXmlFile, rootElementClass, rootTagName1, myDomManager, description, stub);
+    DomFileElementImpl<T> result = new DomFileElementImpl<>(myXmlFile, rootElementClass, rootTagName1, myDomManager, description, stub);
     if (sb != null) {
       sb.append("success " + result + "\n");
     }
@@ -149,8 +150,7 @@ class FileDescriptionCachedValueProvider<T extends DomElement> implements SemEle
     return myXmlFile instanceof PsiFileEx && ((PsiFileEx) myXmlFile).isContentsLoaded();
   }
 
-  @Nullable
-  private DomFileDescription<T> findFileDescription(XmlFileHeader rootTagName, @Nullable StringBuilder sb) {
+  private @Nullable DomFileDescription<T> findFileDescription(XmlFileHeader rootTagName, @Nullable StringBuilder sb) {
     DomFileDescription<T> mockDescription = myXmlFile.getUserData(DomManagerImpl.MOCK_DESCRIPTION);
     if (mockDescription != null) {
       return mockDescription;
@@ -176,7 +176,7 @@ class FileDescriptionCachedValueProvider<T extends DomElement> implements SemEle
     //noinspection unchecked
     Set<DomFileDescription> namedDescriptions = myDomManager.getFileDescriptions(rootTagName.getRootTagLocalName());
     if (sb != null) {
-      sb.append("named " + new HashSet<DomFileDescription>(namedDescriptions) + "\n");
+      sb.append("named " + new HashSet<>(namedDescriptions) + "\n");
     }
     DomFileDescription<T> description = ContainerUtil.find(namedDescriptions, myCondition);
     if (description == null) {
@@ -189,11 +189,11 @@ class FileDescriptionCachedValueProvider<T extends DomElement> implements SemEle
     return description;
   }
 
-  @Nullable
-  final DomFileElementImpl<T> getLastValue() {
+  final @Nullable DomFileElementImpl<T> getLastValue() {
     return myLastResult;
   }
 
+  @RequiredReadAction
   public String getFileElementWithLogging() {
     XmlFileHeader rootTagName = myDomService.getXmlFileHeader(myXmlFile);
     StringBuilder log = new StringBuilder();
@@ -201,11 +201,10 @@ class FileDescriptionCachedValueProvider<T extends DomElement> implements SemEle
     return log.toString();
   }
 
-  private class MyCondition implements Condition<DomFileDescription> {
+  private class MyCondition implements Predicate<DomFileDescription> {
     @Override
-    public boolean value(DomFileDescription description) {
+    public boolean test(DomFileDescription description) {
       return description.isMyFile(myXmlFile);
     }
   }
-
 }

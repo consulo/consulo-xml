@@ -17,7 +17,6 @@ package org.intellij.plugins.relaxNG;
 
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.util.function.Processor;
 import consulo.colorScheme.TextAttributesKey;
 import consulo.content.scope.SearchScope;
 import consulo.ide.navigation.GotoSymbolContributor;
@@ -41,10 +40,10 @@ import org.intellij.plugins.relaxNG.model.Define;
 import org.intellij.plugins.relaxNG.model.Grammar;
 import org.intellij.plugins.relaxNG.model.resolve.GrammarFactory;
 import org.intellij.plugins.relaxNG.model.resolve.RelaxSymbolIndex;
-
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collections;
+import java.util.function.Predicate;
 
 /**
  * @author sweinreuter
@@ -53,17 +52,13 @@ import java.util.Collections;
 @ExtensionImpl
 public class RelaxNGGotoSymbolContributor implements GotoSymbolContributor {
     @Override
-    public void processNames(Processor<String> processor, SearchScope scope, @Nullable IdFilter filter) {
+    public void processNames(Predicate<String> processor, SearchScope scope, @Nullable IdFilter filter) {
         FileBasedIndex.getInstance().processAllKeys(RelaxSymbolIndex.NAME, processor, scope, filter);
     }
 
     @Override
     @RequiredReadAction
-    public void processElementsWithName(
-        String name,
-        Processor<NavigationItem> processor,
-        FindSymbolParameters parameters
-    ) {
+    public void processElementsWithName(String name, Predicate<NavigationItem> processor, FindSymbolParameters parameters) {
         boolean[] result = {true};
         PsiManager psiManager = PsiManager.getInstance(parameters.getProject());
         FileBasedIndex.getInstance().getFilesWithKey(
@@ -82,7 +77,7 @@ public class RelaxNGGotoSymbolContributor implements GotoSymbolContributor {
                         }
                         if (name.equals(define.getName())) {
                             NavigationItem wrapped = wrap(define.getPsiElement());
-                            result[0] = wrapped == null || processor.process(wrapped);
+                            result[0] = wrapped == null || processor.test(wrapped);
                         }
                     }
                 });
