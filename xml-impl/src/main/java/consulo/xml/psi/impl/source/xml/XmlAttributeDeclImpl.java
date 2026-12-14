@@ -15,6 +15,11 @@
  */
 package consulo.xml.psi.impl.source.xml;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
+import consulo.annotation.access.RequiredReadAction;
 import com.intellij.xml.util.XmlUtil;
 import consulo.language.ast.ASTNode;
 import consulo.language.ast.IElementType;
@@ -154,26 +159,36 @@ public class XmlAttributeDeclImpl extends XmlElementImpl implements XmlAttribute
     return (name != null) ? name.getText() : null;
   }
 
-  public boolean canNavigate() {
-    if (isPhysical()) return super.canNavigate();
+  @Override
+  @RequiredReadAction
+  public NavigateOptions calcNavigateOptions() {
+    if (isPhysical()) return super.calcNavigateOptions();
     PsiNamedElement psiNamedElement = XmlUtil.findRealNamedElement(this);
-    return psiNamedElement != null && psiNamedElement != this && ((Navigatable) psiNamedElement).canNavigate();
+    return NavigateOptions.of(
+        psiNamedElement != null && psiNamedElement != this && ((Navigatable) psiNamedElement).calcNavigateOptions().canNavigate());
   }
 
-  public void navigate(boolean requestFocus) {
-    if (isPhysical()) {
-      super.navigate(requestFocus);
-      return;
-    }
-    PsiNamedElement psiNamedElement = XmlUtil.findRealNamedElement(this);
-    Navigatable navigatable = EditSourceUtil.getDescriptor(psiNamedElement);
+  @Override
+  public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+    return XmlNavigations.readThenNavigate(() -> {
+      if (!isValid()) {
+        return null;
+      }
+      if (isPhysical()) {
+        return EditSourceUtil.getDescriptor(this);
+      }
+      PsiNamedElement psiNamedElement = XmlUtil.findRealNamedElement(this);
+      if (psiNamedElement == null) {
+        return null;
+      }
+      Navigatable navigatable = EditSourceUtil.getDescriptor(psiNamedElement);
 
-    if (psiNamedElement instanceof XmlEntityDecl) {
-      OpenFileDescriptor fileDescriptor = (OpenFileDescriptor) navigatable;
-      navigatable = OpenFileDescriptorFactory.getInstance(
-          fileDescriptor.getProject()).builder(fileDescriptor.getFile()).offset(psiNamedElement.getTextRange().getStartOffset() + psiNamedElement.getText().indexOf(getName())).build();
-    }
-    navigatable.navigate(requestFocus);
+      if (psiNamedElement instanceof XmlEntityDecl && navigatable instanceof OpenFileDescriptor fileDescriptor) {
+        navigatable = OpenFileDescriptorFactory.getInstance(
+            fileDescriptor.getProject()).builder(fileDescriptor.getFile()).offset(psiNamedElement.getTextRange().getStartOffset() + psiNamedElement.getText().indexOf(getName())).build();
+      }
+      return navigatable;
+    });
   }
 
   public PsiElement getNavigationElement() {

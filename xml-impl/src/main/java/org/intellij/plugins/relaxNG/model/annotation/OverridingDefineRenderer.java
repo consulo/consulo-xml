@@ -16,6 +16,7 @@
 
 package org.intellij.plugins.relaxNG.model.annotation;
 
+import consulo.project.Project;
 import consulo.application.AllIcons;
 import consulo.application.dumb.DumbAware;
 import consulo.codeEditor.markup.GutterIconRenderer;
@@ -78,7 +79,7 @@ class OverridingDefineRenderer extends GutterIconRenderer implements DumbAware {
   static void doClickAction(AnActionEvent e, Collection<Define> set, String title) {
     if (set.size() == 1) {
       Navigatable n = (Navigatable)set.iterator().next().getPsiElement();
-      OpenSourceUtil.navigate(true, n);
+      OpenSourceUtil.navigate(e.getData(Project.KEY), true, n);
     } else {
       Define[] array = set.toArray(new Define[set.size()]);
       PopupNavigationUtil.getPsiElementPopup(ContainerUtil.map(array, CommonElement::getPsiElement, PsiElement.EMPTY_ARRAY), title).show(new RelativePoint((MouseEvent)e.getInputEvent()));

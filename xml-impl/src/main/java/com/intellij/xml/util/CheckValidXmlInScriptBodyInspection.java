@@ -15,9 +15,11 @@
  */
 package com.intellij.xml.util;
 
+import consulo.document.Document;
+import consulo.undoRedo.CommandProcessor;
+import consulo.ui.UIAccess;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.codeEditor.Editor;
 import consulo.document.util.TextRange;
 import consulo.fileEditor.FileEditorManager;
 import consulo.language.Language;
@@ -187,20 +189,28 @@ public class CheckValidXmlInScriptBodyInspection extends XmlSuppressableInspecti
                 .offset(range.getStartOffset() + myStartInElement)
                 .build();
 
-            Editor editor = FileEditorManager.getInstance(project).openTextEditor(descriptor, true);
-            if (editor == null) {
-                return;
-            }
-
             String xmlCharacter = getXmlCharacter();
-            String replacement = xmlCharacter.equals("&") ? AMP_ENTITY_REFERENCE : LT_ENTITY_REFERENCE;
-            replacement = myPsiElement.getText().replace(xmlCharacter, replacement);
+            String elementText = myPsiElement.getText();
+            String replacement = elementText.replace(xmlCharacter, xmlCharacter.equals("&") ? AMP_ENTITY_REFERENCE : LT_ENTITY_REFERENCE);
 
-            editor.getDocument().replaceString(
-                range.getStartOffset(),
-                range.getEndOffset(),
-                replacement
-            );
+            UIAccess uiAccess = UIAccess.current();
+            // the editor is not available at once, the text is replaced in own command when the file is opened
+            FileEditorManager.getInstance(project).openTextEditorAsync(descriptor, true).whenCompleteAsync((editor, error) -> {
+                if (error != null || editor == null || editor.isDisposed() || project.isDisposed()) {
+                    return;
+                }
+                Document document = editor.getDocument();
+                // the text was changed while the file was being opened
+                if (range.getEndOffset() > document.getTextLength()
+                    || !elementText.contentEquals(document.getCharsSequence().subSequence(range.getStartOffset(), range.getEndOffset()))) {
+                    return;
+                }
+                CommandProcessor.getInstance().newCommand()
+                    .project(project)
+                    .name(getName())
+                    .inWriteAction()
+                    .run(() -> document.replaceString(range.getStartOffset(), range.getEndOffset(), replacement));
+            }, uiAccess);
         }
 
         @RequiredReadAction

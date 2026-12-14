@@ -15,6 +15,10 @@
  */
 package org.intellij.plugins.relaxNG.model.resolve;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.colorScheme.TextAttributesKey;
@@ -245,21 +249,14 @@ public class RelaxSymbolIndex extends ScalarIndexExtension<String> {
         }
 
         @Override
-        @RequiredReadAction
-        public void navigate(boolean requestFocus) {
-            myItem.navigate(requestFocus);
+        public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+            return myItem.navigateAsync();
         }
 
         @Override
         @RequiredReadAction
-        public boolean canNavigate() {
-            return myItem.canNavigate();
-        }
-
-        @Override
-        @RequiredReadAction
-        public boolean canNavigateToSource() {
-            return myItem.canNavigateToSource();
+        public NavigateOptions calcNavigateOptions() {
+            return myItem.calcNavigateOptions();
         }
 
         public static void add(NavigationItem item, Collection<NavigationItem> symbolNavItems) {

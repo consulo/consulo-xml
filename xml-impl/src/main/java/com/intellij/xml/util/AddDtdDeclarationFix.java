@@ -15,8 +15,8 @@
  */
 package com.intellij.xml.util;
 
+import consulo.ui.UIAccess;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.fileEditor.FileEditorManager;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
@@ -126,7 +126,6 @@ public class AddDtdDeclarationFix implements LocalQuickFix {
 
         OpenFileDescriptor openDescriptor =
             OpenFileDescriptorFactory.getInstance(project).builder(containingFile.getVirtualFile()).offset(anchorOffset).build();
-        Editor editor = FileEditorManager.getInstance(project).openTextEditor(openDescriptor, true);
         TemplateManager templateManager = TemplateManager.getInstance(project);
         Template t = templateManager.createTemplate("", "");
 
@@ -139,6 +138,13 @@ public class AddDtdDeclarationFix implements LocalQuickFix {
         if (!suffixToInsert.isEmpty()) {
             t.addTextSegment(suffixToInsert);
         }
-        templateManager.startTemplate(editor, t);
+        UIAccess uiAccess = UIAccess.current();
+        // the editor is not available at once, the template is started when the file is opened
+        FileEditorManager.getInstance(project).openTextEditorAsync(openDescriptor, true).whenCompleteAsync((editor, error) -> {
+            if (error != null || editor == null || editor.isDisposed() || project.isDisposed()) {
+                return;
+            }
+            templateManager.startTemplate(editor, t);
+        }, uiAccess);
     }
 }

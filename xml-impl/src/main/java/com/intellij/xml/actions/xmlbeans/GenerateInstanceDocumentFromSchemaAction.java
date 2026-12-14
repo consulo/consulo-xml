@@ -179,7 +179,7 @@ public class GenerateInstanceDocumentFromSchemaAction extends AnAction implement
             VirtualFile virtualFile = Application.get().runWriteAction(
                 (Supplier<VirtualFile>) () -> LocalFileSystem.getInstance().refreshAndFindFileByIoFile(xmlFile)
             );
-            FileEditorManager.getInstance(project).openFile(virtualFile, true);
+            FileEditorManager.getInstance(project).openFileAsync(virtualFile, true);
         }
         catch (IOException e) {
             Messages.showErrorDialog(

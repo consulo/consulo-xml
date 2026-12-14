@@ -15,6 +15,11 @@
  */
 package consulo.xml.psi.impl.source.xml;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.ast.IElementType;
 import consulo.language.impl.psi.LeafPsiElement;
 import consulo.language.psi.*;
@@ -78,15 +83,14 @@ public class XmlTokenImpl extends LeafPsiElement implements XmlToken, Navigatabl
     return super.getReferences();
   }
 
-  public void navigate(boolean requestFocus) {
-    EditSourceUtil.getDescriptor(this).navigate(requestFocus);
+  @Override
+  public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+    return XmlNavigations.readThenNavigate(() -> isValid() ? EditSourceUtil.getDescriptor(this) : null);
   }
 
-  public boolean canNavigate() {
-    return getTokenType() == XmlTokenType.XML_NAME && EditSourceUtil.canNavigate(this);
-  }
-
-  public boolean canNavigateToSource() {
-    return canNavigate();
+  @Override
+  @RequiredReadAction
+  public NavigateOptions calcNavigateOptions() {
+    return NavigateOptions.of(getTokenType() == XmlTokenType.XML_NAME && EditSourceUtil.canNavigate(this));
   }
 }

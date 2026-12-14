@@ -15,6 +15,12 @@
  */
 package consulo.xml.psi.impl.source.xml;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
+import consulo.language.psi.util.EditSourceUtil;
+import consulo.annotation.access.RequiredReadAction;
 import org.jspecify.annotations.Nullable;
 
 import consulo.document.util.TextRange;
@@ -230,24 +236,31 @@ public class XmlEntityDeclImpl extends XmlElementImpl implements XmlEntityDecl, 
 	}
 
 	@Override
-	public boolean canNavigate()
+	@RequiredReadAction
+	public NavigateOptions calcNavigateOptions()
 	{
 		if(isPhysical())
 		{
-			return super.canNavigate();
+			return super.calcNavigateOptions();
 		}
 		PsiNamedElement psiNamedElement = XmlUtil.findRealNamedElement(this);
-		return psiNamedElement != null;
+		return NavigateOptions.of(psiNamedElement != null);
 	}
 
 	@Override
-	public void navigate(boolean requestFocus)
+	public Coroutine<NavigationRequest, NavigationResult> navigateAsync()
 	{
-		if(!isPhysical())
+		return XmlNavigations.readThenNavigate(() ->
 		{
-			((Navigatable) XmlUtil.findRealNamedElement(this)).navigate(requestFocus);
-			return;
-		}
-		super.navigate(requestFocus);
+			if(!isValid())
+			{
+				return null;
+			}
+			if(isPhysical())
+			{
+				return EditSourceUtil.getDescriptor(this);
+			}
+			return (Navigatable) XmlUtil.findRealNamedElement(this);
+		});
 	}
 }

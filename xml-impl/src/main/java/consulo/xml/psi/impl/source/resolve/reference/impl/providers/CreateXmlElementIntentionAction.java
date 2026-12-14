@@ -15,6 +15,7 @@
  */
 package consulo.xml.psi.impl.source.resolve.reference.impl.providers;
 
+import consulo.ui.UIAccess;
 import com.intellij.xml.impl.schema.XmlNSDescriptorImpl;
 import com.intellij.xml.util.XmlUtil;
 import consulo.codeEditor.Editor;
@@ -88,13 +89,19 @@ class CreateXmlElementIntentionAction implements SyntheticIntentionAction {
             .offset(rootTag.getValue().getTextRange().getEndOffset())
             .build();
 
-        Editor targetEditor = FileEditorManager.getInstance(project).openTextEditor(descriptor, true);
         TemplateManager manager = TemplateManager.getInstance(project);
         Template template = manager.createTemplate("", "");
 
         addTextTo(template, rootTag);
 
-        manager.startTemplate(targetEditor, template);
+        UIAccess uiAccess = UIAccess.current();
+        // the editor is not available at once, the template is started when the file is opened
+        FileEditorManager.getInstance(project).openTextEditorAsync(descriptor, true).whenCompleteAsync((targetEditor, error) -> {
+            if (error != null || targetEditor == null || targetEditor.isDisposed() || project.isDisposed()) {
+                return;
+            }
+            manager.startTemplate(targetEditor, template);
+        }, uiAccess);
     }
 
     protected void addTextTo(Template template, XmlTag rootTag) {

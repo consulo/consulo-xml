@@ -15,6 +15,11 @@
  */
 package consulo.xml.util.xml.impl;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
+import consulo.navigation.Navigatable;
 import consulo.application.util.NotNullLazyValue;
 import consulo.language.pom.PomService;
 import consulo.language.psi.PsiElement;
@@ -133,17 +138,13 @@ public abstract class AbstractDomChildDescriptionImpl implements AbstractDomChil
   }
 
   @Override
-  public void navigate(boolean requestFocus) {
+  public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+    return Navigatable.noNavigation();
   }
 
   @Override
-  public boolean canNavigate() {
-    return false;
-  }
-
-  @Override
-  public boolean canNavigateToSource() {
-    return false;
+  public NavigateOptions calcNavigateOptions() {
+    return NavigateOptions.NONE;
   }
 
   @Override

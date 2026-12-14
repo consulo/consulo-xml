@@ -15,6 +15,11 @@
  */
 package com.intellij.xml.impl.dom;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
+import consulo.navigation.Navigatable;
 import consulo.language.pom.PomService;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -109,17 +114,13 @@ public class DomElementXmlDescriptor extends AbstractDomChildrenDescriptor imple
         }
 
         @Override
-        public void navigate(boolean requestFocus) {
+        public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+            return Navigatable.noNavigation();
         }
 
         @Override
-        public boolean canNavigate() {
-            return false;
-        }
-
-        @Override
-        public boolean canNavigateToSource() {
-            return false;
+        public NavigateOptions calcNavigateOptions() {
+            return NavigateOptions.NONE;
         }
 
         @Override

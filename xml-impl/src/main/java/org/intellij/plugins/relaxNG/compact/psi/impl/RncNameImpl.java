@@ -15,6 +15,7 @@
  */
 package org.intellij.plugins.relaxNG.compact.psi.impl;
 
+import consulo.ui.UIAccess;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.codeEditor.Editor;
@@ -280,11 +281,9 @@ public class RncNameImpl extends RncElementImpl implements RncName, PsiReference
 
             VirtualFile virtualFile = myReference.getElement().getContainingFile().getVirtualFile();
             if (virtualFile != null) {
-                Editor editor = FileEditorManager.getInstance(project)
-                    .openTextEditor(OpenFileDescriptorFactory.getInstance(project).builder(virtualFile).offset(offset).build(), true);
-                if (editor != null) {
-                    RncDecl rncDecl = CodeInsightUtilCore.forcePsiPostprocessAndRestoreElement(e);
-
+                RncDecl rncDecl = CodeInsightUtilCore.forcePsiPostprocessAndRestoreElement(e);
+                int templateOffset = rncDecl.getTextRange().getEndOffset();
+                {
                     TemplateManager manager = TemplateManager.getInstance(project);
                     Template t = manager.createTemplate("", "");
                     t.addTextSegment(" \"");
@@ -308,8 +307,20 @@ public class RncNameImpl extends RncElementImpl implements RncName, PsiReference
                     t.addTextSegment("\"");
                     t.addEndVariable();
 
-                    editor.getCaretModel().moveToOffset(rncDecl.getTextRange().getEndOffset());
-                    manager.startTemplate(editor, t);
+                    UIAccess uiAccess = UIAccess.current();
+                    // the editor is not available at once, the template is started when the file is opened
+                    FileEditorManager.getInstance(project)
+                        .openTextEditorAsync(OpenFileDescriptorFactory.getInstance(project).builder(virtualFile).offset(offset).build(), true)
+                        .whenCompleteAsync((editor, error) -> {
+                            if (error != null || editor == null || editor.isDisposed() || project.isDisposed()) {
+                                return;
+                            }
+                            if (templateOffset > editor.getDocument().getTextLength()) {
+                                return;
+                            }
+                            editor.getCaretModel().moveToOffset(templateOffset);
+                            manager.startTemplate(editor, t);
+                        }, uiAccess);
                 }
             }
         }

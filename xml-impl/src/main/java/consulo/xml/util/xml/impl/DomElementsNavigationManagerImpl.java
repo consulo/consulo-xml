@@ -98,7 +98,7 @@ public class DomElementsNavigationManagerImpl extends DomElementsNavigationManag
           OpenFileDescriptorFactory.getInstance(myProject).builder(file).offset(xmlElement.getTextOffset()).build() :
           OpenFileDescriptorFactory.getInstance(myProject).builder(file).build();
 
-      FileEditorManager.getInstance(myProject).openTextEditor(fileDescriptor, requestFocus);
+      FileEditorManager.getInstance(myProject).openTextEditorAsync(fileDescriptor, requestFocus);
     }
 
     public boolean canNavigate(DomElement domElement) {

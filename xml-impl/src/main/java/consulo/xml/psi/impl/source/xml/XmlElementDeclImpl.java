@@ -15,6 +15,12 @@
  */
 package consulo.xml.psi.impl.source.xml;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
+import consulo.language.psi.util.EditSourceUtil;
+import consulo.annotation.access.RequiredReadAction;
 import com.intellij.xml.util.XmlUtil;
 import consulo.language.ast.ASTNode;
 import consulo.language.ast.ChildRoleBase;
@@ -96,25 +102,32 @@ public class XmlElementDeclImpl extends XmlElementImpl implements XmlElementDecl
     return this;
   }
 
-  public boolean canNavigate() {
+  @Override
+  @RequiredReadAction
+  public NavigateOptions calcNavigateOptions() {
     if (!isPhysical()) {
-      return getOriginalElement() != this;
+      return NavigateOptions.of(getOriginalElement() != this);
     }
 
-    return super.canNavigate();
+    return super.calcNavigateOptions();
   }
 
-  public void navigate(boolean requestFocus) {
-    if (!isPhysical()) {
-      PsiElement element = getOriginalElement();
-
-      if (element != this) {
-        ((Navigatable) element).navigate(requestFocus);
-        return;
+  @Override
+  public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+    return XmlNavigations.readThenNavigate(() -> {
+      if (!isValid()) {
+        return null;
       }
-    }
+      if (!isPhysical()) {
+        PsiElement element = getOriginalElement();
 
-    super.navigate(requestFocus);
+        if (element != this) {
+          return (Navigatable) element;
+        }
+      }
+
+      return EditSourceUtil.getDescriptor(this);
+    });
   }
 
   public String getName() {

@@ -15,6 +15,11 @@
  */
 package consulo.xml.util.xml.structure;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
+import consulo.navigation.Navigatable;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.fileEditor.structureView.StructureViewTreeElement;
 import consulo.fileEditor.structureView.tree.TreeElement;
@@ -95,23 +100,17 @@ public class DomStructureTreeElement implements StructureViewTreeElement, ItemPr
     }
 
     @Override
-    @RequiredReadAction
-    public void navigate(boolean requestFocus) {
-        if (myNavigationProvider != null) {
-            myNavigationProvider.navigate(myElement, true);
+    public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+        if (myNavigationProvider == null) {
+            return Navigatable.noNavigation();
         }
+        return Navigatable.uiNavigation(request -> myNavigationProvider.navigate(myElement, true));
     }
 
     @Override
     @RequiredReadAction
-    public boolean canNavigate() {
-        return myNavigationProvider != null && myNavigationProvider.canNavigate(myElement);
-    }
-
-    @Override
-    @RequiredReadAction
-    public boolean canNavigateToSource() {
-        return myNavigationProvider != null && myNavigationProvider.canNavigate(myElement);
+    public NavigateOptions calcNavigateOptions() {
+        return NavigateOptions.of(myNavigationProvider != null && myNavigationProvider.canNavigate(myElement));
     }
 
     @Override

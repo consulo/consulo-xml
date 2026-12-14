@@ -235,7 +235,7 @@ class PatternReference extends PsiReferenceBase.Poly<RncRef>
             VirtualFile virtualFile = myReference.getElement().getContainingFile().getVirtualFile();
             if (virtualFile != null) {
                 FileEditorManager.getInstance(project)
-                    .openTextEditor(OpenFileDescriptorFactory.getInstance(project).builder(virtualFile).offset(offset).build(), true);
+                    .openTextEditorAsync(OpenFileDescriptorFactory.getInstance(project).builder(virtualFile).offset(offset).build(), true);
             }
         }
     }

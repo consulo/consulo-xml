@@ -162,7 +162,7 @@ public class GenerateSchemaFromInstanceDocumentAction extends AnAction implement
 
         VirtualFile xsdVFile = LocalFileSystem.getInstance().refreshAndFindFileByIoFile(xsd);
         if (xsdVFile != null) {
-            FileEditorManager.getInstance(project).openFile(xsdVFile, true);
+            FileEditorManager.getInstance(project).openFileAsync(xsdVFile, true);
         }
         else {
             Messages.showErrorDialog(
