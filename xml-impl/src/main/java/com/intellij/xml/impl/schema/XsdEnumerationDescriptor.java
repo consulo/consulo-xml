@@ -21,15 +21,16 @@ import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.SmartList;
-import consulo.util.lang.function.PairProcessor;
-import consulo.util.lang.ref.Ref;
-
+import consulo.util.lang.ref.SimpleReference;
+import consulo.xml.descriptor.xsd.XsdSchemeUtil;
 import consulo.xml.language.psi.XmlAttribute;
 import consulo.xml.language.psi.XmlAttributeValue;
 import consulo.xml.language.psi.XmlElement;
 import consulo.xml.language.psi.XmlTag;
 import org.jspecify.annotations.Nullable;
+
 import java.util.List;
+import java.util.function.BiPredicate;
 
 /**
  * @author Dmitry Avdeev
@@ -81,7 +82,7 @@ public abstract class XsdEnumerationDescriptor<T extends XmlElement> extends Xml
         return ArrayUtil.toStringArray(list);
     }
 
-    private boolean processEnumeration(XmlElement context, PairProcessor<PsiElement, String> processor, boolean forCompletion) {
+    private boolean processEnumeration(XmlElement context, BiPredicate<PsiElement, String> processor, boolean forCompletion) {
         XmlTag contextTag = context != null ? PsiTreeUtil.getContextOfType(context, XmlTag.class, false) : null;
         XmlElementDescriptorImpl elementDescriptor =
             (XmlElementDescriptorImpl)XmlUtil.findXmlDescriptorByType(getDeclaration(), contextTag);
@@ -93,40 +94,29 @@ public abstract class XsdEnumerationDescriptor<T extends XmlElement> extends Xml
         String namespacePrefix = getDeclaration().getNamespacePrefix();
         XmlTag type = getDeclaration().findFirstSubTag(((namespacePrefix.length() > 0) ? namespacePrefix + ":" : "") + "simpleType");
 
-        if (type != null) {
-            return processEnumerationImpl(type, processor, forCompletion);
-        }
-
-        return false;
+        return type != null && processEnumerationImpl(type, processor, forCompletion);
     }
 
-    private boolean processEnumerationImpl(
-        XmlTag declaration,
-        PairProcessor<PsiElement, String> pairProcessor,
-        boolean forCompletion
-    ) {
+    private boolean processEnumerationImpl(XmlTag declaration, BiPredicate<PsiElement, String> biPredicate, boolean forCompletion) {
         XmlAttribute name = declaration.getAttribute("name");
         if (name != null && "boolean".equals(name.getValue())) {
             XmlAttributeValue valueElement = name.getValueElement();
-            pairProcessor.process(valueElement, "true");
-            pairProcessor.process(valueElement, "false");
+            biPredicate.test(valueElement, "true");
+            biPredicate.test(valueElement, "false");
             if (!forCompletion) {
-                pairProcessor.process(valueElement, "1");
-                pairProcessor.process(valueElement, "0");
+                biPredicate.test(valueElement, "1");
+                biPredicate.test(valueElement, "0");
             }
             myExhaustiveEnum = true;
             return true;
         }
         else {
-            Ref<Boolean> found = new Ref<>(Boolean.FALSE);
-            myExhaustiveEnum = XmlUtil.processEnumerationValues(
-                declaration,
-                tag -> {
-                    found.set(Boolean.TRUE);
-                    XmlAttribute name1 = tag.getAttribute("value");
-                    return name1 == null || pairProcessor.process(tag, name1.getValue());
-                }
-            );
+            SimpleReference<Boolean> found = new SimpleReference<>(Boolean.FALSE);
+            myExhaustiveEnum = XsdSchemeUtil.processEnumerationValues(declaration, tag -> {
+                found.set(Boolean.TRUE);
+                XmlAttribute valueAttr = tag.getAttribute("value");
+                return valueAttr == null || biPredicate.test(tag, valueAttr.getValue());
+            });
             return found.get();
         }
     }
@@ -142,12 +132,12 @@ public abstract class XsdEnumerationDescriptor<T extends XmlElement> extends Xml
 
     @Override
     public boolean isEnumerated(@Nullable XmlElement context) {
-        return processEnumeration(context, PairProcessor.TRUE, false);
+        return processEnumeration(context, (e, s) -> true, false);
     }
 
     @Override
     public PsiElement getEnumeratedValueDeclaration(XmlElement xmlElement, String value) {
-        Ref<PsiElement> result = new Ref<>();
+        SimpleReference<PsiElement> result = new SimpleReference<>();
         processEnumeration(getDeclaration(), (element, s) -> {
             if (value.equals(s)) {
                 result.set(element);

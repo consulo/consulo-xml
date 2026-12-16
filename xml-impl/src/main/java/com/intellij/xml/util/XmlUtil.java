@@ -904,14 +904,6 @@ public class XmlUtil {
     }
 
     /**
-     * @return true if enumeration is exhaustive
-     */
-    @Deprecated
-    public static boolean processEnumerationValues(XmlTag element, Predicate<XmlTag> tagProcessor) {
-        return XsdSchemeUtil.processEnumerationValues(element, tagProcessor);
-    }
-
-    /**
      * @param xmlTag
      * @param localName
      * @param namespace

@@ -17,7 +17,6 @@ package consulo.xml.codeInsight.completion;
 
 import com.intellij.xml.Html5SchemaProvider;
 import com.intellij.xml.XmlExtension;
-import consulo.xml.descriptor.XmlNSDescriptor;
 import com.intellij.xml.util.HtmlUtil;
 import com.intellij.xml.util.XmlEnumeratedValueReference;
 import com.intellij.xml.util.XmlUtil;
@@ -28,6 +27,7 @@ import consulo.codeEditor.CaretModel;
 import consulo.codeEditor.Editor;
 import consulo.document.Document;
 import consulo.externalService.statistic.FeatureUsageTracker;
+import consulo.html.language.HTMLLanguage;
 import consulo.language.Language;
 import consulo.language.ast.ASTNode;
 import consulo.language.ast.IElementType;
@@ -41,26 +41,26 @@ import consulo.language.psi.resolve.PsiElementProcessor;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.action.IdeActions;
-import consulo.util.dataholder.Key;
 import consulo.util.lang.StringUtil;
 import consulo.util.lang.ref.SimpleReference;
 import consulo.virtualFileSystem.fileType.FileType;
 import consulo.xhtml.language.XHtmlFileType;
+import consulo.xml.descriptor.XmlNSDescriptor;
+import consulo.xml.descriptor.xsd.XsdSchemeUtil;
 import consulo.xml.editor.completion.XmlCompletionUtil;
-import consulo.xml.language.XmlFileType;
-import consulo.html.language.HTMLLanguage;
 import consulo.xml.language.XMLLanguage;
+import consulo.xml.language.XmlFileType;
 import consulo.xml.language.psi.*;
-import consulo.xml.localize.XmlLocalize;
 import consulo.xml.language.psi.pattern.XmlPatterns;
+import consulo.xml.localize.XmlLocalize;
 import consulo.xml.psi.impl.source.html.dtd.HtmlElementDescriptorImpl;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
-import static com.intellij.xml.util.XmlUtil.VALUE_ATTR_NAME;
 import static com.intellij.xml.util.XmlUtil.findDescriptorFile;
 import static consulo.language.pattern.PlatformPatterns.psiElement;
 
@@ -163,11 +163,10 @@ public class XmlCompletionContributor extends CompletionContributor {
                 if (tag != null && !hasEnumerationReference(parameters, result)) {
                     XmlTag simpleContent = XmlUtil.getSchemaSimpleContent(tag);
                     if (simpleContent != null) {
-                        XmlUtil.processEnumerationValues(
+                        XsdSchemeUtil.processEnumerationValues(
                             simpleContent,
                             element -> {
-                                String value = element.getAttributeValue(VALUE_ATTR_NAME);
-                                assert value != null;
+                                String value = Objects.requireNonNull(element.getAttributeValue(XsdSchemeUtil.VALUE_ATTR_NAME));
                                 result.addElement(LookupElementBuilder.create(value));
                                 return true;
                             }
@@ -178,13 +177,18 @@ public class XmlCompletionContributor extends CompletionContributor {
         );
     }
 
+    @RequiredReadAction
     static boolean hasEnumerationReference(CompletionParameters parameters, CompletionResultSet result) {
         SimpleReference<Boolean> hasRef = SimpleReference.create(false);
-        XmlCompletionReferences.processReferences(parameters, result, (reference, resultSet) -> {
-            if (reference instanceof XmlEnumeratedValueReference) {
-                hasRef.set(true);
+        XmlCompletionReferences.processReferences(
+            parameters,
+            result,
+            (reference, resultSet) -> {
+                if (reference instanceof XmlEnumeratedValueReference) {
+                    hasRef.set(true);
+                }
             }
-        });
+        );
         return hasRef.get();
     }
 
@@ -221,7 +225,7 @@ public class XmlCompletionContributor extends CompletionContributor {
         if (!(parent instanceof XmlTag) || !(parameters.getOriginalFile() instanceof XmlFile)) {
             return;
         }
-        XmlTag tag = (XmlTag)parent;
+        XmlTag tag = (XmlTag) parent;
         String namespace = tag.getNamespace();
         String prefix = result.getPrefixMatcher().getPrefix();
         int pos = prefix.indexOf(':');
@@ -236,7 +240,7 @@ public class XmlCompletionContributor extends CompletionContributor {
         else {
             CompletionResultSet newResult = result.withPrefixMatcher(pos >= 0 ? prefix.substring(pos + 1) : prefix);
 
-            XmlFile file = (XmlFile)parameters.getOriginalFile();
+            XmlFile file = (XmlFile) parameters.getOriginalFile();
             List<XmlExtension.TagInfo> names = XmlExtension.getExtension(file).getAvailableTagNames(file, tag);
             for (XmlExtension.TagInfo info : names) {
                 LookupElement item = createLookupElement(info, info.namespace, namespacePrefix.isEmpty() ? null : namespacePrefix);
@@ -245,6 +249,7 @@ public class XmlCompletionContributor extends CompletionContributor {
         }
     }
 
+    @RequiredReadAction
     public static LookupElement createLookupElement(XmlExtension.TagInfo tagInfo, String tailText, @Nullable String namespacePrefix) {
         LookupElementBuilder builder = LookupElementBuilder.create(tagInfo, tagInfo.name)
             .withInsertHandler(new ExtendedTagInsertHandler(tagInfo.name, tagInfo.namespace, namespacePrefix));
@@ -297,7 +302,7 @@ public class XmlCompletionContributor extends CompletionContributor {
         XmlTag tag = PsiTreeUtil.getParentOfType(context, XmlTag.class);
 
         if (tag != null) {
-            containingFile = (XmlFile)tag.getContainingFile();
+            containingFile = (XmlFile) tag.getContainingFile();
             descriptorFile = findDescriptorFile(tag, containingFile);
         }
 
@@ -308,7 +313,7 @@ public class XmlCompletionContributor extends CompletionContributor {
             XmlDocument document = PsiTreeUtil.getParentOfType(context, XmlDocument.class);
 
             if (document != null) {
-                containingFile = (XmlFile)document.getContainingFile();
+                containingFile = (XmlFile) document.getContainingFile();
 
                 FileType ft = containingFile.getFileType();
                 if (HtmlUtil.isHtml5Document(document)) {
@@ -374,7 +379,7 @@ public class XmlCompletionContributor extends CompletionContributor {
 
                     try {
                         int unicodeChar = Integer.valueOf(s);
-                        return result.withTypeText(String.valueOf((char)unicodeChar));
+                        return result.withTypeText(String.valueOf((char) unicodeChar));
                     }
                     catch (NumberFormatException e) {
                         return result;
