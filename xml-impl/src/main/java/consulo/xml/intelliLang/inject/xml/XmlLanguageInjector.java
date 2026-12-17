@@ -105,15 +105,15 @@ public abstract class XmlLanguageInjector implements MultiHostInjector {
             List<BaseInjection> injections = myConfiguration.getInjections(XmlLanguageInjectionSupport.XML_SUPPORT_ID);
             //noinspection ForLoopReplaceableByForEach
             for (int i = 0, injectionsSize = injections.size(); i < injectionsSize; i++) {
-                final BaseInjection injection = injections.get(i);
+                BaseInjection injection = injections.get(i);
                 if (injection.acceptsPsiElement(xmlTag)) {
                     Language language = InjectedLanguage.findLanguageById(injection.getInjectedLanguageId());
                     if (language == null) {
                         continue;
                     }
-                    final boolean separateFiles = !injection.isSingleFile() && StringUtil.isNotEmpty(injection.getValuePattern());
+                    boolean separateFiles = !injection.isSingleFile() && StringUtil.isNotEmpty(injection.getValuePattern());
 
-                    final List<Trinity<PsiLanguageInjectionHost, InjectedLanguage, TextRange>> result = new ArrayList<>();
+                    List<Trinity<PsiLanguageInjectionHost, InjectedLanguage, TextRange>> result = new ArrayList<>();
 
                     xmlTag.acceptChildren(new PsiElementVisitor() {
                         @Override
@@ -214,7 +214,7 @@ public abstract class XmlLanguageInjector implements MultiHostInjector {
     private boolean isInIndex(XmlElement xmlElement) {
         Trinity<Long, Pattern, Collection<String>> index = getXmlAnnotatedElementsValue();
         if (xmlElement instanceof XmlAttributeValue attributeValue) {
-            xmlElement = attributeValue;
+            xmlElement = (XmlElement) attributeValue.getParent();
         }
         XmlTag tag;
         if (xmlElement instanceof XmlAttribute attribute) {
