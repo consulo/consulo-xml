@@ -27,7 +27,7 @@ import consulo.language.psi.PsiReference;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.ThrowableSupplier;
+import consulo.util.lang.function.ThrowingSupplier;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.virtualFileSystem.VirtualFileManager;
 import consulo.virtualFileSystem.http.HttpFileSystem;
@@ -99,7 +99,7 @@ public class XmlResourceResolver implements XMLEntityResolver {
         int length = XmlUtil.getPrefixLength(_systemId);
         String systemId = _systemId.substring(length);
 
-        ThrowableSupplier<PsiFile, RuntimeException> action = () -> {
+        ThrowingSupplier<PsiFile, RuntimeException> action = () -> {
             PsiFile baseFile = null;
             if (baseSystemId != null) {
                 baseFile = getBaseFile(baseSystemId);
