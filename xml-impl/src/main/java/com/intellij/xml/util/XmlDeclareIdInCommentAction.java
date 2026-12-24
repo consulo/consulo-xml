@@ -16,10 +16,9 @@
 package com.intellij.xml.util;
 
 import consulo.annotation.access.RequiredReadAction;
-import consulo.application.Result;
+import consulo.annotation.access.RequiredWriteAction;
 import consulo.language.Commenter;
 import consulo.language.Language;
-import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiComment;
@@ -29,7 +28,6 @@ import consulo.language.psi.PsiFileFactory;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
 import consulo.util.lang.StringUtil;
 import consulo.xml.localize.XmlErrorLocalize;
 import consulo.xml.language.psi.XmlTag;
@@ -89,44 +87,39 @@ public class XmlDeclareIdInCommentAction implements LocalQuickFix {
     }
 
     @Override
-    @RequiredUIAccess
-    public void applyFix(final Project project, ProblemDescriptor descriptor) {
-        final PsiElement psiElement = descriptor.getPsiElement();
-        final PsiFile psiFile = psiElement.getContainingFile();
+    @RequiredWriteAction
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        PsiElement psiElement = descriptor.getPsiElement();
+        PsiFile psiFile = psiElement.getContainingFile();
 
-        new WriteCommandAction(project, psiFile) {
-            @Override
-            protected void run(Result result) throws Throwable {
-                XmlTag tag = PsiTreeUtil.getParentOfType(psiElement, XmlTag.class);
-                if (tag == null) {
-                    return;
-                }
+        XmlTag tag = PsiTreeUtil.getParentOfType(psiElement, XmlTag.class);
+        if (tag == null) {
+            return;
+        }
 
-                Language language = psiFile.getViewProvider().getBaseLanguage();
-                Commenter commenter = Commenter.forLanguage(language);
-                if (commenter == null) {
-                    return;
-                }
+        Language language = psiFile.getViewProvider().getBaseLanguage();
+        Commenter commenter = Commenter.forLanguage(language);
+        if (commenter == null) {
+            return;
+        }
 
-                PsiFile tempFile = PsiFileFactory.getInstance(project).createFileFromText(
-                    "dummy",
-                    language.getAssociatedFileType(),
-                    commenter.getBlockCommentPrefix() +
-                        "@declare id=\"" + myId + "\"" +
-                        commenter.getBlockCommentSuffix() + "\n"
-                );
+        PsiFile tempFile = PsiFileFactory.getInstance(project).createFileFromText(
+            "dummy",
+            language.getAssociatedFileType(),
+            commenter.getBlockCommentPrefix() +
+                "@declare id=\"" + myId + "\"" +
+                commenter.getBlockCommentSuffix() + "\n"
+        );
 
-                XmlTag parent = tag.getParentTag();
-                if (parent != null && parent.isValid()) {
-                    XmlTag[] tags = parent.getSubTags();
-                    if (tags.length > 0) {
-                        PsiFile psi = tempFile.getViewProvider().getPsi(language);
-                        if (psi != null && psi.findElementAt(1) instanceof PsiComment comment) {
-                            parent.getNode().addChild(comment.getNode(), tags[0].getNode());
-                        }
-                    }
+        XmlTag parent = tag.getParentTag();
+        if (parent != null && parent.isValid()) {
+            XmlTag[] tags = parent.getSubTags();
+            if (tags.length > 0) {
+                PsiFile psi = tempFile.getViewProvider().getPsi(language);
+                if (psi != null && psi.findElementAt(1) instanceof PsiComment comment) {
+                    parent.getNode().addChild(comment.getNode(), tags[0].getNode());
                 }
             }
-        }.execute();
+        }
     }
 }

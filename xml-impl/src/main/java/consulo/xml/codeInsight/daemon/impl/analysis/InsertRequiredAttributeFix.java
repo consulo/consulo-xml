@@ -27,6 +27,7 @@ import consulo.language.editor.completion.lookup.LookupElement;
 import consulo.language.editor.completion.lookup.LookupElementBuilder;
 import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
 import consulo.language.editor.intention.HighPriorityAction;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.editor.template.*;
 import consulo.language.impl.psi.SourceTreeToPsiMap;
 import consulo.language.psi.PsiElement;
@@ -39,6 +40,8 @@ import consulo.html.language.psi.HtmlTag;
 import consulo.xml.language.psi.XmlChildRole;
 import consulo.xml.language.psi.XmlTag;
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.Consumer;
 
 /**
  * @author anna
@@ -145,21 +148,30 @@ public class InsertRequiredAttributeFix extends LocalQuickFixAndIntentionActionO
 
         PsiElement anchor1 = anchor;
 
+        Consumer<Editor> templateStarter = targetEditor -> {
+            int textOffset = anchor1.getTextOffset();
+            if (!anchorIsEmptyTag && indirectSyntax) {
+                ++textOffset;
+            }
+            targetEditor.getCaretModel().moveToOffset(textOffset);
+            if (anchorIsEmptyTag && indirectSyntax) {
+                targetEditor.getDocument().deleteString(textOffset, textOffset + 2);
+            }
+            TemplateManager.getInstance(project).startTemplate(targetEditor, template);
+        };
+
+        Editor previewEditor = IntentionPreviewUtils.getPreviewEditor();
+        if (previewEditor != null) {
+            // a copy of the file is changed right here: no write action, no command
+            templateStarter.accept(previewEditor);
+            return;
+        }
+
         Runnable runnable = new Runnable() {
             @Override
             @RequiredWriteAction
             public void run() {
-                project.getApplication().runWriteAction(() -> {
-                    int textOffset = anchor1.getTextOffset();
-                    if (!anchorIsEmptyTag && indirectSyntax) {
-                        ++textOffset;
-                    }
-                    editor.getCaretModel().moveToOffset(textOffset);
-                    if (anchorIsEmptyTag && indirectSyntax) {
-                        editor.getDocument().deleteString(textOffset, textOffset + 2);
-                    }
-                    TemplateManager.getInstance(project).startTemplate(editor, template);
-                });
+                project.getApplication().runWriteAction(() -> templateStarter.accept(editor));
             }
         };
 

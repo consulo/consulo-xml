@@ -17,16 +17,12 @@
 package consulo.xml.codeInspection.htmlInspections;
 
 import consulo.annotation.access.RequiredWriteAction;
-import consulo.application.Result;
-import consulo.language.editor.FileModificationService;
-import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
 import consulo.xml.localize.XmlErrorLocalize;
 import consulo.xml.language.psi.XmlAttribute;
 
@@ -47,24 +43,12 @@ public class RemoveAttributeIntentionAction implements LocalQuickFix {
     }
 
     @Override
-    @RequiredUIAccess
-    public void applyFix(final Project project, ProblemDescriptor descriptor) {
+    @RequiredWriteAction
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
         PsiElement e = descriptor.getPsiElement();
-        final XmlAttribute myAttribute = PsiTreeUtil.getParentOfType(e, XmlAttribute.class);
-      if (myAttribute == null) {
-        return;
-      }
-
-        if (!FileModificationService.getInstance().prepareFileForWrite(myAttribute.getContainingFile())) {
-            return;
+        XmlAttribute myAttribute = PsiTreeUtil.getParentOfType(e, XmlAttribute.class);
+        if (myAttribute != null) {
+            myAttribute.delete();
         }
-
-        new WriteCommandAction(project) {
-            @Override
-            @RequiredWriteAction
-            protected void run(Result result) throws Throwable {
-                myAttribute.delete();
-            }
-        }.execute();
     }
 }

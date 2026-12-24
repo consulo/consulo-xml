@@ -17,24 +17,17 @@ package com.intellij.xml.util;
 
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.Result;
 import consulo.document.Document;
-import consulo.document.FileDocumentManager;
 import consulo.language.Language;
 import consulo.language.ast.ASTNode;
-import consulo.language.editor.FileModificationService;
-import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.inspection.ProblemsHolder;
 import consulo.language.editor.rawHighlight.HighlightDisplayLevel;
-import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiElementVisitor;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
-import consulo.virtualFileSystem.VirtualFile;
 import consulo.xml.codeInspection.XmlInspectionGroupNames;
 import consulo.xml.editor.XmlSuppressableInspectionTool;
 import consulo.xml.language.XMLLanguage;
@@ -121,28 +114,15 @@ public class CheckTagEmptyBodyInspection extends XmlSuppressableInspectionTool {
         }
 
         @Override
-        @RequiredUIAccess
-        public void applyFix(final Project project, ProblemDescriptor descriptor) {
-            final PsiElement tag = descriptor.getPsiElement();
-            if (!FileModificationService.getInstance().prepareFileForWrite(tag.getContainingFile())) {
-                return;
-            }
-
-            PsiDocumentManager.getInstance(project).commitAllDocuments();
-
+        @RequiredReadAction
+        public void applyFix(Project project, ProblemDescriptor descriptor) {
+            PsiElement tag = descriptor.getPsiElement();
             ASTNode child = XmlChildRole.START_TAG_END_FINDER.findChild(tag.getNode());
             if (child == null) {
                 return;
             }
-            final int offset = child.getTextRange().getStartOffset();
-            VirtualFile file = tag.getContainingFile().getVirtualFile();
-            final Document document = FileDocumentManager.getInstance().getDocument(file);
-
-            new WriteCommandAction(project) {
-                protected void run(Result result) throws Throwable {
-                    document.replaceString(offset, tag.getTextRange().getEndOffset(), "/>");
-                }
-            }.execute();
+            Document document = tag.getContainingFile().getViewProvider().getDocument();
+            document.replaceString(child.getTextRange().getStartOffset(), tag.getTextRange().getEndOffset(), "/>");
         }
     }
 }

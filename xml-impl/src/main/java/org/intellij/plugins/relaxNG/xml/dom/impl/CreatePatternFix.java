@@ -30,11 +30,13 @@ import consulo.language.psi.util.PsiTreeUtil;
 import consulo.xml.language.psi.XmlTag;
 import consulo.xml.language.psi.XmlText;
 import consulo.language.util.IncorrectOperationException;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.intention.IntentionAction;
 import consulo.logging.Logger;
 import org.intellij.plugins.relaxNG.ApplicationLoader;
 import org.intellij.plugins.relaxNG.xml.dom.RngGrammar;
+import org.jspecify.annotations.Nullable;
 
 /**
  * XXX: the tests rely on this still being an intention action
@@ -131,6 +133,14 @@ class CreatePatternFix implements IntentionAction, LocalQuickFix {
     @Override
     public boolean startInWriteAction() {
         return true;
+    }
+
+    @Nullable
+    @Override
+    @RequiredReadAction
+    public FileModifier getFileModifierForPreview(PsiFile target) {
+        PsiElement copy = PsiTreeUtil.findSameElementInCopy(myReference.getElement(), target);
+        return copy.getReference() instanceof DefinitionReference reference ? new CreatePatternFix(reference) : null;
     }
 
     public static XmlTag getAncestorTag(XmlTag tag, String name, String namespace) {

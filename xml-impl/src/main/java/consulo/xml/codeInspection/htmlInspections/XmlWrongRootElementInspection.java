@@ -17,11 +17,8 @@ package consulo.xml.codeInspection.htmlInspections;
 
 import com.intellij.xml.util.XmlUtil;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.Result;
 import consulo.language.Language;
 import consulo.language.ast.ASTNode;
-import consulo.language.editor.FileModificationService;
-import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.inspection.ProblemHighlightType;
@@ -30,7 +27,6 @@ import consulo.language.editor.rawHighlight.HighlightDisplayLevel;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
 import consulo.xml.codeInsight.daemon.impl.analysis.XmlHighlightVisitor;
 import consulo.xml.codeInspection.XmlInspectionGroupNames;
 import consulo.xml.localize.XmlErrorLocalize;
@@ -153,20 +149,9 @@ public class XmlWrongRootElementInspection extends HtmlLocalInspectionTool {
         }
 
         @Override
-        @RequiredUIAccess
-        public void applyFix(final Project project, ProblemDescriptor descriptor) {
-            final XmlTag myTag = PsiTreeUtil.getParentOfType(descriptor.getPsiElement(), XmlTag.class);
-
-            if (!FileModificationService.getInstance().prepareFileForWrite(myTag.getContainingFile())) {
-                return;
-            }
-
-            new WriteCommandAction(project) {
-                @Override
-                protected void run(Result result) throws Throwable {
-                    myTag.setName(myText);
-                }
-            }.execute();
+        public void applyFix(Project project, ProblemDescriptor descriptor) {
+            XmlTag myTag = PsiTreeUtil.getParentOfType(descriptor.getPsiElement(), XmlTag.class);
+            myTag.setName(myText);
         }
     }
 }

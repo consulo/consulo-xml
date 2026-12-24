@@ -23,15 +23,12 @@ import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.SyntheticIntentionAction;
-import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiErrorElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
-import consulo.undoRedo.CommandProcessor;
 import consulo.xml.localize.XmlErrorLocalize;
 import consulo.xml.language.psi.XmlChildRole;
 import consulo.xml.language.psi.XmlTag;
@@ -92,8 +89,7 @@ public class RemoveExtraClosingTagIntentionAction implements LocalQuickFix, Synt
             if (astNode != null) {
                 ASTNode endTagStart = XmlChildRole.CLOSING_TAG_START_FINDER.findChild(astNode);
                 if (endTagStart != null) {
-                    Document document =
-                        PsiDocumentManager.getInstance(element.getProject()).getDocument(tagElement.getContainingFile());
+                    Document document = tagElement.getContainingFile().getViewProvider().getDocument();
                     if (document != null) {
                         document.deleteString(endTagStart.getStartOffset(), tagElement.getLastChild().getTextRange().getEndOffset());
                     }
@@ -103,7 +99,7 @@ public class RemoveExtraClosingTagIntentionAction implements LocalQuickFix, Synt
     }
 
     @Override
-    @RequiredUIAccess
+    @RequiredWriteAction
     public void applyFix(Project project, ProblemDescriptor descriptor) {
         PsiElement element = descriptor.getPsiElement();
         if (!element.isValid() || !(element instanceof XmlToken)) {
@@ -112,10 +108,6 @@ public class RemoveExtraClosingTagIntentionAction implements LocalQuickFix, Synt
         if (!FileModificationService.getInstance().prepareFileForWrite(element.getContainingFile())) {
             return;
         }
-
-        CommandProcessor.getInstance().newCommand()
-            .project(project)
-            .inWriteAction()
-            .run(() -> doFix(element));
+        doFix(element);
     }
 }

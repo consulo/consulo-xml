@@ -18,9 +18,7 @@ package consulo.xml.codeInsight.daemon.impl.analysis;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.Result;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.intention.IntentionMetaData;
 import consulo.language.editor.intention.PsiElementBaseIntentionAction;
 import consulo.language.psi.PsiElement;
@@ -28,7 +26,6 @@ import consulo.language.psi.PsiReference;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
 import consulo.xml.language.psi.XmlRecursiveElementVisitor;
 import consulo.xml.psi.impl.source.xml.SchemaPrefix;
 import consulo.xml.psi.impl.source.xml.SchemaPrefixReference;
@@ -54,7 +51,7 @@ public class ConvertSchemaPrefixToDefaultIntention extends PsiElementBaseIntenti
     }
 
     @Override
-    @RequiredUIAccess
+    @RequiredWriteAction
     public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
         XmlAttribute xmlns = getXmlnsDeclaration(element);
         if (xmlns == null) {
@@ -96,28 +93,19 @@ public class ConvertSchemaPrefixToDefaultIntention extends PsiElementBaseIntenti
                 }
             }
         });
-        new WriteCommandAction(
-            project,
-            "Convert namespace prefix to default",
-            xmlns.getContainingFile()
-        ) {
-            @Override
-            @RequiredWriteAction
-            protected void run(Result result) throws Throwable {
-                int index = ns.length() + 1;
-                for (XmlTag tag : tags) {
-                    String s = tag.getName().substring(index);
-                    if (!s.isEmpty()) {
-                        tag.setName(s);
-                    }
-                }
-                for (XmlAttribute attr : attrs) {
-                    //noinspection ConstantConditions
-                    attr.setValue(attr.getValue().substring(index));
-                }
-                xmlns.setName("xmlns");
+
+        int index = ns.length() + 1;
+        for (XmlTag tag : tags) {
+            String s = tag.getName().substring(index);
+            if (!s.isEmpty()) {
+                tag.setName(s);
             }
-        }.execute();
+        }
+        for (XmlAttribute attr : attrs) {
+            //noinspection ConstantConditions
+            attr.setValue(attr.getValue().substring(index));
+        }
+        xmlns.setName("xmlns");
     }
 
     @Override

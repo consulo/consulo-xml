@@ -15,14 +15,18 @@
  */
 package consulo.xml.codeInspection.htmlInspections;
 
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.inspection.scheme.InspectionProfile;
 import consulo.language.editor.inspection.scheme.InspectionProjectProfileManager;
+import consulo.language.editor.inspection.scheme.InspectionToolWrapper;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
+import consulo.virtualFileSystem.fileType.UnknownFileType;
 
 public class AddCustomHtmlElementIntentionAction implements LocalQuickFix {
     private final String myName;
@@ -51,5 +55,29 @@ public class AddCustomHtmlElementIntentionAction implements LocalQuickFix {
             element,
             (tool, state) -> state.addEntry(myName)
         );
+    }
+
+    @Override
+    public boolean startInWriteAction() {
+        return false;
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        return generateXmlEntitiesInspectionDiffPreview(project, myInspectionKey, myName);
+    }
+
+    /**
+     * @return the change of the list of additional entries of the inspection, the settings are not touched
+     */
+    static IntentionPreviewInfo generateXmlEntitiesInspectionDiffPreview(Project project, String inspectionShortName, String name) {
+        InspectionProfile profile = InspectionProjectProfileManager.getInstance(project).getInspectionProfile();
+        InspectionToolWrapper tool = profile.getInspectionTool(inspectionShortName, project);
+        if (tool != null && tool.getState() instanceof BaseXmlEntitiesInspectionState<?> state) {
+            String list = String.join(",", state.getEntities());
+            return new IntentionPreviewInfo.CustomDiff(UnknownFileType.INSTANCE, list, list.isBlank() ? name : list + "," + name);
+        }
+        return IntentionPreviewInfo.EMPTY;
     }
 }

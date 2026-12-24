@@ -20,10 +20,9 @@ import consulo.annotation.component.ExtensionImpl;
 import consulo.document.Document;
 import consulo.document.util.TextRange;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.editor.util.LanguageUndoUtil;
 import consulo.language.psi.PsiComment;
-import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
@@ -121,11 +120,11 @@ public class DefaultXmlSuppressionProvider extends XmlSuppressionProvider {
   }
 
   protected void suppress(PsiFile file, PsiElement suppressionElement, String inspectionId, int offset) {
-    Project project = file.getProject();
-    if (!CommonRefactoringUtil.checkReadOnlyStatus(file)) {
+    if (!IntentionPreviewUtils.prepareElementForWrite(file)) {
       return;
     }
-    Document doc = PsiDocumentManager.getInstance(project).getDocument(file);
+    Project project = file.getProject();
+    Document doc = file.getViewProvider().getDocument();
     assert doc != null;
 
     if (suppressionElement != null) {

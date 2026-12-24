@@ -25,13 +25,10 @@ import consulo.language.editor.inspection.ProblemHighlightType;
 import consulo.language.editor.inspection.ProblemsHolder;
 import consulo.language.editor.rawHighlight.HighlightDisplayLevel;
 import consulo.language.psi.PsiElementVisitor;
-import consulo.language.psi.PsiFile;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
-import consulo.virtualFileSystem.ReadonlyStatusHandler;
 import consulo.xml.editor.XmlSuppressableInspectionTool;
 import consulo.html.language.HTMLLanguage;
 import consulo.xml.language.XMLLanguage;
@@ -133,18 +130,11 @@ public class CheckEmptyTagInspection extends XmlSuppressableInspectionTool {
         }
 
         @Override
-        @RequiredUIAccess
         public void applyFix(Project project, ProblemDescriptor descriptor) {
             XmlTag tag = (XmlTag) descriptor.getPsiElement();
             if (tag == null) {
                 return;
             }
-            PsiFile psiFile = tag.getContainingFile();
-
-            if (psiFile == null) {
-                return;
-            }
-            ReadonlyStatusHandler.getInstance(project).ensureFilesWritable(psiFile.getVirtualFile());
 
             try {
                 XmlUtil.expandTag(tag);

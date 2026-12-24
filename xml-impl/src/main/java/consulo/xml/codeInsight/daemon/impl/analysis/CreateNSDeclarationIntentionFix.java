@@ -22,6 +22,7 @@ import com.intellij.xml.impl.schema.AnyXmlElementDescriptor;
 import com.intellij.xml.impl.schema.XmlNSDescriptorImpl;
 import com.intellij.xml.util.XmlUtil;
 import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.access.RequiredWriteAction;
 import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
 import consulo.codeEditor.Editor;
@@ -37,12 +38,15 @@ import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.HintAction;
 import consulo.language.editor.intention.IntentionAction;
 import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.psi.PsiAnchor;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.meta.PsiMetaData;
 import consulo.language.psi.stub.IdTableBuilding;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
@@ -151,45 +155,93 @@ public class CreateNSDeclarationIntentionFix implements HintAction, LocalQuickFi
         if (element == null) {
             return;
         }
-        Set<String> set = getXmlExtension().guessUnboundNamespaces(element, getFile());
-        String[] namespaces = ArrayUtil.toStringArray(set);
-        Arrays.sort(namespaces);
+        String[] namespaces = getNamespaces(element);
 
         runActionOverSeveralAttributeValuesAfterLettingUserSelectTheNeededOne(
             namespaces,
             project,
-            namespace -> {
-                String prefix = myNamespacePrefix;
-                if (StringUtil.isEmpty(prefix)) {
-                    XmlFile xmlFile = XmlExtension.getExtension(file).getContainingFile(element);
-                    prefix = ExtendedTagInsertHandler.getPrefixByNamespace(xmlFile, namespace);
-                    if (StringUtil.isNotEmpty(prefix)) {
-                        // namespace already declared
-                        ExtendedTagInsertHandler.qualifyWithPrefix(prefix, element);
-                        return;
-                    }
-                    else {
-                        prefix = ExtendedTagInsertHandler.suggestPrefix(xmlFile, namespace);
-                        if (!StringUtil.isEmpty(prefix)) {
-                            ExtendedTagInsertHandler.qualifyWithPrefix(prefix, element);
-                            PsiDocumentManager.getInstance(project).doPostponedOperationsAndUnblockDocument(editor.getDocument());
-                        }
-                    }
-                }
-                int offset = editor.getCaretModel().getOffset();
-                RangeMarker marker = editor.getDocument().createRangeMarker(offset, offset);
-                XmlNamespaceHelper helper = XmlNamespaceHelper.getHelper(file);
-                helper.insertNamespaceDeclaration((XmlFile)file, editor, Collections.singleton(namespace), prefix,
-                    param -> {
-                        if (!namespace.isEmpty()) {
-                            editor.getCaretModel().moveToOffset(marker.getStartOffset());
-                        }
-                    }
-                );
-            },
+            namespace -> insertNamespaceDeclaration(project, editor, (XmlFile)file, element, namespace),
             getTitle(),
             this,
             editor
+        );
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        return doPreview(project, previewDescriptor.getPsiElement().getContainingFile());
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        return doPreview(project, psiFile);
+    }
+
+    @RequiredReadAction
+    private IntentionPreviewInfo doPreview(Project project, PsiFile psiFile) {
+        PsiElement element = myElement.retrieve();
+        if (element == null
+            || element.getContainingFile() != IntentionPreviewUtils.getOriginalFile(psiFile)
+            || !(psiFile instanceof XmlFile xmlFile)
+            || xmlFile.getRootTag() == null) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        String[] namespaces = getNamespaces(element);
+        PsiElement elementCopy = PsiTreeUtil.findSameElementInCopy(element, psiFile);
+        insertNamespaceDeclaration(project, null, xmlFile, elementCopy, namespaces.length == 0 ? "" : namespaces[0]);
+        return IntentionPreviewInfo.DIFF;
+    }
+
+    @RequiredReadAction
+    private String[] getNamespaces(PsiElement element) {
+        Set<String> set = getXmlExtension().guessUnboundNamespaces(element, getFile());
+        String[] namespaces = ArrayUtil.toStringArray(set);
+        Arrays.sort(namespaces);
+        return namespaces;
+    }
+
+    @RequiredWriteAction
+    private void insertNamespaceDeclaration(
+        Project project,
+        @Nullable Editor editor,
+        XmlFile file,
+        PsiElement element,
+        String namespace
+    ) throws IncorrectOperationException {
+        String prefix = myNamespacePrefix;
+        if (StringUtil.isEmpty(prefix)) {
+            XmlFile xmlFile = XmlExtension.getExtension(file).getContainingFile(element);
+            prefix = ExtendedTagInsertHandler.getPrefixByNamespace(xmlFile, namespace);
+            if (StringUtil.isNotEmpty(prefix)) {
+                // namespace already declared
+                ExtendedTagInsertHandler.qualifyWithPrefix(prefix, element);
+                return;
+            }
+            else {
+                prefix = ExtendedTagInsertHandler.suggestPrefix(xmlFile, namespace);
+                if (!StringUtil.isEmpty(prefix)) {
+                    ExtendedTagInsertHandler.qualifyWithPrefix(prefix, element);
+                    if (editor != null) {
+                        PsiDocumentManager.getInstance(project).doPostponedOperationsAndUnblockDocument(editor.getDocument());
+                    }
+                }
+            }
+        }
+        XmlNamespaceHelper helper = XmlNamespaceHelper.getHelper(file);
+        if (editor == null) {
+            helper.insertNamespaceDeclaration(file, null, Collections.singleton(namespace), prefix, null);
+            return;
+        }
+        int offset = editor.getCaretModel().getOffset();
+        RangeMarker marker = editor.getDocument().createRangeMarker(offset, offset);
+        helper.insertNamespaceDeclaration(file, editor, Collections.singleton(namespace), prefix,
+            param -> {
+                if (!namespace.isEmpty()) {
+                    editor.getCaretModel().moveToOffset(marker.getStartOffset());
+                }
+            }
         );
     }
 

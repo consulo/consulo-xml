@@ -97,7 +97,7 @@ public class RenameTagBeginOrEndIntentionAction implements SyntheticIntentionAct
             }
 
             if (target != null) {
-                Document document = PsiDocumentManager.getInstance(project).getDocument(file);
+                Document document = file.getViewProvider().getDocument();
                 if (document != null) {
                     TextRange textRange = target.getTextRange();
                     document.replaceString(textRange.getStartOffset(), textRange.getEndOffset(), myTargetName);

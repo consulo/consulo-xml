@@ -72,6 +72,11 @@ public class XmlChooseColorIntentionAction extends PsiElementBaseIntentionAction
     }
 
     @Override
+    public boolean startInWriteAction() {
+        return false;
+    }
+
+    @Override
     @RequiredUIAccess
     public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
         chooseColor(editor.getUIComponent(), element, getText());

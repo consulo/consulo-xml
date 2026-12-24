@@ -20,6 +20,7 @@ import consulo.xml.descriptor.XmlSchemaProvider;
 import com.intellij.xml.index.XmlNamespaceIndex;
 import com.intellij.xml.util.XmlUtil;
 import consulo.application.ApplicationManager;
+import consulo.application.SideEffectGuard;
 import consulo.application.macro.PathMacros;
 import consulo.application.util.CachedValueProvider;
 import consulo.application.util.CachedValuesManager;
@@ -287,6 +288,7 @@ public abstract class ExternalResourceManagerExImpl extends SimpleModificationTr
 	@Override
 	public void addResource(String url, String version, String location)
 	{
+		SideEffectGuard.checkSideEffectAllowed(SideEffectGuard.EffectType.SETTINGS);
 		ApplicationManager.getApplication().assertWriteAccessAllowed();
 		addSilently(url, version, location);
 		fireExternalResourceChanged();
@@ -310,6 +312,7 @@ public abstract class ExternalResourceManagerExImpl extends SimpleModificationTr
 	@Override
 	public void removeResource(String url, @Nullable String version)
 	{
+		SideEffectGuard.checkSideEffectAllowed(SideEffectGuard.EffectType.SETTINGS);
 		ApplicationManager.getApplication().assertWriteAccessAllowed();
 		Map<String, String> map = getMap(myResources, version, false);
 		if(map != null)
@@ -356,6 +359,7 @@ public abstract class ExternalResourceManagerExImpl extends SimpleModificationTr
 	@Override
 	public void clearAllResources()
 	{
+		SideEffectGuard.checkSideEffectAllowed(SideEffectGuard.EffectType.SETTINGS);
 		myResources.clear();
 		myIgnoredResources.clear();
 	}
@@ -363,6 +367,7 @@ public abstract class ExternalResourceManagerExImpl extends SimpleModificationTr
 	@Override
 	public void clearAllResources(Project project)
 	{
+		SideEffectGuard.checkSideEffectAllowed(SideEffectGuard.EffectType.SETTINGS);
 		ApplicationManager.getApplication().assertWriteAccessAllowed();
 		clearAllResources();
 		getProjectResources(project).clearAllResources();
@@ -373,6 +378,7 @@ public abstract class ExternalResourceManagerExImpl extends SimpleModificationTr
 	@Override
 	public void addIgnoredResource(String url)
 	{
+		SideEffectGuard.checkSideEffectAllowed(SideEffectGuard.EffectType.SETTINGS);
 		ApplicationManager.getApplication().assertWriteAccessAllowed();
 		if(addIgnoredSilently(url))
 		{
@@ -401,6 +407,7 @@ public abstract class ExternalResourceManagerExImpl extends SimpleModificationTr
 	@Override
 	public void removeIgnoredResource(String url)
 	{
+		SideEffectGuard.checkSideEffectAllowed(SideEffectGuard.EffectType.SETTINGS);
 		ApplicationManager.getApplication().assertWriteAccessAllowed();
 		if(myIgnoredResources.remove(url))
 		{
@@ -624,6 +631,7 @@ public abstract class ExternalResourceManagerExImpl extends SimpleModificationTr
 	@Override
 	public void setXmlSchemaVersion(XMLSchemaVersion version, Project project)
 	{
+		SideEffectGuard.checkSideEffectAllowed(SideEffectGuard.EffectType.SETTINGS);
 		getProjectResources(project).myXMLSchemaVersion = version;
 		fireExternalResourceChanged();
 	}
@@ -637,6 +645,7 @@ public abstract class ExternalResourceManagerExImpl extends SimpleModificationTr
 	@Override
 	public void setCatalogPropertiesFile(String filePath)
 	{
+		SideEffectGuard.checkSideEffectAllowed(SideEffectGuard.EffectType.SETTINGS);
 		myCatalogManager = null;
 		myCatalogPropertiesFile = filePath;
 		incModificationCount();
@@ -660,6 +669,7 @@ public abstract class ExternalResourceManagerExImpl extends SimpleModificationTr
 
 	private void setDefaultHtmlDoctype(String defaultHtmlDoctype)
 	{
+		SideEffectGuard.checkSideEffectAllowed(SideEffectGuard.EffectType.SETTINGS);
 		incModificationCount();
 
 		if(Html5SchemaProvider.getHtml5SchemaLocation().equals(defaultHtmlDoctype))
