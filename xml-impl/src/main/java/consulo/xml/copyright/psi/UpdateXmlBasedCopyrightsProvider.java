@@ -20,9 +20,11 @@ import consulo.language.copyright.UpdateCopyrightsProvider;
 import consulo.language.copyright.UpdatePsiFileCopyright;
 import consulo.language.copyright.config.CopyrightFileConfig;
 import consulo.language.copyright.config.CopyrightProfile;
+import consulo.language.copyright.localize.LanguageCopyrightLocalize;
 import consulo.language.copyright.ui.TemplateCommentPanel;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
+import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.virtualFileSystem.fileType.FileType;
@@ -34,14 +36,13 @@ import consulo.xml.language.psi.XmlFile;
 import consulo.xml.language.psi.XmlProlog;
 import consulo.xml.language.psi.XmlTag;
 
-import javax.swing.*;
+import java.util.List;
 
 /**
  * @author anna
  * @since 2010-10-27
  */
 public abstract class UpdateXmlBasedCopyrightsProvider extends UpdateCopyrightsProvider {
-  private static final String[] LOCATIONS_IN_FILE = new String[]{"Before Doctype", "Before Root Tag"};
 
   public static final int LOCATION_BEFORE_DOCTYPE = 1;
   public static final int LOCATION_BEFORE_ROOTTAG = 2;
@@ -181,8 +182,11 @@ public abstract class UpdateXmlBasedCopyrightsProvider extends UpdateCopyrightsP
   public TemplateCommentPanel createConfigurable(Project project, TemplateCommentPanel parentPane, FileType fileType) {
     return new TemplateCommentPanel(fileType, parentPane, project) {
       @Override
-      public void addAdditionalComponents(JPanel additionalPanel) {
-        addLocationInFile(LOCATIONS_IN_FILE);
+      protected List<LocalizeValue> getLocationsInFile() {
+        return List.of(
+          LanguageCopyrightLocalize.radioLocationInFileBeforeDoctype(),
+          LanguageCopyrightLocalize.radioLocationInFileBeforeRootTag()
+        );
       }
     };
   }
