@@ -117,7 +117,7 @@ public abstract class XmlFormattingPolicy {
 
   public abstract boolean getKeepWhiteSpacesInsideCDATA();
 
-  public abstract int getWhiteSpaceAroundCDATAOption();
+  public abstract XmlCodeStyle.CdataWhitespace getWhiteSpaceAroundCDATAOption();
 
   public abstract CodeStyleSettings getSettings();
 

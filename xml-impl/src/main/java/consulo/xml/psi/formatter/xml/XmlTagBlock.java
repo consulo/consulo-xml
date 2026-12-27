@@ -225,12 +225,12 @@ public class XmlTagBlock extends AbstractXmlBlock{
         || syntheticBlock1.isTagDescription() && syntheticBlock2.containsCDATA()) {
       int lineFeeds = 0;
       switch(myXmlFormattingPolicy.getWhiteSpaceAroundCDATAOption()) {
-        case XmlCodeStyleSettings.WS_AROUND_CDATA_NONE:
+        case NONE:
           break;
-        case XmlCodeStyleSettings.WS_AROUND_CDATA_NEW_LINES:
+        case NEW_LINES:
           lineFeeds = 1;
           break;
-        case XmlCodeStyleSettings.WS_AROUND_CDATA_PRESERVE:
+        case PRESERVE:
           return Spacing.getReadOnlySpacing();
         default:
           assert false : "Unexpected whitespace around CDATA code style option.";

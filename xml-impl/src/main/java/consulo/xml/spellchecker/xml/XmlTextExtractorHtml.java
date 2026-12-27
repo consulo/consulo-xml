@@ -19,15 +19,13 @@ import consulo.annotation.component.ExtensionImpl;
 import consulo.application.util.registry.Registry;
 import consulo.html.language.HTMLLanguage;
 import consulo.language.Language;
-import consulo.language.codeStyle.CodeStyle;
-import consulo.language.codeStyle.CodeStyleSettings;
 import consulo.language.psi.PsiElement;
 import consulo.language.spellcheker.text.TextContent;
 import consulo.language.spellcheker.text.util.HtmlUtils;
 import consulo.xml.language.psi.XmlTag;
+import consulo.xml.psi.formatter.xml.HtmlCodeStyle;
 import consulo.xml.spellchecker.tokenizer.HtmlSpellcheckingStrategy;
 
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -53,8 +51,7 @@ public class XmlTextExtractorHtml extends XmlTextExtractor {
             return super.tagClassifier(context);
         }
 
-        CodeStyleSettings settings = CodeStyle.getSettings(context.getContainingFile());
-        Set<String> inlineTags = new HashSet<>(Arrays.asList(settings.HTML_INLINE_ELEMENTS.split(",")));
+        Set<String> inlineTags = new HashSet<>(HtmlCodeStyle.of(context).get(HtmlCodeStyle.HTML_INLINE_ELEMENTS));
         inlineTags.add("wbr");
         return tag -> {
             String name = tag.getName();

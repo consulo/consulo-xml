@@ -17,6 +17,7 @@ package consulo.xml.psi.formatter.xml;
 
 import consulo.document.util.TextRange;
 import consulo.language.codeStyle.CodeStyleSettings;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.codeStyle.FormattingDocumentModel;
 import consulo.language.codeStyle.WrapType;
 import consulo.language.ast.ASTNode;
@@ -28,16 +29,17 @@ import consulo.xml.language.psi.XmlAttribute;
 import consulo.xml.language.psi.XmlElementType;
 import consulo.xml.language.psi.XmlTag;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 
 public class HtmlPolicy extends XmlFormattingPolicy {
 
   protected final CodeStyleSettings mySettings;
+  protected final CodeStyleValues myHtmlSettings;
 
   public HtmlPolicy(CodeStyleSettings settings, FormattingDocumentModel documentModel) {
     super(documentModel);
     mySettings = settings;
+    myHtmlSettings = HtmlCodeStyle.of(settings);
   }
 
   public boolean indentChildrenOf(XmlTag parentTag) {
@@ -54,12 +56,12 @@ public class HtmlPolicy extends XmlFormattingPolicy {
       return false;
     }
 
-    if (mySettings.HTML_DO_NOT_ALIGN_CHILDREN_OF_MIN_LINES > 0 &&
-        getLines(parentTag) > mySettings.HTML_DO_NOT_ALIGN_CHILDREN_OF_MIN_LINES) {
+    if (myHtmlSettings.get(HtmlCodeStyle.HTML_DO_NOT_ALIGN_CHILDREN_OF_MIN_LINES) > 0 &&
+        getLines(parentTag) > myHtmlSettings.get(HtmlCodeStyle.HTML_DO_NOT_ALIGN_CHILDREN_OF_MIN_LINES)) {
       return false;
     }
     else {
-      return !checkName(parentTag, mySettings.HTML_DO_NOT_INDENT_CHILDREN_OF);
+      return !checkName(parentTag, myHtmlSettings.get(HtmlCodeStyle.HTML_DO_NOT_INDENT_CHILDREN_OF));
     }
   }
 
@@ -85,7 +87,7 @@ public class HtmlPolicy extends XmlFormattingPolicy {
     }
     if (prevNode == null) return false;
     if (!(SourceTreeToPsiMap.treeElementToPsi(prevNode) instanceof XmlTag)) return false;
-    return checkName(xmlTag, mySettings.HTML_ELEMENTS_TO_INSERT_NEW_LINE_BEFORE);
+    return checkName(xmlTag, myHtmlSettings.get(HtmlCodeStyle.HTML_ELEMENTS_TO_INSERT_NEW_LINE_BEFORE));
   }
 
   @Override
@@ -111,30 +113,18 @@ public class HtmlPolicy extends XmlFormattingPolicy {
   }
 
   public boolean removeLineBreakBeforeTag(XmlTag xmlTag) {
-    return checkName(xmlTag, mySettings.HTML_ELEMENTS_TO_REMOVE_NEW_LINE_BEFORE);
+    return checkName(xmlTag, myHtmlSettings.get(HtmlCodeStyle.HTML_ELEMENTS_TO_REMOVE_NEW_LINE_BEFORE));
   }
 
-  protected boolean checkName(XmlTag tag, String option) {
-    if (option == null) return false;
-    for (String name : getTagNames(option)) {
-      if (name.trim().equalsIgnoreCase(tag.getName())) return true;
+  protected boolean checkName(XmlTag tag, List<String> names) {
+    for (String name : names) {
+      if (name.equalsIgnoreCase(tag.getName())) return true;
     }
     return false;
   }
 
-  private final Map<String, String[]> myCachedSplits = new HashMap<String, String[]>();
-
-  private String[] getTagNames(String option) {
-    String[] splits = myCachedSplits.get(option);
-    if (splits == null) {
-      splits = option.split(",");
-      myCachedSplits.put(option, splits);
-    }
-    return splits;
-  }
-
   public boolean keepWhiteSpacesInsideTag(XmlTag tag) {
-    return checkName(tag, mySettings.HTML_KEEP_WHITESPACES_INSIDE) || "jsp:attribute".equals(tag.getName());
+    return checkName(tag, myHtmlSettings.get(HtmlCodeStyle.HTML_KEEP_WHITESPACES_INSIDE)) || "jsp:attribute".equals(tag.getName());
   }
 
   public WrapType getWrappingTypeForTagEnd(XmlTag xmlTag) {
@@ -148,7 +138,7 @@ public class HtmlPolicy extends XmlFormattingPolicy {
 
     if (!isInlineTag(tag)) {
 
-      if (checkName(tag, mySettings.HTML_DONT_ADD_BREAKS_IF_INLINE_CONTENT)) {
+      if (checkName(tag, myHtmlSettings.get(HtmlCodeStyle.HTML_DONT_ADD_BREAKS_IF_INLINE_CONTENT))) {
         if (hasInlineContentOnly(tag)) return WrapType.NORMAL;
       }
 
@@ -170,7 +160,7 @@ public class HtmlPolicy extends XmlFormattingPolicy {
   }
 
   protected boolean isInlineTag(XmlTag tag) {
-    return checkName(tag, mySettings.HTML_INLINE_ELEMENTS);
+    return checkName(tag, myHtmlSettings.get(HtmlCodeStyle.HTML_INLINE_ELEMENTS));
   }
 
   protected boolean shouldBeWrapped(XmlTag tag) {
@@ -182,43 +172,43 @@ public class HtmlPolicy extends XmlFormattingPolicy {
   }
 
   public int getTextWrap(XmlTag tag) {
-    return mySettings.HTML_TEXT_WRAP;
+    return myHtmlSettings.get(HtmlCodeStyle.HTML_TEXT_WRAP).getLegacyRepresentation();
   }
 
   public int getAttributesWrap() {
-    return mySettings.HTML_ATTRIBUTE_WRAP;
+    return myHtmlSettings.get(HtmlCodeStyle.HTML_ATTRIBUTE_WRAP).getLegacyRepresentation();
   }
 
   public boolean getShouldAlignAttributes() {
-    return mySettings.HTML_ALIGN_ATTRIBUTES;
+    return myHtmlSettings.get(HtmlCodeStyle.HTML_ALIGN_ATTRIBUTES);
   }
 
   public boolean getShouldAlignText() {
-    return mySettings.HTML_ALIGN_TEXT;
+    return myHtmlSettings.get(HtmlCodeStyle.HTML_ALIGN_TEXT);
   }
 
   public boolean getShouldKeepWhiteSpaces() {
-    return mySettings.HTML_KEEP_WHITESPACES;
+    return myHtmlSettings.get(HtmlCodeStyle.HTML_KEEP_WHITESPACES);
   }
 
   public boolean getShouldAddSpaceAroundEqualityInAttribute() {
-    return mySettings.HTML_SPACE_AROUND_EQUALITY_IN_ATTRINUTE;
+    return myHtmlSettings.get(HtmlCodeStyle.HTML_SPACE_AROUND_EQUALITY_IN_ATTRIBUTE);
   }
 
   public boolean getShouldAddSpaceAroundTagName() {
-    return mySettings.HTML_SPACE_AFTER_TAG_NAME;
+    return myHtmlSettings.get(HtmlCodeStyle.HTML_SPACE_AFTER_TAG_NAME);
   }
 
   public int getKeepBlankLines() {
-    return mySettings.HTML_KEEP_BLANK_LINES;
+    return myHtmlSettings.get(HtmlCodeStyle.HTML_KEEP_BLANK_LINES);
   }
 
   public boolean getShouldKeepLineBreaks() {
-    return mySettings.HTML_KEEP_LINE_BREAKS;
+    return myHtmlSettings.get(HtmlCodeStyle.HTML_KEEP_LINE_BREAKS);
   }
 
   public boolean getShouldKeepLineBreaksInText() {
-    return mySettings.HTML_KEEP_LINE_BREAKS_IN_TEXT;
+    return myHtmlSettings.get(HtmlCodeStyle.HTML_KEEP_LINE_BREAKS_IN_TEXT);
   }
 
   @Override
@@ -227,8 +217,8 @@ public class HtmlPolicy extends XmlFormattingPolicy {
   }
 
   @Override
-  public int getWhiteSpaceAroundCDATAOption() {
-    return XmlCodeStyleSettings.WS_AROUND_CDATA_PRESERVE;
+  public XmlCodeStyle.CdataWhitespace getWhiteSpaceAroundCDATAOption() {
+    return XmlCodeStyle.CdataWhitespace.PRESERVE;
   }
 
   public CodeStyleSettings getSettings() {
@@ -236,7 +226,7 @@ public class HtmlPolicy extends XmlFormattingPolicy {
   }
 
   public boolean addSpaceIntoEmptyTag() {
-    return mySettings.HTML_SPACE_INSIDE_EMPTY_TAG;
+    return myHtmlSettings.get(HtmlCodeStyle.HTML_SPACE_INSIDE_EMPTY_TAG);
   }
 
   public boolean shouldSaveSpacesBetweenTagAndText() {

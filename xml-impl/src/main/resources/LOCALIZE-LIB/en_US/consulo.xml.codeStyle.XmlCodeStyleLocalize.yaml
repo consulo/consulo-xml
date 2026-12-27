@@ -1,0 +1,58 @@
+cdata.whitespace.new.lines:
+    text: Add new lines
+cdata.whitespace.none:
+    text: Remove (keep with tags)
+cdata.whitespace.preserve:
+    text: Preserve
+option.align.attributes:
+    text: Align attributes
+option.align.text:
+    text: Align text
+option.attribute.wrap:
+    text: Wrap attributes
+option.cdata.whitespaces:
+    text: White spaces around
+option.do.not.break.if.inline.content:
+    text: 'Don''t break if inline content'
+option.do.not.indent.children.of:
+    text: Do not indent children of
+option.do.not.indent.children.of.min.lines:
+    text: Do not indent if lines exceed
+option.inline.elements:
+    text: Inline elements
+option.insert.new.line.before:
+    text: Insert new line before
+option.keep.blank.lines:
+    text: Keep blank lines
+option.keep.cdata.whitespaces:
+    text: Keep white spaces inside
+option.keep.line.breaks:
+    text: Keep line breaks
+option.keep.line.breaks.in.text:
+    text: Keep line breaks in text
+option.keep.whitespaces:
+    text: Keep white spaces
+option.keep.whitespaces.inside:
+    text: Keep white spaces inside
+option.remove.new.line.before:
+    text: Remove new line before
+option.space.after.tag.name:
+    text: After tag name
+option.space.around.equality:
+    text: 'Around "=" in attribute'
+option.space.inside.empty.tag:
+    text: In empty tag
+option.text.wrap:
+    text: Wrap text
+page.other:
+    text: Other
+section.cdata:
+    text: CDATA
+section.line.breaks:
+    text: Line breaks
+section.spaces:
+    text: Spaces
+section.tags:
+    text: Tags
+section.wrapping:
+    text: Wrapping and alignment

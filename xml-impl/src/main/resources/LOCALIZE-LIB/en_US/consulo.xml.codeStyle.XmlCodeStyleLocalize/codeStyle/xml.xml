@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<desert name="Sahara" area="9200000" continent="Africa" climate="hot" xmlns:sand="http://example.com/sand">
+  <description>A wide plain of sand, where the wind builds long rows of dunes and moves them a little further every year.
+    A caravan needs weeks to cross it.
+  </description>
+  <dune id="first" height="120" color="yellow" shape="star" sand:grain="fine" sand:moves="true"/>
+  <dune id="second" height="80"/>
+
+
+  <oasis name="Siwa">
+    <palms>300</palms>
+    <note><![CDATA[Water < 5 m & fresh]]></note>
+    <song>
+      <![CDATA[
+        The   wind  sings
+          at   night
+      ]]>
+    </song>
+  </oasis>
+  <!-- nobody has counted the others -->
+</desert>

@@ -18,6 +18,7 @@ package consulo.xml.psi.formatter.xml;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiWhiteSpace;
 import consulo.language.codeStyle.CodeStyleSettings;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.xml.language.psi.XmlAttribute;
 import consulo.xml.language.psi.XmlTag;
 import consulo.xml.language.psi.XmlText;
@@ -27,12 +28,12 @@ import consulo.language.psi.PsiErrorElement;
 
 public class XmlPolicy extends XmlFormattingPolicy{
   private final CodeStyleSettings mySettings;
-  private final XmlCodeStyleSettings myXmlSettings;
+  private final CodeStyleValues myXmlSettings;
 
   public XmlPolicy(CodeStyleSettings settings, FormattingDocumentModel documentModel) {
     super(documentModel);
     mySettings = settings;
-    myXmlSettings = settings.getCustomSettings(XmlCodeStyleSettings.class);
+    myXmlSettings = XmlCodeStyle.of(settings);
   }
 
   public boolean indentChildrenOf(XmlTag parentTag) {
@@ -77,52 +78,52 @@ public class XmlPolicy extends XmlFormattingPolicy{
   }
 
   public int getTextWrap(XmlTag tag) {
-    return myXmlSettings.XML_TEXT_WRAP;
+    return myXmlSettings.get(XmlCodeStyle.XML_TEXT_WRAP).getLegacyRepresentation();
   }
 
   public int getAttributesWrap() {
-    return myXmlSettings.XML_ATTRIBUTE_WRAP;
+    return myXmlSettings.get(XmlCodeStyle.XML_ATTRIBUTE_WRAP).getLegacyRepresentation();
   }
 
   public boolean getShouldAlignAttributes() {
-    return myXmlSettings.XML_ALIGN_ATTRIBUTES;
+    return myXmlSettings.get(XmlCodeStyle.XML_ALIGN_ATTRIBUTES);
   }
   public boolean getShouldAlignText() {
-    return myXmlSettings.XML_ALIGN_TEXT;
+    return myXmlSettings.get(XmlCodeStyle.XML_ALIGN_TEXT);
   }
 
   public boolean getShouldKeepWhiteSpaces() {
-    return myXmlSettings.XML_KEEP_WHITESPACES;
+    return myXmlSettings.get(XmlCodeStyle.XML_KEEP_WHITESPACES);
   }
 
   public boolean getShouldAddSpaceAroundEqualityInAttribute() {
-    return myXmlSettings.XML_SPACE_AROUND_EQUALITY_IN_ATTRIBUTE;
+    return myXmlSettings.get(XmlCodeStyle.XML_SPACE_AROUND_EQUALITY_IN_ATTRIBUTE);
   }
 
   public boolean getShouldAddSpaceAroundTagName() {
-    return myXmlSettings.XML_SPACE_AFTER_TAG_NAME;
+    return myXmlSettings.get(XmlCodeStyle.XML_SPACE_AFTER_TAG_NAME);
   }
 
   public int getKeepBlankLines() {
-    return myXmlSettings.XML_KEEP_BLANK_LINES;
+    return myXmlSettings.get(XmlCodeStyle.XML_KEEP_BLANK_LINES);
   }
 
   public boolean getShouldKeepLineBreaks() {
-    return myXmlSettings.XML_KEEP_LINE_BREAKS;
+    return myXmlSettings.get(XmlCodeStyle.XML_KEEP_LINE_BREAKS);
   }
 
   public boolean getShouldKeepLineBreaksInText() {
-    return myXmlSettings.XML_KEEP_LINE_BREAKS_IN_TEXT;
+    return myXmlSettings.get(XmlCodeStyle.XML_KEEP_LINE_BREAKS_IN_TEXT);
   }
 
   @Override
   public boolean getKeepWhiteSpacesInsideCDATA() {
-    return myXmlSettings.XML_KEEP_WHITE_SPACES_INSIDE_CDATA;
+    return myXmlSettings.get(XmlCodeStyle.XML_KEEP_WHITE_SPACES_INSIDE_CDATA);
   }
 
   @Override
-  public int getWhiteSpaceAroundCDATAOption() {
-    return myXmlSettings.XML_WHITE_SPACE_AROUND_CDATA;
+  public XmlCodeStyle.CdataWhitespace getWhiteSpaceAroundCDATAOption() {
+    return myXmlSettings.get(XmlCodeStyle.XML_WHITE_SPACE_AROUND_CDATA);
   }
 
   public CodeStyleSettings getSettings() {
@@ -130,7 +131,7 @@ public class XmlPolicy extends XmlFormattingPolicy{
   }
 
   public boolean addSpaceIntoEmptyTag() {
-    return myXmlSettings.XML_SPACE_INSIDE_EMPTY_TAG;
+    return myXmlSettings.get(XmlCodeStyle.XML_SPACE_INSIDE_EMPTY_TAG);
   }
 
   public boolean shouldSaveSpacesBetweenTagAndText() {
