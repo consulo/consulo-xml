@@ -123,12 +123,12 @@ public class DomElementAnnotationsManagerImpl extends DomElementAnnotationsManag
     };
     final ProfileChangeAdapter profileChangeAdapter = new ProfileChangeAdapter() {
       @Override
-      public void profileActivated(Profile oldProfile, Profile profile) {
+      public void profileActivated(InspectionProfile oldProfile, InspectionProfile profile) {
         dropAnnotationsCache();
       }
 
       @Override
-      public void profileChanged(Profile profile) {
+      public void profileChanged(InspectionProfile profile) {
         dropAnnotationsCache();
       }
     };
