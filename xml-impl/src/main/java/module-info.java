@@ -96,7 +96,6 @@ open module com.intellij.xml {
     exports consulo.xml.ide.structureView.xml;
     exports consulo.xml.intelliLang.inject.config;
     exports consulo.xml.intelliLang.inject.config.ui;
-    exports consulo.xml.intelliLang.inject.config.ui.configurables;
     exports consulo.xml.intelliLang.inject.xml;
     exports consulo.xml.javaee;
     exports consulo.xml.javaee.web;

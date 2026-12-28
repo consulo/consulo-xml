@@ -17,11 +17,9 @@ package consulo.xml.intelliLang.inject.xml;
 
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.configurable.Configurable;
-import consulo.ide.setting.ShowSettingsUtil;
 import consulo.language.Language;
 import consulo.language.inject.advanced.*;
-import consulo.language.inject.advanced.ui.AbstractInjectionPanel;
+import consulo.language.inject.advanced.ui.InjectionForm;
 import consulo.language.pattern.*;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiLanguageInjectionHost;
@@ -29,20 +27,13 @@ import consulo.language.psi.util.PsiTreeUtil;
 import consulo.platform.base.icon.PlatformIconGroup;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.action.AnAction;
-import consulo.ui.ex.action.AnActionEvent;
-import consulo.ui.ex.awt.DialogBuilder;
-import consulo.ui.ex.awt.DialogWrapper;
-import consulo.util.collection.ContainerUtil;
 import consulo.util.lang.StringUtil;
 import consulo.util.lang.ref.SimpleReference;
+import consulo.xml.intelliLang.localize.XmlInjectionLocalize;
 import consulo.xml.intelliLang.inject.config.AbstractTagInjection;
 import consulo.xml.intelliLang.inject.config.XmlAttributeInjection;
 import consulo.xml.intelliLang.inject.config.XmlTagInjection;
-import consulo.xml.intelliLang.inject.config.ui.XmlAttributePanel;
-import consulo.xml.intelliLang.inject.config.ui.XmlTagPanel;
-import consulo.xml.intelliLang.inject.config.ui.configurables.XmlAttributeInjectionConfigurable;
-import consulo.xml.intelliLang.inject.config.ui.configurables.XmlTagInjectionConfigurable;
+import consulo.xml.intelliLang.inject.config.ui.XmlInjectionForm;
 import consulo.xml.language.psi.*;
 import consulo.xml.language.psi.pattern.XmlPatterns;
 import org.jdom.Element;
@@ -52,8 +43,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 /**
  * @author Gregory.Shrago
@@ -159,51 +148,21 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
             return false;
         }
         BaseInjection originalInjection = injections.get(0);
-        BaseInjection xmlInjection = createFrom(originalInjection);
-        BaseInjection newInjection =
-            xmlInjection == null ? showDefaultInjectionUI(project, originalInjection.copy()) : showInjectionUI(project, xmlInjection);
-        if (newInjection != null) {
-            configuration.replaceInjectionsWithUndo(
-                project, Collections.singletonList(newInjection),
-                Collections.singletonList(originalInjection),
-                Collections.<PsiElement>emptyList());
-        }
+        editInjection(project, configuration, originalInjection);
         return true;
     }
 
-    @Nullable
     @RequiredUIAccess
-    private static BaseInjection showInjectionUI(Project project, BaseInjection xmlInjection) {
-        DialogBuilder builder = new DialogBuilder(project);
-        AbstractInjectionPanel panel;
-        if (xmlInjection instanceof XmlTagInjection tagInjection) {
-            panel = new XmlTagPanel(tagInjection, project);
-            builder.setHelpId("reference.settings.injection.language.injection.settings.xml.tag");
-        }
-        else if (xmlInjection instanceof XmlAttributeInjection attrInjection) {
-            panel = new XmlAttributePanel(attrInjection, project);
-            builder.setHelpId("reference.settings.injection.language.injection.settings.xml.attribute");
-        }
-        else {
-            throw new AssertionError();
-        }
-        panel.reset();
-        builder.addOkAction();
-        builder.addCancelAction();
-        builder.setCenterPanel(panel.getComponent());
-        builder.setTitle("Language Injection Settings");
-        builder.setOkOperation(() -> {
-            panel.apply();
-            builder.getDialogWrapper().close(DialogWrapper.OK_EXIT_CODE);
+    private static void editInjection(Project project, Configuration configuration, BaseInjection injection) {
+        InjectionEditorService.getInstance().edit(null, project, injection, false, project::isDisposed).whenComplete((newInjection, error) -> {
+            if (error == null) {
+                configuration.replaceInjectionsWithUndo(project, List.of(newInjection), List.of(injection), List.of());
+            }
         });
-        if (builder.show() == DialogWrapper.OK_EXIT_CODE) {
-            return new AbstractTagInjection().copyFrom(xmlInjection);
-        }
-        return null;
     }
 
     @Nullable
-    private static BaseInjection createFrom(BaseInjection injection) {
+    private static AbstractTagInjection createFrom(BaseInjection injection) {
         if (injection.getInjectionPlaces().length == 0 || injection.getInjectionPlaces().length > 1) {
             return null;
         }
@@ -248,7 +207,7 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
                 }
             }
             else if (result instanceof XmlAttributeInjection
-                && "inside".equals(condition.getDebugMethodName())
+                && ("withParent".equals(condition.getDebugMethodName()) || "inside".equals(condition.getDebugMethodName()))
                 && condition instanceof PatternConditionPlus patternConditionPlus) {
                 ElementPattern<?> insidePattern = patternConditionPlus.getValuePattern();
                 if (!XmlTag.class.equals(insidePattern.getCondition().getInitialCondition().getAcceptedClass())) {
@@ -318,11 +277,6 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
         return new AbstractTagInjection();
     }
 
-    @Override
-    public Configurable[] createSettings(Project project, Configuration configuration) {
-        return new Configurable[0];
-    }
-
     @RequiredUIAccess
     private static boolean doInjectInXmlText(XmlText host, String languageId) {
         XmlTag tag = host.getParentTag();
@@ -338,18 +292,22 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
         return false;
     }
 
+    /**
+     * Shows the injection there is for the place already, or the new one.
+     */
     @RequiredUIAccess
-    private static void doEditInjection(Project project, XmlTagInjection template) {
+    private static void doEditInjection(Project project, AbstractTagInjection template) {
         Configuration configuration = InjectorUtils.getEditableInstance(project);
-        AbstractTagInjection originalInjection = (AbstractTagInjection) configuration.findExistingInjection(template);
+        BaseInjection originalInjection = configuration.findExistingInjection(template);
+        if (originalInjection != null) {
+            editInjection(project, configuration, originalInjection);
+            return;
+        }
 
-        XmlTagInjection newInjection = originalInjection == null ? template : new XmlTagInjection().copyFrom(originalInjection);
-
-        ShowSettingsUtil.getInstance().editConfigurable(project, new XmlTagInjectionConfigurable(newInjection, null, project)).whenComplete((_, _) -> {
-            configuration.replaceInjectionsWithUndo(
-                project, Collections.singletonList(newInjection),
-                ContainerUtil.createMaybeSingletonList(originalInjection),
-                Collections.<PsiElement>emptyList());
+        InjectionEditorService.getInstance().showDialog(null, project, template).whenComplete((injection, error) -> {
+            if (error == null) {
+                configuration.replaceInjectionsWithUndo(project, List.of(injection), List.of(), List.of());
+            }
         });
     }
 
@@ -371,20 +329,6 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
         return false;
     }
 
-    @RequiredUIAccess
-    private static void doEditInjection(Project project, XmlAttributeInjection template) {
-        Configuration configuration = InjectorUtils.getEditableInstance(project);
-        BaseInjection originalInjection = configuration.findExistingInjection(template);
-        BaseInjection newInjection = originalInjection == null ? template : originalInjection.copy();
-
-        ShowSettingsUtil.getInstance().editConfigurable(project, new XmlAttributeInjectionConfigurable((XmlAttributeInjection) newInjection, null, project)).whenComplete((_, _) -> {
-            configuration.replaceInjectionsWithUndo(
-                project, Collections.singletonList(newInjection),
-                ContainerUtil.createMaybeSingletonList(originalInjection),
-                Collections.<PsiElement>emptyList());
-        });
-    }
-
     private static List<BaseInjection> collectInjections(PsiElement host, Configuration configuration) {
         List<BaseInjection> result = new ArrayList<>();
         PsiElement element = host instanceof XmlText text ? text.getParentTag() :
@@ -398,49 +342,48 @@ public class XmlLanguageInjectionSupport extends AbstractLanguageInjectionSuppor
     }
 
     @Override
-    public AnAction[] createAddActions(final Project project, final Consumer<BaseInjection> consumer) {
-        return new AnAction[]{
-            new AnAction("XML Tag Injection", null, PlatformIconGroup.nodesTag()) {
-                @Override
-                @RequiredUIAccess
-                public void actionPerformed(AnActionEvent e) {
-                    BaseInjection newInjection = showInjectionUI(project, new XmlTagInjection());
-                    if (newInjection != null) {
-                        consumer.accept(newInjection);
-                    }
-                }
-            },
-            new AnAction("XML Attribute Injection", null, PlatformIconGroup.nodesAnnotationtype()) {
-                @Override
-                @RequiredUIAccess
-                public void actionPerformed(AnActionEvent e) {
-                    BaseInjection injection = showInjectionUI(project, new XmlAttributeInjection());
-                    if (injection != null) {
-                        consumer.accept(injection);
-                    }
-                }
-            }
-        };
+    public List<InjectionTemplate> getTemplates() {
+        return List.of(
+            new InjectionTemplate(XmlInjectionLocalize.injectionTemplateTag(), PlatformIconGroup.nodesTag(), XmlTagInjection::new),
+            new InjectionTemplate(
+                XmlInjectionLocalize.injectionTemplateAttribute(),
+                PlatformIconGroup.nodesAnnotationtype(),
+                XmlAttributeInjection::new
+            )
+        );
     }
 
     @Override
-    public AnAction createEditAction(final Project project, final Supplier<BaseInjection> producer) {
-        return new AnAction() {
-            @Override
-            @RequiredUIAccess
-            public void actionPerformed(AnActionEvent e) {
-                BaseInjection originalInjection = producer.get();
-                BaseInjection injection = createFrom(originalInjection);
-                if (injection != null) {
-                    BaseInjection newInjection = showInjectionUI(project, injection);
-                    if (newInjection != null) {
-                        originalInjection.copyFrom(newInjection);
-                    }
-                }
-                else {
-                    createDefaultEditAction(project, producer).actionPerformed(null);
-                }
-            }
-        };
+    @RequiredUIAccess
+    public InjectionForm<?> createForm(Project project, BaseInjection injection) {
+        return injection instanceof XmlTagInjection || injection instanceof XmlAttributeInjection
+            ? new XmlInjectionForm(project, (AbstractTagInjection) injection)
+            : super.createForm(project, injection);
+    }
+
+    @Override
+    @RequiredReadAction
+    public BaseInjection startEditing(Project project, BaseInjection injection) {
+        AbstractTagInjection xmlInjection = createFrom(injection);
+        return xmlInjection == null ? super.startEditing(project, injection) : xmlInjection;
+    }
+
+    @Override
+    @RequiredReadAction
+    public BaseInjection finishEditing(Project project, BaseInjection edited, @Nullable BaseInjection original) {
+        return edited instanceof XmlTagInjection || edited instanceof XmlAttributeInjection
+            ? new AbstractTagInjection().copyFrom(edited)
+            : super.finishEditing(project, edited, original);
+    }
+
+    @Override
+    public @Nullable String getHelpId(BaseInjection injection) {
+        if (injection instanceof XmlTagInjection) {
+            return "reference.settings.injection.language.injection.settings.xml.tag";
+        }
+        if (injection instanceof XmlAttributeInjection) {
+            return "reference.settings.injection.language.injection.settings.xml.attribute";
+        }
+        return super.getHelpId(injection);
     }
 }

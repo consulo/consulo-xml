@@ -1,0 +1,16 @@
+injection.form.attribute.name:
+    text: 'Attribute name:'
+injection.form.attribute.namespace:
+    text: 'Attribute namespace:'
+injection.form.sub.tags:
+    text: Apply to the text of the sub tags too
+injection.form.tag.name:
+    text: 'Tag name:'
+injection.form.tag.namespace:
+    text: 'Tag namespace:'
+injection.form.xpath:
+    text: 'XPath condition:'
+injection.template.attribute:
+    text: XML Attribute Injection
+injection.template.tag:
+    text: XML Tag Injection
