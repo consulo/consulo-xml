@@ -16,63 +16,397 @@
 package consulo.xml.javaee;
 
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.ApplicationManager;
-import consulo.configurable.BaseConfigurable;
 import consulo.configurable.Configurable;
 import consulo.configurable.ProjectConfigurable;
+import consulo.configurable.SimpleConfigurable;
 import consulo.configurable.StandardConfigurableIds;
 import consulo.disposer.Disposable;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.ui.CheckBox;
+import consulo.ui.Component;
+import consulo.ui.ComponentItemRenderer;
+import consulo.ui.HorizontalAlignment;
+import consulo.ui.InputBoxBuilder;
+import consulo.ui.Table;
+import consulo.ui.TableItemEditor;
+import consulo.ui.TextAttribute;
+import consulo.ui.UIAccess;
+import consulo.ui.ValueComponent;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.JBColor;
-import consulo.ui.ex.awt.AddEditRemovePanel;
-import consulo.ui.ex.awt.UIUtil;
-import consulo.ui.ex.awt.table.JBTable;
-import consulo.ui.ex.awtUnsafe.TargetAWT;
-import consulo.util.collection.ContainerUtil;
+import consulo.ui.ex.action.AnActionEvent;
+import consulo.ui.ex.action.CommonShortcuts;
+import consulo.ui.ex.toolbar.AddAction;
+import consulo.ui.ex.toolbar.DownMoveAction;
+import consulo.ui.ex.toolbar.EditAction;
+import consulo.ui.ex.toolbar.RemoveAction;
+import consulo.ui.ex.toolbar.ToolbarDecoratorBuilderFactory;
+import consulo.ui.ex.toolbar.UpMoveAction;
+import consulo.ui.layout.DockLayout;
+import consulo.ui.layout.LabeledLayout;
+import consulo.ui.layout.LabeledLayoutStyle;
+import consulo.ui.layout.SplitLayoutPosition;
+import consulo.ui.layout.TwoComponentSplitLayout;
+import consulo.ui.model.FlatDataModel;
+import consulo.ui.model.MutableFlatDataModel;
 import consulo.util.io.FileUtil;
 import consulo.util.lang.StringUtil;
-import consulo.virtualFileSystem.LocalFileSystem;
-import consulo.virtualFileSystem.VirtualFile;
-import consulo.virtualFileSystem.VirtualFileManager;
-import consulo.virtualFileSystem.VirtualFileSystem;
-import consulo.virtualFileSystem.archive.ArchiveFileSystem;
 import consulo.xml.localize.XmlLocalize;
-import org.jspecify.annotations.Nullable;
 import jakarta.inject.Inject;
+import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import javax.swing.event.TableModelEvent;
-import javax.swing.event.TableModelListener;
-import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.table.TableColumn;
-import java.awt.*;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 @ExtensionImpl
-public class ExternalResourceConfigurable extends BaseConfigurable implements ProjectConfigurable, Configurable.NoScroll {
-    private JPanel myPanel;
-    private List<NameLocationPair> myPairs;
-    private List<String> myIgnoredUrls;
-    private String myDefaultHtmlDoctype;
-    private AddEditRemovePanel<NameLocationPair> myExtPanel;
-    private AddEditRemovePanel<String> myIgnorePanel;
-    private HtmlLanguageLevelForm myHtmlLanguageLevelForm;
-    @Nullable
-    private final Project myProject;
-    private final List<NameLocationPair> myNewPairs;
+public class ExternalResourceConfigurable extends SimpleConfigurable<ExternalResourceConfigurable.UI>
+    implements ProjectConfigurable, Configurable.NoScroll {
 
-    @Inject
-    public ExternalResourceConfigurable(@Nullable Project project) {
-        this(project, List.of());
+    private static final int PROJECT_COLUMN_WIDTH = 80;
+    private static final int URI_LENGTH = 50;
+
+    /**
+     * What a resource is stored by. The same uri can be mapped in the project and in the application.
+     */
+    private record ResourceKey(String uri, boolean shared) {
     }
 
-    public ExternalResourceConfigurable(@Nullable Project project, List<NameLocationPair> newResources) {
+    private static final class ResourceRow {
+        private String myUri;
+        private String myLocation;
+        private boolean myShared;
+        private boolean myFound;
+
+        private ResourceRow(String uri, String location, boolean shared) {
+            myShared = shared;
+            set(uri, location);
+        }
+
+        /**
+         * @param location system independent
+         */
+        private void set(String uri, String location) {
+            myUri = uri;
+            myLocation = location;
+            myFound = MapExternalResourceDialog.findFile(location) != null;
+        }
+
+        private ResourceKey getKey() {
+            return new ResourceKey(myUri, myShared);
+        }
+    }
+
+    private static final class IgnoredRow {
+        private String myUri;
+
+        private IgnoredRow(String uri) {
+            myUri = uri;
+        }
+    }
+
+    private static class ProjectEditor implements TableItemEditor<ResourceRow, Boolean> {
+        @Override
+        @RequiredUIAccess
+        public ValueComponent<Boolean> createComponent(ResourceRow row) {
+            return CheckBox.create(LocalizeValue.empty(), !row.myShared);
+        }
+
+        @Override
+        @RequiredUIAccess
+        public void commit(ResourceRow row, @Nullable Boolean value) {
+            row.myShared = !Boolean.TRUE.equals(value);
+        }
+    }
+
+    static class UI implements Supplier<Component> {
+        private final Project myProject;
+
+        private final MutableFlatDataModel<ResourceRow> myResources = FlatDataModel.of(List.of());
+        private final Table<ResourceRow> myResourcesTable;
+
+        private final MutableFlatDataModel<IgnoredRow> myIgnored = FlatDataModel.of(List.of());
+        private final Table<IgnoredRow> myIgnoredTable;
+
+        private final HtmlLanguageLevelForm myHtmlLanguageLevelForm = new HtmlLanguageLevelForm();
+        /**
+         * The doctype as the form gives it back after a reset, it may be spelled in another way than the stored one.
+         */
+        private String mySavedDoctype = "";
+
+        private final DockLayout myLayout;
+
+        @RequiredUIAccess
+        private UI(Project project, Disposable uiDisposable) {
+            myProject = project;
+
+            myResourcesTable = createResourcesTable();
+            myIgnoredTable = createIgnoredTable();
+
+            TwoComponentSplitLayout tables = TwoComponentSplitLayout.create(SplitLayoutPosition.VERTICAL);
+            tables.setFirstComponent(LabeledLayout.create(
+                XmlLocalize.labelEditExternalResourceConfigureExternalResources(),
+                decorate(myResourcesTable, myResources, this::addResource, this::editResource, uiDisposable),
+                LabeledLayoutStyle.NO_INDENT
+            ));
+            tables.setSecondComponent(LabeledLayout.create(
+                XmlLocalize.labelEditExternalResourceConfigureIgnoredResources(),
+                decorate(myIgnoredTable, myIgnored, this::addIgnored, this::editIgnored, uiDisposable),
+                LabeledLayoutStyle.NO_INDENT
+            ));
+            tables.setProportion(50);
+
+            myLayout = DockLayout.create();
+            myLayout.center(tables);
+            myLayout.bottom(myHtmlLanguageLevelForm.getContentPanel());
+        }
+
+        @Override
+        public Component get() {
+            return myLayout;
+        }
+
+        @RequiredUIAccess
+        private Table<ResourceRow> createResourcesTable() {
+            Table<ResourceRow> table = Table.create(myResources);
+            table.setSpeedSearchConverter(row -> row.myUri);
+            table.addColumn(XmlLocalize.columnNameEditExternalResourceUri(), row -> row.myUri);
+            table.addColumn(XmlLocalize.columnNameEditExternalResourceLocation(), row -> FileUtil.toSystemDependentName(row.myLocation))
+                .setRenderer((presentation, item, row) -> presentation.append(
+                    StringUtil.notNullize(item.getValue()),
+                    row.myFound ? TextAttribute.REGULAR : TextAttribute.ERROR
+                ));
+            table.addColumn(XmlLocalize.columnNameEditExternalResourceProject(), row -> !row.myShared)
+                .setWidth(PROJECT_COLUMN_WIDTH)
+                .setResizable(false)
+                .setHorizontalAlignment(HorizontalAlignment.CENTER)
+                .setRenderer(ComponentItemRenderer.reusable(
+                    () -> CheckBox.create(LocalizeValue.empty()),
+                    (checkBox, item) -> checkBox.setValue(Boolean.TRUE.equals(item.getValue()))
+                ))
+                .setEditor(new ProjectEditor());
+            return table;
+        }
+
+        @RequiredUIAccess
+        private Table<IgnoredRow> createIgnoredTable() {
+            Table<IgnoredRow> table = Table.create(myIgnored);
+            table.setSpeedSearchConverter(row -> row.myUri);
+            table.addColumn(XmlLocalize.columnNameEditExternalResourceUri(), row -> row.myUri);
+            return table;
+        }
+
+        @RequiredUIAccess
+        private static <R> Component decorate(
+            Table<R> table,
+            MutableFlatDataModel<R> rows,
+            @RequiredUIAccess Runnable adder,
+            @RequiredUIAccess Consumer<R> editor,
+            Disposable uiDisposable
+        ) {
+            table.setAllowMultipleSelect(true);
+            table.addDoubleClickListener(event -> {
+                R row = event.getValue();
+                if (row != null) {
+                    editor.accept(row);
+                }
+            });
+
+            EditAction<R> editAction = new EditAction<>() {
+                @Override
+                @RequiredUIAccess
+                protected void doEdit(R row, AnActionEvent e) {
+                    editor.accept(row);
+                }
+            };
+            editAction.registerCustomShortcutSet(CommonShortcuts.ENTER, table, uiDisposable);
+
+            RemoveAction<R> removeAction = new RemoveAction<>() {
+                @Override
+                @RequiredUIAccess
+                public void actionPerformed(AnActionEvent e) {
+                    remove(table, rows, getSelectedValues(e));
+                }
+            };
+            removeAction.registerCustomShortcutSet(RemoveAction.SHORTCUTS, table, uiDisposable);
+
+            return ToolbarDecoratorBuilderFactory.getInstance()
+                .create(table)
+                .addOrReplaceAction(new AddAction<R>() {
+                    @Override
+                    @RequiredUIAccess
+                    protected void doAdd(AnActionEvent e) {
+                        adder.run();
+                    }
+                })
+                .addOrReplaceAction(removeAction)
+                .addOrReplaceAction(editAction)
+                .disableAction(UpMoveAction.class)
+                .disableAction(DownMoveAction.class)
+                .build();
+        }
+
+        @RequiredUIAccess
+        private static <R> void remove(Table<R> table, MutableFlatDataModel<R> rows, List<R> toRemove) {
+            int index = toRemove.stream().mapToInt(rows::indexOf).min().orElse(-1);
+            if (index < 0) {
+                return;
+            }
+
+            for (R row : List.copyOf(toRemove)) {
+                rows.remove(row);
+            }
+
+            int size = rows.getSize();
+            if (size > 0) {
+                select(table, rows.get(Math.min(index, size - 1)));
+            }
+        }
+
+        @RequiredUIAccess
+        private static <R> void select(Table<R> table, R row) {
+            table.deselectAll();
+            table.select(row);
+            table.scrollTo(row);
+        }
+
+        @RequiredUIAccess
+        private void addResource() {
+            MapExternalResourceDialog.showAsync(myResourcesTable, myProject, null, null, null).whenCompleteAsync((mapping, error) -> {
+                if (error != null) {
+                    return;
+                }
+
+                ResourceRow row = null;
+                ResourceKey key = new ResourceKey(mapping.uri(), false);
+                for (ResourceRow candidate : myResources) {
+                    if (candidate.getKey().equals(key)) {
+                        row = candidate;
+                        break;
+                    }
+                }
+
+                if (row == null) {
+                    row = new ResourceRow(mapping.uri(), mapping.location(), false);
+                    myResources.add(row);
+                }
+                else {
+                    row.set(mapping.uri(), mapping.location());
+                    myResources.update(row);
+                }
+                select(myResourcesTable, row);
+            }, UIAccess.current());
+        }
+
+        @RequiredUIAccess
+        private void editResource(ResourceRow row) {
+            MapExternalResourceDialog.showAsync(myResourcesTable, myProject, null, row.myUri, row.myLocation)
+                .whenCompleteAsync((mapping, error) -> {
+                    if (error == null) {
+                        row.set(mapping.uri(), mapping.location());
+                        myResources.update(row);
+                    }
+                }, UIAccess.current());
+        }
+
+        @RequiredUIAccess
+        private void addIgnored() {
+            enterIgnoredUri("", uri -> {
+                IgnoredRow row = null;
+                for (IgnoredRow candidate : myIgnored) {
+                    if (candidate.myUri.equals(uri)) {
+                        row = candidate;
+                        break;
+                    }
+                }
+
+                if (row == null) {
+                    row = new IgnoredRow(uri);
+                    myIgnored.add(row);
+                }
+                select(myIgnoredTable, row);
+            });
+        }
+
+        @RequiredUIAccess
+        private void editIgnored(IgnoredRow row) {
+            enterIgnoredUri(row.myUri, uri -> {
+                row.myUri = uri;
+                myIgnored.update(row);
+            });
+        }
+
+        @RequiredUIAccess
+        private void enterIgnoredUri(String initialUri, @RequiredUIAccess Consumer<String> consumer) {
+            InputBoxBuilder.text()
+                .title(XmlLocalize.dialogTitleExternalResource())
+                .text(XmlLocalize.labelEditExternalResourceUri())
+                .setupComponent(textBox -> textBox.setVisibleLength(URI_LENGTH))
+                .value(initialUri)
+                .showAsync(myIgnoredTable)
+                .whenCompleteAsync((uri, error) -> {
+                    if (error == null && uri != null && !uri.isBlank()) {
+                        consumer.accept(uri.trim());
+                    }
+                }, UIAccess.current());
+        }
+
+        /**
+         * The last row wins when a uri is there twice.
+         */
+        private Map<ResourceKey, String> getResources() {
+            Map<ResourceKey, String> resources = new HashMap<>();
+            for (ResourceRow row : myResources) {
+                resources.put(row.getKey(), row.myLocation);
+            }
+            return resources;
+        }
+
+        private Set<String> getIgnored() {
+            Set<String> ignored = new TreeSet<>();
+            for (IgnoredRow row : myIgnored) {
+                ignored.add(row.myUri);
+            }
+            return ignored;
+        }
+
+        private boolean isDoctypeModified() {
+            return !myHtmlLanguageLevelForm.getDoctype().equals(mySavedDoctype);
+        }
+
+        @RequiredUIAccess
+        private void reset(ExternalResourceManagerEx manager) {
+            List<ResourceRow> resources = new ArrayList<>();
+            getSavedResources(manager, myProject).forEach((key, location) -> resources.add(new ResourceRow(
+                key.uri(),
+                location,
+                key.shared()
+            )));
+            resources.sort(Comparator.<ResourceRow, String>comparing(row -> row.myUri).thenComparing(row -> !row.myShared));
+            myResources.replaceAll(resources);
+
+            List<IgnoredRow> ignored = new ArrayList<>();
+            for (String uri : getSavedIgnored(manager)) {
+                ignored.add(new IgnoredRow(uri));
+            }
+            myIgnored.replaceAll(ignored);
+
+            myHtmlLanguageLevelForm.resetFromDoctype(manager.getDefaultHtmlDoctype(myProject));
+            mySavedDoctype = myHtmlLanguageLevelForm.getDoctype();
+        }
+    }
+
+    private final Project myProject;
+
+    @Inject
+    public ExternalResourceConfigurable(Project project) {
         myProject = project;
-        myNewPairs = newResources;
     }
 
     @Override
@@ -80,9 +414,8 @@ public class ExternalResourceConfigurable extends BaseConfigurable implements Pr
         return "preferences.externalResources";
     }
 
-    @Nullable
     @Override
-    public String getParentId() {
+    public @Nullable String getParentId() {
         return StandardConfigurableIds.EDITOR_GROUP;
     }
 
@@ -92,351 +425,91 @@ public class ExternalResourceConfigurable extends BaseConfigurable implements Pr
     }
 
     @Override
-    public consulo.ui.Component createUIComponent(Disposable uiDisposable) {
-        myPanel = new JPanel(new GridBagLayout()) {
-            @Override
-            public Dimension getPreferredSize() {
-                return new Dimension(-1, 400);
-            }
-        };
-
-        myExtPanel = new AddEditRemovePanel<>(new ExtUrlsTableModel(), myPairs, XmlLocalize.labelEditExternalResourceConfigureExternalResources().get()) {
-            @Override
-            protected NameLocationPair addItem() {
-                return addExtLocation();
-            }
-
-            @Override
-            protected boolean removeItem(NameLocationPair o) {
-                setModified(true);
-                return true;
-            }
-
-            @Override
-            protected NameLocationPair editItem(NameLocationPair o) {
-                return editExtLocation(o);
-            }
-        };
-
-        myExtPanel.setRenderer(1, new PathRenderer());
-
-        JTable table = myExtPanel.getTable();
-        if (myProject != null) {
-            TableColumn column = table.getColumn(table.getColumnName(2));
-            column.setMaxWidth(50);
-            column.setCellEditor(JBTable.createBooleanEditor());
-        }
-
-        table.getModel().addTableModelListener(new TableModelListener() {
-            @Override
-            public void tableChanged(TableModelEvent e) {
-                setModified(true);
-            }
-        });
-        myIgnorePanel = new AddEditRemovePanel<>(new IgnoredUrlsModel(), myIgnoredUrls, XmlLocalize.labelEditExternalResourceConfigureIgnoredResources().get()) {
-            @Override
-            protected String addItem() {
-                return addIgnoreLocation();
-            }
-
-            @Override
-            protected boolean removeItem(String o) {
-                setModified(true);
-                return true;
-            }
-
-            @Override
-            protected String editItem(String o) {
-                return editIgnoreLocation(o);
-            }
-        };
-        if (myProject != null) {
-            myHtmlLanguageLevelForm = new HtmlLanguageLevelForm();
-            myHtmlLanguageLevelForm.addListener(() ->
-            {
-                if (!myHtmlLanguageLevelForm.getDoctype().equals(myDefaultHtmlDoctype)) {
-                    setModified(true);
-                }
-            });
-        }
-
-        myPanel.add(myExtPanel,
-            new GridBagConstraints(0, 0, 1, 1, 1, 1, GridBagConstraints.NORTH, GridBagConstraints.BOTH, new Insets(0, 0, 0, 0), 0, 0));
-        myPanel.add(myIgnorePanel,
-            new GridBagConstraints(0, 1, 1, 1, 1, 1, GridBagConstraints.NORTH, GridBagConstraints.BOTH, new Insets(0, 0, 0, 0), 0, 0));
-        if (myProject != null) {
-            myPanel.add(TargetAWT.to(myHtmlLanguageLevelForm.getContentPanel()),
-                new GridBagConstraints(0, 2, 1, 1, 1, 0, GridBagConstraints.SOUTH, GridBagConstraints.HORIZONTAL, new Insets(0, 0, 0, 0), 0, 0));
-        }
-
-        myExtPanel.setData(myPairs);
-        myIgnorePanel.setData(myIgnoredUrls);
-
-        myExtPanel.getEmptyText().setText(XmlLocalize.noExternalResources());
-        myIgnorePanel.getEmptyText().setText(XmlLocalize.noIgnoredResources());
-
-        return TargetAWT.wrap(myPanel);
-    }
-
-    @RequiredUIAccess
-    @Override
-    public void apply() {
-        ApplicationManager.getApplication().runWriteAction(new Runnable() {
-            @Override
-            public void run() {
-                ExternalResourceManagerEx manager = ExternalResourceManagerEx.getInstanceEx();
-
-                if (myProject == null) {
-                    manager.clearAllResources();
-                }
-                else {
-                    manager.clearAllResources(myProject);
-                }
-                for (NameLocationPair pair : myPairs) {
-                    String s = FileUtil.toSystemIndependentName(StringUtil.notNullize(pair.myLocation));
-                    if (myProject == null || pair.myShared) {
-                        manager.addResource(pair.myName, s);
-                    }
-                    else {
-                        manager.addResource(pair.myName, s, myProject);
-                    }
-                }
-
-                for (Object myIgnoredUrl : myIgnoredUrls) {
-                    String url = (String) myIgnoredUrl;
-                    manager.addIgnoredResource(url);
-                }
-                if (myProject != null) {
-                    manager.setDefaultHtmlDoctype(myHtmlLanguageLevelForm.getDoctype(), myProject);
-                }
-            }
-        });
-
-        setModified(false);
-    }
-
-    @Override
-    public void reset() {
-
-        myPairs = new ArrayList<>(myNewPairs);
-        ExternalResourceManagerEx manager = ExternalResourceManagerEx.getInstanceEx();
-
-        String[] urls = manager.getAvailableUrls();
-        for (String url : urls) {
-            String loc = myProject == null ? manager.getResourceLocation(url, (String) null) : manager.getResourceLocation(url, myProject);
-            myPairs.add(new NameLocationPair(url, FileUtil.toSystemDependentName(loc), true));
-        }
-        if (myProject != null) {
-            urls = manager.getAvailableUrls(myProject);
-            for (String url : urls) {
-                String loc = manager.getResourceLocation(url, myProject);
-                myPairs.add(new NameLocationPair(url, FileUtil.toSystemDependentName(loc), false));
-            }
-        }
-
-        Collections.sort(myPairs);
-
-        myIgnoredUrls = new ArrayList<>();
-        String[] ignoredResources = manager.getIgnoredResources();
-        ContainerUtil.addAll(myIgnoredUrls, ignoredResources);
-
-        Collections.sort(myIgnoredUrls);
-
-        if (myExtPanel != null) {
-            myExtPanel.setData(myPairs);
-            myIgnorePanel.setData(myIgnoredUrls);
-            if (!myNewPairs.isEmpty()) {
-                ListSelectionModel selectionModel = myExtPanel.getTable().getSelectionModel();
-                selectionModel.clearSelection();
-                for (NameLocationPair newPair : myNewPairs) {
-                    int index = myPairs.indexOf(newPair);
-                    selectionModel.addSelectionInterval(index, index);
-                }
-            }
-        }
-
-        if (myProject != null) {
-            myDefaultHtmlDoctype = manager.getDefaultHtmlDoctype(myProject);
-            myHtmlLanguageLevelForm.resetFromDoctype(myDefaultHtmlDoctype);
-        }
-
-        setModified(!myNewPairs.isEmpty());
-    }
-
-    @Override
-    public void disposeUIResources() {
-        myPanel = null;
-        myExtPanel = null;
-        myIgnorePanel = null;
-        myHtmlLanguageLevelForm = null;
-    }
-
-    @Override
     public String getHelpTopic() {
         return "preferences.externalResources";
     }
 
-    @Nullable
-    private NameLocationPair addExtLocation() {
-        MapExternalResourceDialog dialog = new MapExternalResourceDialog(null, myProject, null, null);
-        dialog.show();
-        if (!dialog.isOK()) {
-            return null;
+    /**
+     * @return system independent locations
+     */
+    private static Map<ResourceKey, String> getSavedResources(ExternalResourceManagerEx manager, Project project) {
+        Map<ResourceKey, String> resources = new HashMap<>();
+        for (String uri : manager.getAvailableUrls()) {
+            // the project may map the same uri to another location, so it isn't asked here
+            String location = manager.getResourceLocation(uri, (String) null);
+            resources.put(new ResourceKey(uri, true), FileUtil.toSystemIndependentName(location));
         }
-        setModified(true);
-        return new NameLocationPair(dialog.getUri(), dialog.getResourceLocation(), false);
+        for (String uri : manager.getAvailableUrls(project)) {
+            String location = manager.getResourceLocation(uri, project);
+            resources.put(new ResourceKey(uri, false), FileUtil.toSystemIndependentName(location));
+        }
+        return resources;
     }
 
-    @Nullable
-    private NameLocationPair editExtLocation(Object o) {
-        NameLocationPair pair = (NameLocationPair) o;
-        MapExternalResourceDialog dialog = new MapExternalResourceDialog(pair.getName(), myProject, null, pair.getLocation());
-        dialog.show();
-        if (!dialog.isOK()) {
-            return null;
-        }
-        setModified(true);
-        return new NameLocationPair(dialog.getUri(), dialog.getResourceLocation(), pair.myShared);
+    private static Set<String> getSavedIgnored(ExternalResourceManagerEx manager) {
+        return new TreeSet<>(List.of(manager.getIgnoredResources()));
     }
 
-    @Nullable
-    private String addIgnoreLocation() {
-        EditLocationDialog dialog = new EditLocationDialog(null, false);
-        dialog.show();
-        if (!dialog.isOK()) {
-            return null;
-        }
-        setModified(true);
-        return dialog.getPair().myName;
+    @Override
+    @RequiredUIAccess
+    protected UI createPanel(Disposable uiDisposable) {
+        return new UI(myProject, uiDisposable);
     }
 
-    @Nullable
-    private String editIgnoreLocation(Object o) {
-        EditLocationDialog dialog = new EditLocationDialog(null, false);
-        dialog.init(new NameLocationPair(o.toString(), null, false));
-        dialog.show();
-        if (!dialog.isOK()) {
-            return null;
-        }
-        setModified(true);
-        return dialog.getPair().myName;
+    private boolean areTablesModified(UI ui) {
+        ExternalResourceManagerEx manager = ExternalResourceManagerEx.getInstanceEx();
+        return !ui.getResources().equals(getSavedResources(manager, myProject)) || !ui.getIgnored().equals(getSavedIgnored(manager));
     }
 
-    private static class PathRenderer extends DefaultTableCellRenderer {
-        @Override
-        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-            Component rendererComponent = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-            if (value != null) {
-                String loc = value.toString().replace('\\', '/');
-                int jarDelimIndex = loc.indexOf(ArchiveFileSystem.ARCHIVE_SEPARATOR);
-                VirtualFile path = null;
+    @Override
+    @RequiredUIAccess
+    protected boolean isModified(UI ui) {
+        return ui.isDoctypeModified() || areTablesModified(ui);
+    }
 
-                if (jarDelimIndex != -1) {
-                    String protocol = VirtualFileManager.extractProtocol(loc);
-                    VirtualFileSystem fileSystem = VirtualFileManager.getInstance().getFileSystem(protocol);
+    @Override
+    @RequiredUIAccess
+    protected void apply(UI ui) {
+        boolean tablesModified = areTablesModified(ui);
+        boolean doctypeModified = ui.isDoctypeModified();
+        if (!tablesModified && !doctypeModified) {
+            return;
+        }
 
-                    if (fileSystem instanceof ArchiveFileSystem) {
-                        path = fileSystem.findFileByPath(loc);
+        ExternalResourceManagerEx manager = ExternalResourceManagerEx.getInstanceEx();
+        myProject.getApplication().runWriteAction(() -> {
+            if (tablesModified) {
+                manager.clearAllResources(myProject);
+
+                ui.getResources().forEach((key, location) -> {
+                    if (key.shared()) {
+                        manager.addResource(key.uri(), location);
                     }
-                }
-                else {
-                    path = LocalFileSystem.getInstance().findFileByPath(loc);
-                }
+                    else {
+                        manager.addResource(key.uri(), location, myProject);
+                    }
+                });
 
-                if (path != null) {
-                    setForeground(UIUtil.getTableForeground(isSelected));
-                }
-                else {
-                    setForeground(JBColor.RED);
+                for (String uri : ui.getIgnored()) {
+                    manager.addIgnoredResource(uri);
                 }
             }
-            return rendererComponent;
+
+            if (doctypeModified) {
+                manager.setDefaultHtmlDoctype(ui.myHtmlLanguageLevelForm.getDoctype(), myProject);
+            }
+        });
+
+        ui.mySavedDoctype = ui.myHtmlLanguageLevelForm.getDoctype();
+        if (areTablesModified(ui)) {
+            // the uris which are ignored by the plugins can't be removed, they are back
+            ui.reset(manager);
         }
     }
 
-    private static class IgnoredUrlsModel extends AddEditRemovePanel.TableModel<String> {
-        private final LocalizeValue[] myNames = {XmlLocalize.columnNameEditExternalResourceUri()};
-
-        @Override
-        public int getColumnCount() {
-            return myNames.length;
-        }
-
-        @Override
-        public Object getField(String o, int columnIndex) {
-            return o;
-        }
-
-        @Override
-        public Class getColumnClass(int columnIndex) {
-            return String.class;
-        }
-
-        @Override
-        public boolean isEditable(int column) {
-            return false;
-        }
-
-        @Override
-        public void setValue(Object aValue, String data, int columnIndex) {
-        }
-
-        @Override
-        public String getColumnName(int column) {
-            return myNames[column].get();
-        }
-    }
-
-    private class ExtUrlsTableModel extends AddEditRemovePanel.TableModel<NameLocationPair> {
-        final LocalizeValue[] myNames;
-
-        {
-            List<LocalizeValue> names = new ArrayList<>();
-            names.add(XmlLocalize.columnNameEditExternalResourceUri());
-            names.add(XmlLocalize.columnNameEditExternalResourceLocation());
-            if (myProject != null) {
-                names.add(LocalizeValue.localizeTODO("Project"));
-            }
-            myNames = names.toArray(new LocalizeValue[0]);
-        }
-
-        @Override
-        public int getColumnCount() {
-            return myNames.length;
-        }
-
-        @Override
-        public Object getField(NameLocationPair pair, int columnIndex) {
-            switch (columnIndex) {
-                case 0:
-                    return pair.myName;
-                case 1:
-                    return pair.myLocation;
-                case 2:
-                    return !pair.myShared;
-            }
-
-            return "";
-        }
-
-        @Override
-        public Class getColumnClass(int columnIndex) {
-            return columnIndex == 2 ? Boolean.class : String.class;
-        }
-
-        @Override
-        public boolean isEditable(int column) {
-            return column == 2;
-        }
-
-        @Override
-        public void setValue(Object aValue, NameLocationPair data, int columnIndex) {
-            data.myShared = !((Boolean) aValue).booleanValue();
-        }
-
-        @Override
-        public String getColumnName(int column) {
-            return myNames[column].get();
-        }
+    @Override
+    @RequiredUIAccess
+    protected void reset(UI ui) {
+        ui.reset(ExternalResourceManagerEx.getInstanceEx());
     }
 }

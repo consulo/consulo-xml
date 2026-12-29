@@ -17,16 +17,13 @@ package consulo.xml.javaee;
 
 import com.intellij.xml.Html5SchemaProvider;
 import com.intellij.xml.util.XmlUtil;
-import consulo.localize.LocalizeValue;
 import consulo.ui.*;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.event.ComponentEventListener;
-import consulo.ui.event.ValueComponentEvent;
 import consulo.ui.layout.DockLayout;
 import consulo.ui.layout.LabeledLayout;
 import consulo.ui.layout.Layout;
 import consulo.ui.layout.VerticalLayout;
-import consulo.util.collection.Lists;
+import consulo.xml.localize.XmlLocalize;
 
 import java.util.List;
 
@@ -47,17 +44,15 @@ public class HtmlLanguageLevelForm {
     private RadioButton myOtherRadioButton;
     private TextBoxWithHistory myDoctypeTextBox;
 
-    private final List<MyListener> myListeners = Lists.newLockFreeCopyOnWriteList();
-
     @RequiredUIAccess
     public HtmlLanguageLevelForm() {
         VerticalLayout layout = VerticalLayout.create();
 
         RadioGroup<HtmlOption> radioGroup = RadioGroup.create();
 
-        myHtml4RadioButton = radioGroup.newButton(LocalizeValue.localizeTODO("HTML 4 (\"http://www.w3.org/TR/html4/loose.dtd\")"), HtmlOption.HTML4);
-        myHtml5RadioButton = radioGroup.newButton(LocalizeValue.localizeTODO("HTML 5"), HtmlOption.HTML5);
-        myOtherRadioButton = radioGroup.newButton(LocalizeValue.localizeTODO("Other doctype:"), HtmlOption.OTHER);
+        myHtml4RadioButton = radioGroup.newButton(XmlLocalize.defaultHtmlLanguageLevelHtml4(), HtmlOption.HTML4);
+        myHtml5RadioButton = radioGroup.newButton(XmlLocalize.defaultHtmlLanguageLevelHtml5(), HtmlOption.HTML5);
+        myOtherRadioButton = radioGroup.newButton(XmlLocalize.defaultHtmlLanguageLevelOther(), HtmlOption.OTHER);
 
         String[] urls = ExternalResourceManager.getInstance().getResourceUrls(null, true);
         myDoctypeTextBox = TextBoxWithHistory.create();
@@ -68,14 +63,9 @@ public class HtmlLanguageLevelForm {
             .add(myHtml5RadioButton)
             .add(DockLayout.create().left(myOtherRadioButton).right(myDoctypeTextBox));
 
-        myContentLayout = LabeledLayout.create(LocalizeValue.localizeTODO("Default HTML language level"), layout);
+        myContentLayout = LabeledLayout.create(XmlLocalize.defaultHtmlLanguageLevel(), layout);
 
-        radioGroup.addValueListener(htmlOption -> {
-            myDoctypeTextBox.setEnabled(htmlOption == HtmlOption.OTHER);
-            fireDoctypeChanged();
-        });
-
-        myDoctypeTextBox.addValueListener(valueEvent -> fireDoctypeChanged());
+        radioGroup.addValueListener(htmlOption -> myDoctypeTextBox.setEnabled(htmlOption == HtmlOption.OTHER));
     }
 
     public Component getContentPanel() {
@@ -107,23 +97,5 @@ public class HtmlLanguageLevelForm {
             myDoctypeTextBox.setEnabled(true);
             myDoctypeTextBox.setValue(doctype);
         }
-    }
-
-    public void addListener(MyListener listener) {
-        myListeners.add(listener);
-    }
-
-    public void removeListener(MyListener listener) {
-        myListeners.remove(listener);
-    }
-
-    private void fireDoctypeChanged() {
-        for (MyListener listener : myListeners) {
-            listener.doctypeChanged();
-        }
-    }
-
-    public interface MyListener {
-        void doctypeChanged();
     }
 }

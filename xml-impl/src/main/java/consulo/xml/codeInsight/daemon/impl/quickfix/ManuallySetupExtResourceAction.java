@@ -22,6 +22,7 @@ import consulo.language.psi.PsiFile;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.ui.UIAccess;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.xml.javaee.ExternalResourceManager;
 import consulo.xml.javaee.MapExternalResourceDialog;
@@ -43,14 +44,13 @@ public class ManuallySetupExtResourceAction extends BaseExtResourceAction {
     protected void doInvoke(PsiFile file, int offset, String uri, Editor editor)
         throws IncorrectOperationException {
         Project project = file.getProject();
-        MapExternalResourceDialog dialog = new MapExternalResourceDialog(uri, project, file, null);
-        dialog.show();
-        if (dialog.isOK()) {
-            project.getApplication().runWriteAction(() -> {
-                String location = dialog.getResourceLocation();
-                ExternalResourceManager.getInstance().addResource(dialog.getUri(), location);
-            });
-        }
+        MapExternalResourceDialog.showAsync(null, project, file, uri, null).whenCompleteAsync((mapping, error) -> {
+            if (error == null) {
+                project.getApplication().runWriteAction(
+                    () -> ExternalResourceManager.getInstance().addResource(mapping.uri(), mapping.location())
+                );
+            }
+        }, UIAccess.current());
     }
 
     @Override

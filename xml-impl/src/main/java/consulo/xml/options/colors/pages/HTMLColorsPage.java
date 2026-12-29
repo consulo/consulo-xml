@@ -22,7 +22,7 @@ import consulo.colorScheme.EditorColorKey;
 import consulo.colorScheme.TextAttributesKey;
 import consulo.colorScheme.setting.AttributesDescriptor;
 import consulo.colorScheme.setting.ColorDescriptor;
-import consulo.configurable.OptionsBundle;
+import consulo.configurable.localize.ConfigurableLocalize;
 import consulo.language.editor.colorScheme.setting.ColorSettingsPage;
 import consulo.language.editor.highlight.SyntaxHighlighter;
 import consulo.localize.LocalizeValue;
@@ -36,15 +36,15 @@ import java.util.Map;
 @ExtensionImpl
 public class HTMLColorsPage implements ColorSettingsPage {
   private static final AttributesDescriptor[] ATTRS = new AttributesDescriptor[]{
-    new AttributesDescriptor(OptionsBundle.message("options.html.attribute.descriptor.code"), XmlHighlighterColors.HTML_CODE),
-    new AttributesDescriptor(OptionsBundle.message("options.html.attribute.descriptor.comment"), XmlHighlighterColors.HTML_COMMENT),
-    new AttributesDescriptor(OptionsBundle.message("options.html.attribute.descriptor.tag"), XmlHighlighterColors.HTML_TAG),
-    new AttributesDescriptor(OptionsBundle.message("options.html.attribute.descriptor.tag.name"), XmlHighlighterColors.HTML_TAG_NAME),
-    new AttributesDescriptor(OptionsBundle.message("options.html.attribute.descriptor.attribute.name"),
+    new AttributesDescriptor(ConfigurableLocalize.optionsHtmlAttributeDescriptorCode(), XmlHighlighterColors.HTML_CODE),
+    new AttributesDescriptor(ConfigurableLocalize.optionsHtmlAttributeDescriptorComment(), XmlHighlighterColors.HTML_COMMENT),
+    new AttributesDescriptor(ConfigurableLocalize.optionsHtmlAttributeDescriptorTag(), XmlHighlighterColors.HTML_TAG),
+    new AttributesDescriptor(ConfigurableLocalize.optionsHtmlAttributeDescriptorTagName(), XmlHighlighterColors.HTML_TAG_NAME),
+    new AttributesDescriptor(ConfigurableLocalize.optionsHtmlAttributeDescriptorAttributeName(),
                              XmlHighlighterColors.HTML_ATTRIBUTE_NAME),
-    new AttributesDescriptor(OptionsBundle.message("options.html.attribute.descriptor.attribute.value"),
+    new AttributesDescriptor(ConfigurableLocalize.optionsHtmlAttributeDescriptorAttributeValue(),
                              XmlHighlighterColors.HTML_ATTRIBUTE_VALUE),
-    new AttributesDescriptor(OptionsBundle.message("options.html.attribute.descriptor.entity.reference"),
+    new AttributesDescriptor(ConfigurableLocalize.optionsHtmlAttributeDescriptorEntityReference(),
                              XmlHighlighterColors.HTML_ENTITY_REFERENCE),
   };
 
@@ -70,7 +70,7 @@ public class HTMLColorsPage implements ColorSettingsPage {
     ColorDescriptor[] colorDescriptors = new ColorDescriptor[colorKeys.length];
 
     for (int i = 0; i < colorDescriptors.length; i++) {
-      colorDescriptors[i] = new ColorDescriptor(OptionsBundle.message("options.html.attribute.descriptor.tag.tree", i + 1),
+      colorDescriptors[i] = new ColorDescriptor(ConfigurableLocalize.optionsHtmlAttributeDescriptorTagTree(i + 1),
                                                 colorKeys[i], ColorDescriptor.Kind.BACKGROUND);
     }
 

@@ -19,7 +19,7 @@ import consulo.annotation.component.ExtensionImpl;
 import consulo.application.Application;
 import consulo.application.localize.ApplicationLocalize;
 import consulo.colorScheme.setting.AttributesDescriptor;
-import consulo.configurable.OptionsBundle;
+import consulo.configurable.localize.ConfigurableLocalize;
 import consulo.language.editor.colorScheme.setting.ColorSettingsPage;
 import consulo.language.editor.highlight.SyntaxHighlighter;
 import consulo.localize.LocalizeValue;
@@ -30,14 +30,15 @@ import jakarta.inject.Inject;
 @ExtensionImpl
 public class XMLColorsPage implements ColorSettingsPage {
   private static final AttributesDescriptor[] ATTRS = new AttributesDescriptor[] {
-    new AttributesDescriptor(OptionsBundle.message("options.xml.attribute.descriptor.prologue"), XmlHighlighterColors.XML_PROLOGUE),
-    new AttributesDescriptor(OptionsBundle.message("options.xml.attribute.descriptor.comment"), XmlHighlighterColors.XML_COMMENT),
-    new AttributesDescriptor(OptionsBundle.message("options.xml.attribute.descriptor.tag"), XmlHighlighterColors.XML_TAG),
-    new AttributesDescriptor(OptionsBundle.message("options.xml.attribute.descriptor.tag.name"), XmlHighlighterColors.XML_TAG_NAME),
-    new AttributesDescriptor(OptionsBundle.message("options.xml.attribute.descriptor.attribute.name"), XmlHighlighterColors.XML_ATTRIBUTE_NAME),
-    new AttributesDescriptor(OptionsBundle.message("options.xml.attribute.descriptor.attribute.value"), XmlHighlighterColors.XML_ATTRIBUTE_VALUE),
-    new AttributesDescriptor(OptionsBundle.message("options.xml.attribute.descriptor.tag.data"), XmlHighlighterColors.XML_TAG_DATA),
-    new AttributesDescriptor(OptionsBundle.message("options.xml.attribute.descriptor.descriptor.entity,reference"), XmlHighlighterColors.XML_ENTITY_REFERENCE),
+    new AttributesDescriptor(ConfigurableLocalize.optionsXmlAttributeDescriptorPrologue(), XmlHighlighterColors.XML_PROLOGUE),
+    new AttributesDescriptor(ConfigurableLocalize.optionsXmlAttributeDescriptorComment(), XmlHighlighterColors.XML_COMMENT),
+    new AttributesDescriptor(ConfigurableLocalize.optionsXmlAttributeDescriptorTag(), XmlHighlighterColors.XML_TAG),
+    new AttributesDescriptor(ConfigurableLocalize.optionsXmlAttributeDescriptorTagName(), XmlHighlighterColors.XML_TAG_NAME),
+    new AttributesDescriptor(ConfigurableLocalize.optionsXmlAttributeDescriptorAttributeName(), XmlHighlighterColors.XML_ATTRIBUTE_NAME),
+    new AttributesDescriptor(ConfigurableLocalize.optionsXmlAttributeDescriptorAttributeValue(), XmlHighlighterColors.XML_ATTRIBUTE_VALUE),
+    new AttributesDescriptor(ConfigurableLocalize.optionsXmlAttributeDescriptorTagData(), XmlHighlighterColors.XML_TAG_DATA),
+    new AttributesDescriptor(ConfigurableLocalize.optionsXmlAttributeDescriptorDescriptorEntityReference(),
+                             XmlHighlighterColors.XML_ENTITY_REFERENCE),
   };
 
   private final Application myApplication;

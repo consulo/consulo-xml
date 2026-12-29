@@ -16,232 +16,342 @@
 package consulo.xml.javaee;
 
 import com.intellij.xml.config.ConfigFileSearcher;
-import com.intellij.xml.config.ConfigFilesTreeBuilder;
+import com.intellij.xml.config.ConfigFilesTreeModel;
 import com.intellij.xml.index.IndexedRelevantResource;
 import com.intellij.xml.index.XmlNamespaceIndex;
 import com.intellij.xml.index.XsdNamespaceBuilder;
 import com.intellij.xml.util.XmlUtil;
 import consulo.application.ApplicationPropertiesComponent;
-import consulo.colorScheme.EditorColorsManager;
-import consulo.colorScheme.EditorFontType;
-import consulo.dataContext.UiDataProvider;
+import consulo.disposer.Disposable;
+import consulo.disposer.Disposer;
 import consulo.fileChooser.FileChooserDescriptor;
-import consulo.fileChooser.FileSystemTree;
-import consulo.fileChooser.FileSystemTreeFactory;
-import consulo.language.editor.CommonDataKeys;
+import consulo.fileChooser.FileChooserTextBoxBuilder;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
 import consulo.language.util.ModuleUtilCore;
 import consulo.module.Module;
 import consulo.project.Project;
+import consulo.ui.Component;
+import consulo.ui.Tab;
+import consulo.ui.TextBox;
+import consulo.ui.Tree;
+import consulo.ui.TreeExecutor;
+import consulo.ui.TreeNode;
+import consulo.ui.UIAccess;
+import consulo.ui.WidthAndHeight;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.action.*;
-import consulo.ui.ex.awt.ClientProperty;
-import consulo.ui.ex.awt.DialogWrapper;
-import consulo.ui.ex.awt.JBTabbedPane;
-import consulo.ui.ex.awt.ScrollPaneFactory;
-import consulo.ui.ex.awt.event.DocumentAdapter;
-import consulo.ui.ex.awt.tree.ColoredTreeCellRenderer;
-import consulo.ui.ex.awt.tree.TreeUtil;
-import consulo.ui.ex.awtUnsafe.TargetAWT;
-import consulo.ui.font.Font;
+import consulo.ui.ex.action.AnAction;
+import consulo.ui.ex.dialog.Dialog;
+import consulo.ui.ex.dialog.DialogDescriptor;
+import consulo.ui.ex.dialog.DialogService;
+import consulo.ui.ex.dialog.DialogValue;
+import consulo.ui.ex.tree.ApplicationTreeExecutorFactory;
+import consulo.ui.layout.DockLayout;
+import consulo.ui.layout.ScrollableLayout;
+import consulo.ui.layout.TabbedLayout;
+import consulo.ui.layout.VerticalLayout;
+import consulo.ui.util.LabeledBuilder;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.io.FileUtil;
 import consulo.util.lang.StringUtil;
 import consulo.virtualFileSystem.VirtualFile;
+import consulo.virtualFileSystem.VirtualFileManager;
 import consulo.virtualFileSystem.util.VirtualFileUtil;
+import consulo.xml.localize.XmlLocalize;
 import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import javax.swing.event.*;
-import javax.swing.tree.DefaultMutableTreeNode;
-import javax.swing.tree.DefaultTreeModel;
-import javax.swing.tree.TreePath;
-import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.nio.file.FileSystems;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
 /**
+ * Asks for the location of an external resource: one of the known schemas, or any file.
+ *
  * @author Dmitry Avdeev
  * @since 2012-07-17
  */
-public class MapExternalResourceDialog extends DialogWrapper {
+public class MapExternalResourceDialog extends DialogDescriptor {
+    /**
+     * @param location system independent path
+     */
+    public record Mapping(String uri, String location) {
+    }
+
+    private class SchemaSearcher extends ConfigFileSearcher {
+        private SchemaSearcher() {
+            super(myFile == null ? null : ModuleUtilCore.findModuleForPsiElement(myFile), myProject);
+        }
+
+        @Override
+        public Set<PsiFile> search(@Nullable Module module, Project project) {
+            Set<PsiFile> files = new HashSet<>();
+            PsiManager psiManager = PsiManager.getInstance(project);
+            for (IndexedRelevantResource<String, XsdNamespaceBuilder> resource : XmlNamespaceIndex.getAllResources(module, project, null)) {
+                ContainerUtil.addIfNotNull(files, psiManager.findFile(resource.getFile()));
+            }
+            return files;
+        }
+    }
 
     private static final String MAP_EXTERNAL_RESOURCE_SELECTED_TAB = "map.external.resource.selected.tab";
-    private JTextField myUri;
-    private JPanel myMainPanel;
-    private JTree mySchemasTree;
-    private JPanel myExplorerPanel;
-    private JBTabbedPane myTabs;
-    private final FileSystemTree myExplorer;
-    private String myLocation;
+    private static final int SCHEMAS_TAB = 0;
+    private static final int FILE_TAB = 1;
 
-    public MapExternalResourceDialog(String uri, Project project, @Nullable PsiFile file, @Nullable String location) {
-        super(project);
-        setTitle("Map External Resource");
-        myUri.setText(uri);
+    private final Project myProject;
+    private final @Nullable PsiFile myFile;
+    private final String myInitialUri;
+    private final @Nullable String myInitialLocation;
 
-        DefaultMutableTreeNode root = new DefaultMutableTreeNode();
-        mySchemasTree.setModel(new DefaultTreeModel(root));
-        ConfigFileSearcher searcher = new ConfigFileSearcher(file == null ? null : ModuleUtilCore.findModuleForPsiElement(file), project) {
-            @Override
-            public Set<PsiFile> search(@Nullable Module module, Project project) {
-                List<IndexedRelevantResource<String, XsdNamespaceBuilder>> resources = XmlNamespaceIndex.getAllResources(module, project, null);
+    private @Nullable Dialog myDialog;
 
-                HashSet<PsiFile> files = new HashSet<>();
-                PsiManager psiManager = PsiManager.getInstance(project);
-                for (IndexedRelevantResource<String, XsdNamespaceBuilder> resource : resources) {
-                    VirtualFile file = resource.getFile();
-                    PsiFile psiFile = psiManager.findFile(file);
-                    ContainerUtil.addIfNotNull(files, psiFile);
+    private @Nullable TextBox myUriBox;
+    private @Nullable TabbedLayout myTabs;
+    private @Nullable Tab myFileTab;
+    private @Nullable Tree<ConfigFilesTreeModel.Item> mySchemasTree;
+    private FileChooserTextBoxBuilder.@Nullable Controller myFileBox;
+
+    private String myUri = "";
+    private @Nullable String myLocation;
+
+    /**
+     * Taken when the dialog is confirmed, as the components lose their state when it closes.
+     */
+    private @Nullable Mapping myMapping;
+
+    private MapExternalResourceDialog(Project project, @Nullable PsiFile file, @Nullable String uri, @Nullable String location) {
+        super(XmlLocalize.dialogTitleMapExternalResource());
+        myProject = project;
+        myFile = file;
+        myInitialUri = StringUtil.notNullize(uri);
+        myInitialLocation = location;
+    }
+
+    /**
+     * @param file     the file which refers to the resource, if there is one
+     * @param location the location the resource has so far
+     * @return a future which is failed when the dialog is cancelled
+     */
+    @RequiredUIAccess
+    public static CompletableFuture<Mapping> showAsync(
+        @Nullable Component parent,
+        Project project,
+        @Nullable PsiFile file,
+        @Nullable String uri,
+        @Nullable String location
+    ) {
+        MapExternalResourceDialog descriptor = new MapExternalResourceDialog(project, file, uri, location);
+
+        DialogService dialogService = project.getApplication().getInstance(DialogService.class);
+        Dialog dialog = parent == null ? dialogService.build(project, descriptor) : dialogService.build(parent, descriptor);
+        descriptor.myDialog = dialog;
+        return dialog.showAsync().thenApply(value -> descriptor.getMapping());
+    }
+
+    /**
+     * @param location a path or an url, a path may lead into an archive
+     */
+    static @Nullable VirtualFile findFile(@Nullable String location) {
+        return StringUtil.isEmptyOrSpaces(location) ? null : VirtualFileUtil.findRelativeFile(location.trim(), null);
+    }
+
+    @Override
+    public WidthAndHeight getInitialSize() {
+        return WidthAndHeight.ofFont(50, 35);
+    }
+
+    @RequiredUIAccess
+    @Override
+    public Component createCenterComponent(Disposable uiDisposable) {
+        TextBox uriBox = TextBox.create(myInitialUri);
+        uriBox.addValueListener(event -> updateState());
+        myUriBox = uriBox;
+
+        TreeExecutor executor = myProject.getApplication()
+            .getInstance(ApplicationTreeExecutorFactory.class)
+            .forBackgroundThreadWithReadAction(uiDisposable);
+        Tree<ConfigFilesTreeModel.Item> tree = createSchemasTree(executor, uiDisposable);
+        mySchemasTree = tree;
+
+        FileChooserTextBoxBuilder.Controller fileBox = createFileBox(uiDisposable);
+        myFileBox = fileBox;
+
+        VerticalLayout filePanel = VerticalLayout.create();
+        filePanel.add(LabeledBuilder.filled(XmlLocalize.labelEditExternalResourcePath(), fileBox.getComponent()));
+
+        ApplicationPropertiesComponent properties = ApplicationPropertiesComponent.getInstance();
+
+        TabbedLayout tabs = TabbedLayout.create();
+        tabs.addTab(XmlLocalize.mapExternalResourceTabSchemas(), ScrollableLayout.create(tree));
+        Tab fileTab = tabs.addTab(XmlLocalize.mapExternalResourceTabFile(), filePanel);
+        myTabs = tabs;
+        myFileTab = fileTab;
+        if (properties.getInt(MAP_EXTERNAL_RESOURCE_SELECTED_TAB, SCHEMAS_TAB) == FILE_TAB) {
+            fileTab.select();
+        }
+        tabs.addSelectListener(event -> {
+            properties.setValue(MAP_EXTERNAL_RESOURCE_SELECTED_TAB, Integer.toString(isFileTabSelected() ? FILE_TAB : SCHEMAS_TAB));
+            updateState();
+        });
+
+        updateState();
+
+        tree.expandAll();
+        executor.execute(tree, this::findInitialSchema).whenCompleteAsync((schema, error) -> {
+            if (schema != null) {
+                selectSchema(tree, fileBox, schema);
+            }
+        }, UIAccess.current());
+
+        DockLayout layout = DockLayout.create();
+        layout.top(LabeledBuilder.filled(XmlLocalize.labelEditExternalResourceUri(), uriBox));
+        layout.center(tabs);
+        return layout;
+    }
+
+    @RequiredUIAccess
+    private Tree<ConfigFilesTreeModel.Item> createSchemasTree(TreeExecutor executor, Disposable uiDisposable) {
+        Tree<ConfigFilesTreeModel.Item> tree = Tree.create(new ConfigFilesTreeModel(SchemaSearcher::new), executor);
+        Disposer.register(uiDisposable, tree.destroyHook());
+        tree.setSpeedSearchConverter(node -> {
+            ConfigFilesTreeModel.Item item = node.getValue();
+            return item == null ? "" : item.getName().get();
+        });
+        tree.addSelectListener(event -> updateState());
+        tree.addDoubleClickListener(event -> {
+            ConfigFilesTreeModel.Item item = event.getValue().getValue();
+            if (item != null && item.getFile() != null) {
+                updateState();
+                confirm();
+            }
+        });
+        return tree;
+    }
+
+    @RequiredUIAccess
+    private FileChooserTextBoxBuilder.Controller createFileBox(Disposable uiDisposable) {
+        FileChooserTextBoxBuilder.Controller fileBox = FileChooserTextBoxBuilder.create(myProject)
+            .dialogTitle(XmlLocalize.dialogTitleExternalResource())
+            .fileChooserDescriptor(new FileChooserDescriptor(true, false, false, false, true, false))
+            .uiDisposable(uiDisposable)
+            .build();
+        fileBox.addPathChosenListener(path -> {
+            // the text is only the path inside of the archive
+            if (path.getFileSystem() != FileSystems.getDefault()) {
+                VirtualFile file = VirtualFileManager.getInstance().findFileByNioPath(path);
+                if (file != null) {
+                    // from now on the text is a local path again, the next browse starts at the archive
+                    fileBox.setFileSystem(null);
+                    setFile(fileBox, file.getPath());
                 }
-                return files;
             }
-        };
-        searcher.search();
-        new ConfigFilesTreeBuilder(mySchemasTree).buildTree(root, searcher);
-        TreeUtil.expandAll(mySchemasTree);
-        mySchemasTree.setRootVisible(false);
-        mySchemasTree.setShowsRootHandles(true);
+        });
+        if (myInitialLocation != null) {
+            setFile(fileBox, myInitialLocation);
+        }
+        fileBox.getComponent().addValueListener(event -> updateState());
+        return fileBox;
+    }
 
-        ColoredTreeCellRenderer renderer = new ColoredTreeCellRenderer() {
-            @RequiredUIAccess
-            @Override
-            public void customizeCellRenderer(JTree tree, Object value, boolean selected, boolean expanded, boolean leaf, int row, boolean hasFocus) {
-                ConfigFilesTreeBuilder.renderNode(value, expanded, this);
+    @RequiredUIAccess
+    @Override
+    public @Nullable Component getPreferredFocusedComponent() {
+        return myInitialUri.isEmpty() || isFileTabSelected() ? myUriBox : mySchemasTree;
+    }
+
+    @Override
+    public boolean doUpdateOkButtonState() {
+        return !myUri.isEmpty() && myLocation != null;
+    }
+
+    @RequiredUIAccess
+    @Override
+    public boolean canHandle(AnAction action, @Nullable DialogValue value) {
+        if (isDefaultAction(action)) {
+            if (!doUpdateOkButtonState()) {
+                return false;
             }
-        };
-        Font font = EditorColorsManager.getInstance().getGlobalScheme().getFont(EditorFontType.PLAIN);
-        renderer.setFont(TargetAWT.to(font));
+            myMapping = createMapping();
+        }
+        return true;
+    }
 
-        mySchemasTree.setCellRenderer(renderer);
-        MouseAdapter mouseAdapter = new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() > 1 && isOKActionEnabled()) {
-                    doOKAction();
+    private Mapping createMapping() {
+        return new Mapping(myUri, StringUtil.notNullize(myLocation));
+    }
+
+    private Mapping getMapping() {
+        Mapping mapping = myMapping;
+        return mapping == null ? createMapping() : mapping;
+    }
+
+    /**
+     * Runs under the read lock.
+     */
+    private @Nullable VirtualFile findInitialSchema() {
+        if (myFile != null) {
+            PsiFile schema = myFile.isValid() ? XmlUtil.findNamespaceByLocation(myFile, myInitialUri) : null;
+            return schema == null ? null : schema.getVirtualFile();
+        }
+        return findFile(myInitialLocation);
+    }
+
+    @RequiredUIAccess
+    private static void selectSchema(
+        Tree<ConfigFilesTreeModel.Item> tree,
+        FileChooserTextBoxBuilder.Controller fileBox,
+        VirtualFile schema
+    ) {
+        if (fileBox.getValue().isEmpty()) {
+            setFile(fileBox, schema.getPath());
+        }
+
+        TreeNode<ConfigFilesTreeModel.Item> root = tree.getRootNode();
+        if (root != null && tree.getSelectedNode() == null) {
+            root.findChildDeep(item -> item != null && schema.equals(item.getFile())).whenCompleteAsync((node, error) -> {
+                if (node != null && tree.getSelectedNode() == null) {
+                    tree.select(node);
                 }
-            }
-        };
-        mySchemasTree.addMouseListener(mouseAdapter);
-
-        myUri.getDocument().addDocumentListener(new DocumentAdapter() {
-            @Override
-            protected void textChanged(DocumentEvent e) {
-                validateInput();
-            }
-        });
-        mySchemasTree.getSelectionModel().addTreeSelectionListener(new TreeSelectionListener() {
-            @Override
-            public void valueChanged(TreeSelectionEvent e) {
-                validateInput();
-            }
-        });
-
-        myExplorer = FileSystemTreeFactory.getInstance().createFileSystemTree(project, new FileChooserDescriptor(true, false, false, false, true, false));
-
-        myExplorer.addListener(new FileSystemTree.Listener() {
-            @Override
-            public void selectionChanged(List<? extends VirtualFile> selection) {
-                validateInput();
-            }
-        }, myExplorer);
-        myExplorer.getTree().addMouseListener(mouseAdapter);
-
-        myExplorerPanel.add(ScrollPaneFactory.createScrollPane(myExplorer.getTree()), BorderLayout.CENTER);
-
-        AnAction actionGroup = ActionManager.getInstance().getAction("FileChooserToolbar");
-        ActionToolbar toolbar = ActionManager.getInstance().createActionToolbar(ActionPlaces.UNKNOWN, (ActionGroup) actionGroup, true);
-        toolbar.setTargetComponent(myExplorerPanel);
-        myExplorerPanel.add(toolbar.getComponent(), BorderLayout.NORTH);
-
-        PsiFile schema = null;
-        if (file != null) {
-            schema = XmlUtil.findNamespaceByLocation(file, uri);
-        }
-        else if (location != null) {
-            VirtualFile virtualFile = VirtualFileUtil.findRelativeFile(location, null);
-            if (virtualFile != null) {
-                schema = PsiManager.getInstance(project).findFile(virtualFile);
-            }
-        }
-
-        if (schema != null) {
-            DefaultMutableTreeNode node = TreeUtil.findNodeWithObject(root, schema);
-            if (node != null) {
-                TreeUtil.selectNode(mySchemasTree, node);
-            }
-            myExplorer.select(schema.getVirtualFile(), null);
-        }
-
-        int index = ApplicationPropertiesComponent.getInstance().getInt(MAP_EXTERNAL_RESOURCE_SELECTED_TAB, 0);
-        myTabs.setSelectedIndex(index);
-        myTabs.getModel().addChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(ChangeEvent e) {
-                ApplicationPropertiesComponent.getInstance().setValue(MAP_EXTERNAL_RESOURCE_SELECTED_TAB, Integer.toString(myTabs.getSelectedIndex()));
-            }
-        });
-        init();
-    }
-
-    @Override
-    protected void processDoNotAskOnOk(int exitCode) {
-        super.processDoNotAskOnOk(exitCode);
-        // store it since explorer will be disposed
-        myLocation = getResourceLocation();
-    }
-
-    private void validateInput() {
-        setOKActionEnabled(!StringUtil.isEmpty(myUri.getText()) && getResourceLocation() != null);
-    }
-
-    @Override
-    protected JComponent createCenterPanel() {
-        return myMainPanel;
-    }
-
-    @Override
-    public JComponent getPreferredFocusedComponent() {
-        return StringUtil.isEmpty(myUri.getText()) ? myUri : mySchemasTree;
-    }
-
-    public String getUri() {
-        return myUri.getText();
-    }
-
-    @Nullable
-    public String getResourceLocation() {
-        if (myLocation != null) {
-            return myLocation;
-        }
-
-        if (myTabs.getSelectedIndex() == 0) {
-            TreePath path = mySchemasTree.getSelectionPath();
-            if (path == null) {
-                return null;
-            }
-            Object object = ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
-            if (!(object instanceof PsiFile)) {
-                return null;
-            }
-            return FileUtil.toSystemIndependentName(((PsiFile) object).getVirtualFile().getPath());
-        }
-        else {
-            VirtualFile file = myExplorer.getSelectedFile();
-            return file == null ? null : FileUtil.toSystemIndependentName(file.getPath());
+            }, UIAccess.current());
         }
     }
 
-    private void createUIComponents() {
-        myExplorerPanel = new JPanel(new BorderLayout());
+    @RequiredUIAccess
+    private static void setFile(FileChooserTextBoxBuilder.Controller fileBox, String path) {
+        fileBox.setValue(FileUtil.toSystemDependentName(path));
+    }
 
-        ClientProperty.put(myExplorerPanel, UiDataProvider.KEY, sink -> {
-            sink.lazy(CommonDataKeys.VIRTUAL_FILE_ARRAY, myExplorer::getSelectedFiles);
-            sink.set(FileSystemTree.DATA_KEY, myExplorer);
-        });
+    private boolean isFileTabSelected() {
+        return myTabs != null && myFileTab != null && myTabs.getSelectedTab() == myFileTab;
+    }
+
+    @RequiredUIAccess
+    private void updateState() {
+        myUri = myUriBox == null ? "" : StringUtil.notNullize(myUriBox.getValue()).trim();
+
+        VirtualFile file = getSelectedFile();
+        myLocation = file == null ? null : FileUtil.toSystemIndependentName(file.getPath());
+
+        updateOkButtonState();
+    }
+
+    @RequiredUIAccess
+    private @Nullable VirtualFile getSelectedFile() {
+        if (isFileTabSelected()) {
+            VirtualFile file = myFileBox == null ? null : findFile(myFileBox.getValue());
+            return file == null || file.isDirectory() ? null : file;
+        }
+
+        TreeNode<ConfigFilesTreeModel.Item> node = mySchemasTree == null ? null : mySchemasTree.getSelectedNode();
+        ConfigFilesTreeModel.Item item = node == null ? null : node.getValue();
+        return item == null ? null : item.getFile();
+    }
+
+    @RequiredUIAccess
+    private void confirm() {
+        if (myDialog != null && doUpdateOkButtonState()) {
+            myMapping = createMapping();
+            myDialog.doOkAction(getOkValue());
+        }
     }
 }

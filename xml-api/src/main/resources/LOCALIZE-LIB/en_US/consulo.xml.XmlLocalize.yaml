@@ -84,14 +84,28 @@ color.rgb:
     text: Color RGB:\&nbsp; {0}
 column.name.edit.external.resource.location:
     text: Location
+column.name.edit.external.resource.project:
+    text: Project
 column.name.edit.external.resource.uri:
     text: URI
 command.name.generate.xml.tag:
     text: Generate XML Tag
+config.files.tree.file.type:
+    text: "{0} context files"
 custom.html.tag:
     text: Custom Html Tag
+default.html.language.level:
+    text: Default HTML language level
+default.html.language.level.html4:
+    text: HTML 4 ("http://www.w3.org/TR/html4/loose.dtd")
+default.html.language.level.html5:
+    text: HTML 5
+default.html.language.level.other:
+    text: 'Other doctype:'
 dialog.title.external.resource:
     text: External Resource
+dialog.title.map.external.resource:
+    text: Map External Resource
 display.name.edit.external.resource:
     text: Schemas and DTDs
 display.name.firefox.settings:
@@ -253,9 +267,9 @@ invalid.url.title:
 jsp.inspections.group.name:
     text: JSP Inspections
 label.edit.external.resource.configure.external.resources:
-    text: '&External Schemas and DTDs'
+    text: External Schemas and DTDs
 label.edit.external.resource.configure.ignored.resources:
-    text: '&Ignored Schemas and DTDs'
+    text: Ignored Schemas and DTDs
 label.edit.external.resource.path:
     text: 'Path:'
 label.edit.external.resource.uri:
@@ -270,6 +284,10 @@ local.elements.types.option.name:
     text: local elements/types
 manually.setup.external.resource:
     text: Manually Setup External Resource
+map.external.resource.tab.file:
+    text: File
+map.external.resource.tab.schemas:
+    text: Schemas
 namespace.alias:
     text: namespace
 negative.number.validation.problem:
@@ -282,10 +300,6 @@ new.xhtml.file.kind:
     text: XHTML File
 no.class.in.selected.text.editor.error.message:
     text: No class in selected text editor
-no.external.resources:
-    text: No external resources
-no.ignored.resources:
-    text: No ignored resources
 open_in.list.popup.title:
     text: Preview file in...
 open_in.list.prefix:
