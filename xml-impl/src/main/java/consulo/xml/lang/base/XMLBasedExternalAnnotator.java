@@ -15,22 +15,22 @@
  */
 package consulo.xml.lang.base;
 
-import consulo.xml.descriptor.XmlNSDescriptor;
-import consulo.xml.language.psi.util.XmlTagUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.language.editor.annotation.AnnotationBuilder;
 import consulo.language.editor.annotation.AnnotationHolder;
 import consulo.language.editor.annotation.ExternalAnnotator;
 import consulo.language.editor.annotation.HighlightSeverity;
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
+import consulo.xml.descriptor.XmlNSDescriptor;
 import consulo.xml.language.Validator;
 import consulo.xml.language.psi.XmlDocument;
 import consulo.xml.language.psi.XmlFile;
 import consulo.xml.language.psi.XmlTag;
 import consulo.xml.language.psi.XmlToken;
+import consulo.xml.language.psi.util.XmlTagUtil;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -75,11 +75,11 @@ public abstract class XMLBasedExternalAnnotator
         annotationResult.apply(holder);
     }
 
-    private static void appendFixes(AnnotationBuilder builder, IntentionAction... actions) {
+    private static void appendFixes(AnnotationBuilder builder, LocalQuickFix... actions) {
         if (actions == null) {
             return;
         }
-        for (IntentionAction action : actions) {
+        for (LocalQuickFix action : actions) {
             builder.newFix(action);
         }
     }
@@ -109,7 +109,7 @@ public abstract class XMLBasedExternalAnnotator
         LocalizeValue message,
         Validator.ValidationHost.ErrorType type,
         AnnotationHolder myHolder,
-        IntentionAction... fixes
+        LocalQuickFix... fixes
     ) {
         if (message.isNotEmpty()) {
             if (context instanceof XmlTag tag) {
@@ -129,7 +129,7 @@ public abstract class XMLBasedExternalAnnotator
         LocalizeValue message,
         Validator.ValidationHost.ErrorType type,
         AnnotationHolder myHolder,
-        IntentionAction... actions
+        LocalQuickFix... actions
     ) {
         XmlToken childByRole = XmlTagUtil.getStartTagNameElement(tag);
 
@@ -145,7 +145,7 @@ public abstract class XMLBasedExternalAnnotator
         Validator.ValidationHost.ErrorType type,
         LocalizeValue message,
         AnnotationHolder myHolder,
-        IntentionAction... actions
+        LocalQuickFix... actions
     ) {
         if (childByRole != null) {
             HighlightSeverity severity =

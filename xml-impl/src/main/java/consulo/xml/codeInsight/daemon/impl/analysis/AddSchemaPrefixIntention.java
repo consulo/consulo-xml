@@ -19,28 +19,30 @@ import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.Result;
-import consulo.codeEditor.Editor;
+import consulo.language.Language;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiReference;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.InputValidator;
 import consulo.ui.ex.awt.Messages;
 import consulo.ui.ex.awt.UIUtil;
-import consulo.xml.language.psi.XmlRecursiveElementVisitor;
-import consulo.xml.psi.impl.source.resolve.reference.impl.providers.TypeOrElementOrAttributeReference;
-import consulo.xml.psi.impl.source.xml.SchemaPrefixReference;
+import consulo.xml.intention.localize.XmlIntentionLocalize;
+import consulo.xml.language.XMLLanguage;
+import consulo.xml.language.XmlFileType;
 import consulo.xml.language.psi.XmlAttribute;
 import consulo.xml.language.psi.XmlAttributeValue;
 import consulo.xml.language.psi.XmlElement;
+import consulo.xml.language.psi.XmlRecursiveElementVisitor;
 import consulo.xml.language.psi.XmlTag;
-
+import consulo.xml.psi.impl.source.resolve.reference.impl.providers.TypeOrElementOrAttributeReference;
+import consulo.xml.psi.impl.source.xml.SchemaPrefixReference;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -51,12 +53,39 @@ import java.util.Set;
  * @author Konstantin Bulenkov
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "xml.insert.namespace.prefix", fileExtensions = "xml", categories = "XML")
-public class AddSchemaPrefixIntention extends PsiElementBaseIntentionAction {
-    public static final String NAME = "Insert Namespace Prefix";
+public class AddSchemaPrefixIntention extends ElementIntentionTool {
+    @Override
+    public String getId() {
+        return "xml.insert.namespace.prefix";
+    }
 
-    public AddSchemaPrefixIntention() {
-        setText(LocalizeValue.localizeTODO(NAME));
+    @Override
+    public LocalizeValue getName() {
+        return XmlIntentionLocalize.addSchemaPrefixName();
+    }
+
+    @Override
+    public Language getLanguage() {
+        return XMLLanguage.INSTANCE;
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[0];
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return XmlIntentionLocalize.addSchemaPrefixDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            XmlFileType.INSTANCE,
+            XmlIntentionLocalize.addSchemaPrefixBefore(),
+            XmlIntentionLocalize.addSchemaPrefixAfter()
+        ));
     }
 
     @Override
@@ -66,7 +95,8 @@ public class AddSchemaPrefixIntention extends PsiElementBaseIntentionAction {
 
     @Override
     @RequiredUIAccess
-    public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+    protected void applyFix(IntentionContext context, PsiElement element) {
+        Project project = context.project();
         XmlAttribute xmlns = getXmlnsDeclaration(element);
         if (xmlns == null) {
             return;
@@ -79,7 +109,7 @@ public class AddSchemaPrefixIntention extends PsiElementBaseIntentionAction {
             String nsPrefix = Messages.showInputDialog(
                 project,
                 "Namespace Prefix:",
-                NAME,
+                getName().get(),
                 UIUtil.getInformationIcon(),
                 "",
                 new InputValidator() {
@@ -101,7 +131,7 @@ public class AddSchemaPrefixIntention extends PsiElementBaseIntentionAction {
             }
             List<XmlTag> tags = new ArrayList<>();
             List<XmlAttributeValue> values = new ArrayList<>();
-            new WriteCommandAction(project, NAME, tag.getContainingFile()) {
+            new WriteCommandAction(project, getName().get(), tag.getContainingFile()) {
                 @Override
                 @RequiredWriteAction
                 protected void run(Result result) throws Throwable {
@@ -150,8 +180,9 @@ public class AddSchemaPrefixIntention extends PsiElementBaseIntentionAction {
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiElement element) {
-        return getXmlnsDeclaration(element) != null;
+    @RequiredReadAction
+    protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
+        return getXmlnsDeclaration(element) == null ? null : getName();
     }
 
     @Nullable

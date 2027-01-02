@@ -18,20 +18,20 @@ package consulo.xml.codeInspection.htmlInspections;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.AutoPopupController;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.EditorQuickFixOnPsiElement;
 import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.xml.localize.XmlErrorLocalize;
-import consulo.xml.language.psi.XmlElementFactory;
 import consulo.xml.language.psi.XmlAttribute;
 import consulo.xml.language.psi.XmlAttributeValue;
+import consulo.xml.language.psi.XmlElementFactory;
+import consulo.xml.localize.XmlErrorLocalize;
 import org.jspecify.annotations.Nullable;
 
-public class AddAttributeValueIntentionFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class AddAttributeValueIntentionFix extends EditorQuickFixOnPsiElement {
     public AddAttributeValueIntentionFix(@Nullable PsiElement element) {
         super(element);
     }

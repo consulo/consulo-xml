@@ -16,14 +16,11 @@
 package consulo.xml.util.xml.highlighting;
 
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.ide.localize.IdeLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.annotation.HighlightSeverity;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
-import consulo.language.editor.intention.SyntheticIntentionAction;
-import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiReference;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
@@ -40,14 +37,14 @@ import consulo.xml.dom.editor.DomElementAnnotationHolder;
 import consulo.xml.dom.editor.DomElementProblemDescriptor;
 import consulo.xml.dom.editor.DomElementsAnnotator;
 import consulo.xml.dom.editor.DomHighlightingHelper;
-import consulo.xml.localize.XmlLocalize;
-import consulo.xml.language.psi.XmlAttributeValue;
-import consulo.xml.language.psi.XmlElement;
-import consulo.xml.language.psi.XmlTag;
-import consulo.xml.util.xml.impl.*;
 import consulo.xml.dom.reflect.AbstractDomChildrenDescription;
 import consulo.xml.dom.reflect.DomCollectionChildDescription;
 import consulo.xml.dom.reflect.DomGenericInfo;
+import consulo.xml.language.psi.XmlAttributeValue;
+import consulo.xml.language.psi.XmlElement;
+import consulo.xml.language.psi.XmlTag;
+import consulo.xml.localize.XmlLocalize;
+import consulo.xml.util.xml.impl.*;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
@@ -267,7 +264,7 @@ public class DomHighlightingHelperImpl extends DomHighlightingHelper {
         return true;
     }
 
-    private static class AddRequiredSubtagFix implements LocalQuickFix, SyntheticIntentionAction {
+    private static class AddRequiredSubtagFix implements LocalQuickFix {
         private final String myTagName;
         private final String myTagNamespace;
         private final XmlTag myParentTag;
@@ -284,21 +281,6 @@ public class DomHighlightingHelperImpl extends DomHighlightingHelper {
         }
 
         @Override
-        public LocalizeValue getText() {
-            return getName();
-        }
-
-        @Override
-        public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-            return true;
-        }
-
-        @Override
-        public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
-            doFix();
-        }
-
-        @Override
         public boolean startInWriteAction() {
             return true;
         }
@@ -306,10 +288,6 @@ public class DomHighlightingHelperImpl extends DomHighlightingHelper {
         @Override
         @RequiredUIAccess
         public void applyFix(Project project, ProblemDescriptor descriptor) {
-            doFix();
-        }
-
-        private void doFix() {
             if (!FileModificationService.getInstance().prepareFileForWrite(myParentTag.getContainingFile())) {
                 return;
             }

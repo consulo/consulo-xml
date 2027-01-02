@@ -17,9 +17,7 @@ package com.intellij.xml;
 
 import consulo.annotation.component.ComponentScope;
 import consulo.annotation.component.ExtensionAPI;
-import consulo.language.editor.intention.IntentionAction;
 import consulo.language.editor.inspection.LocalQuickFix;
-
 import consulo.xml.language.psi.XmlAttribute;
 import consulo.xml.language.psi.XmlTag;
 import org.jspecify.annotations.Nullable;
@@ -35,7 +33,7 @@ public abstract class XmlUndefinedElementFixProvider {
      * providers should be asked
      */
     @Nullable
-    public IntentionAction[] createFixes(XmlAttribute attribute) {
+    public LocalQuickFix[] createFixes(XmlAttribute attribute) {
         return null;
     }
 

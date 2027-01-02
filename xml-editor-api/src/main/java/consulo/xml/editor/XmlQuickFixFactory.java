@@ -19,12 +19,10 @@ import consulo.annotation.component.ComponentScope;
 import consulo.annotation.component.ServiceAPI;
 import consulo.application.Application;
 import consulo.language.editor.inspection.LocalQuickFix;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
 import consulo.language.psi.PsiElement;
 import consulo.xml.language.psi.XmlAttribute;
 import consulo.xml.language.psi.XmlTag;
 import consulo.xml.language.psi.XmlToken;
-
 import org.jspecify.annotations.Nullable;
 
 @ServiceAPI(ComponentScope.APPLICATION)
@@ -33,9 +31,9 @@ public abstract class XmlQuickFixFactory {
     return Application.get().getService(XmlQuickFixFactory.class);
   }
 
-  public abstract LocalQuickFixAndIntentionActionOnPsiElement insertRequiredAttributeFix(XmlTag tag, String attrName, String... values);
+  public abstract LocalQuickFix insertRequiredAttributeFix(XmlTag tag, String attrName, String... values);
 
   public abstract LocalQuickFix createNSDeclarationIntentionFix(PsiElement element, String namespacePrefix, @Nullable XmlToken token);
 
-  public abstract LocalQuickFixAndIntentionActionOnPsiElement addAttributeValueFix(XmlAttribute attribute);
+  public abstract LocalQuickFix addAttributeValueFix(XmlAttribute attribute);
 }

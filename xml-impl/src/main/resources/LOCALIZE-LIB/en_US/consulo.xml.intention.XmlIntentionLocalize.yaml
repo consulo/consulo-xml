@@ -1,0 +1,4 @@
+add.schema.prefix.name:
+    text: Insert Namespace Prefix
+convert.schema.prefix.to.default.name:
+    text: Set Namespace Prefix to Empty

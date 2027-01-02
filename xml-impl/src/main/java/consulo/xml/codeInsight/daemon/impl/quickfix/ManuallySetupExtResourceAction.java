@@ -15,9 +15,7 @@
  */
 package consulo.xml.codeInsight.daemon.impl.quickfix;
 
-import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.IntentionMetaData;
 import consulo.language.psi.PsiFile;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
@@ -31,11 +29,9 @@ import consulo.xml.localize.XmlLocalize;
 /**
  * @author mike
  */
-@ExtensionImpl
-@IntentionMetaData(ignoreId = "xml.manually.setup.external.resource", fileExtensions = "xml", categories = "XML")
 public class ManuallySetupExtResourceAction extends BaseExtResourceAction {
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return XmlLocalize.manuallySetupExternalResource();
     }
 
@@ -51,10 +47,5 @@ public class ManuallySetupExtResourceAction extends BaseExtResourceAction {
                 );
             }
         }, UIAccess.current());
-    }
-
-    @Override
-    public boolean startInWriteAction() {
-        return false;
     }
 }

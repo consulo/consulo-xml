@@ -17,23 +17,20 @@ package org.intellij.plugins.relaxNG.xml.dom.impl;
 
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
-import consulo.localize.LocalizeValue;
-
-import consulo.language.editor.inspection.ProblemDescriptor;
-import consulo.codeEditor.Editor;
-import consulo.language.psi.PsiFile;
-import consulo.project.Project;
-import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiReference;
-import consulo.xml.language.psi.XmlElementFactory;
-import consulo.language.psi.util.PsiTreeUtil;
-import consulo.xml.language.psi.XmlTag;
-import consulo.xml.language.psi.XmlText;
-import consulo.language.util.IncorrectOperationException;
 import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.inspection.LocalQuickFix;
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiReference;
+import consulo.language.psi.util.PsiTreeUtil;
+import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
+import consulo.project.Project;
+import consulo.xml.language.psi.XmlElementFactory;
+import consulo.xml.language.psi.XmlTag;
+import consulo.xml.language.psi.XmlText;
 import org.intellij.plugins.relaxNG.ApplicationLoader;
 import org.intellij.plugins.relaxNG.xml.dom.RngGrammar;
 import org.jspecify.annotations.Nullable;
@@ -44,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  * @author sweinreuter
  * @since 2007-07-17
  */
-class CreatePatternFix implements IntentionAction, LocalQuickFix {
+class CreatePatternFix implements LocalQuickFix {
     private final PsiReference myReference;
 
     public CreatePatternFix(PsiReference reference) {
@@ -53,14 +50,8 @@ class CreatePatternFix implements IntentionAction, LocalQuickFix {
 
     @Override
     @RequiredReadAction
-    public LocalizeValue getText() {
-        return LocalizeValue.localizeTODO("Create Pattern '" + myReference.getCanonicalText() + "'");
-    }
-
-    @Override
-    @RequiredReadAction
     public LocalizeValue getName() {
-        return getText();
+        return LocalizeValue.localizeTODO("Create Pattern '" + myReference.getCanonicalText() + "'");
     }
 
     @Override
@@ -79,7 +70,7 @@ class CreatePatternFix implements IntentionAction, LocalQuickFix {
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return isAvailable();
     }
 
@@ -92,12 +83,6 @@ class CreatePatternFix implements IntentionAction, LocalQuickFix {
             RngGrammar grammar = ((DefinitionReference) myReference).getScope();
             return grammar != null && grammar.getXmlTag() != null;
         }
-    }
-
-    @Override
-    @RequiredWriteAction
-    public void invoke(Project project, Editor editor, PsiFile file) throws consulo.language.util.IncorrectOperationException {
-        doFix();
     }
 
     @RequiredWriteAction

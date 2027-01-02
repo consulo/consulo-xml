@@ -17,7 +17,6 @@ package consulo.xml.codeInspection;
 
 import consulo.annotation.component.ServiceImpl;
 import consulo.language.editor.inspection.LocalQuickFix;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
 import consulo.language.psi.PsiElement;
 import consulo.xml.codeInsight.daemon.impl.analysis.CreateNSDeclarationIntentionFix;
 import consulo.xml.codeInsight.daemon.impl.analysis.InsertRequiredAttributeFix;
@@ -27,14 +26,13 @@ import consulo.xml.language.psi.XmlAttribute;
 import consulo.xml.language.psi.XmlTag;
 import consulo.xml.language.psi.XmlToken;
 import jakarta.inject.Singleton;
-
 import org.jspecify.annotations.Nullable;
 
 @Singleton
 @ServiceImpl
 public class XmlQuickFixFactoryImpl extends XmlQuickFixFactory {
   @Override
-  public LocalQuickFixAndIntentionActionOnPsiElement insertRequiredAttributeFix(XmlTag tag, String attrName, String... values) {
+  public LocalQuickFix insertRequiredAttributeFix(XmlTag tag, String attrName, String... values) {
     return new InsertRequiredAttributeFix(tag, attrName, values);
   }
 
@@ -44,7 +42,7 @@ public class XmlQuickFixFactoryImpl extends XmlQuickFixFactory {
   }
 
   @Override
-  public LocalQuickFixAndIntentionActionOnPsiElement addAttributeValueFix(XmlAttribute attribute) {
+  public LocalQuickFix addAttributeValueFix(XmlAttribute attribute) {
     return new AddAttributeValueIntentionFix(attribute);
   }
 }

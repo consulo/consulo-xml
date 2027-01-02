@@ -16,9 +16,9 @@
 package consulo.xml.codeInspection.htmlInspections;
 
 import consulo.language.editor.inspection.InspectionToolState;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.UnfairLocalInspectionTool;
 import consulo.language.editor.inspection.localize.InspectionLocalize;
-import consulo.language.editor.intention.IntentionAction;
 import consulo.language.editor.rawHighlight.HighlightDisplayLevel;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
@@ -59,8 +59,8 @@ public abstract class RequiredAttributesInspectionBase extends XmlSuppressableIn
         return new XmlEntitiesInspectionState(InspectionLocalize.inspectionJavadocHtmlNotRequiredLabelText());
     }
 
-    public static IntentionAction getIntentionAction(String name) {
-        return new AddHtmlTagOrAttributeToCustomsIntention(
+    public static LocalQuickFix getIntentionAction(String name) {
+        return new AddCustomTagOrAttributeIntentionAction(
             XmlEntitiesInspection.REQUIRED_ATTRIBUTES_SHORT_NAME,
             name,
             XmlLocalize.addOptionalHtmlAttribute(name)

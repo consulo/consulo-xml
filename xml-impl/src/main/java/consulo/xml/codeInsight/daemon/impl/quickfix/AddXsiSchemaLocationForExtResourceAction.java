@@ -17,28 +17,26 @@ package consulo.xml.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.xml.util.XmlUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
 import consulo.document.util.TextRange;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
-import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.util.collection.ArrayUtil;
 import consulo.xml.codeInsight.daemon.impl.analysis.CreateNSDeclarationIntentionFix;
-import consulo.xml.localize.XmlErrorLocalize;
-import consulo.xml.localize.XmlLocalize;
-import consulo.xml.language.psi.XmlElementFactory;
 import consulo.xml.language.psi.XmlAttribute;
 import consulo.xml.language.psi.XmlAttributeValue;
+import consulo.xml.language.psi.XmlElementFactory;
 import consulo.xml.language.psi.XmlFile;
 import consulo.xml.language.psi.XmlTag;
+import consulo.xml.localize.XmlErrorLocalize;
+import consulo.xml.localize.XmlLocalize;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,14 +44,12 @@ import java.util.List;
 /**
  * @author maxim.mossienko
  */
-@ExtensionImpl
-@IntentionMetaData(ignoreId = "xml.add.xsi.schema.location.for.external.resource", fileExtensions = "xml", categories = "XML")
 public class AddXsiSchemaLocationForExtResourceAction extends BaseExtResourceAction {
     private static final String XMLNS_XSI_ATTR_NAME = "xmlns:xsi";
     private static final String XSI_SCHEMA_LOCATION_ATTR_NAME = "xsi:schemaLocation";
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return XmlLocalize.addXsiSchemaLocationForExternalResource();
     }
 
@@ -82,7 +78,7 @@ public class AddXsiSchemaLocationForExtResourceAction extends BaseExtResourceAct
             file.getProject(),
             attrName -> doIt(file, editor, uri, tag, attrName),
             XmlErrorLocalize.selectNamespaceLocationTitle().get(),
-            this,
+            getName(),
             editor
         );
     }
@@ -120,12 +116,13 @@ public class AddXsiSchemaLocationForExtResourceAction extends BaseExtResourceAct
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
+        PsiFile file = descriptor.getFile();
         if (!(file instanceof XmlFile)) {
             return false;
         }
 
-        PsiElement element = file.findElementAt(editor.getCaretModel().getOffset());
+        PsiElement element = file.findElementAt(descriptor.getOffset());
         XmlAttributeValue value = PsiTreeUtil.getParentOfType(element, XmlAttributeValue.class);
         if (value == null) {
             return false;

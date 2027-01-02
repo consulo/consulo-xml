@@ -17,15 +17,11 @@ package consulo.xml.dom.editor;
 
 import consulo.annotation.access.RequiredReadAction;
 import consulo.application.presentation.TypePresentationService;
-import consulo.codeEditor.Editor;
 import consulo.dataContext.DataManager;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
-import consulo.language.editor.intention.IntentionAction;
 import consulo.language.icon.IconDescriptorUpdaters;
-import consulo.language.psi.PsiFile;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
@@ -45,7 +41,7 @@ import java.util.function.Consumer;
 /**
  * @author Dmitry Avdeev
  */
-public class ResolvingElementQuickFix implements LocalQuickFix, IntentionAction {
+public class ResolvingElementQuickFix implements LocalQuickFix {
     private final Class<? extends DomElement> myClazz;
     private final String myNewName;
     private final List<DomElement> myParents;
@@ -76,22 +72,6 @@ public class ResolvingElementQuickFix implements LocalQuickFix, IntentionAction 
     }
 
     @Override
-    public LocalizeValue getText() {
-        return getName();
-    }
-
-    @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-        return true;
-    }
-
-    @Override
-    @RequiredUIAccess
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
-        applyFix();
-    }
-
-    @Override
     public boolean startInWriteAction() {
         return false;
     }
@@ -99,11 +79,6 @@ public class ResolvingElementQuickFix implements LocalQuickFix, IntentionAction 
     @Override
     @RequiredUIAccess
     public void applyFix(Project project, ProblemDescriptor descriptor) {
-        applyFix();
-    }
-
-    @RequiredUIAccess
-    private void applyFix() {
         chooseParent(
             myParents,
             parent -> new WriteCommandAction.Simple(parent.getManager().getProject(), DomUtil.getFile(parent)) {

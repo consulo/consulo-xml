@@ -18,20 +18,18 @@ package consulo.xml.codeInsight.daemon.impl.analysis;
 import com.intellij.xml.XmlNamespaceHelper;
 import consulo.codeEditor.Editor;
 import consulo.document.RangeMarker;
-import consulo.ide.impl.ui.impl.PopupChooserBuilder;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.hint.QuestionAction;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.project.Project;
-import consulo.ui.ex.awt.JBList;
-import consulo.ui.ex.popup.JBPopup;
+import consulo.ui.ex.popup.JBPopupFactory;
 import consulo.xml.language.psi.XmlFile;
 
-import javax.swing.*;
-import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * @author Dmitry Avdeev
@@ -53,49 +51,39 @@ public class ImportNSAction implements QuestionAction {
 
     @Override
     public boolean execute() {
-        Object[] objects = myNamespaces.toArray();
-        Arrays.sort(objects);
-        JList list = new JBList(objects);
-        list.setCellRenderer(XmlNSRenderer.INSTANCE);
-        list.setSelectedIndex(0);
+        List<String> namespaces = myNamespaces.stream().sorted().toList();
         int offset = myElement.getTextOffset();
         RangeMarker marker = myEditor.getDocument().createRangeMarker(offset, offset);
-        Runnable runnable = () -> {
-            String namespace = (String)list.getSelectedValue();
-            if (namespace != null) {
-                Project project = myFile.getProject();
-                new WriteCommandAction.Simple(project, myFile) {
-                    protected void run() throws Throwable {
-                        XmlNamespaceHelper extension = XmlNamespaceHelper.getHelper(myFile);
-                        String prefix = extension.getNamespacePrefix(myElement);
-                        extension.insertNamespaceDeclaration(
-                            myFile,
-                            myEditor,
-                            Collections.singleton(namespace),
-                            prefix,
-                            s -> {
-                                PsiDocumentManager.getInstance(myFile.getProject())
-                                    .doPostponedOperationsAndUnblockDocument(myEditor.getDocument());
-                                PsiElement element = myFile.findElementAt(marker.getStartOffset());
-                                if (element != null) {
-                                    extension.qualifyWithPrefix(s, element, myEditor.getDocument());
-                                }
+        Consumer<String> onChosen = namespace -> {
+            Project project = myFile.getProject();
+            new WriteCommandAction.Simple(project, myFile) {
+                protected void run() throws Throwable {
+                    XmlNamespaceHelper extension = XmlNamespaceHelper.getHelper(myFile);
+                    String prefix = extension.getNamespacePrefix(myElement);
+                    extension.insertNamespaceDeclaration(
+                        myFile,
+                        myEditor,
+                        Collections.singleton(namespace),
+                        prefix,
+                        s -> {
+                            PsiDocumentManager.getInstance(myFile.getProject())
+                                .doPostponedOperationsAndUnblockDocument(myEditor.getDocument());
+                            PsiElement element = myFile.findElementAt(marker.getStartOffset());
+                            if (element != null) {
+                                extension.qualifyWithPrefix(s, element, myEditor.getDocument());
                             }
-                        );
-                    }
-                }.execute();
-            }
+                        }
+                    );
+                }
+            }.execute();
         };
-        if (list.getModel().getSize() == 1) {
-            runnable.run();
+        if (namespaces.size() == 1) {
+            onChosen.accept(namespaces.getFirst());
         }
         else {
-            JBPopup popup = new PopupChooserBuilder(list)
-                .setTitle(myTitle)
-                .setItemChoosenCallback(runnable)
-                .createPopup();
-
-            myEditor.showPopupInBestPositionFor(popup);
+            myEditor.showPopupInBestPositionFor(
+                JBPopupFactory.getInstance().createListPopup(new NamespaceListPopupStep(myTitle, namespaces, onChosen))
+            );
         }
 
         return true;

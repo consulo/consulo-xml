@@ -15,30 +15,29 @@
  */
 package consulo.xml.codeInspection.htmlInspections;
 
-import consulo.xml.language.psi.util.XmlTagUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
-import consulo.codeEditor.Editor;
 import consulo.document.Document;
 import consulo.document.util.TextRange;
 import consulo.language.ast.IElementType;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.*;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.xml.localize.XmlErrorLocalize;
 import consulo.xml.language.psi.XmlTag;
 import consulo.xml.language.psi.XmlToken;
 import consulo.xml.language.psi.XmlTokenType;
+import consulo.xml.language.psi.util.XmlTagUtil;
+import consulo.xml.localize.XmlErrorLocalize;
 import org.jspecify.annotations.Nullable;
 
 /**
  * @author spleaner
  */
-public class RenameTagBeginOrEndIntentionAction implements SyntheticIntentionAction {
+public class RenameTagBeginOrEndIntentionAction implements LocalQuickFix {
     private final boolean myStart;
     private final String myTargetName;
     private final String mySourceName;
@@ -50,22 +49,17 @@ public class RenameTagBeginOrEndIntentionAction implements SyntheticIntentionAct
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return myStart
             ? XmlErrorLocalize.renameStartTagNameIntention(mySourceName, myTargetName)
             : XmlErrorLocalize.renameEndTagNameIntention(mySourceName, myTargetName);
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-        return true;
-    }
-
-    @Override
     @RequiredWriteAction
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
-        int offset = editor.getCaretModel().getOffset();
-        PsiElement psiElement = file.findElementAt(offset);
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        PsiFile file = descriptor.getFile();
+        PsiElement psiElement = file.findElementAt(descriptor.getOffset());
 
         if (psiElement == null || !psiElement.isValid()) {
             return;

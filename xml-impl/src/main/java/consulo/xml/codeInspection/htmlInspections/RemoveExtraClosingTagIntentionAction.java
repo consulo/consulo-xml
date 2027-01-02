@@ -16,56 +16,28 @@
 package consulo.xml.codeInspection.htmlInspections;
 
 import consulo.annotation.access.RequiredWriteAction;
-import consulo.codeEditor.Editor;
 import consulo.document.Document;
 import consulo.language.ast.ASTNode;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
-import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiErrorElement;
-import consulo.language.psi.PsiFile;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.xml.localize.XmlErrorLocalize;
 import consulo.xml.language.psi.XmlChildRole;
 import consulo.xml.language.psi.XmlTag;
 import consulo.xml.language.psi.XmlToken;
+import consulo.xml.localize.XmlErrorLocalize;
 
 /**
  * @author spleaner
  */
-public class RemoveExtraClosingTagIntentionAction implements LocalQuickFix, SyntheticIntentionAction {
+public class RemoveExtraClosingTagIntentionAction implements LocalQuickFix {
     @Override
     public LocalizeValue getName() {
         return XmlErrorLocalize.removeExtraClosingTagQuickfix();
-    }
-
-    @Override
-    public LocalizeValue getText() {
-        return getName();
-    }
-
-    @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-        return true;
-    }
-
-    @Override
-    @RequiredWriteAction
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
-        int offset = editor.getCaretModel().getOffset();
-        PsiElement psiElement = file.findElementAt(offset);
-        if (psiElement == null || !psiElement.isValid() || !(psiElement instanceof XmlToken)) {
-            return;
-        }
-
-        if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
-            return;
-        }
-        doFix(psiElement);
     }
 
     @Override
@@ -75,8 +47,7 @@ public class RemoveExtraClosingTagIntentionAction implements LocalQuickFix, Synt
 
     @RequiredWriteAction
     private static void doFix(PsiElement element) throws consulo.language.util.IncorrectOperationException {
-        XmlToken endNameToken = (XmlToken) element;
-        PsiElement tagElement = endNameToken.getParent();
+        PsiElement tagElement = element instanceof PsiErrorElement ? element : element.getParent();
         if (!(tagElement instanceof XmlTag) && !(tagElement instanceof PsiErrorElement)) {
             return;
         }
@@ -102,7 +73,8 @@ public class RemoveExtraClosingTagIntentionAction implements LocalQuickFix, Synt
     @RequiredWriteAction
     public void applyFix(Project project, ProblemDescriptor descriptor) {
         PsiElement element = descriptor.getPsiElement();
-        if (!element.isValid() || !(element instanceof XmlToken)) {
+        // the highlighting has the error element, the inspection the token in it
+        if (element == null || !element.isValid() || !(element instanceof XmlToken || element instanceof PsiErrorElement)) {
             return;
         }
         if (!FileModificationService.getInstance().prepareFileForWrite(element.getContainingFile())) {

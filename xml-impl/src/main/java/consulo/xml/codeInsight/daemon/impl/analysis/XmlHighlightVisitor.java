@@ -19,21 +19,19 @@ import com.intellij.xml.*;
 import com.intellij.xml.impl.schema.AnyXmlElementDescriptor;
 import com.intellij.xml.util.AnchorReference;
 import com.intellij.xml.util.HtmlUtil;
-import consulo.xml.language.psi.*;
-import consulo.xml.language.psi.util.XmlTagUtil;
 import com.intellij.xml.util.XmlUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.application.progress.ProgressManager;
 import consulo.application.util.UserDataCache;
 import consulo.colorScheme.TextAttributes;
 import consulo.document.util.TextRange;
+import consulo.html.language.psi.HtmlTag;
 import consulo.language.ast.ASTNode;
 import consulo.language.ast.IElementType;
 import consulo.language.editor.inspection.*;
-import consulo.language.editor.inspection.scheme.InspectionManager;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.scheme.InspectionProfile;
 import consulo.language.editor.inspection.scheme.InspectionProjectProfileManager;
-import consulo.language.editor.intention.IntentionAction;
 import consulo.language.editor.intention.QuickFixAction;
 import consulo.language.editor.intention.QuickFixActionRegistrar;
 import consulo.language.editor.intention.UnresolvedReferenceQuickFixProvider;
@@ -47,17 +45,18 @@ import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.util.lang.Comparing;
-import consulo.xml.editor.IdeValidationHost;
-import consulo.xml.language.Validator;
-import consulo.xml.editor.XmlQuickFixFactory;
 import consulo.xml.codeInspection.htmlInspections.BaseXmlEntitiesInspectionState;
 import consulo.xml.codeInspection.htmlInspections.RequiredAttributesInspectionBase;
 import consulo.xml.codeInspection.htmlInspections.XmlEntitiesInspection;
 import consulo.xml.descriptor.XmlAttributeDescriptor;
 import consulo.xml.descriptor.XmlElementDescriptor;
-import consulo.xml.localize.XmlErrorLocalize;
+import consulo.xml.editor.IdeValidationHost;
+import consulo.xml.editor.XmlQuickFixFactory;
 import consulo.xml.lang.dtd.DTDLanguage;
-import consulo.html.language.psi.HtmlTag;
+import consulo.xml.language.Validator;
+import consulo.xml.language.psi.*;
+import consulo.xml.language.psi.util.XmlTagUtil;
+import consulo.xml.localize.XmlErrorLocalize;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;
@@ -106,7 +105,7 @@ public class XmlHighlightVisitor extends XmlElementVisitor implements HighlightV
     }
 
     @RequiredReadAction
-    private void addElementsForTag(XmlTag tag, LocalizeValue message, HighlightInfoType type, IntentionAction quickFixAction) {
+    private void addElementsForTag(XmlTag tag, LocalizeValue message, HighlightInfoType type, LocalQuickFix quickFixAction) {
         addElementsForTagWithManyQuickFixes(tag, message, type, quickFixAction);
     }
 
@@ -115,7 +114,7 @@ public class XmlHighlightVisitor extends XmlElementVisitor implements HighlightV
         XmlTag tag,
         LocalizeValue message,
         HighlightInfoType type,
-        IntentionAction... quickFixActions
+        LocalQuickFix... quickFixActions
     ) {
         bindMessageToTag(tag, type, -1, message, quickFixActions);
     }
@@ -192,7 +191,7 @@ public class XmlHighlightVisitor extends XmlElementVisitor implements HighlightV
         HighlightInfoType warning,
         int messageLength,
         LocalizeValue localizedMessage,
-        IntentionAction... quickFixActions
+        LocalQuickFix... quickFixActions
     ) {
         XmlToken childByRole = XmlTagUtil.getStartTagNameElement(tag);
 
@@ -234,7 +233,7 @@ public class XmlHighlightVisitor extends XmlElementVisitor implements HighlightV
         int offset,
         int length,
         LocalizeValue localizedMessage,
-        IntentionAction... quickFixActions
+        LocalQuickFix... quickFixActions
     ) {
         if (childByRole != null) {
             TextRange textRange = childByRole.getTextRange();
@@ -256,7 +255,7 @@ public class XmlHighlightVisitor extends XmlElementVisitor implements HighlightV
                     .create();
             }
 
-            for (IntentionAction quickFixAction : quickFixActions) {
+            for (LocalQuickFix quickFixAction : quickFixActions) {
                 if (quickFixAction == null) {
                     continue;
                 }
@@ -338,7 +337,7 @@ public class XmlHighlightVisitor extends XmlElementVisitor implements HighlightV
                 if (!hasAttribute(tag, attrName)
                     && !XmlExtension.getExtension(tag.getContainingFile()).isRequiredAttributeImplicitlyPresent(tag, attrName)) {
 
-                    IntentionAction insertRequiredAttributeIntention =
+                    LocalQuickFix insertRequiredAttributeIntention =
                         XmlQuickFixFactory.getInstance().insertRequiredAttributeFix(tag, attrName);
                     InspectionProfile profile = InspectionProjectProfileManager.getInstance(tag.getProject()).getInspectionProfile();
                     BaseXmlEntitiesInspectionState state = profile.getToolState(XmlEntitiesInspection.REQUIRED_ATTRIBUTES_SHORT_NAME, tag);
@@ -378,10 +377,10 @@ public class XmlHighlightVisitor extends XmlElementVisitor implements HighlightV
         XmlTag tag,
         String name,
         LocalizeValue message,
-        IntentionAction basicIntention,
+        LocalQuickFix basicIntention,
         HighlightDisplayKey key,
         BaseXmlEntitiesInspectionState state,
-        IntentionAction addAttributeFix
+        LocalQuickFix addAttributeFix
     ) {
         boolean htmlTag = false;
 
@@ -482,10 +481,10 @@ public class XmlHighlightVisitor extends XmlElementVisitor implements HighlightV
                 if (highlightInfo != null) {
                     PsiFile file = tag.getContainingFile();
                     if (file != null) {
-                        IntentionAction[] fixes = attribute.getApplication().getExtensionPoint(XmlUndefinedElementFixProvider.class)
+                        LocalQuickFix[] fixes = attribute.getApplication().getExtensionPoint(XmlUndefinedElementFixProvider.class)
                             .computeSafeIfAny(fixProvider -> fixProvider.createFixes(attribute));
                         if (fixes != null) {
-                            for (IntentionAction action : fixes) {
+                            for (LocalQuickFix action : fixes) {
                                 highlightInfo.registerFix(action);
                             }
                         }
@@ -557,7 +556,7 @@ public class XmlHighlightVisitor extends XmlElementVisitor implements HighlightV
                     .create();
                 addToResults(highlightInfo);
 
-                IntentionAction intentionAction = new RemoveAttributeIntentionFix(localName, attribute);
+                LocalQuickFix intentionAction = new RemoveAttributeIntentionFix(localName, attribute);
 
                 QuickFixAction.registerQuickFixAction(highlightInfo, intentionAction);
             }
@@ -651,22 +650,19 @@ public class XmlHighlightVisitor extends XmlElementVisitor implements HighlightV
                     }
                 }
             }
-            HighlightInfo info = HighlightInfo.newHighlightInfo(type)
-                .range(startOffset + referenceRange.getStartOffset(), startOffset + referenceRange.getEndOffset())
-                .descriptionAndTooltip(description)
-                .create();
-            addToResults(info);
+            HighlightInfo.Builder builder = HighlightInfo.newHighlightInfo(type)
+                .range(value, startOffset + referenceRange.getStartOffset(), startOffset + referenceRange.getEndOffset())
+                .descriptionAndTooltip(description);
             if (reference instanceof LocalQuickFixProvider localQuickFixProvider) {
                 LocalQuickFix[] fixes = localQuickFixProvider.getQuickFixes();
                 if (fixes != null) {
-                    InspectionManager manager = InspectionManager.getInstance(reference.getElement().getProject());
                     for (LocalQuickFix fix : fixes) {
-                        ProblemDescriptor descriptor =
-                            manager.createProblemDescriptor(value, description, fix, ProblemHighlightType.GENERIC_ERROR_OR_WARNING, true);
-                        QuickFixAction.registerQuickFixAction(info, new LocalQuickFixAsIntentionAdapter(fix, descriptor));
+                        builder.registerFix(fix);
                     }
                 }
             }
+            HighlightInfo info = builder.create();
+            addToResults(info);
             UnresolvedReferenceQuickFixProvider.registerReferenceFixes(reference, QuickFixActionRegistrar.create(info));
         }
     }
@@ -715,7 +711,7 @@ public class XmlHighlightVisitor extends XmlElementVisitor implements HighlightV
         PsiElement context,
         LocalizeValue message,
         ErrorType type,
-        IntentionAction... fixes
+        LocalQuickFix... fixes
     ) {
         if (message.isNotEmpty()) {
             PsiFile containingFile = context.getContainingFile();
@@ -746,7 +742,7 @@ public class XmlHighlightVisitor extends XmlElementVisitor implements HighlightV
                         .create();
                 }
 
-                for (IntentionAction quickFixAction : fixes) {
+                for (LocalQuickFix quickFixAction : fixes) {
                     if (quickFixAction == null) {
                         continue;
                     }

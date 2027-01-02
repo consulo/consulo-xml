@@ -16,42 +16,24 @@
 package consulo.xml.codeInspection.htmlInspections;
 
 import com.intellij.xml.Html5SchemaProvider;
-import consulo.codeEditor.Editor;
 import consulo.language.editor.DaemonCodeAnalyzer;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
-import consulo.language.editor.intention.IntentionAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.xml.localize.XmlErrorLocalize;
 import consulo.xml.javaee.ExternalResourceManagerEx;
+import consulo.xml.localize.XmlErrorLocalize;
 import org.jspecify.annotations.Nullable;
 
 /**
  * @author Eugene.Kudelevsky
  */
-public class SwitchToHtml5Action implements LocalQuickFix, IntentionAction {
+public class SwitchToHtml5Action implements LocalQuickFix {
     @Override
     public LocalizeValue getName() {
         return XmlErrorLocalize.switchToHtml5QuickfixText();
-    }
-
-    @Override
-    public LocalizeValue getText() {
-        return getName();
-    }
-
-    @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-        return true;
-    }
-
-    @Override
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
-        applyFix(project);
     }
 
     @Override
@@ -61,7 +43,8 @@ public class SwitchToHtml5Action implements LocalQuickFix, IntentionAction {
 
     @Override
     public void applyFix(Project project, ProblemDescriptor descriptor) {
-        applyFix(project);
+        ExternalResourceManagerEx.getInstanceEx().setDefaultHtmlDoctype(Html5SchemaProvider.getHtml5SchemaLocation(), project);
+        DaemonCodeAnalyzer.getInstance(project).restart();
     }
 
     @Nullable
@@ -69,10 +52,5 @@ public class SwitchToHtml5Action implements LocalQuickFix, IntentionAction {
     public PsiElement getElementToMakeWritable(PsiFile currentFile) {
         // the project settings are changed, not the file
         return null;
-    }
-
-    private static void applyFix(Project project) {
-        ExternalResourceManagerEx.getInstanceEx().setDefaultHtmlDoctype(Html5SchemaProvider.getHtml5SchemaLocation(), project);
-        DaemonCodeAnalyzer.getInstance(project).restart();
     }
 }

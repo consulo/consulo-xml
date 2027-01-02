@@ -24,12 +24,10 @@ import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.inspection.ProblemHighlightType;
 import consulo.language.editor.inspection.scheme.InspectionManager;
-import consulo.language.editor.intention.IntentionAction;
 import consulo.language.psi.PsiElement;
 import consulo.localize.LocalizeValue;
 import consulo.util.lang.Pair;
 import consulo.util.lang.xml.XmlStringUtil;
-
 import consulo.xml.dom.editor.DomElementProblemDescriptor;
 import consulo.xml.dom.editor.DomElementResolveProblemDescriptor;
 import consulo.xml.language.XMLLanguage;
@@ -95,9 +93,7 @@ public class DomElementsHighlightingUtil {
                 }
 
                 for (LocalQuickFix fix : problemDescriptor.getFixes()) {
-                    if (fix instanceof IntentionAction action) {
-                        annotation.registerFix(action);
-                    }
+                    annotation.registerFix(fix);
                 }
                 return annotation;
             }

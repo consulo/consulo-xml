@@ -20,48 +20,80 @@ import consulo.annotation.access.RequiredWriteAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
 import consulo.document.util.TextRange;
+import consulo.html.language.HtmlFileType;
+import consulo.html.language.psi.HtmlTag;
+import consulo.language.Language;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiFileFactory;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
-import consulo.project.Project;
 import consulo.util.lang.StringUtil;
 import consulo.xhtml.language.XHTMLLanguage;
+import consulo.xml.intention.localize.XmlIntentionLocalize;
 import consulo.xml.language.XMLLanguage;
 import consulo.xml.language.psi.*;
 import consulo.xml.localize.XmlLocalize;
-import consulo.html.language.psi.HtmlTag;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * @author spleaner
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "xml.split.current.tag", fileExtensions = "html", categories = "XML")
-public class XmlSplitTagAction implements IntentionAction {
+public class XmlSplitTagAction extends SingleFixIntentionTool {
     @Override
-    public LocalizeValue getText() {
+    public String getId() {
+        return "xml.split.current.tag";
+    }
+
+    @Override
+    public LocalizeValue getName() {
         return XmlLocalize.xmlSplitTagIntentionAction();
     }
 
     @Override
+    public Language getLanguage() {
+        return XMLLanguage.INSTANCE;
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[0];
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return XmlIntentionLocalize.splitTagDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            HtmlFileType.INSTANCE,
+            XmlIntentionLocalize.splitTagBefore(),
+            XmlIntentionLocalize.splitTagAfter()
+        ));
+    }
+
+    @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-        if (file instanceof XmlFile xmlFile && editor != null) {
-            int offset = editor.getCaretModel().getOffset();
-            PsiElement psiElement = xmlFile.findElementAt(offset);
+    protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+        if (context.file() instanceof XmlFile) {
+            PsiElement psiElement = context.findLeaf();
             if (psiElement != null && psiElement.getParent() instanceof XmlText xmlText && !StringUtil.isEmptyOrSpaces(xmlText.getText())) {
                 PsiElement grandParent = xmlText.getParent();
                 if (grandParent != null && !isInsideUnsplittableElement(grandParent)) {
-                    return true;
+                    return getName();
                 }
             }
         }
 
-        return false;
+        return null;
     }
 
     @RequiredReadAction
@@ -76,59 +108,59 @@ public class XmlSplitTagAction implements IntentionAction {
 
     @Override
     @RequiredWriteAction
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    protected void applyFix(IntentionContext context) {
+        PsiFile file = context.file();
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
         }
 
-        if (editor != null) {
-            int offset = editor.getCaretModel().getOffset();
-            PsiElement psiElement = file.findElementAt(offset);
-            if (psiElement != null) {
-                PsiElement xmlText = psiElement.getParent();
-                TextRange textRange = xmlText.getTextRange();
-                int offsetInElement = offset - textRange.getStartOffset();
+        Editor editor = context.editor();
+        int offset = context.offset();
+        PsiElement psiElement = file.findElementAt(offset);
+        if (psiElement != null) {
+            PsiElement xmlText = psiElement.getParent();
+            TextRange textRange = xmlText.getTextRange();
+            int offsetInElement = offset - textRange.getStartOffset();
 
-                if (xmlText.getParent() instanceof XmlTag containingTag) {
-                    String s = xmlText.getText();
-                    String first = s.substring(0, offsetInElement);
-                    String second = s.substring(offsetInElement);
+            if (xmlText.getParent() instanceof XmlTag containingTag) {
+                String s = xmlText.getText();
+                String first = s.substring(0, offsetInElement);
+                String second = s.substring(offsetInElement);
 
-                    if (xmlText instanceof XmlTagChild xmlTagChild) {
-                        XmlTagChild prev = xmlTagChild.getPrevSiblingInTag();
-                        while (prev != null) {
-                            first = prev.getText() + first;
-                            prev = prev.getPrevSiblingInTag();
-                        }
-
-                        XmlTagChild next = xmlTagChild.getNextSiblingInTag();
-                        while (next != null) {
-                            second += next.getText();
-                            next = next.getNextSiblingInTag();
-                        }
+                if (xmlText instanceof XmlTagChild xmlTagChild) {
+                    XmlTagChild prev = xmlTagChild.getPrevSiblingInTag();
+                    while (prev != null) {
+                        first = prev.getText() + first;
+                        prev = prev.getPrevSiblingInTag();
                     }
 
-                    String filetext = buildNewText(containingTag, first, second);
-
-                    XmlFile xmlFile = (XmlFile) PsiFileFactory.getInstance(project)
-                        .createFileFromText("dummy.xml", XMLLanguage.INSTANCE, filetext);
-                    PsiElement parent2 = containingTag.getParent();
-                    XmlTag tag = xmlFile.getDocument().getRootTag();
-                    XmlTag last = null;
-                    PsiElement[] children = tag.getChildren();
-                    for (int i = children.length - 1; i >= 0; i--) {
-                        if (children[i] instanceof XmlTag element) {
-                            XmlTag tag1 = (XmlTag) parent2.addAfter(element, containingTag);
-
-                            if (last == null) {
-                                last = tag1;
-                            }
-                        }
+                    XmlTagChild next = xmlTagChild.getNextSiblingInTag();
+                    while (next != null) {
+                        second += next.getText();
+                        next = next.getNextSiblingInTag();
                     }
-
-                    containingTag.delete();
-                    editor.getCaretModel().moveToOffset(last.getValue().getTextRange().getStartOffset());
                 }
+
+                String filetext = buildNewText(containingTag, first, second);
+
+                XmlFile xmlFile = (XmlFile) PsiFileFactory.getInstance(context.project())
+                    .createFileFromText("dummy.xml", XMLLanguage.INSTANCE, filetext);
+                PsiElement parent2 = containingTag.getParent();
+                XmlTag tag = xmlFile.getDocument().getRootTag();
+                XmlTag last = null;
+                PsiElement[] children = tag.getChildren();
+                for (int i = children.length - 1; i >= 0; i--) {
+                    if (children[i] instanceof XmlTag element) {
+                        XmlTag tag1 = (XmlTag) parent2.addAfter(element, containingTag);
+
+                        if (last == null) {
+                            last = tag1;
+                        }
+                    }
+                }
+
+                containingTag.delete();
+                editor.getCaretModel().moveToOffset(last.getValue().getTextRange().getStartOffset());
             }
         }
     }
@@ -162,10 +194,5 @@ public class XmlSplitTagAction implements IntentionAction {
         sb.append(second).append("</").append(name).append("></root>");
 
         return sb.toString();
-    }
-
-    @Override
-    public boolean startInWriteAction() {
-        return true;
     }
 }

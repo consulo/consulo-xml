@@ -18,21 +18,22 @@ package consulo.xml.codeInsight.daemon.impl.analysis;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.Language;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiReference;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
-import consulo.project.Project;
-import consulo.xml.language.psi.XmlRecursiveElementVisitor;
-import consulo.xml.psi.impl.source.xml.SchemaPrefix;
-import consulo.xml.psi.impl.source.xml.SchemaPrefixReference;
+import consulo.xml.intention.localize.XmlIntentionLocalize;
+import consulo.xml.language.XMLLanguage;
+import consulo.xml.language.XmlFileType;
 import consulo.xml.language.psi.XmlAttribute;
 import consulo.xml.language.psi.XmlAttributeValue;
+import consulo.xml.language.psi.XmlRecursiveElementVisitor;
 import consulo.xml.language.psi.XmlTag;
-
+import consulo.xml.psi.impl.source.xml.SchemaPrefix;
+import consulo.xml.psi.impl.source.xml.SchemaPrefixReference;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -42,17 +43,44 @@ import java.util.List;
  * @author Konstantin Bulenkov
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "xml.convert.scheme.prefix.to.default", fileExtensions = "xml", categories = "XML")
-public class ConvertSchemaPrefixToDefaultIntention extends PsiElementBaseIntentionAction {
-    public static final String NAME = "Set Namespace Prefix to Empty";
+public class ConvertSchemaPrefixToDefaultIntention extends ElementIntentionTool {
+    @Override
+    public String getId() {
+        return "xml.convert.scheme.prefix.to.default";
+    }
 
-    public ConvertSchemaPrefixToDefaultIntention() {
-        setText(LocalizeValue.localizeTODO(NAME));
+    @Override
+    public LocalizeValue getName() {
+        return XmlIntentionLocalize.convertSchemaPrefixToDefaultName();
+    }
+
+    @Override
+    public Language getLanguage() {
+        return XMLLanguage.INSTANCE;
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[0];
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return XmlIntentionLocalize.convertSchemaPrefixToDefaultDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            XmlFileType.INSTANCE,
+            XmlIntentionLocalize.convertSchemaPrefixToDefaultBefore(),
+            XmlIntentionLocalize.convertSchemaPrefixToDefaultAfter()
+        ));
     }
 
     @Override
     @RequiredWriteAction
-    public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+    protected void applyFix(IntentionContext context, PsiElement element) {
         XmlAttribute xmlns = getXmlnsDeclaration(element);
         if (xmlns == null) {
             return;
@@ -110,8 +138,8 @@ public class ConvertSchemaPrefixToDefaultIntention extends PsiElementBaseIntenti
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiElement element) {
-        return getXmlnsDeclaration(element) != null;
+    protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
+        return getXmlnsDeclaration(element) == null ? null : getName();
     }
 
     @Nullable

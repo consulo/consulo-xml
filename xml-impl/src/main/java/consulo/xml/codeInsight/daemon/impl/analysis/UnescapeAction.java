@@ -1,15 +1,14 @@
 package consulo.xml.codeInsight.daemon.impl.analysis;
 
-import consulo.codeEditor.Editor;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiErrorElement;
-import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.xml.localize.XmlErrorLocalize;
 
-class UnescapeAction implements SyntheticIntentionAction {
+class UnescapeAction implements LocalQuickFix {
     private static final String AMP_ENTITY = "&amp;";
 
     private final PsiErrorElement myElement;
@@ -19,22 +18,17 @@ class UnescapeAction implements SyntheticIntentionAction {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return XmlErrorLocalize.escapeAmpersandQuickfix();
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-        return true;
-    }
-
-    @Override
-    public void invoke(Project project, Editor editor, PsiFile file) {
-        if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        if (!FileModificationService.getInstance().prepareFileForWrite(descriptor.getFile())) {
             return;
         }
         int textOffset = myElement.getTextOffset();
-        editor.getDocument().replaceString(textOffset, textOffset + 1, AMP_ENTITY);
+        descriptor.getEditor().getDocument().replaceString(textOffset, textOffset + 1, AMP_ENTITY);
     }
 
     @Override

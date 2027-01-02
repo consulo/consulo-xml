@@ -56,11 +56,11 @@ import consulo.xml.language.psi.*;
 import consulo.xml.localize.XmlLocalize;
 import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
 import java.io.File;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.util.*;
+import javax.swing.*;
 
 /**
  * @author mike
@@ -83,7 +83,7 @@ public class FetchExtResourceAction extends BaseExtResourceAction {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return XmlLocalize.fetchExternalResource();
     }
 

@@ -19,19 +19,19 @@ import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.EditorQuickFixOnPsiElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.xml.localize.XmlErrorLocalize;
 import consulo.xml.language.psi.XmlAttribute;
+import consulo.xml.localize.XmlErrorLocalize;
 import org.jspecify.annotations.Nullable;
 
 /**
  * @author Maxim.Mossienko
  */
-public class RemoveAttributeIntentionFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class RemoveAttributeIntentionFix extends EditorQuickFixOnPsiElement {
     private final String myLocalName;
 
     public RemoveAttributeIntentionFix(String localName, XmlAttribute attribute) {

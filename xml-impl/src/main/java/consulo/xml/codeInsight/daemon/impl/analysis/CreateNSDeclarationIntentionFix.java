@@ -15,7 +15,6 @@
  */
 package consulo.xml.codeInsight.daemon.impl.analysis;
 
-import consulo.xml.descriptor.XmlElementDescriptor;
 import com.intellij.xml.XmlExtension;
 import com.intellij.xml.XmlNamespaceHelper;
 import com.intellij.xml.impl.schema.AnyXmlElementDescriptor;
@@ -23,21 +22,18 @@ import com.intellij.xml.impl.schema.XmlNSDescriptorImpl;
 import com.intellij.xml.util.XmlUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
+import consulo.application.ReadAction;
 import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
 import consulo.codeEditor.Editor;
 import consulo.document.RangeMarker;
 import consulo.fileEditor.FileEditorManager;
-import consulo.ide.impl.ui.impl.PopupChooserBuilder;
 import consulo.language.editor.AutoImportHelper;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.hint.HintManager;
 import consulo.language.editor.impl.highlight.VisibleHighlightingPassFactory;
-import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.HintAction;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.psi.PsiAnchor;
@@ -52,29 +48,27 @@ import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awt.JBList;
-import consulo.ui.ex.popup.JBPopup;
+import consulo.ui.ex.popup.JBPopupFactory;
 import consulo.undoRedo.CommandProcessor;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.lang.StringUtil;
 import consulo.xml.application.options.XmlSettings;
 import consulo.xml.codeInsight.completion.ExtendedTagInsertHandler;
-import consulo.xml.localize.XmlErrorLocalize;
+import consulo.xml.descriptor.XmlElementDescriptor;
 import consulo.xml.javaee.ExternalResourceManager;
 import consulo.xml.language.psi.XmlDocument;
 import consulo.xml.language.psi.XmlFile;
 import consulo.xml.language.psi.XmlTag;
 import consulo.xml.language.psi.XmlToken;
+import consulo.xml.localize.XmlErrorLocalize;
 import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
 import java.util.*;
 
 /**
  * @author Maxim.Mossienko
  */
-@IntentionMetaData(ignoreId = "xml.create.ns.declaration", fileExtensions = "xml", categories = "XML")
-public class CreateNSDeclarationIntentionFix implements HintAction, LocalQuickFix {
+public class CreateNSDeclarationIntentionFix implements HintAction {
     private static final Logger LOG = Logger.getInstance(CreateNSDeclarationIntentionFix.class);
 
     private final String myNamespacePrefix;
@@ -105,7 +99,7 @@ public class CreateNSDeclarationIntentionFix implements HintAction, LocalQuickFi
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         String alias = StringUtil.capitalize(getXmlExtension().getNamespaceAlias(getFile()));
         return XmlErrorLocalize.createNamespaceDeclarationQuickfix(alias);
     }
@@ -115,38 +109,21 @@ public class CreateNSDeclarationIntentionFix implements HintAction, LocalQuickFi
     }
 
     @Override
-    public LocalizeValue getName() {
-        return getText();
-    }
-
-    @Override
-    @RequiredUIAccess
-    public void applyFix(Project project, ProblemDescriptor descriptor) {
-        PsiFile containingFile = descriptor.getPsiElement().getContainingFile();
-        Editor editor = FileEditorManager.getInstance(project).getSelectedTextEditor();
-        PsiFile file = editor != null ? PsiDocumentManager.getInstance(project).getPsiFile(editor.getDocument()) : null;
-        if (file == null || !Objects.equals(file.getVirtualFile(), containingFile.getVirtualFile())) {
-            return;
-        }
-
-        try {
-            invoke(project, editor, containingFile);
-        }
-        catch (IncorrectOperationException ex) {
-            LOG.error(ex);
-        }
-    }
-
-    @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         PsiElement element = myElement.retrieve();
         return element != null && element.isValid();
     }
 
     @Override
     @RequiredUIAccess
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        PsiFile file = descriptor.getFile();
+        Editor editor = descriptor.getEditor() != null ? descriptor.getEditor() : findOpenEditor(project, file);
+        if (editor == null) {
+            return;
+        }
+
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
         }
@@ -162,21 +139,21 @@ public class CreateNSDeclarationIntentionFix implements HintAction, LocalQuickFi
             project,
             namespace -> insertNamespaceDeclaration(project, editor, (XmlFile)file, element, namespace),
             getTitle(),
-            this,
+            getName(),
             editor
         );
+    }
+
+    private static @Nullable Editor findOpenEditor(Project project, PsiFile file) {
+        Editor editor = FileEditorManager.getInstance(project).getSelectedTextEditor();
+        PsiFile editorFile = editor != null ? PsiDocumentManager.getInstance(project).getPsiFile(editor.getDocument()) : null;
+        return editorFile != null && Objects.equals(editorFile.getVirtualFile(), file.getVirtualFile()) ? editor : null;
     }
 
     @Override
     @RequiredReadAction
     public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
-        return doPreview(project, previewDescriptor.getPsiElement().getContainingFile());
-    }
-
-    @Override
-    @RequiredReadAction
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
-        return doPreview(project, psiFile);
+        return doPreview(project, previewDescriptor.getFile());
     }
 
     @RequiredReadAction
@@ -354,45 +331,30 @@ public class CreateNSDeclarationIntentionFix implements HintAction, LocalQuickFi
         Project project,
         @RequiredUIAccess StringToAttributeProcessor onSelection,
         String title,
-        IntentionAction requestor,
+        LocalizeValue commandName,
         Editor editor
     ) throws IncorrectOperationException {
         if (namespacesToChooseFrom.length > 1 && !project.getApplication().isUnitTestMode()) {
-            JList list = new JBList(namespacesToChooseFrom);
-            list.setCellRenderer(XmlNSRenderer.INSTANCE);
-            Runnable runnable = () -> {
-                int index = list.getSelectedIndex();
-                if (index < 0) {
-                    return;
-                }
-                PsiDocumentManager.getInstance(project).commitAllDocuments();
-
-                CommandProcessor.getInstance().newCommand()
-                    .project(project)
-                    .name(requestor.getText())
-                    .groupId(requestor.getText())
-                    .inWriteAction()
-                    .run(() -> {
-                        try {
-                            onSelection.doSomethingWithGivenStringToProduceXmlAttributeNowPlease(namespacesToChooseFrom[index]);
-                        }
-                        catch (IncorrectOperationException ex) {
-                            throw new RuntimeException(ex);
-                        }
-                    });
-            };
-
-            JBPopup popup = new PopupChooserBuilder(list)
-                .setTitle(title)
-                .setItemChoosenCallback(runnable)
-                .createPopup();
-            editor.showPopupInBestPositionFor(popup);
+            editor.showPopupInBestPositionFor(JBPopupFactory.getInstance().createListPopup(
+                new NamespaceListPopupStep(title, List.of(namespacesToChooseFrom), namespace -> {
+                    PsiDocumentManager.getInstance(project).commitAllDocuments();
+                    runInCommand(project, commandName, onSelection, namespace);
+                })
+            ));
         }
         else {
-            onSelection.doSomethingWithGivenStringToProduceXmlAttributeNowPlease(
-                namespacesToChooseFrom.length == 0 ? "" : namespacesToChooseFrom[0]
-            );
+            runInCommand(project, commandName, onSelection, namespacesToChooseFrom.length == 0 ? "" : namespacesToChooseFrom[0]);
         }
+    }
+
+    @RequiredUIAccess
+    private static void runInCommand(Project project, LocalizeValue commandName, StringToAttributeProcessor onSelection, String value) {
+        CommandProcessor.getInstance().newCommand()
+            .project(project)
+            .name(commandName)
+            .groupId(commandName)
+            .inWriteAction()
+            .run(() -> onSelection.doSomethingWithGivenStringToProduceXmlAttributeNowPlease(value));
     }
 
     public static void processExternalUris(
@@ -406,7 +368,7 @@ public class CreateNSDeclarationIntentionFix implements HintAction, LocalQuickFi
         }
         else {
             ProgressManager.getInstance().runProcessWithProgressSynchronously(
-                () -> processExternalUrisImpl(metaHandler, file, processor),
+                () -> ReadAction.run(() -> processExternalUrisImpl(metaHandler, file, processor)),
                 XmlErrorLocalize.findingAcceptableUri().get(),
                 false,
                 file.getProject()

@@ -15,17 +15,16 @@
  */
 package consulo.xml.codeInsight.daemon.impl.analysis;
 
-import consulo.xml.descriptor.XmlAttributeDescriptor;
-import consulo.xml.descriptor.XmlElementDescriptor;
 import com.intellij.xml.XmlExtension;
 import com.intellij.xml.util.HtmlUtil;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.codeEditor.Editor;
+import consulo.html.language.psi.HtmlTag;
 import consulo.language.ast.ASTNode;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.completion.lookup.LookupElement;
 import consulo.language.editor.completion.lookup.LookupElementBuilder;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.EditorQuickFixOnPsiElement;
 import consulo.language.editor.intention.HighPriorityAction;
 import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.editor.template.*;
@@ -35,10 +34,11 @@ import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.undoRedo.CommandProcessor;
-import consulo.xml.localize.XmlErrorLocalize;
-import consulo.html.language.psi.HtmlTag;
+import consulo.xml.descriptor.XmlAttributeDescriptor;
+import consulo.xml.descriptor.XmlElementDescriptor;
 import consulo.xml.language.psi.XmlChildRole;
 import consulo.xml.language.psi.XmlTag;
+import consulo.xml.localize.XmlErrorLocalize;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Consumer;
@@ -47,7 +47,7 @@ import java.util.function.Consumer;
  * @author anna
  * @since 2005-11-18
  */
-public class InsertRequiredAttributeFix extends LocalQuickFixAndIntentionActionOnPsiElement implements HighPriorityAction {
+public class InsertRequiredAttributeFix extends EditorQuickFixOnPsiElement implements HighPriorityAction {
     private final String myAttrName;
     private final String[] myValues;
     private static final String NAME_TEMPLATE_VARIABLE = "name";

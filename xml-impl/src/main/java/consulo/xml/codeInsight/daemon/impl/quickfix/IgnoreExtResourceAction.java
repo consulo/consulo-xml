@@ -28,7 +28,7 @@ import consulo.xml.localize.XmlLocalize;
  */
 public class IgnoreExtResourceAction extends BaseExtResourceAction {
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return XmlLocalize.ignoreExternalResourceText();
     }
 

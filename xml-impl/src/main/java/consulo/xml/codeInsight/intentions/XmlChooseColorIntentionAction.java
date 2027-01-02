@@ -15,60 +15,89 @@
  */
 package consulo.xml.codeInsight.intentions;
 
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.Result;
-import consulo.codeEditor.Editor;
+import consulo.language.Language;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiManager;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
-import consulo.project.Project;
 import consulo.ui.ColorPickerBuilder;
 import consulo.ui.Component;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.color.ColorValue;
-import consulo.ui.ex.JBColor;
-import consulo.ui.ex.awt.UIUtil;
-import consulo.ui.ex.awt.util.ColorUtil;
-import consulo.ui.ex.awtUnsafe.TargetAWT;
 import consulo.ui.style.StandardColors;
 import consulo.ui.util.ColorValueUtil;
 import consulo.util.lang.StringUtil;
-import consulo.xml.language.psi.XmlElementFactory;
+import consulo.xml.intention.localize.XmlIntentionLocalize;
+import consulo.xml.language.XMLLanguage;
+import consulo.xml.language.XmlFileType;
 import consulo.xml.language.psi.XmlAttribute;
 import consulo.xml.language.psi.XmlAttributeValue;
+import consulo.xml.language.psi.XmlElementFactory;
+import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import java.awt.*;
+import java.util.List;
 import java.util.Objects;
 
 /**
  * @author Konstantin Bulenkov
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "xml.choose.color", fileExtensions = "xml", categories = "XML")
-public class XmlChooseColorIntentionAction extends PsiElementBaseIntentionAction {
-    public XmlChooseColorIntentionAction() {
-        setText(CodeInsightLocalize.intentionColorChooserDialog());
+public class XmlChooseColorIntentionAction extends ElementIntentionTool {
+    @Override
+    public String getId() {
+        return "xml.choose.color";
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiElement element) {
+    public LocalizeValue getName() {
+        return CodeInsightLocalize.intentionColorChooserDialog();
+    }
+
+    @Override
+    public Language getLanguage() {
+        return XMLLanguage.INSTANCE;
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[0];
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return XmlIntentionLocalize.chooseColorDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            XmlFileType.INSTANCE,
+            XmlIntentionLocalize.chooseColorBefore(),
+            XmlIntentionLocalize.chooseColorAfter()
+        ));
+    }
+
+    @Override
+    @RequiredReadAction
+    protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
         PsiElement parent = element.getParent();
         if (parent instanceof XmlAttributeValue attrValue) {
             try {
-                return ColorValueUtil.fromHex(attrValue.getValue()) != null;
+                return ColorValueUtil.fromHex(attrValue.getValue()) == null ? null : getName();
             }
             catch (Exception ignored) {
             }
         }
-        return false;
+        return null;
     }
 
     @Override
@@ -78,8 +107,8 @@ public class XmlChooseColorIntentionAction extends PsiElementBaseIntentionAction
 
     @Override
     @RequiredUIAccess
-    public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
-        chooseColor(editor.getUIComponent(), element, getText());
+    protected void applyFix(IntentionContext context, PsiElement element) {
+        chooseColor(context.editor().getUIComponent(), element, getName());
     }
 
     @RequiredUIAccess

@@ -17,9 +17,11 @@ package consulo.xml.codeInsight.daemon.impl.quickfix;
 
 import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiMultiReference;
 import consulo.language.psi.PsiReference;
 import consulo.language.util.IncorrectOperationException;
 import consulo.project.Project;
@@ -32,16 +34,16 @@ import org.jspecify.annotations.Nullable;
 /**
  * @author mike
  */
-abstract class BaseExtResourceAction implements SyntheticIntentionAction {
+abstract class BaseExtResourceAction implements LocalQuickFix {
     @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
+        PsiFile file = descriptor.getFile();
         if (!(file instanceof XmlFile)) {
             return false;
         }
 
-        int offset = editor.getCaretModel().getOffset();
-        String uri = findUri(file, offset);
+        String uri = findUri(file, descriptor.getOffset());
         return uri != null && isAcceptableUri(uri);
     }
 
@@ -51,8 +53,9 @@ abstract class BaseExtResourceAction implements SyntheticIntentionAction {
 
     @Override
     @RequiredUIAccess
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
-        int offset = editor.getCaretModel().getOffset();
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        PsiFile file = descriptor.getFile();
+        int offset = descriptor.getOffset();
 
         PsiDocumentManager.getInstance(project).commitAllDocuments();
 
@@ -61,7 +64,12 @@ abstract class BaseExtResourceAction implements SyntheticIntentionAction {
             return;
         }
 
-        doInvoke(file, offset, uri, editor);
+        doInvoke(file, offset, uri, descriptor.getEditor());
+    }
+
+    @Override
+    public boolean startInWriteAction() {
+        return false;
     }
 
     @RequiredUIAccess
@@ -75,14 +83,14 @@ abstract class BaseExtResourceAction implements SyntheticIntentionAction {
         if (currentRef == null) {
             currentRef = file.getViewProvider().findReferenceAt(offset);
         }
-        if (currentRef instanceof URLReference || currentRef instanceof DependentNSReference) {
-            return currentRef.getCanonicalText();
+        PsiReference[] references = currentRef instanceof PsiMultiReference multiReference
+            ? multiReference.getReferences()
+            : new PsiReference[]{currentRef};
+        for (PsiReference reference : references) {
+            if (reference instanceof URLReference || reference instanceof DependentNSReference) {
+                return reference.getCanonicalText();
+            }
         }
         return null;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        return obj instanceof ManuallySetupExtResourceAction;
     }
 }
